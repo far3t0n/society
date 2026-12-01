@@ -1,77 +1,62 @@
 // GAME LOOP
 function gameTick() {
     state.tick += 1;
-    
+
     // v0.10: палки — сток (производство + сжигание) ДО еды,
-    // эффект +0.33 работает весь тик, пока в стоке есть
+    // эффект +0.5 работает весь тик, пока в стоке есть
     const hasSticks = stickTick();
     const laborEff = getLaborEff(hasSticks);
-    const foodWorkers = getFoodWorkers();
-    const effectiveLabor = state.people * laborEff;
-    
-    // Food: territory (foodSlots) caps BASE foraging.
-    // The surplus from upgrades (effective labor beyond
-    // people, capped at +20%/tick) is added ON TOP of the
-    // cap - it is what feeds growth. At eff 1.0 the cap
-    // binds: an overpopulated village starves, a capped
-    // village sits still. (fixes B1/B2/B3)
+    const foodCap = foodCapSlots(); // v0.12: ёмкость = territory × yield
+
+    // Еда: foodCap (территория × урожайность) капит базовый сбор.
+    // Surplus от эффективности (над людьми, cap +20%/тик) добавляется
+    // СВОЕРУЧ — это то, что кормит рост. При eff 1.0 cap биндит. (B1/B2/B3)
     const rawLabor = state.people * laborEff;
     const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
-    const foodProduced = Math.min(state.foodSlots, state.people) + surplus;
+    const foodProduced = Math.min(foodCap, state.people) + surplus;
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
     const toolConsumption = state.people * CONFIG.TOOL_CONSUMPTION_PER;
-    
-    // Death: if food < consumption, non-food workers die first
+
+    // Смерть: еда < потребление → не-еда-работники умирают первыми
     let deathMsg = '';
     if (foodProduced < consumption) {
         const deficit = consumption - Math.floor(foodProduced);
-        
-        // Kill wood workers first
+
         const killWood = Math.min(state.woodWorkers, deficit);
         state.woodWorkers -= killWood;
         const remaining = deficit - killWood;
-        
-        // Kill priests next
+
         const killPriests = Math.min(state.priests, remaining);
         state.priests -= killPriests;
         const remaining2 = remaining - killPriests;
-        
-        // Kill food workers last
+
         state.people = Math.max(0, state.people - remaining2);
-        
+
         deathMsg = `💀 Умерло: ${deficit} (дровосеки → жрецы → еда)`;
     }
-    
+
+    // Рост: surplus > 0. v0.12: масштабируется — literacy × free labor
+    // (вместо плоского max(1, floor(...))). При p=128, lit=2, free=5:
+    // growth = floor(128 × (0.01 + 0.005×2) × (1 + min(5×0.05, 0.5))) = floor(128×0.02×1.25) = 3
     const foodSurplus = foodProduced - consumption;
-    // Growth: surplus food feeds the next generation (+1%/tick,
-    // floored so 1% of 100 = 1, not 0). Surplus = produced - eaten.
     if (foodSurplus > 0) {
-        // growth scales with free labor: +1% x (free/10, min 1)
         const free = getFree();
-        const growth = Math.max(1, Math.floor(state.people * CONFIG.GROWTH_BASE * (free / 10) + state.people * CONFIG.GROWTH_LIT_BONUS * state.literacyLevel));
+        const litRate = CONFIG.GROWTH_BASE + CONFIG.GROWTH_LIT_MULT * state.literacyLevel;
+        const freeMult = 1 + Math.min(free * CONFIG.GROWTH_FREE_MULT, CONFIG.GROWTH_FREE_CAP);
+        const growth = Math.max(1, Math.floor(state.people * litRate * freeMult));
         state.people += growth;
     }
-    
-    // Science: 1% of people + priests
+
+    // Наука: 1% people + жрецы ×2
     state.science += state.people * CONFIG.SCIENCE_RATE + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
-    
-    // v0.8 wood block (stickTicks) — заменён stickTick() выше, см. stick.js
-    // if (state.woodWorkers > 0) {
-    //     const maxSticks = Math.floor(state.people * 0.5);
-    //     state.stickTicks = Math.min(4, maxSticks);
-    // }
-    // if (state.stickTicks > 0) { state.stickTicks -= 1; }
-    
-    // Re-derive free
-    const free = getFree();
-    
-    // Clamp assignments to available free
+
+    // Clamp назначений к доступным
     if (state.priests + state.woodWorkers > state.people) {
         const overflow = state.priests + state.woodWorkers - state.people;
         state.woodWorkers = Math.max(0, state.woodWorkers - overflow);
         state.priests = Math.max(0, state.priests - (overflow - state.woodWorkers));
     }
-    
+
     saveState();
     updateUI(deathMsg);
 }

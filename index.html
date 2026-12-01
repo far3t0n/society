@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.10</title>
+    <title>Society v0.12</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -253,7 +253,11 @@
             </button>
             <button class="btn" id="btn-wood" onclick="assignWood()">
                 🌲 Дерево
-                <div class="cost">1 свободный → 1 палка/тик (+0.33, пока есть палки)</div>
+                <div class="cost">1 свободный → 1 палка/тик (+0.5, пока есть палки)</div>
+            </button>
+            <button class="btn" id="btn-yield" onclick="buyYield()">
+                🌾 Урожайность
+                <div class="cost" id="yield-cost"></div>
             </button>
             <button class="btn" id="btn-territory" onclick="expandTerritory()">
                 🌍 Расширить территорию
@@ -264,12 +268,13 @@
             </button>
         </div>
         
-        <div class="version">Society v0.10</div>
+        <div class="version">Society v0.12</div>
     </div>
     
     <script src="js/config.js"></script>
     <script src="js/state.js"></script>
     <script src="js/actions.js"></script>
+    <script src="js/foodcap.js"></script>
     <script src="js/territory.js"></script>
     <script src="js/stick.js"></script>
     <script src="js/game.js"></script>
