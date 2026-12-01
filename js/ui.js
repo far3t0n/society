@@ -36,3 +36,17 @@ function updateUI(deathMsg = '') {
     document.getElementById('btn-priest').disabled = free < 1;
     document.getElementById('btn-wood').disabled = free < 1 || state.woodWorkers >= state.woodSlots;
 }
+
+    // Territory button
+    const tBtn = document.getElementById('btn-territory');
+    const tCost = document.getElementById('territory-cost');
+    if (tBtn && tCost) {
+        if (state.territoryLevel >= 5) {
+            tBtn.disabled = true;
+            tCost.textContent = 'максимальный уровень (200 мест)';
+        } else {
+            const cost = territoryCost(state.territoryLevel);
+            tBtn.disabled = state.science < cost;
+            tCost.textContent = cost + ' наука → ' + state.foodSlots + ' → ' + (state.foodSlots + 25) + ' мест';
+        }
+    }

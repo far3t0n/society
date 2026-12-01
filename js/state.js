@@ -3,6 +3,7 @@ const DEFAULT_STATE = {
     people: 100,
     foodSlots: 100,
     woodSlots: 100,
+    territoryLevel: 0,
     science: 0,
     literacyLevel: 0,
     literacyCost: 1,
@@ -16,7 +17,7 @@ let state = loadState();
 
 function loadState() {
     try {
-        const saved = localStorage.getItem('society_save_v6');
+        const saved = localStorage.getItem('society_save_v7');
         if (saved) {
             const parsed = JSON.parse(saved);
             return { ...DEFAULT_STATE, ...parsed };
@@ -28,7 +29,7 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem('society_save_v6', JSON.stringify(state));
+    localStorage.setItem('society_save_v7', JSON.stringify(state));
 }
 
 function resetGame() {
