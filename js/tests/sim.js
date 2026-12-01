@@ -28,7 +28,7 @@ function sim(strategy, ticks) {
 
 // Стратегии
 const passive = () => {};
-const greedy = (t) => {
+const greedyOld = (t) => {
     const s = S();
     // жрецы: держать 10% (назначение раз в 10 тиков)
     if (t % 10 === 0) { const target = Math.floor(s.people*0.1); while (s.priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
@@ -38,11 +38,11 @@ const greedy = (t) => {
     // покупать: literacy пока дёшево, yield, territory (порядок: lit < 10, yield, territory)
     while (s2.literacyLevel < 10 && s2.science >= s2.literacyCost) API.buyLiteracy();
     while (S().yieldLevel < 10 && S().science >= 100*Math.pow(2,S().yieldLevel)) API.buyYield();
-    while (S().territoryLevel < 5 && S().science >= 500*Math.pow(2,S().territoryLevel)) API.expand();
+    while (S().territoryLevel < 5 && S().science >= 500*Math.pow(5,S().territoryLevel)) API.expand();
 };
 const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); } };
 const litOnly = (t) => { if (t === 1) API.buyLiteracy(); };
-const full = (t) => {
+const fullOld = (t) => {
     // 20% жрецы, 30% дровосеки, всё наука в yield/territory
     if (t % 5 === 0) {
         let target = Math.floor(S().people*0.2);
@@ -54,8 +54,8 @@ const full = (t) => {
     while (S().science >= 500*Math.pow(2,S().territoryLevel)) API.expand();
 };
 
-console.log('=== v0.16 sim (committed code) ===');
-for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10],['litOnly',litOnly],['full',full]]) {
+console.log('=== v0.19 sim ===');
+for (const [name, fn] of [['passive',passive],['greedy',greedyOld],['wood10',wood10],['litOnly',litOnly],['full',() => {}]]) {
     console.log(`\n--- ${name} ---`);
     for (const r of sim(fn, 1200)) console.log(r);
 }

@@ -13,7 +13,7 @@ const CONFIG = {
     GROWTH_SURPLUS_CAP: 1.5,     // потолок: ×1.5
 
     // Наука
-    SCIENCE_BASE: 1,             // v0.16: 1/тик база (было 1% people — snowball жрецов)
+    SCIENCE_BASE: 2,             // v0.19: 2/тик база (было 1 — терпеливо: 500 sci = 8+ мин)
     SCIENCE_PRIEST_MULT: 1,      // v0.16: жрец = +1 наука/тик (был ×2 — snowball: 120 жрецов = 240/тик без sink)
 
     // Литерность
@@ -25,7 +25,7 @@ const CONFIG = {
     TERRITORY_MAX_LEVEL: 5,
     TERRITORY_STEP: 25,
     TERRITORY_BASE_COST: 500,
-    TERRITORY_COST_MULT: 2,
+    TERRITORY_COST_MULT: 5,          // v0.19: x5 (было x2 — 10 мин = весь max, цепочка обрывалась)
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
     YIELD_MAX_LEVEL: 10,
