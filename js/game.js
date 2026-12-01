@@ -2,7 +2,10 @@
 function gameTick() {
     state.tick += 1;
     
-    const laborEff = getLaborEff();
+    // v0.10: палки — сток (производство + сжигание) ДО еды,
+    // эффект +0.33 работает весь тик, пока в стоке есть
+    const hasSticks = stickTick();
+    const laborEff = getLaborEff(hasSticks);
     const foodWorkers = getFoodWorkers();
     const effectiveLabor = state.people * laborEff;
     
@@ -52,17 +55,12 @@ function gameTick() {
     // Science: 1% of people + priests
     state.science += state.people * 0.01 + state.priests;
     
-    // Wood workers: 1 person → 1 stick per tick (auto-equip)
-    // Max sticks: people × 0.5 (tool consumption cap)
-    if (state.woodWorkers > 0) {
-        const maxSticks = Math.floor(state.people * 0.5);
-        state.stickTicks = Math.min(4, maxSticks);
-    }
-    
-    // Stick ticks
-    if (state.stickTicks > 0) {
-        state.stickTicks -= 1;
-    }
+    // v0.8 wood block (stickTicks) — заменён stickTick() выше, см. stick.js
+    // if (state.woodWorkers > 0) {
+    //     const maxSticks = Math.floor(state.people * 0.5);
+    //     state.stickTicks = Math.min(4, maxSticks);
+    // }
+    // if (state.stickTicks > 0) { state.stickTicks -= 1; }
     
     // Re-derive free
     const free = getFree();

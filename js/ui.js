@@ -1,6 +1,6 @@
 // UI
 function updateUI(deathMsg = '') {
-    const laborEff = getLaborEff();
+    const laborEff = getLaborEff(state.sticks > 0);
     const foodWorkers = getFoodWorkers();
     const free = getFree();
     const consumption = state.people;
@@ -15,7 +15,7 @@ function updateUI(deathMsg = '') {
     document.getElementById('free').textContent = free;
     document.getElementById('priests').textContent = state.priests;
     document.getElementById('woodworkers').textContent = state.woodWorkers;
-    document.getElementById('stickTicks').textContent = state.stickTicks;
+    document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
     document.getElementById('tick').textContent = state.tick;
     
     document.getElementById('death-msg').textContent = deathMsg;

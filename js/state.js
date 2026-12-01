@@ -9,7 +9,8 @@ const DEFAULT_STATE = {
     literacyCost: 1,
     priests: 0,
     woodWorkers: 0,
-    stickTicks: 0,
+    sticks: 0,       // v0.10: сток палок (заменён таймер stickTicks)
+    stickTicks: 0,   // v0.8: таймер палок — устарел, см. stick.js
     tick: 0
 };
 
@@ -17,7 +18,7 @@ let state = loadState();
 
 function loadState() {
     try {
-        const saved = localStorage.getItem('society_save_v7');
+        const saved = localStorage.getItem('society_save_v8');
         if (saved) {
             const parsed = JSON.parse(saved);
             return { ...DEFAULT_STATE, ...parsed };
@@ -29,7 +30,7 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem('society_save_v7', JSON.stringify(state));
+    localStorage.setItem('society_save_v8', JSON.stringify(state));
 }
 
 function resetGame() {
@@ -45,16 +46,15 @@ function getFoodWorkers() {
     return state.people - state.priests - state.woodWorkers;
 }
 
-function getLaborEff() {
+function getLaborEff(hasSticks = false) {
     let eff = 1.0 + state.literacyLevel * 0.01;
-    if (state.stickTicks > 0) {
-        eff += 0.33;
-    }
+    // v0.8: if (state.stickTicks > 0) eff += 0.33;
+    if (hasSticks) eff += STICK_EFF; // v0.10: эффект, пока есть палки в стоке
     return eff;
 }
 
 function getFree() {
-    const effectiveLabor = state.people * getLaborEff();
+    const effectiveLabor = state.people * getLaborEff(state.sticks > 0);
     const foodCap = getFoodWorkers();
     return Math.max(0, Math.floor(effectiveLabor - state.foodSlots));
 }
