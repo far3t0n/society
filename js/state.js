@@ -1,8 +1,7 @@
 // STATE
 const DEFAULT_STATE = {
     people: 70,          // v0.14: старт 70 (headroom до cap 100, growth работает с тика 0)
-    woodSlots: 100,
-    territoryLevel: 0,
+        territoryLevel: 0,
     yieldLevel: 0,     // v0.12: урожайность (science → foodCap +2%/уровень)
     science: 0,
     literacyLevel: 0,
@@ -25,7 +24,7 @@ function logEvent(msg) {
 
 function loadState() {
     try {
-        const saved = localStorage.getItem('society_save_v9');
+        const saved = localStorage.getItem('society_save_v10');
         if (saved) {
             const parsed = JSON.parse(saved);
             return { ...DEFAULT_STATE, ...parsed };
@@ -37,7 +36,7 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem('society_save_v9', JSON.stringify(state));
+    localStorage.setItem('society_save_v10', JSON.stringify(state));
 }
 
 function resetGame() {

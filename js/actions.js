@@ -18,7 +18,7 @@ function assignPriest() {
 }
 
 function assignWood() {
-    if (getFree() > 0 && state.woodWorkers < state.woodSlots) {
+    if (getFree() > 0) {
         state.woodWorkers += 1;
         saveState();
         updateUI();

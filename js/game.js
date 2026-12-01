@@ -22,7 +22,7 @@ function gameTick() {
     // Порядок: дровосеки → жрецы → еда (B2, B3).
     const deficit = Math.max(0, consumption - Math.floor(foodProduced), state.people - foodCap);
     if (deficit > 0) {
-        const kill = Math.min(f(deficit), state.people);
+        const kill = Math.min(Math.floor(deficit), state.people);
         const killWood = Math.min(state.woodWorkers, kill);
         state.woodWorkers -= killWood;
         const remaining = kill - killWood;

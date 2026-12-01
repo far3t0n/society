@@ -27,17 +27,17 @@ function updateUI() {
 
     // Donut: еда/палки (доля ёмкости)
     const foodPercent = Math.min(100, (state.people / foodCap) * 50);
-    const woodPercent = Math.min(50 - foodPercent, (state.woodWorkers / state.woodSlots) * 50);
+    const woodPercent = Math.min(50 - foodPercent, (state.sticks / Math.max(1, stickCap())) * 50);
     document.getElementById('donut').style.background =
         `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
     document.getElementById('donut-food').textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;
-    document.getElementById('donut-wood').textContent = `${state.woodWorkers}/${state.woodSlots}`;
+    document.getElementById('donut-wood').textContent = `${Math.floor(state.sticks)}/${stickCap()}`;
 
     // Кнопки
     document.getElementById('btn-literacy').disabled = state.science < state.literacyCost;
     document.getElementById('literacy-cost').textContent = `${state.literacyCost} наука → +1% эффективности`;
     document.getElementById('btn-priest').disabled = free < 1;
-    document.getElementById('btn-wood').disabled = free < 1 || state.woodWorkers >= state.woodSlots;
+    document.getElementById('btn-wood').disabled = free < 1;
 
     // Территория
     const tBtn = document.getElementById('btn-territory');
