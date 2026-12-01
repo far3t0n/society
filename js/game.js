@@ -16,10 +16,10 @@ function gameTick() {
     // binds: an overpopulated village starves, a capped
     // village sits still. (fixes B1/B2/B3)
     const rawLabor = state.people * laborEff;
-    const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * 0.2);
+    const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
     const foodProduced = Math.min(state.foodSlots, state.people) + surplus;
-    const consumption = state.people;
-    const toolConsumption = state.people * 0.25;
+    const consumption = state.people * CONFIG.CONSUMPTION_PER;
+    const toolConsumption = state.people * CONFIG.TOOL_CONSUMPTION_PER;
     
     // Death: if food < consumption, non-food workers die first
     let deathMsg = '';
@@ -48,12 +48,12 @@ function gameTick() {
     if (foodSurplus > 0) {
         // growth scales with free labor: +1% x (free/10, min 1)
         const free = getFree();
-        const growth = Math.max(1, Math.floor(state.people * 0.01 * (free / 10)));
+        const growth = Math.max(1, Math.floor(state.people * CONFIG.GROWTH_BASE * (free / 10) + state.people * CONFIG.GROWTH_LIT_BONUS * state.literacyLevel));
         state.people += growth;
     }
     
     // Science: 1% of people + priests
-    state.science += state.people * 0.01 + state.priests;
+    state.science += state.people * CONFIG.SCIENCE_RATE + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
     
     // v0.8 wood block (stickTicks) — заменён stickTick() выше, см. stick.js
     // if (state.woodWorkers > 0) {

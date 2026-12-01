@@ -49,7 +49,7 @@ function getFoodWorkers() {
 function getLaborEff(hasSticks = false) {
     let eff = 1.0 + state.literacyLevel * 0.01;
     // v0.8: if (state.stickTicks > 0) eff += 0.33;
-    if (hasSticks) eff += STICK_EFF; // v0.10: эффект, пока есть палки в стоке
+    if (hasSticks) eff += CONFIG.STICK_EFF; // v0.10: эффект, пока есть палки в стоке
     return eff;
 }
 

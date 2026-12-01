@@ -3,7 +3,7 @@ function buyLiteracy() {
     if (state.science >= state.literacyCost) {
         state.science -= state.literacyCost;
         state.literacyLevel += 1;
-        state.literacyCost *= 25;
+        state.literacyCost *= CONFIG.LITERACY_COST_MULT;
         saveState();
         updateUI();
     }

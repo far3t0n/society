@@ -10,12 +10,9 @@
 // if (state.stickTicks > 0) { state.stickTicks -= 1; }
 // const hadSticks = state.stickTicks > 0;
 
-const STICK_CAP_MULT = 0.5;   // maxSticks = people × 0.5
-const STICK_BURN_PER = 0.25;  // сжигается people/4 палок за тик (замена инструментов)
-const STICK_EFF = 0.33;       // +эффективность, пока есть палки
 
 function stickCap() {
-    return Math.floor(state.people * STICK_CAP_MULT);
+    return Math.floor(state.people * CONFIG.STICK_CAP_MULT);
 }
 
 function stickTick() {
@@ -24,7 +21,7 @@ function stickTick() {
     const cap = stickCap();
     if (state.sticks > cap) state.sticks = cap;
     // Потребление (замена инструментов)
-    const burn = state.people * STICK_BURN_PER;
+    const burn = state.people * CONFIG.STICK_BURN_PER;
     state.sticks = Math.max(0, state.sticks - burn);
     return state.sticks > 0; // есть ли палки после сжигания
 }
