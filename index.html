@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.4</title>
+    <title>Society v0.5</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -203,8 +203,16 @@
                 <span class="stat-value green" id="labor">1.00</span>
             </div>
             <div class="stat-row">
+                <span class="stat-label">Потребление</span>
+                <span class="stat-value orange" id="consumption">100</span>
+            </div>
+            <div class="stat-row">
                 <span class="stat-label">На еде</span>
                 <span class="stat-value green" id="foodWorkers">100</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Инструменты</span>
+                <span class="stat-value orange" id="tools">0</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Жрецы</span>
@@ -221,6 +229,10 @@
             <div class="stat-row">
                 <span class="stat-label">Наука</span>
                 <span class="stat-value purple" id="science">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Палки (тик)</span>
+                <span class="stat-value orange" id="stickTicks">0</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Тик</span>
@@ -248,7 +260,7 @@
             </button>
         </div>
         
-        <div class="version">Society v0.4</div>
+        <div class="version">Society v0.5</div>
     </div>
     
     <script>
@@ -270,7 +282,7 @@
         
         function loadState() {
             try {
-                const saved = localStorage.getItem('society_save_v4');
+                const saved = localStorage.getItem('society_save_v5');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     return { ...DEFAULT_STATE, ...parsed };
@@ -282,7 +294,7 @@
         }
         
         function saveState() {
-            localStorage.setItem('society_save_v4', JSON.stringify(state));
+            localStorage.setItem('society_save_v5', JSON.stringify(state));
         }
         
         function resetGame() {
@@ -350,10 +362,16 @@
             // Food produced: food workers × efficiency, capped by territory
             const foodProduced = Math.min(foodWorkers * laborEff, state.foodSlots);
             
-            // Death: if food < people, non-food workers die first
+            // Consumption: each person consumes 1 food per tick
+            const consumption = state.people;
+            
+            // Tool consumption: each worker consumes 1/4 tool per tick
+            const toolConsumption = state.people * 0.25;
+            
+            // Death: if food < consumption, non-food workers die first
             let deathMsg = '';
-            if (foodProduced < state.people) {
-                const deficit = state.people - Math.floor(foodProduced);
+            if (foodProduced < consumption) {
+                const deficit = consumption - Math.floor(foodProduced);
                 
                 // Kill wood workers first
                 const killWood = Math.min(state.woodWorkers, deficit);
@@ -380,8 +398,10 @@
             state.science += state.people * 0.01 + state.priests;
             
             // Wood workers: 1 person → 1 stick per tick (auto-equip)
+            // Max sticks: people × 0.25 (tool consumption cap)
             if (state.woodWorkers > 0) {
-                state.stickTicks = 4;
+                const maxSticks = Math.floor(state.people * 0.25);
+                state.stickTicks = Math.min(4, maxSticks);
             }
             
             // Stick ticks
@@ -408,14 +428,19 @@
             const laborEff = getLaborEff();
             const foodWorkers = getFoodWorkers();
             const free = getFree();
+            const consumption = state.people;
+            const toolConsumption = Math.floor(state.people * 0.25);
             
             document.getElementById('people').textContent = state.people;
             document.getElementById('labor').textContent = laborEff.toFixed(2);
+            document.getElementById('consumption').textContent = consumption;
             document.getElementById('foodWorkers').textContent = foodWorkers;
+            document.getElementById('tools').textContent = toolConsumption;
             document.getElementById('science').textContent = Math.floor(state.science);
             document.getElementById('free').textContent = free;
             document.getElementById('priests').textContent = state.priests;
             document.getElementById('woodworkers').textContent = state.woodWorkers;
+            document.getElementById('stickTicks').textContent = state.stickTicks;
             document.getElementById('tick').textContent = state.tick;
             
             document.getElementById('death-msg').textContent = deathMsg;
