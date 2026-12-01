@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.1</title>
+    <title>Society v0.2</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -50,6 +50,67 @@
         }
         .stat-label { color: #888; }
         .stat-value { color: #4a9eff; font-weight: bold; }
+        .stat-value.green { color: #4aff8a; }
+        .stat-value.orange { color: #ffaa4a; }
+        .stat-value.purple { color: #aa4aff; }
+        .donut-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .donut {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #4aff8a 0% 50%,
+                #2a4a2a 50% 100%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .donut-inner {
+            width: 80px;
+            height: 80px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            font-size: 12px;
+        }
+        .donut-label {
+            font-size: 10px;
+            color: #888;
+        }
+        .donut-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .donut-value.food { color: #4aff8a; }
+        .donut-value.wood { color: #2a4a2a; }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+        .legend-dot.food { background: #4aff8a; }
+        .legend-dot.wood { background: #2a4a2a; }
         .buttons {
             display: flex;
             flex-direction: column;
@@ -102,22 +163,48 @@
             <div class="hex">🌲</div>
         </div>
         
+        <div class="donut-container">
+            <div class="donut" id="donut">
+                <div class="donut-inner">
+                    <div class="donut-label">Еда</div>
+                    <div class="donut-value food" id="donut-food">100/100</div>
+                    <div class="donut-label">Дерево</div>
+                    <div class="donut-value wood" id="donut-wood">0/100</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot food"></div>
+                <span>Еда (100 мест)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot wood"></div>
+                <span>Дерево (100 мест)</span>
+            </div>
+        </div>
+        
         <div class="stats">
             <div class="stat-row">
                 <span class="stat-label">Люди</span>
                 <span class="stat-value" id="people">100</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Еда</span>
-                <span class="stat-value" id="food">100/100</span>
-            </div>
-            <div class="stat-row">
                 <span class="stat-label">Наука</span>
-                <span class="stat-value" id="science">0</span>
+                <span class="stat-value purple" id="science">0</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Свободные</span>
-                <span class="stat-value" id="free">0</span>
+                <span class="stat-value green" id="free">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Жрецы</span>
+                <span class="stat-value purple" id="priests">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Дровосеки</span>
+                <span class="stat-value orange" id="woodworkers">0</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Тик</span>
@@ -128,7 +215,7 @@
         <div class="buttons">
             <button class="btn" id="btn-literacy" onclick="buyLiteracy()">
                 📚 Грамотность
-                <div class="cost">1 наука → +1% эффективности</div>
+                <div class="cost" id="literacy-cost">1 наука → +1% эффективности</div>
             </button>
             <button class="btn" id="btn-tool" onclick="buyTool()">
                 🔨 Инструмент
@@ -147,17 +234,18 @@
             </button>
         </div>
         
-        <div class="version">Society v0.1</div>
+        <div class="version">Society v0.2</div>
     </div>
     
     <script>
         // STATE
         const DEFAULT_STATE = {
             people: 100,
-            food: 100,
-            foodMax: 100,
+            foodSlots: 100,
+            woodSlots: 100,
             science: 0,
-            literacy: 0,
+            literacyLevel: 0,
+            literacyCost: 1,
             free: 0,
             priests: 0,
             woodWorkers: 0,
@@ -171,10 +259,9 @@
         
         function loadState() {
             try {
-                const saved = localStorage.getItem('society_save');
+                const saved = localStorage.getItem('society_save_v2');
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    // Merge with defaults (version safe)
                     return { ...DEFAULT_STATE, ...parsed };
                 }
             } catch (e) {
@@ -184,7 +271,7 @@
         }
         
         function saveState() {
-            localStorage.setItem('society_save', JSON.stringify(state));
+            localStorage.setItem('society_save_v2', JSON.stringify(state));
         }
         
         function resetGame() {
@@ -197,9 +284,10 @@
         
         // ACTIONS
         function buyLiteracy() {
-            if (state.science >= 1) {
-                state.science -= 1;
-                state.literacy += 1;
+            if (state.science >= state.literacyCost) {
+                state.science -= state.literacyCost;
+                state.literacyLevel += 1;
+                state.literacyCost *= 10;
                 saveState();
                 updateUI();
             }
@@ -237,21 +325,25 @@
         function gameTick() {
             state.tick += 1;
             
-            // People growth: +1% per tick
-            state.people = Math.floor(state.people * 1.01);
+            // Effective people: base × literacy bonus
+            const effectivePeople = state.people * (1 + state.literacyLevel * 0.01);
             
-            // Food: max 100
-            state.food = Math.min(state.foodMax, state.people);
+            // Food: min(effective, foodSlots) — territory cap
+            const foodProduced = Math.min(effectivePeople, state.foodSlots);
+            
+            // Free people: effective - foodProduced (can't exceed territory)
+            state.free = Math.max(0, Math.floor(effectivePeople - state.foodSlots));
+            
+            // People growth: +1% per tick (from food surplus)
+            if (foodProduced >= state.people) {
+                state.people = Math.floor(state.people * 1.01);
+            }
             
             // Science: 1% of people + priests
             state.science += state.people * 0.01 + state.priests;
             
-            // Wood: from wood workers
+            // Wood: from wood workers (immediately in circulation)
             state.wood += state.woodWorkers;
-            
-            // Free people: from literacy
-            const effectivePeople = state.people * (1 + state.literacy * 0.01);
-            state.free = Math.max(0, Math.floor(effectivePeople - state.foodMax));
             
             // Tool ticks
             if (state.toolTicks > 0) {
@@ -266,14 +358,29 @@
         
         // UI
         function updateUI() {
+            const effectivePeople = state.people * (1 + state.literacyLevel * 0.01);
+            const foodProduced = Math.min(effectivePeople, state.foodSlots);
+            
             document.getElementById('people').textContent = state.people;
-            document.getElementById('food').textContent = `${state.food}/${state.foodMax}`;
             document.getElementById('science').textContent = Math.floor(state.science);
             document.getElementById('free').textContent = state.free;
+            document.getElementById('priests').textContent = state.priests;
+            document.getElementById('woodworkers').textContent = state.woodWorkers;
             document.getElementById('tick').textContent = state.tick;
             
+            // Donut: food/wood distribution
+            const foodPercent = (foodProduced / state.foodSlots) * 50;
+            const woodPercent = (state.woodWorkers / state.woodSlots) * 50;
+            
+            document.getElementById('donut').style.background = 
+                `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
+            
+            document.getElementById('donut-food').textContent = `${Math.floor(foodProduced)}/${state.foodSlots}`;
+            document.getElementById('donut-wood').textContent = `${state.woodWorkers}/${state.woodSlots}`;
+            
             // Button states
-            document.getElementById('btn-literacy').disabled = state.science < 1;
+            document.getElementById('btn-literacy').disabled = state.science < state.literacyCost;
+            document.getElementById('literacy-cost').textContent = `${state.literacyCost} наука → +1% эффективности`;
             document.getElementById('btn-tool').disabled = state.wood < 1;
             document.getElementById('btn-priest').disabled = state.free < 1;
             document.getElementById('btn-wood').disabled = state.free < 1;
