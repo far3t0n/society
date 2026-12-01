@@ -1,0 +1,76 @@
+// GAME LOOP
+function gameTick() {
+    state.tick += 1;
+    
+    const laborEff = getLaborEff();
+    const foodWorkers = getFoodWorkers();
+    const effectiveLabor = state.people * laborEff;
+    
+    // Food: territory (foodSlots) caps BASE foraging.
+    // The surplus from upgrades (effective labor beyond
+    // people, capped at +20%/tick) is added ON TOP of the
+    // cap - it is what feeds growth. At eff 1.0 the cap
+    // binds: an overpopulated village starves, a capped
+    // village sits still. (fixes B1/B2/B3)
+    const rawLabor = state.people * laborEff;
+    const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * 0.2);
+    const foodProduced = Math.min(state.foodSlots, state.people) + surplus;
+    const consumption = state.people;
+    const toolConsumption = state.people * 0.25;
+    
+    // Death: if food < consumption, non-food workers die first
+    let deathMsg = '';
+    if (foodProduced < consumption) {
+        const deficit = consumption - Math.floor(foodProduced);
+        
+        // Kill wood workers first
+        const killWood = Math.min(state.woodWorkers, deficit);
+        state.woodWorkers -= killWood;
+        const remaining = deficit - killWood;
+        
+        // Kill priests next
+        const killPriests = Math.min(state.priests, remaining);
+        state.priests -= killPriests;
+        const remaining2 = remaining - killPriests;
+        
+        // Kill food workers last
+        state.people = Math.max(0, state.people - remaining2);
+        
+        deathMsg = `💀 Умерло: ${deficit} (дровосеки → жрецы → еда)`;
+    }
+    
+    // Growth: surplus food feeds the next generation (+1%/tick,
+    // floored so 1% of 100 = 1, not 0). Surplus = produced - eaten.
+    const foodSurplus = foodProduced - consumption;
+    if (foodSurplus > 0) {
+        state.people = Math.max(state.people + 1, Math.floor(state.people * 1.01));
+    }
+    
+    // Science: 1% of people + priests
+    state.science += state.people * 0.01 + state.priests;
+    
+    // Wood workers: 1 person → 1 stick per tick (auto-equip)
+    // Max sticks: people × 0.25 (tool consumption cap)
+    if (state.woodWorkers > 0) {
+        const maxSticks = Math.floor(state.people * 0.25);
+        state.stickTicks = Math.min(4, maxSticks);
+    }
+    
+    // Stick ticks
+    if (state.stickTicks > 0) {
+        state.stickTicks -= 1;
+    }
+    
+    // Re-derive free
+    const free = getFree();
+    
+    // Clamp assignments to available free
+    if (state.priests + state.woodWorkers > state.people) {
+        const overflow = state.priests + state.woodWorkers - state.people;
+        state.woodWorkers = Math.max(0, state.woodWorkers - overflow);
+        state.priests = Math.max(0, state.priests - (overflow - state.woodWorkers));
+    }
+    
+    saveState();
+    updateUI(deathMsg);
+}
