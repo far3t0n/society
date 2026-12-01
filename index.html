@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.2</title>
+    <title>Society v0.3</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -191,6 +191,10 @@
                 <span class="stat-value" id="people">100</span>
             </div>
             <div class="stat-row">
+                <span class="stat-label">Эффективность</span>
+                <span class="stat-value green" id="labor">1.00</span>
+            </div>
+            <div class="stat-row">
                 <span class="stat-label">Наука</span>
                 <span class="stat-value purple" id="science">0</span>
             </div>
@@ -207,6 +211,10 @@
                 <span class="stat-value orange" id="woodworkers">0</span>
             </div>
             <div class="stat-row">
+                <span class="stat-label">Палки</span>
+                <span class="stat-value orange" id="sticks">0</span>
+            </div>
+            <div class="stat-row">
                 <span class="stat-label">Тик</span>
                 <span class="stat-value" id="tick">0</span>
             </div>
@@ -217,24 +225,20 @@
                 📚 Грамотность
                 <div class="cost" id="literacy-cost">1 наука → +1% эффективности</div>
             </button>
-            <button class="btn" id="btn-tool" onclick="buyTool()">
-                🔨 Инструмент
-                <div class="cost">1 дерево → +0.33 на 4 тика</div>
-            </button>
             <button class="btn" id="btn-priest" onclick="assignPriest()">
                 🧙 Жрец
                 <div class="cost">1 свободный → +1 наука/тик</div>
             </button>
             <button class="btn" id="btn-wood" onclick="assignWood()">
                 🌲 Дерево
-                <div class="cost">1 свободный → 1 дерево/тик</div>
+                <div class="cost">1 свободный → 1 палка/тик (+0.33 на 4 тика)</div>
             </button>
             <button class="btn reset" onclick="resetGame()">
                 🔄 Ресет
             </button>
         </div>
         
-        <div class="version">Society v0.2</div>
+        <div class="version">Society v0.3</div>
     </div>
     
     <script>
@@ -249,9 +253,8 @@
             free: 0,
             priests: 0,
             woodWorkers: 0,
-            wood: 0,
-            tools: 0,
-            toolTicks: 0,
+            sticks: 0,
+            stickTicks: 0,
             tick: 0
         };
         
@@ -259,7 +262,7 @@
         
         function loadState() {
             try {
-                const saved = localStorage.getItem('society_save_v2');
+                const saved = localStorage.getItem('society_save_v3');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     return { ...DEFAULT_STATE, ...parsed };
@@ -271,7 +274,7 @@
         }
         
         function saveState() {
-            localStorage.setItem('society_save_v2', JSON.stringify(state));
+            localStorage.setItem('society_save_v3', JSON.stringify(state));
         }
         
         function resetGame() {
@@ -288,16 +291,6 @@
                 state.science -= state.literacyCost;
                 state.literacyLevel += 1;
                 state.literacyCost *= 10;
-                saveState();
-                updateUI();
-            }
-        }
-        
-        function buyTool() {
-            if (state.wood >= 1) {
-                state.wood -= 1;
-                state.tools += 1;
-                state.toolTicks = 4;
                 saveState();
                 updateUI();
             }
@@ -325,14 +318,20 @@
         function gameTick() {
             state.tick += 1;
             
-            // Effective people: base × literacy bonus
-            const effectivePeople = state.people * (1 + state.literacyLevel * 0.01);
+            // Labor efficiency: 1.0 + literacy bonus + stick bonus
+            let laborEff = 1.0 + state.literacyLevel * 0.01;
+            if (state.stickTicks > 0) {
+                laborEff += 0.33;
+            }
+            
+            // Effective labor days: people × efficiency
+            const effectiveLabor = state.people * laborEff;
             
             // Food: min(effective, foodSlots) — territory cap
-            const foodProduced = Math.min(effectivePeople, state.foodSlots);
+            const foodProduced = Math.min(effectiveLabor, state.foodSlots);
             
             // Free people: effective - foodProduced (can't exceed territory)
-            state.free = Math.max(0, Math.floor(effectivePeople - state.foodSlots));
+            state.free = Math.max(0, Math.floor(effectiveLabor - state.foodSlots));
             
             // People growth: +1% per tick (from food surplus)
             if (foodProduced >= state.people) {
@@ -342,14 +341,16 @@
             // Science: 1% of people + priests
             state.science += state.people * 0.01 + state.priests;
             
-            // Wood: from wood workers (immediately in circulation)
-            state.wood += state.woodWorkers;
+            // Wood workers: 1 person → 1 stick per tick (immediately)
+            if (state.woodWorkers > 0) {
+                state.sticks += state.woodWorkers;
+                // Auto-equip: stick gives +0.33 for 4 ticks
+                state.stickTicks = 4;
+            }
             
-            // Tool ticks
-            if (state.toolTicks > 0) {
-                state.toolTicks -= 1;
-            } else {
-                state.tools = 0;
+            // Stick ticks
+            if (state.stickTicks > 0) {
+                state.stickTicks -= 1;
             }
             
             saveState();
@@ -358,14 +359,22 @@
         
         // UI
         function updateUI() {
-            const effectivePeople = state.people * (1 + state.literacyLevel * 0.01);
-            const foodProduced = Math.min(effectivePeople, state.foodSlots);
+            // Labor efficiency: 1.0 + literacy bonus + stick bonus
+            let laborEff = 1.0 + state.literacyLevel * 0.01;
+            if (state.stickTicks > 0) {
+                laborEff += 0.33;
+            }
+            
+            const effectiveLabor = state.people * laborEff;
+            const foodProduced = Math.min(effectiveLabor, state.foodSlots);
             
             document.getElementById('people').textContent = state.people;
+            document.getElementById('labor').textContent = laborEff.toFixed(2);
             document.getElementById('science').textContent = Math.floor(state.science);
             document.getElementById('free').textContent = state.free;
             document.getElementById('priests').textContent = state.priests;
             document.getElementById('woodworkers').textContent = state.woodWorkers;
+            document.getElementById('sticks').textContent = state.sticks;
             document.getElementById('tick').textContent = state.tick;
             
             // Donut: food/wood distribution
@@ -381,7 +390,6 @@
             // Button states
             document.getElementById('btn-literacy').disabled = state.science < state.literacyCost;
             document.getElementById('literacy-cost').textContent = `${state.literacyCost} наука → +1% эффективности`;
-            document.getElementById('btn-tool').disabled = state.wood < 1;
             document.getElementById('btn-priest').disabled = state.free < 1;
             document.getElementById('btn-wood').disabled = state.free < 1;
         }
