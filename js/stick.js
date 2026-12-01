@@ -20,8 +20,10 @@ function stickTick() {
     state.sticks += state.woodWorkers;
     const cap = stickCap();
     if (state.sticks > cap) state.sticks = cap;
-    // Потребление (замена инструментов)
-    const burn = state.people * CONFIG.STICK_BURN_PER;
+    // Потребление (замена инструментов). v0.21: burn не больше производства —
+    // дровосеки сжигают только то, что добывают. Без cap: при p>100 burn(0.1p) > production(ww)
+    // → сток всегда сгорал, эффект палок не работал (B3-adjacent).
+    const burn = Math.min(state.people * CONFIG.STICK_BURN_PER, state.woodWorkers);
     state.sticks = Math.max(0, state.sticks - burn);
     return state.sticks > 0; // есть ли палки после сжигания
 }

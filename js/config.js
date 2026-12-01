@@ -1,7 +1,7 @@
 // CONFIG (v0.20) — все константы баланса в одном месте
 const CONFIG = {
     // Еда
-    FOOD_SURPLUS_CAP: 0.30,      // surplus = max 30% people (v0.14: был 0.20)
+    FOOD_SURPLUS_CAP: 0.50,      // v0.21: 50% (было 30% — потолок p = cap/0.7 = 1.43×cap, village oscillates at ceiling, kills woodworkers)
     CONSUMPTION_PER: 1,          // еда на человека/тик
     TOOL_CONSUMPTION_PER: 0.25,  // инструменты на человека/тик
 

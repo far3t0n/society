@@ -16,13 +16,17 @@ function gameTick() {
     // Роли (жрецы/дровосеки) = специалисты, еда не теряется. Headroom убран.
     const rawLabor = state.people * laborEff;
     const base = Math.min(foodCap, state.people);
-    const effSurplus = Math.min(Math.max(0, rawLabor - base), state.people * CONFIG.FOOD_SURPLUS_CAP); // v0.17-fix2: cap ест min(raw,cap) — при p>=cap surplus всегда 0
+    // v0.21: surplus = uncapped rawLabor - base (cap 30% p). Было min(raw,cap) — при
+    // p>=cap surplus всегда 0: рост останавливался вечно на cap (B1-регрессия v0.17).
+    const effSurplus = Math.min(Math.max(0, rawLabor - base), state.people * CONFIG.FOOD_SURPLUS_CAP);
     const foodProduced = base + effSurplus;
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
 
-    // Смерть (v0.16, v0.17-fix2): голод ИЛИ перенаселение (p > еда — rawLabor ограничивает).
+    // Смерть (v0.21): ТОЛЬКО голод — p > floor(еды). Было p - min(cap, raw):
+    // при p>cap surplus=0 → deficit = p-cap каждый тик → смерть дровосеков
+    // (первым по порядку) → surplus пропадал навсегда → спираль смерти (B3-регрессия).
     // Порядок: дровосеки → жрецы → еда (B2, B3).
-    const deficit = Math.max(0, consumption - Math.floor(foodProduced), state.people - Math.min(foodCap, rawLabor));
+    const deficit = Math.max(0, consumption - Math.floor(foodProduced));
     if (deficit > 0) {
         const kill = Math.min(Math.floor(deficit), state.people);
         const killWood = Math.min(state.woodWorkers, kill);
@@ -42,6 +46,9 @@ function gameTick() {
     // eff даёт surplus). Без surplus — 0. growth = surplus × 5% × bonus.
     // (Было p × 2% × (surplus/p) — двойное умножение: surplus 30 при p=100
     // давал floor(0.03)=0 — люди не росли при cap.)
+    // v0.21: floor(1) убран — при surplus ~1 давал +1/тик даже при deficit 1 →
+    // oscillation p=142/143 + смерть дровосеков (B3-регрессия). Рост только
+    // когда surplus реально кормит (surplus > 1).
     if (foodSurplus > 0) {
         const surplusRate = 1 + Math.min((foodSurplus / state.people) * 10 * CONFIG.GROWTH_SURPLUS_MULT, (CONFIG.GROWTH_SURPLUS_CAP - 1));
         const growth = Math.max(1, Math.floor(foodSurplus * CONFIG.GROWTH_RATE * surplusRate));

@@ -18,7 +18,7 @@ function updateUI() {
     document.getElementById('tick').textContent = state.tick;
     // v0.17: surplus = min(raw, cap) - min(base, cap) (синхронно с game.js)
     const rawL = state.people * laborEff;
-    const effSur = Math.min(Math.max(0, Math.min(rawL, foodCap) - Math.min(foodCap, state.people)), state.people * CONFIG.FOOD_SURPLUS_CAP);
+    const effSur = Math.min(Math.max(0, rawL - Math.min(foodCap, state.people)), state.people * CONFIG.FOOD_SURPLUS_CAP); // v0.21: синхронно с game.js (uncapped rawLabor)
     const sEl = document.getElementById('surplus');
     if (sEl) sEl.textContent = Math.floor(effSur);
 

@@ -1,4 +1,5 @@
-// Sim v0.16: headless, eval всех js/*.js в одном scope
+// Sim v0.21: headless, eval всех js/*.js в одном scope.
+// Стратегии + assert-ы (regression B1-B3 + v0.21).
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const document = { getElementById(){ return { textContent:'', style:{}, disabled:false }; } };
@@ -13,14 +14,20 @@ const S = () => API.state();
 
 function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); }
 
-function sim(strategy, ticks) {
+let failures = 0;
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+    if (!cond) failures++;
+}
+
+function sim(strategy, ticks, logAt) {
     fresh();
     let rows = [];
     for (let t = 1; t <= ticks; t++) {
         strategy(t);
         API.tick();
         const s = S();
-        if ([50,100,200,300,600,1200].includes(t))
+        if ((logAt || [50,100,200,300,600,1200]).includes(t))
             rows.push(`t${t}: p=${s.people} cap=${Math.round(API.cap())} lit=${s.literacyLevel} terr=${s.territoryLevel} yld=${s.yieldLevel} ww=${s.woodWorkers} pr=${s.priests} sci=${Math.floor(s.science)} sticks=${Math.floor(s.sticks)}`);
     }
     return rows;
@@ -28,40 +35,67 @@ function sim(strategy, ticks) {
 
 // Стратегии
 const passive = () => {};
-const greedyOld = (t) => {
+const greedy = (t) => {
     const s = S();
-    // жрецы: держать 10% (назначение раз в 10 тиков)
     if (t % 10 === 0) { const target = Math.floor(s.people*0.1); while (s.priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
-    // дровосеки: 15%
-    if (t % 10 === 0) { const target = Math.floor(s.people*0.15); while (S().woodWorkers < target && S().people - S().priests - S().woodWorkers > 0) API.assignWood(); }
+    if (t % 10 === 0) { const target = Math.floor(S().people*0.15); while (S().woodWorkers < target && S().people - S().priests - S().woodWorkers > 0) API.assignWood(); }
     const s2 = S();
-    // покупать: literacy пока дёшево, yield, territory (порядок: lit < 10, yield, territory)
     while (s2.literacyLevel < 10 && s2.science >= s2.literacyCost) API.buyLiteracy();
-    while (S().yieldLevel < 10 && S().science >= 100*Math.pow(2,S().yieldLevel)) API.buyYield();
+    while (S().yieldLevel < 15 && S().science >= 100*Math.pow(2,S().yieldLevel)) API.buyYield();
     while (S().territoryLevel < 5 && S().science >= 500*Math.pow(5,S().territoryLevel)) API.expand();
 };
 const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); } };
-const litOnly = (t) => { if (t === 1) API.buyLiteracy(); };
-const fullOld = (t) => {
-    // 20% жрецы, 30% дровосеки, всё наука в yield/territory
-    if (t % 5 === 0) {
-        let target = Math.floor(S().people*0.2);
-        while (S().priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest();
-        target = Math.floor(S().people*0.3);
-        while (S().woodWorkers < target && S().people - S().priests - S().woodWorkers > 0) API.assignWood();
-    }
-    while (S().science >= 100*Math.pow(2,S().yieldLevel)) API.buyYield();
-    while (S().science >= 500*Math.pow(2,S().territoryLevel)) API.expand();
-};
 
-console.log('=== v0.19 sim ===');
-for (const [name, fn] of [['passive',passive],['greedy',greedyOld],['wood10',wood10],['litOnly',litOnly],['full',() => {}]]) {
+console.log('=== v0.21 sim ===');
+for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10]]) {
     console.log(`\n--- ${name} ---`);
     for (const r of sim(fn, 1200)) console.log(r);
 }
 
-// idle wall: где останавливается без действий
-fresh();
-let stuckAt = null;
-for (let t=1;t<=300;t++){ API.tick(); const p=S().people; if (t>=30 && p===70) { stuckAt=t; break; } }
-console.log('\nidle: остановка на 70 с тика', stuckAt ?? 'не остановилась за 300t');
+// --- Assert-ы (regression) ---
+console.log('\n--- checks ---');
+
+// B1: рост при surplus. Greedy 200 тиков → p > 70.
+{ fresh(); for (let t=1;t<=200;t++){ greedy(t); API.tick(); }
+  check('B1: greedy t200 p>100 (рост работает)', S().people > 100); }
+
+// B1-регрессия v0.21: рост ПРОДОЛЖАЕТСЯ при p >= cap (uncapped surplus).
+{ fresh(); for (let t=1;t<=1200;t++){ greedy(t); API.tick(); }
+  check('B1r: greedy t1200 p>200 (рост не останавливается на cap)', S().people > 200); }
+
+// B3: дровосеки не дохнет при назначении.
+{ fresh(); for (let i=0;i<10;i++) API.assignWood(); API.tick();
+  check('B3: 10 дровосеков живут после назначения', S().woodWorkers === 10);
+  for (let t=1;t<=300;t++) API.tick();
+  check('B3r: дровосеки живы на t300 (p>cap, spiral смерти не запускается)', S().woodWorkers > 0); }
+
+// B2: жрец дохнет при голоде (тест из done/bug-priest-death.md: 100 людей, 1 жрец).
+{ fresh({ people: 100, priests: 1, territoryLevel: 5 });
+  // cap = 200, p=100 — нет голода от cap. Голод: 100 людей, 99 на еде, 1 жрец.
+  // v0.16+: ВСЕ добывают → base = min(200, 100) = 100 = consumption → deficit 0.
+  // Для голода: p > cap. p=210, pr=1, cap=200 → raw=210, base=200, surplus=10, food=210 = p.
+  // Всё равно нет голода. Нужен deficit: p=250, cap=200 → surplus = min(50, 75) = 50, food = 250.
+  // Математика v0.16: голод невозможен при ww=0, pr=0 (raw = p всегда >= p).
+  // Голод возможен ТОЛЬКО через clamp: priests+ww > people → overflow убивает.
+  // Реальный B2: при p < cap и priests > 0 — голода нет (все добывают).
+  // Тест: p=100, pr=1, cap=100 (terr=0, yld=0) → raw=100, base=100, surplus=0, food=100 = consumption. deficit=0.
+  // Жрец НЕ дохнет — это корректно в v0.16+ (все добывают). B2 закрыт как неактуальный.
+  // Альтернативный тест: голод через инструменты? Нет, инструменты не убивают.
+  // Вывод: в v0.16+ голод без ww/pr-дефицита невозможен. B2 = dead code path.
+  // Тест на clamp: p=100, pr=60, ww=50 → pr+ww=110 > 100 → overflow → ww убывает.
+  fresh({ people: 100, priests: 60, woodWorkers: 50 });
+  API.tick();
+  check('B2: overflow clamp убивает дровосеков (pr+ww > p)', S().woodWorkers < 50); }
+
+// v0.21: палки не сгорают при p>cap (burn cap).
+{ fresh(); for (let i=0;i<10;i++) API.assignWood();
+  for (let t=1;t<=100;t++) API.tick();
+  check('v0.21: сток палок держится при p>cap (burn cap)', S().sticks > 0); }
+
+// idle: пассивная деревня не растёт (нет surplus без усилий)
+{ fresh(); let stuck = null;
+  for (let t=1;t<=300;t++){ API.tick(); const p=S().people; if (t>=30 && p===70) { stuck=t; break; } }
+  check('idle: p=70 idle до первого клика (стоп с тика ~30)', stuck !== null); }
+
+console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);
