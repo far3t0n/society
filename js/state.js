@@ -16,7 +16,7 @@ let state = loadState();
 
 function loadState() {
     try {
-        const saved = localStorage.getItem('society_save_v5');
+        const saved = localStorage.getItem('society_save_v6');
         if (saved) {
             const parsed = JSON.parse(saved);
             return { ...DEFAULT_STATE, ...parsed };
@@ -28,7 +28,7 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem('society_save_v5', JSON.stringify(state));
+    localStorage.setItem('society_save_v6', JSON.stringify(state));
 }
 
 function resetGame() {

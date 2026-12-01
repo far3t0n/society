@@ -39,20 +39,23 @@ function gameTick() {
         deathMsg = `💀 Умерло: ${deficit} (дровосеки → жрецы → еда)`;
     }
     
+    const foodSurplus = foodProduced - consumption;
     // Growth: surplus food feeds the next generation (+1%/tick,
     // floored so 1% of 100 = 1, not 0). Surplus = produced - eaten.
-    const foodSurplus = foodProduced - consumption;
     if (foodSurplus > 0) {
-        state.people = Math.max(state.people + 1, Math.floor(state.people * 1.01));
+        // growth scales with free labor: +1% x (free/10, min 1)
+        const free = getFree();
+        const growth = Math.max(1, Math.floor(state.people * 0.01 * (free / 10)));
+        state.people += growth;
     }
     
     // Science: 1% of people + priests
     state.science += state.people * 0.01 + state.priests;
     
     // Wood workers: 1 person → 1 stick per tick (auto-equip)
-    // Max sticks: people × 0.25 (tool consumption cap)
+    // Max sticks: people × 0.5 (tool consumption cap)
     if (state.woodWorkers > 0) {
-        const maxSticks = Math.floor(state.people * 0.25);
+        const maxSticks = Math.floor(state.people * 0.5);
         state.stickTicks = Math.min(4, maxSticks);
     }
     
