@@ -333,8 +333,8 @@
             // Free people: effective - foodProduced (can't exceed territory)
             state.free = Math.max(0, Math.floor(effectiveLabor - state.foodSlots));
             
-            // People growth: +1% per tick (from food surplus)
-            if (foodProduced >= state.people) {
+            // People growth: +1% per tick (only if food surplus > people)
+            if (foodProduced > state.people) {
                 state.people = Math.floor(state.people * 1.01);
             }
             
