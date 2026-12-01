@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Society v0.1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .hex-grid {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .hex {
+            width: 60px;
+            height: 68px;
+            background: #1a1a2e;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin: 0 2px;
+        }
+        .hex.active {
+            background: #4a4a6a;
+            box-shadow: 0 0 10px #6a6a9a;
+        }
+        .stats {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+        .stat-label { color: #888; }
+        .stat-value { color: #4a9eff; font-weight: bold; }
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .btn {
+            background: #2a2a4a;
+            color: #e0e0e0;
+            border: 2px solid #4a4a6a;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            background: #3a3a5a;
+            border-color: #6a6a9a;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn .cost {
+            font-size: 12px;
+            color: #888;
+        }
+        .version {
+            text-align: center;
+            color: #555;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        .reset {
+            background: #4a2a2a;
+            border-color: #6a4a4a;
+        }
+        .reset:hover {
+            background: #5a3a3a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hex-grid">
+            <div class="hex">🌲</div>
+            <div class="hex">🌲</div>
+            <div class="hex active">🏠</div>
+            <div class="hex">🌲</div>
+            <div class="hex">🌲</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-row">
+                <span class="stat-label">Люди</span>
+                <span class="stat-value" id="people">100</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Еда</span>
+                <span class="stat-value" id="food">100/100</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Наука</span>
+                <span class="stat-value" id="science">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Свободные</span>
+                <span class="stat-value" id="free">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Тик</span>
+                <span class="stat-value" id="tick">0</span>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn" id="btn-literacy" onclick="buyLiteracy()">
+                📚 Грамотность
+                <div class="cost">1 наука → +1% эффективности</div>
+            </button>
+            <button class="btn" id="btn-tool" onclick="buyTool()">
+                🔨 Инструмент
+                <div class="cost">1 дерево → +0.33 на 4 тика</div>
+            </button>
+            <button class="btn" id="btn-priest" onclick="assignPriest()">
+                🧙 Жрец
+                <div class="cost">1 свободный → +1 наука/тик</div>
+            </button>
+            <button class="btn" id="btn-wood" onclick="assignWood()">
+                🌲 Дерево
+                <div class="cost">1 свободный → 1 дерево/тик</div>
+            </button>
+            <button class="btn reset" onclick="resetGame()">
+                🔄 Ресет
+            </button>
+        </div>
+        
+        <div class="version">Society v0.1</div>
+    </div>
+    
+    <script>
+        // STATE
+        const DEFAULT_STATE = {
+            people: 100,
+            food: 100,
+            foodMax: 100,
+            science: 0,
+            literacy: 0,
+            free: 0,
+            priests: 0,
+            woodWorkers: 0,
+            wood: 0,
+            tools: 0,
+            toolTicks: 0,
+            tick: 0
+        };
+        
+        let state = loadState();
+        
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('society_save');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // Merge with defaults (version safe)
+                    return { ...DEFAULT_STATE, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Save corrupted, using defaults');
+            }
+            return { ...DEFAULT_STATE };
+        }
+        
+        function saveState() {
+            localStorage.setItem('society_save', JSON.stringify(state));
+        }
+        
+        function resetGame() {
+            if (confirm('Ресет? Весь прогресс будет удалён.')) {
+                state = { ...DEFAULT_STATE };
+                saveState();
+                updateUI();
+            }
+        }
+        
+        // ACTIONS
+        function buyLiteracy() {
+            if (state.science >= 1) {
+                state.science -= 1;
+                state.literacy += 1;
+                saveState();
+                updateUI();
+            }
+        }
+        
+        function buyTool() {
+            if (state.wood >= 1) {
+                state.wood -= 1;
+                state.tools += 1;
+                state.toolTicks = 4;
+                saveState();
+                updateUI();
+            }
+        }
+        
+        function assignPriest() {
+            if (state.free > 0) {
+                state.free -= 1;
+                state.priests += 1;
+                saveState();
+                updateUI();
+            }
+        }
+        
+        function assignWood() {
+            if (state.free > 0) {
+                state.free -= 1;
+                state.woodWorkers += 1;
+                saveState();
+                updateUI();
+            }
+        }
+        
+        // GAME LOOP
+        function gameTick() {
+            state.tick += 1;
+            
+            // People growth: +1% per tick
+            state.people = Math.floor(state.people * 1.01);
+            
+            // Food: max 100
+            state.food = Math.min(state.foodMax, state.people);
+            
+            // Science: 1% of people + priests
+            state.science += state.people * 0.01 + state.priests;
+            
+            // Wood: from wood workers
+            state.wood += state.woodWorkers;
+            
+            // Free people: from literacy
+            const effectivePeople = state.people * (1 + state.literacy * 0.01);
+            state.free = Math.max(0, Math.floor(effectivePeople - state.foodMax));
+            
+            // Tool ticks
+            if (state.toolTicks > 0) {
+                state.toolTicks -= 1;
+            } else {
+                state.tools = 0;
+            }
+            
+            saveState();
+            updateUI();
+        }
+        
+        // UI
+        function updateUI() {
+            document.getElementById('people').textContent = state.people;
+            document.getElementById('food').textContent = `${state.food}/${state.foodMax}`;
+            document.getElementById('science').textContent = Math.floor(state.science);
+            document.getElementById('free').textContent = state.free;
+            document.getElementById('tick').textContent = state.tick;
+            
+            // Button states
+            document.getElementById('btn-literacy').disabled = state.science < 1;
+            document.getElementById('btn-tool').disabled = state.wood < 1;
+            document.getElementById('btn-priest').disabled = state.free < 1;
+            document.getElementById('btn-wood').disabled = state.free < 1;
+        }
+        
+        // INIT
+        updateUI();
+        setInterval(gameTick, 1000);
+    </script>
+</body>
+</html>
