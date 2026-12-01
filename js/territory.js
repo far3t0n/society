@@ -13,7 +13,6 @@ function expandTerritory() {
     if (state.science < cost) return;
     state.science -= cost;
     state.territoryLevel += 1;
-    state.foodSlots = 100 + state.territoryLevel * CONFIG.TERRITORY_STEP;
     saveState();
     updateUI();
 }

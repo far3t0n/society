@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.15</title>
+    <title>Society v0.16</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -245,8 +245,8 @@
                 <span class="stat-value orange" id="consumption">100</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">На еде</span>
-                <span class="stat-value green" id="foodWorkers">100</span>
+                <span class="stat-label">Surplus</span>
+                <span class="stat-value green" id="surplus">0</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Инструменты</span>
@@ -292,7 +292,7 @@
             </button>
             <button class="btn" id="btn-wood" onclick="assignWood()">
                 🌲 Дерево
-                <div class="cost">1 свободный → 1 палка/тик (+0.5, пока есть палки)</div>
+                <div class="cost">1 свободный → 1 палка/тик (сток даёт +0.5 к еде)</div>
             </button>
             <button class="btn" id="btn-yield" onclick="buyYield()">
                 🌾 Урожайность
@@ -307,7 +307,7 @@
             </button>
         </div>
         
-        <div class="version">Society v0.15</div>
+        <div class="version">Society v0.16</div>
     </div>
     
     <script src="js/config.js"></script>

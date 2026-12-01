@@ -8,41 +8,43 @@ function gameTick() {
     const laborEff = getLaborEff(hasSticks);
     const foodCap = foodCapSlots(); // v0.12: ёмкость = territory × yield
 
-    // Еда (v0.14): базовый сбор = min(cap, p). Surplus от эффективности
-    // (p×eff − p, cap 30% p) + headroom (cap − p, пока деревня не на cap).
-    // Headroom = пустые места в cap кормят рост с тика 0 (studies balance-10min #2).
+    // Еда (v0.16): ВСЕ люди добывают: base = min(cap, p) × eff.
+    // Surplus = то, что eff даёт сверх базового (cap 30% p).
+    // Роли (жрецы/дровосеки) = специалисты, еда не теряется — их цена =
+    // наука/палки вместо лишнего surplus. Headroom (v0.14) убран.
     const rawLabor = state.people * laborEff;
-    const effSurplus = Math.min(Math.max(0, rawLabor - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
-    const headroom = Math.max(0, foodCap - state.people);
-    const foodProduced = Math.min(foodCap, state.people) + effSurplus + headroom;
+    const base = Math.min(foodCap, state.people);
+    const effSurplus = Math.min(Math.max(0, Math.min(foodCap, rawLabor) - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
+    const foodProduced = base + effSurplus;
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
 
-    // Смерть: еда < потребление → не-еда-работники умирают первыми
-    if (foodProduced < consumption) {
-        const deficit = consumption - Math.floor(foodProduced);
-        const killWood = Math.min(state.woodWorkers, deficit);
+    // Смерть (v0.16): голод ИЛИ перенаселение (p > cap — еда не тянет лишних).
+    // Порядок: дровосеки → жрецы → еда (B2, B3).
+    const deficit = Math.max(0, consumption - Math.floor(foodProduced), state.people - foodCap);
+    if (deficit > 0) {
+        const kill = Math.min(f(deficit), state.people);
+        const killWood = Math.min(state.woodWorkers, kill);
         state.woodWorkers -= killWood;
-        const remaining = deficit - killWood;
+        const remaining = kill - killWood;
         const killPriests = Math.min(state.priests, remaining);
         state.priests -= killPriests;
-        const killFood = Math.max(0, state.people - remaining - killPriests);
-        state.people = Math.max(0, state.people - (remaining - killPriests));
-        logEvent(`💀 Голод: -${deficit} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
+        const killFood = remaining - killPriests;
+        state.people -= killFood;
+        logEvent(`💀 Голод/перенаселение: -${kill} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
     }
 
-    // Рост: surplus > 0. v0.14: bonus от surplus еды (не от "свободных" —
-    // в v0.13 free = p - cap, в v0.14 free = unassigned, бонус инвертировался).
+    // Рост: surplus > 0. v0.16: growth = surplus × rate × bonus(surplus).
+    // Больше eff (литерность, палки) → больше surplus → больше рост.
     const foodSurplus = foodProduced - consumption;
-    if (foodSurplus > 0) {
-        const litRate = CONFIG.GROWTH_BASE + CONFIG.GROWTH_LIT_MULT * state.literacyLevel;
-        const surplusMult = 1 + Math.min((foodSurplus / state.people) * 10, CONFIG.GROWTH_FREE_CAP);
-        const growth = Math.max(1, Math.floor(state.people * litRate * surplusMult));
+    if (foodSurplus > 0 && state.people < foodCap) {
+        const surplusRate = 1 + Math.min((foodSurplus / state.people) * 10 * CONFIG.GROWTH_SURPLUS_MULT, (CONFIG.GROWTH_SURPLUS_CAP - 1));
+        const growth = Math.max(1, Math.floor(state.people * CONFIG.GROWTH_RATE * (foodSurplus / state.people) * surplusRate));
         state.people += growth;
         logEvent(`👶 +${growth} (surplus ${Math.floor(foodSurplus)})`);
     }
 
-    // Наука: 1% people + жрецы ×2
-    state.science += state.people * CONFIG.SCIENCE_RATE + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+    // Наука: база + жрецы (v0.16: база 1/тик, жрец +1 — не snowball)
+    state.science += CONFIG.SCIENCE_BASE + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
 
     // Clamp назначений к доступным
     if (state.priests + state.woodWorkers > state.people) {
