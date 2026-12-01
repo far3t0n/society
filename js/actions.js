@@ -1,5 +1,6 @@
 // ACTIONS
 function buyLiteracy() {
+    if (state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL) return; // v0.17: потолок
     if (state.science >= state.literacyCost) {
         state.science -= state.literacyCost;
         state.literacyLevel += 1;

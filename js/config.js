@@ -1,4 +1,4 @@
-// CONFIG (v0.16) — все константы баланса в одном месте
+// CONFIG (v0.17) — все константы баланса в одном месте
 const CONFIG = {
     // Еда
     FOOD_SURPLUS_CAP: 0.30,      // surplus = max 30% people (v0.14: был 0.20)
@@ -6,7 +6,9 @@ const CONFIG = {
     TOOL_CONSUMPTION_PER: 0.25,  // инструменты на человека/тик
 
     // Рост (v0.16: рост ТОЛЬКО от surplus еды; без surplus — 0)
-    GROWTH_RATE: 0.02,           // +2% от surplus (было GROWTH_BASE 2% flat — рост при голоде)
+    // v0.17: growth = surplus × rate (было p × rate × (surplus/p) — двойное
+    // умножение: 30 surplus при p=100 давал floor(1)=0 — люди не росли при cap)
+    GROWTH_RATE: 0.05,           // +5% от surplus (было 2% с двойным множителем)
     GROWTH_SURPLUS_MULT: 0.05,   // +5% к growth за каждый 10% surplus (cap GROWTH_SURPLUS_CAP)
     GROWTH_SURPLUS_CAP: 1.5,     // потолок: ×1.5
 
@@ -17,6 +19,7 @@ const CONFIG = {
     // Литерность
     LITERACY_BASE_COST: 1,
     LITERACY_COST_MULT: 25,      // ×25 за уровень
+    LITERACY_MAX_LEVEL: 50,      // v0.17: потолок 50 → eff 1.50 (было без потолка — snowball)
 
     // Территория (v0.11: ×2)
     TERRITORY_MAX_LEVEL: 5,

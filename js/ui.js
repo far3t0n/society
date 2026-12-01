@@ -16,8 +16,9 @@ function updateUI() {
     document.getElementById('woodworkers').textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
     document.getElementById('tick').textContent = state.tick;
+    // v0.17: surplus = min(raw, cap) - min(base, cap) (синхронно с game.js)
     const rawL = state.people * laborEff;
-    const effSur = Math.min(Math.max(0, Math.min(foodCap, rawL) - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
+    const effSur = Math.min(Math.max(0, Math.min(rawL, foodCap) - Math.min(foodCap, state.people)), state.people * CONFIG.FOOD_SURPLUS_CAP);
     const sEl = document.getElementById('surplus');
     if (sEl) sEl.textContent = Math.floor(effSur);
 
@@ -34,8 +35,13 @@ function updateUI() {
     document.getElementById('donut-wood').textContent = `${Math.floor(state.sticks)}/${stickCap()}`;
 
     // Кнопки
-    document.getElementById('btn-literacy').disabled = state.science < state.literacyCost;
-    document.getElementById('literacy-cost').textContent = `${state.literacyCost} наука → +1% эффективности`;
+    const litMaxed = state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL;
+    document.getElementById('btn-literacy').disabled = state.science < state.literacyCost || litMaxed;
+    if (litMaxed) {
+        document.getElementById('literacy-cost').textContent = 'максимальный уровень (+' + CONFIG.LITERACY_MAX_LEVEL + '% эффективности)';
+    } else {
+        document.getElementById('literacy-cost').textContent = `${state.literacyCost} наука → +1% эффективности`;
+    }
     document.getElementById('btn-priest').disabled = free < 1;
     document.getElementById('btn-wood').disabled = free < 1;
 
