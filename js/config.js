@@ -1,4 +1,4 @@
-// CONFIG (v0.17) — все константы баланса в одном месте
+// CONFIG (v0.20) — все константы баланса в одном месте
 const CONFIG = {
     // Еда
     FOOD_SURPLUS_CAP: 0.30,      // surplus = max 30% people (v0.14: был 0.20)
@@ -13,7 +13,7 @@ const CONFIG = {
     GROWTH_SURPLUS_CAP: 1.5,     // потолок: ×1.5
 
     // Наука
-    SCIENCE_BASE: 2,             // v0.19: 2/тик база (было 1 — терпеливо: 500 sci = 8+ мин)
+    SCIENCE_BASE: 3,             // v0.19: 2/тик база (было 1 — терпеливо: 500 sci = 8+ мин)
     SCIENCE_PRIEST_MULT: 1,      // v0.16: жрец = +1 наука/тик (был ×2 — snowball: 120 жрецов = 240/тик без sink)
 
     // Литерность
@@ -28,7 +28,7 @@ const CONFIG = {
     TERRITORY_COST_MULT: 5,          // v0.19: x5 (было x2 — 10 мин = весь max, цепочка обрывалась)
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
-    YIELD_MAX_LEVEL: 10,
+    YIELD_MAX_LEVEL: 15,
     YIELD_STEP: 0.02,            // +2% ёмкости еды за уровень
     YIELD_BASE_COST: 100,
     YIELD_COST_MULT: 2,          // v0.16: ×2 (было ×4 — chain обрывался после 2 уровней)
