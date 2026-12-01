@@ -1,14 +1,14 @@
 // CONFIG (v0.13) — все константы баланса в одном месте
 const CONFIG = {
     // Еда
-    FOOD_SURPLUS_CAP: 0.20,      // surplus = max 20% people (топ cap)
+    FOOD_SURPLUS_CAP: 0.30,      // surplus = max 30% people (v0.14: был 0.20)
     CONSUMPTION_PER: 1,          // еда на человека/тик
     TOOL_CONSUMPTION_PER: 0.25,  // инструменты на человека/тик
 
-    // Рост (v0.13: base — базовый прирост без грамотности; free — free-labor bonus)
+    // Рост (v0.14: base — базовый прирост; bonus от surplus еды)
     GROWTH_BASE: 0.02,           // 2%/тик (v0.13: был 0.01 — старт 1 чел/тик, не 0)
     GROWTH_LIT_MULT: 0.005,      // +0.5%/тик за уровень грамотности
-    GROWTH_FREE_MULT: 0.05,      // +5% к growth за каждый свободный (cap GROWTH_FREE_CAP)
+    GROWTH_SURPLUS_MULT: 0.05,     // +5% к growth за каждый 10% surplus (cap GROWTH_FREE_CAP)
     GROWTH_FREE_CAP: 1.5,        // потолок: ×1.5 от free labor
 
     // Наука

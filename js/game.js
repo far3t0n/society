@@ -8,12 +8,13 @@ function gameTick() {
     const laborEff = getLaborEff(hasSticks);
     const foodCap = foodCapSlots(); // v0.12: ёмкость = territory × yield
 
-    // Еда: foodCap (территория × урожайность) капит базовый сбор.
-    // Surplus от эффективности (над людьми, cap +20%/тик) добавляется
-    // СВОЕРУЧ — это то, что кормит рост. При eff 1.0 cap биндит. (B1/B2/B3)
+    // Еда (v0.14): базовый сбор = min(cap, p). Surplus от эффективности
+    // (p×eff − p, cap 30% p) + headroom (cap − p, пока деревня не на cap).
+    // Headroom = пустые места в cap кормят рост с тика 0 (studies balance-10min #2).
     const rawLabor = state.people * laborEff;
-    const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
-    const foodProduced = Math.min(foodCap, state.people) + surplus;
+    const effSurplus = Math.min(Math.max(0, rawLabor - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
+    const headroom = Math.max(0, foodCap - state.people);
+    const foodProduced = Math.min(foodCap, state.people) + effSurplus + headroom;
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
 
     // Смерть: еда < потребление → не-еда-работники умирают первыми
@@ -29,13 +30,13 @@ function gameTick() {
         logEvent(`💀 Голод: -${deficit} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
     }
 
-    // Рост: surplus > 0. v0.13: base 2% — старт даёт 1 чел/тик
+    // Рост: surplus > 0. v0.14: bonus от surplus еды (не от "свободных" —
+    // в v0.13 free = p - cap, в v0.14 free = unassigned, бонус инвертировался).
     const foodSurplus = foodProduced - consumption;
     if (foodSurplus > 0) {
-        const free = getFree();
         const litRate = CONFIG.GROWTH_BASE + CONFIG.GROWTH_LIT_MULT * state.literacyLevel;
-        const freeMult = 1 + Math.min(free * CONFIG.GROWTH_FREE_MULT, CONFIG.GROWTH_FREE_CAP);
-        const growth = Math.max(1, Math.floor(state.people * litRate * freeMult));
+        const surplusMult = 1 + Math.min((foodSurplus / state.people) * 10, CONFIG.GROWTH_FREE_CAP);
+        const growth = Math.max(1, Math.floor(state.people * litRate * surplusMult));
         state.people += growth;
         logEvent(`👶 +${growth} (surplus ${Math.floor(foodSurplus)})`);
     }

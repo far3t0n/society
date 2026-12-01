@@ -1,6 +1,6 @@
 // STATE
 const DEFAULT_STATE = {
-    people: 100,
+    people: 70,          // v0.14: старт 70 (headroom до cap 100, growth работает с тика 0)
     woodSlots: 100,
     territoryLevel: 0,
     yieldLevel: 0,     // v0.12: урожайность (science → foodCap +2%/уровень)
@@ -60,7 +60,9 @@ function getLaborEff(hasSticks = false) {
     return eff;
 }
 
+// v0.14: free = свободные руки = people - занятые (жрецы + дровосеки).
+// Было (v0.13): effectiveLabor - foodCap — обратная логика: кнопки мертвы на
+// старте (free=0 при p<cap) и живы при голоде (free>0 при p>cap).
 function getFree() {
-    const effectiveLabor = state.people * getLaborEff(state.sticks > 0);
-    return Math.max(0, Math.floor(effectiveLabor - foodCapSlots()));
+    return Math.max(0, state.people - state.priests - state.woodWorkers);
 }
