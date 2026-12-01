@@ -1,12 +1,12 @@
-// CONFIG (v0.12) — все константы баланса в одном месте
+// CONFIG (v0.13) — все константы баланса в одном месте
 const CONFIG = {
     // Еда
     FOOD_SURPLUS_CAP: 0.20,      // surplus = max 20% people (топ cap)
     CONSUMPTION_PER: 1,          // еда на человека/тик
     TOOL_CONSUMPTION_PER: 0.25,  // инструменты на человека/тик
 
-    // Рост (v0.12: scale — literacy × free labor, без плоского floor)
-    GROWTH_BASE: 0.01,           // 1%/тик
+    // Рост (v0.13: base — базовый прирост без грамотности; free — free-labor bonus)
+    GROWTH_BASE: 0.02,           // 2%/тик (v0.13: был 0.01 — старт 1 чел/тик, не 0)
     GROWTH_LIT_MULT: 0.005,      // +0.5%/тик за уровень грамотности
     GROWTH_FREE_MULT: 0.05,      // +5% к growth за каждый свободный (cap GROWTH_FREE_CAP)
     GROWTH_FREE_CAP: 1.5,        // потолок: ×1.5 от free labor
@@ -35,4 +35,7 @@ const CONFIG = {
     STICK_CAP_MULT: 0.5,
     STICK_BURN_PER: 0.25,
     STICK_EFF: 0.5,
+
+    // UI: панель логов
+    LOG_LIMIT: 10,               // последние N событий в логе
 };

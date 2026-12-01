@@ -9,13 +9,19 @@ const DEFAULT_STATE = {
     literacyCost: 1,
     priests: 0,
     woodWorkers: 0,
-    sticks: 0,       // v0.10: сток палок (заменён таймер stickTicks)
-    stickTicks: 0,   // v0.8: таймер палок — устарел, см. stick.js
+    sticks: 0,         // v0.10: сток палок
+    stickTicks: 0,     // v0.8: таймер палок — устарел, см. stick.js
     tick: 0
-    // foodSlots (v0.11) — удалён: ёмкость еды теперь вычисляемая (foodCapSlots, foodcap.js)
 };
 
 let state = loadState();
+// v0.13: лог событий (не сейвится — только текущая сессия)
+let log = [];
+
+function logEvent(msg) {
+    log.unshift(`[${state.tick}] ${msg}`);
+    if (log.length > CONFIG.LOG_LIMIT) log.pop();
+}
 
 function loadState() {
     try {
@@ -37,6 +43,7 @@ function saveState() {
 function resetGame() {
     if (confirm('Ресет? Весь прогресс будет удалён.')) {
         state = { ...DEFAULT_STATE };
+        log = [];
         saveState();
         updateUI();
     }

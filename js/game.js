@@ -15,29 +15,21 @@ function gameTick() {
     const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * CONFIG.FOOD_SURPLUS_CAP);
     const foodProduced = Math.min(foodCap, state.people) + surplus;
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
-    const toolConsumption = state.people * CONFIG.TOOL_CONSUMPTION_PER;
 
     // Смерть: еда < потребление → не-еда-работники умирают первыми
-    let deathMsg = '';
     if (foodProduced < consumption) {
         const deficit = consumption - Math.floor(foodProduced);
-
         const killWood = Math.min(state.woodWorkers, deficit);
         state.woodWorkers -= killWood;
         const remaining = deficit - killWood;
-
         const killPriests = Math.min(state.priests, remaining);
         state.priests -= killPriests;
-        const remaining2 = remaining - killPriests;
-
-        state.people = Math.max(0, state.people - remaining2);
-
-        deathMsg = `💀 Умерло: ${deficit} (дровосеки → жрецы → еда)`;
+        const killFood = Math.max(0, state.people - remaining - killPriests);
+        state.people = Math.max(0, state.people - (remaining - killPriests));
+        logEvent(`💀 Голод: -${deficit} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
     }
 
-    // Рост: surplus > 0. v0.12: масштабируется — literacy × free labor
-    // (вместо плоского max(1, floor(...))). При p=128, lit=2, free=5:
-    // growth = floor(128 × (0.01 + 0.005×2) × (1 + min(5×0.05, 0.5))) = floor(128×0.02×1.25) = 3
+    // Рост: surplus > 0. v0.13: base 2% — старт даёт 1 чел/тик
     const foodSurplus = foodProduced - consumption;
     if (foodSurplus > 0) {
         const free = getFree();
@@ -45,6 +37,7 @@ function gameTick() {
         const freeMult = 1 + Math.min(free * CONFIG.GROWTH_FREE_MULT, CONFIG.GROWTH_FREE_CAP);
         const growth = Math.max(1, Math.floor(state.people * litRate * freeMult));
         state.people += growth;
+        logEvent(`👶 +${growth} (surplus ${Math.floor(foodSurplus)})`);
     }
 
     // Наука: 1% people + жрецы ×2
@@ -58,5 +51,5 @@ function gameTick() {
     }
 
     saveState();
-    updateUI(deathMsg);
+    updateUI();
 }

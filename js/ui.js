@@ -1,5 +1,5 @@
 // UI
-function updateUI(deathMsg = '') {
+function updateUI() {
     const laborEff = getLaborEff(state.sticks > 0);
     const foodWorkers = getFoodWorkers();
     const free = getFree();
@@ -18,7 +18,10 @@ function updateUI(deathMsg = '') {
     document.getElementById('woodworkers').textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
     document.getElementById('tick').textContent = state.tick;
-    document.getElementById('death-msg').textContent = deathMsg;
+
+    // v0.13: панель логов (последние события)
+    const logEl = document.getElementById('event-log');
+    if (logEl) logEl.innerHTML = log.map(m => `<div>${m}</div>`).join('');
 
     // Donut: еда/палки (доля ёмкости)
     const foodPercent = Math.min(100, (foodWorkers / foodCap) * 50);

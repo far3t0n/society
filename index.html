@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.12</title>
+    <title>Society v0.13</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -152,6 +152,18 @@
         .reset:hover {
             background: #5a3a3a;
         }
+        .event-log {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            min-height: 20px;
+        }
+        .event-log div {
+            font-size: 11px;
+            color: #9a9ab0;
+            margin: 2px 0;
+        }
         .death-msg {
             color: #ff4a4a;
             font-size: 12px;
@@ -240,6 +252,7 @@
             </div>
         </div>
         
+        <div class="event-log" id="event-log"></div>
         <div class="death-msg" id="death-msg"></div>
         
         <div class="buttons">
@@ -268,7 +281,7 @@
             </button>
         </div>
         
-        <div class="version">Society v0.12</div>
+        <div class="version">Society v0.13</div>
     </div>
     
     <script src="js/config.js"></script>
