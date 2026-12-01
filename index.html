@@ -359,13 +359,16 @@
             const foodWorkers = getFoodWorkers();
             const effectiveLabor = state.people * laborEff;
             
-            // Food produced: food workers × efficiency, capped by territory
-            const foodProduced = Math.min(foodWorkers * laborEff, state.foodSlots);
-            
-            // Consumption: each person consumes 1 food per tick
+            // Food: territory (foodSlots) caps BASE foraging.
+            // The surplus from upgrades (effective labor beyond
+            // people, capped at +20%/tick) is added ON TOP of the
+            // cap - it is what feeds growth. At eff 1.0 the cap
+            // binds: an overpopulated village starves, a capped
+            // village sits still. (fixes B1/B2/B3)
+            const rawLabor = state.people * laborEff;
+            const surplus = Math.min(Math.max(0, rawLabor - state.people), state.people * 0.2);
+            const foodProduced = Math.min(state.foodSlots, state.people) + surplus;
             const consumption = state.people;
-            
-            // Tool consumption: each worker consumes 1/4 tool per tick
             const toolConsumption = state.people * 0.25;
             
             // Death: if food < consumption, non-food workers die first
@@ -389,9 +392,11 @@
                 deathMsg = `💀 Умерло: ${deficit} (дровосеки → жрецы → еда)`;
             }
             
-            // Growth: if food > people, +1%
-            if (foodProduced > state.people) {
-                state.people = Math.floor(state.people * 1.01);
+            // Growth: surplus food feeds the next generation (+1%/tick,
+            // floored so 1% of 100 = 1, not 0). Surplus = produced - eaten.
+            const foodSurplus = foodProduced - consumption;
+            if (foodSurplus > 0) {
+                state.people = Math.max(state.people + 1, Math.floor(state.people * 1.01));
             }
             
             // Science: 1% of people + priests
