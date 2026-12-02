@@ -115,7 +115,7 @@ function renderCoreScience() {
 // v8.2: renderCoreEquipment — оснащённость (v5.2 B24: eq = consumed/people, 0→100%)
 function renderCoreEquipment() {
     const eq = stickConsumption() / Math.max(1, state.people);
-    const eqPct = Math.min(100, Math.round(eq * 100));
+    const eqPct = Math.round(pct(eq * 100, 100)); // v11.48: pct — единая точка (refactor-pct-dup)
     const stEl = document.getElementById('stickTicks');
     if (!stEl) throw new Error('renderCoreEquipment: нет #stickTicks'); // v9.3: явный (CODING_RULES 12)
     stEl.textContent = eqPct + '%';
@@ -274,7 +274,7 @@ function renderDonut(foodCap) {
     if (!foodEl) throw new Error('renderDonut: нет #donut-food');
     const woodEl = document.getElementById('donut-wood');
     if (!woodEl) throw new Error('renderDonut: нет #donut-wood');
-    const foodPercent = Math.min(100, (state.people / foodCap) * 100);
+    const foodPercent = pct(state.people, foodCap); // v11.48: pct — единая точка (refactor-pct-dup)
     // v4.0 (B33): дерево-сегмент = consumption (доля max = people, ненакапливающийся)
     const woodPercent = Math.min(100 - foodPercent, (stickConsumption() / Math.max(1, state.people)) * 100);
     donut.style.background =

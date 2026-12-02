@@ -630,4 +630,28 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.42 syncSlider: pinnedMark пишется в #sl-pin', __els['sl-pin'].textContent === '📌');
 }
 
+// --- v11.48 (refactor-pct-dup): pct — единая точка (progress/donut/equipment) ---
+{
+    // progress.js: fill = pct(science, cost) — bar + almost + % синхронны
+    API.setState({ ...API.DEFAULT(), science: 45, literacyCost: 100, literacyLevel: 0 });
+    API.renderProgress();
+    check('v11.48 renderProgress: science 45/100 → bar 45%', __els['progress-bar'].style.width === '45%');
+    check('v11.48 renderProgress: 45% → text 45%', __els['progress-pct'].textContent === '45%');
+    API.setState({ ...API.DEFAULT(), science: 95, literacyCost: 100, literacyLevel: 0 });
+    API.renderProgress();
+    check('v11.48 renderProgress: 95% → almost ⚡', __els['progress-pct'].textContent === '⚡ 95%');
+    API.setState({ ...API.DEFAULT(), science: 200, literacyCost: 100, literacyLevel: 0 });
+    API.renderProgress();
+    check('v11.48 renderProgress: science > cost → clamp 100%', __els['progress-bar'].style.width === '100%');
+    // ui.js renderDonut: foodPercent = pct(people, cap)
+    API.setState({ ...API.DEFAULT(), people: 50 });
+    API.renderDonut(200);
+    const g = __els['donut'].style.background;
+    check('v11.48 renderDonut: people 50/cap 200 → food 25%', g.includes('0% 25%'));
+    // ui.js renderCoreEquipment: eqPct = round(pct(eq*100, 100))
+    API.setState({ ...API.DEFAULT(), people: 4, woodWorkers: 4, stickConsumption: 0 });
+    const st0 = __els['stickTicks'].textContent;
+    API.renderCoreEquipment();
+    check('v11.48 renderCoreEquipment: eq% — число с %', /\d+%/.test(__els['stickTicks'].textContent));
+}
 process.exit(failures === 0 ? 0 : 1);

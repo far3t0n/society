@@ -43,9 +43,9 @@ function renderProgress() {
         progressEl('progress-pct').textContent = 'макс';
         return;
     }
-    const pct = Math.min(100, (state.science / next.cost) * 100);
-    progressEl('progress-bar').style.width = pct + '%';
-    const almost = pct >= 90;
-    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + Math.floor(pct) + '%';
+    const fill = pct(state.science, next.cost); // v11.48: pct — единая точка (ui.js, refactor-pct-dup)
+    progressEl('progress-bar').style.width = fill + '%';
+    const almost = fill >= 90;
+    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + Math.floor(fill) + '%';
     progressEl('progress-pct').style.color = almost ? '#ffaa4a' : '#888';
 }
