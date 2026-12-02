@@ -71,8 +71,6 @@ function renderCore(food) {
     document.getElementById('priests').textContent = state.priests;
     document.getElementById('woodworkers').textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
-    const elEl = document.getElementById('elders');
-    if (elEl) elEl.textContent = elderCount() + ' (+' + Math.min(elderCount(), CONFIG.ELDER_SCI) + ' sci/тик)';
     // v0.72: prestige — permanent multiplier (meta-loop)
     const prEl = document.getElementById('prestige');
     if (prEl) prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';

@@ -5,7 +5,7 @@
 // Математика (симуляция, scratch p5.js):
 //   N = floor(runSci / PRESTIGE_SCIENCE_DIV)   — очки за run (science since last reset, gross)
 //   M = 1 + N × PRESTIGE_MULT_STEP             — permanent multiplier
-//   M действует на: (1+lit×0.01) — literacy-eff, И sci-поток (base+cap+pri+elders)×M.
+//   M действует на: (1+lit×0.01) — literacy-eff, И sci-поток (base+cap+pri)×M.
 //   Stick-eff НЕ в множителе (sticks — run-механика, не meta).
 //   run1: M=1, p=669, runSci≈49.5k → N=9; run2: M=3.25, p=2095; run3+: p→2160 (cap wall).
 //   Первый N=1 ~t555 (real-player) — совпадает с 10-минутным циклом.
