@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.11</title>
+    <title>Society v3.12</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -292,10 +292,11 @@
         .tick-delta .td-row.tick-pulse .td-row-l,
         .tick-delta .td-row.tick-pulse .td-row-v { animation: rowpulse 0.6s ease-out; }
         /* v1.5: pulse НЕ сбрасывает цвет строки (net +/-, sci) — только glow + shift */
-        /* v2.1: pulse сильнее (0.6s→0.8s, glow 8→12px, shift 4→6px) */
+        /* v2.1: pulse сильнее (0.6s→0.8s, glow 8→12px). v3.12 (B25): translateX УБРАН —
+           shift = дёрганье строки (задача: страница не дёргается при тике). Только glow. */
         @keyframes rowpulse {
-            0% { text-shadow: 0 0 12px #ffcc55; transform: translateX(6px); }
-            100% { text-shadow: none; transform: none; }
+            0% { text-shadow: 0 0 12px #ffcc55; }
+            100% { text-shadow: none; }
         }
         /* v2.1: td-delta — что произошло за последний тик (Δ в скобках, справа) */
         .tick-delta .td-delta { font-size: 12px; font-weight: 600; margin-left: 6px; }
