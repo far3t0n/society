@@ -35,6 +35,10 @@ function sim(strategy, ticks, logAt) {
 }
 
 // Стратегии
+// v0.67: greedy — woodWorkers target 0.15 НЕ РАБОТАЛ: read s до assignPriest,
+// после приточки жрецов free = 0, while-цикл ww-а брал устаревший S() — дровосеки
+// назначались только когда free случайно > 0. Факт: ww=0 во всех row'ах greedy,
+// stick-механика (S10) не покрывалась симуляцией.
 const passive = () => {};
 const greedy = (t) => {
     const s = S();
@@ -146,6 +150,12 @@ console.log('\n--- checks ---');
   console.log(`realPlayer 8000t: p=${S().people} lit=${S().literacyLevel} yld=${S().yieldLevel} terr=${S().territoryLevel} pr=${S().priests} sci=${Math.floor(S().science)} clicks=${clicks.length} maxGap=${maxGap}`);
   check('v0.64: real player mid-game — 40+ кликов до t1500 (ритм не хуже v0.62)', mid >= 40);
   check('v0.64: real player — 50+ кликов за 8000 тиков (chain тянется)', clicks.length >= 50); }
+
+// v0.67: S10 — stick-механика покрыта в симуляции (regression: до v0.67 greedy
+// назначал дровосеков по устаревшему S() → ww=0 во всех row'ах, S10 отсутствовал).
+{ fresh(); for (let t=1;t<=300;t++){ greedy(t); API.tick(); }
+  check('v0.67/S10: greedy t300 — дровосеки назначены (ww>0)', S().woodWorkers > 0);
+  check('v0.67/S10: greedy t300 — сток палок держится (sticks>0)', S().sticks > 0); }
 
 // v0.62: старейшины — derived, +sci в scienceRate (regression)
 { fresh({ people: 500 });
