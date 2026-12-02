@@ -181,13 +181,13 @@ console.log('\n--- checks ---');
 { fresh();
   const nt = API.nextTarget();
   check('v0.68: nextTarget — старт (lit cost 1)', nt && nt.cost === 1 && nt.name.includes('грамотность'));
-  // После lit1: lit2 (cost 25) — дешевле yld (100)
+  // После lit1: lit2 (cost 10, B13) — дешевле yld (100)
   fresh({ science: 100 });
   API.buyLiteracy();
   const nt2 = API.nextTarget();
-  check('v0.68: nextTarget — после lit1 (lit2 cost 25)', nt2 && nt2.cost === 25 && nt2.name.includes('грамотность'));
-  // После lit5 (cost 390625): yld (100) — дешевле
-  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 9765625 });
+  check('v0.68: nextTarget — после lit1 (lit2 cost 10)', nt2 && nt2.cost === 10 && nt2.name.includes('грамотность'));
+  // После lit5 (cost 10000, B13): yld (100) — дешевле
+  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 10000 });
   const nt2b = API.nextTarget();
   check('v0.68: nextTarget — после lit5 (yld cost 100)', nt2b && nt2b.cost === 100 && nt2b.name.includes('урожайность'));
   // Все maxed → null
@@ -203,8 +203,8 @@ console.log('\n--- checks ---');
   fresh({ science: 100 });
   API.buyLiteracy();
   API.ui();
-  check('v0.69: progress-label — после lit1 (литерность, cost 25 < yld 100)', __els['progress-label'].textContent.includes('грамотность'));
-  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 9765625 });
+  check('v0.69: progress-label — после lit1 (литерность, cost 10 < yld 100)', __els['progress-label'].textContent.includes('грамотность'));
+  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 10000 });
   API.ui();
   check('v0.69: progress-label — lit5 (yld дешевле lit)', __els['progress-label'].textContent.includes('урожайность'));
   fresh({ literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
@@ -257,13 +257,13 @@ console.log('\n--- checks ---');
         fresh({ people: 70, priests: 0 });
         check('S7: scienceRate(70, pr0) = 0.7', Math.abs(API.sciRate() - 0.7) < 0.001);
     }
-    // S8: literacy cost x25 exact
+    // S8: literacy cost x10 exact (B13)
     {
         fresh({ science: 1e9 });
         const costs = [];
         for (let i = 0; i < 4; i++) { costs.push(Math.floor(S().literacyCost)); API.buyLiteracy(); }
-        check('S8: literacy costs 1,25,625,15625 (' + costs.join(',') + ')',
-              costs[0]===1 && costs[1]===25 && costs[2]===625 && costs[3]===15625);
+        check('S8: literacy costs 1,10,100,1000 (B13) (' + costs.join(',') + ')',
+              costs[0]===1 && costs[1]===10 && costs[2]===100 && costs[3]===1000);
     }
     // S9: stick cap
     {

@@ -65,3 +65,13 @@ function check(name, cond) {
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
+// v0.93 B13: cost грамотности = 1, 10, 100, 1000 (×10, было ×25).
+{ let cost = 1, seq = [1];
+  for (let i = 0; i < 3; i++) { cost *= CONFIG.LITERACY_COST_MULT; seq.push(cost); }
+  check('v0.93 B13: literacy cost = 1, 10, 100, 1000',
+        JSON.stringify(seq) === JSON.stringify([1, 10, 100, 1000])
+        && CONFIG.LITERACY_COST_MULT === 10);
+}
+
+console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);
