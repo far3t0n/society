@@ -71,9 +71,18 @@ function check(name, cond) {
     const savedGet = document.getElementById;
     document.getElementById = (id) => (id === 'people-d' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #people-d/.test(e.message); }
+    try { API.renderCorePeople(); } catch (e) { threw = /tdDeltaCell: нет #people-d/.test(e.message); } // v11.44: Δ через tdDeltaCell
     document.getElementById = savedGet;
-    check('T2 v9.3: renderCorePeople throw на missing #people-d', threw);
+    check('T2 v9.3: renderCorePeople throw на missing #people-d (через tdDeltaCell)', threw);
+    // v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент tdDeltaCell
+    API.setLastTick({ science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 });
+    API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
+    noTickRender = false;
+    API.tdDeltaCell('people-d', 2, 1e-9, false, 'st-delta');
+    check('v11.44 tdDeltaCell: baseCls=st-delta → className "st-delta pos"', __els['people-d'].className === 'st-delta pos');
+    API.tdDeltaCell('people-d', 0, 1e-9, false, 'st-delta');
+    check('v11.44 tdDeltaCell: Δ=0 → className "st-delta" (без pos/neg)', __els['people-d'].className === 'st-delta' && __els['people-d'].textContent === '');
+    noTickRender = false;
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
     threw = false;

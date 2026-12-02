@@ -81,16 +81,13 @@ function renderCore(food) {
 }
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
+// v11.44: Δ — через tdDeltaCell (единая точка, baseCls 'st-delta') — дубль убран (CODING_RULES 3).
 function renderCorePeople() {
     const pEl = document.getElementById('people');
     if (!pEl) throw new Error('renderCorePeople: нет #people'); // v9.3: явный (CODING_RULES 12)
     pEl.textContent = state.people;
     // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
-    const pdEl = document.getElementById('people-d');
-    if (!pdEl) throw new Error('renderCorePeople: нет #people-d'); // v9.3: явный (CODING_RULES 12)
-    const pd = state.people - lastTick.people;
-    pdEl.textContent = (noTickRender || Math.abs(pd) < CONFIG.EPSILON) ? '' : (pd > 0 ? '+' : '') + pd;
-    pdEl.className = 'st-delta' + (deltaCls(pd) ? ' ' + deltaCls(pd) : '');
+    tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.EPSILON, false, 'st-delta');
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     const labEl = document.getElementById('labor');
@@ -153,12 +150,15 @@ function renderCoreVersion() {
 }
 // v11.5 (refactor-tickdelta-people): Δ-клетка — одна формула (CODING_RULES 3):
 // textContent '+N'/N + class pos/neg/zero. Было: 4 дубля (core-people, td-people, td-tick, panel-net).
-function tdDeltaCell(id, v, eps, posOnly) {
+// v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент (def 'td-delta'):
+// renderCorePeople — 'st-delta' (core), td-строки — 'td-delta'. Одна точка Δ-клетки (CODING_RULES 3).
+function tdDeltaCell(id, v, eps, posOnly, baseCls) {
+    const cls = baseCls || 'td-delta';
     const el = document.getElementById(id);
     if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
     const on = !noTickRender && Math.abs(v) > eps && (!posOnly || v > 0);
     el.textContent = on ? fmtSigned(v) : '';
-    el.className = 'td-delta ' + (on ? deltaCls(v) : '');
+    el.className = on ? cls + ' ' + deltaCls(v) : cls;
     return on;
 }
 
