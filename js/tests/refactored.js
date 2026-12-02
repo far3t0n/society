@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -115,6 +115,14 @@ function check(name, cond) {
         try { API[fnName](200); } catch (e) { threw = e.message.includes('нет #' + id) && e.message.includes(fnName); }
         document.getElementById = savedGet;
         check('T2 v11.24: ' + fnName + ' throw на missing #' + id, threw);
+    }
+    // v11.28 (refactor-progress-inline): renderProgress 3 узлов → throw (CODING_RULES 12)
+    for (const id of ['progress-label', 'progress-bar', 'progress-pct']) {
+        document.getElementById = (i) => (i === id ? null : savedGet(i));
+        threw = false;
+        try { API.renderProgress(); } catch (e) { threw = e.message.includes('нет #' + id) && e.message.includes('renderProgress'); }
+        document.getElementById = savedGet;
+        check('T2 v11.28: renderProgress throw на missing #' + id, threw);
     }
 }
 

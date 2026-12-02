@@ -27,20 +27,25 @@ function nextTarget() {
 
 // Progress-бар: label (nextTarget, единая точка) + width % + % текст. "почти готово" при >=90%.
 // v0.69: label — из nextTarget() (было hardcoded "До следующего апгрейда" — не называл цель).
+// v11.28 (refactor-progress-inline): guard-silence → throw (CODING_RULES 12, паттерн v11.8).
+function progressEl(id) {
+    const el = document.getElementById(id);
+    if (!el) throw new Error('renderProgress: нет #' + id);
+    return el;
+}
+
 function renderProgress() {
     const next = nextTarget();
-    const labelEl = document.getElementById('progress-label');
-    if (labelEl) labelEl.textContent = next ? 'До ' + next.name : 'Апгрейды';
+    progressEl('progress-label').textContent = next ? 'До ' + next.name : 'Апгрейды';
     if (!next) {
         // Все maxed — бар пуст (деревня живёт сама).
-        document.getElementById('progress-bar').style.width = '0%';
-        document.getElementById('progress-pct').textContent = 'макс';
+        progressEl('progress-bar').style.width = '0%';
+        progressEl('progress-pct').textContent = 'макс';
         return;
     }
     const pct = Math.min(100, (state.science / next.cost) * 100);
-    document.getElementById('progress-bar').style.width = pct + '%';
+    progressEl('progress-bar').style.width = pct + '%';
     const almost = pct >= 90;
-    document.getElementById('progress-pct').textContent =
-        (almost ? '⚡ ' : '') + Math.floor(pct) + '%';
-    document.getElementById('progress-pct').style.color = almost ? '#ffaa4a' : '#888';
+    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + Math.floor(pct) + '%';
+    progressEl('progress-pct').style.color = almost ? '#ffaa4a' : '#888';
 }
