@@ -46,7 +46,8 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.js', 'stick.js', 'game.js', 'prestige.js', 'progress.js', 'sliders.js', 'core.js', 'tickdelta.js', 'buttons.js', 'hint.js', 'ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const factory = new Function('localStorage', 'document',
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, foodCapSlots, scienceRate, getLaborEff, stickProduction, stickConsumption, stickBonusLabor, clampRoles, killDeficit, applyGrowth, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, log: () => log };');
+    // v11.68 (test-fuzz-scientific): + buyLiteracy/buyYield/expandTerritory/doPrestige — science-покупки в fuzz
+    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, foodCapSlots, scienceRate, getLaborEff, stickProduction, stickConsumption, stickBonusLabor, clampRoles, killDeficit, applyGrowth, buyLiteracy, buyYield, expandTerritory, doPrestige, prestigeInfo, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, log: () => log };');
 const API = factory(localStorage, document);
 
 // ─── PRNG (deterministic, seeded) ──────────────────────────────────────────
@@ -120,7 +121,8 @@ function randomState(rng) {
 
 // ─── Random action ─────────────────────────────────────────────────────────
 function randomAction(rng, s) {
-    const action = rng.pick(['tick', 'buyLiteracy', 'buyTerritory', 'buyYield', 'setWood', 'setPriest', 'reset']);
+    // v11.68 (test-fuzz-scientific): science-покупки — реальные buy-функции (payScience-путь), не ручной deduct
+    const action = rng.pick(['tick', 'buyLiteracy', 'buyTerritory', 'buyYield', 'setWood', 'setPriest', 'doPrestige', 'reset']);
     return action;
 }
 
@@ -129,32 +131,23 @@ function applyAction(API, rng, s, action) {
         case 'tick':
             API.tick();
             break;
+        // v11.68 (test-fuzz-scientific): buy-функции глотают несостоявшиеся покупки (payScience early-return) —
+        // sync state из API (было: ручной deduct — дубль формул, не payScience-путь)
         case 'buyLiteracy':
-            // Try to buy literacy (may fail if not enough science)
-            const cost = Math.pow(10, s.literacyLevel);
-            if (s.science >= cost && s.literacyLevel < 400) {
-                s.science -= cost;
-                s.literacyLevel += 1;
-                s.literacyCost = cost * 10;
-            }
+            API.buyLiteracy();
+            Object.assign(s, API.state());
             break;
         case 'buyTerritory':
-            if (s.territoryLevel < 10) {
-                const cost = 500 * Math.pow(1.5, s.territoryLevel);
-                if (s.science >= cost) {
-                    s.science -= cost;
-                    s.territoryLevel += 1;
-                }
-            }
+            API.expandTerritory();
+            Object.assign(s, API.state());
             break;
         case 'buyYield':
-            if (s.yieldLevel < 40) {
-                const cost = 100 * Math.pow(1.2, s.yieldLevel);
-                if (s.science >= cost) {
-                    s.science -= cost;
-                    s.yieldLevel += 1;
-                }
-            }
+            API.buyYield();
+            Object.assign(s, API.state());
+            break;
+        case 'doPrestige':
+            if (API.prestigeInfo().canPrestige) API.doPrestige(); // confirm() = true (headless)
+            Object.assign(s, API.state());
             break;
         case 'setWood':
             // v11.17: clampRoles после — единая точка (gameTick), I5: priests+ww <= people
