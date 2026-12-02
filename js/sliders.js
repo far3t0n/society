@@ -116,23 +116,28 @@ function sliderMaxOther(maxOther, other) {
     return Math.max(1, Math.round(maxOther - other));
 }
 
+// v11.25 (refactor-foodused-dup): foodUsed — единая точка min(labor, cap) (было: 2 дубля в syncSliderMaxVals)
+function foodUsed(labor, cap) {
+    return Math.min(labor, cap);
+}
+
 function syncSliderMaxVals() {
     const labor = laborTotal();
     const cap = foodCapSlots();
-    const foodUsed = Math.min(labor, cap);
+    const foodUsedAmt = foodUsed(labor, cap);
     const pinned = state.woodWorkers === 0 && state.priests === 0;
     // v3.10 (B31 T9): pinned food = labor - used (остаток после wood/sci; cap = предел
     // добычи в computeFood, не предел назначения; eff>1 → labor>cap → sum = labor).
     // v3.26 (B34): food max = min(labor, cap) — cap = предел мест (120).
-    const foodMax = Math.max(1, Math.round(Math.min(labor, cap)));
-    const foodVal = pinned ? Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax) : Math.min(Math.round(foodUsed), foodMax);
+    const foodMax = Math.max(1, Math.round(foodUsedAmt));
+    const foodVal = pinned ? Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax) : Math.min(Math.round(foodUsedAmt), foodMax);
     const sf = document.getElementById('sl-food');
     sf.value = foodVal; sf.max = foodMax;
     document.getElementById('sl-food-v').textContent = foodVal;
     document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
     // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=min(labor,cap);
     // no-pin: food=0, wood+sci = labor). (было: max = labor - other — не учитывал cap)
-    const foodReserve = pinned ? Math.min(labor, cap) : 0;
+    const foodReserve = pinned ? foodUsed(labor, cap) : 0; // v11.25: foodUsed — одна точка
     const maxOther = Math.max(0, labor - foodReserve);
     const sw = document.getElementById('sl-wood');
     // v10.9 (bug-syncslidermaxvals-rounding): state целые (setSlider round) — round явный (defensive).
