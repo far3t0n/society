@@ -597,6 +597,13 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.30 fmtSigned: +1.5 → "+1.50"', API.fmtSigned(1.5) === '+1.50');
     check('v11.30 fmtSigned: -2 → "-2" (знак только +, отрицательный через fmtTick)', API.fmtSigned(-2) === '-2');
     check('v11.30 fmtSigned: 0 → "0"', API.fmtSigned(0) === '0');
+    // v11.45 (test-fmtsigned): fmtTick/fmtSigned — unit-тесты (EPSILON-граница, целые, дробные)
+    check('v11.45 fmtTick: 17.5 → "17.50" (дробное, 2dp)', API.fmtTick(17.5) === '17.50');
+    check('v11.45 fmtTick: 17 → "17" (целое)', API.fmtTick(17) === '17');
+    check('v11.45 fmtTick: 0.7 → "0.70" (дробное <1)', API.fmtTick(0.7) === '0.70');
+    check('v11.45 fmtTick: 0 → "0" (нуль)', API.fmtTick(0) === '0');
+    check('v11.45 fmtSigned: 0.7 → "+0.70" (положительное дробное)', API.fmtSigned(0.7) === '+0.70');
+    check('v11.45 fmtSigned: -0.7 → "-0.70" (отрицательное дробное)', API.fmtSigned(-0.7) === '-0.70');
 
 // --- v11.41 (test-cores-throw): renderCorePeople — values + DOM (labor/labor-days/science/stickTicks) ---
 {
