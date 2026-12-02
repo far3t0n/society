@@ -718,5 +718,19 @@ console.log('\n--- checks ---');
     check('v2.6 B21: core stat — eff 1.02 + человеко-дни 103.02 (101 × 1.02)', __els['labor'].textContent === '1.02' && __els['labor-days'].textContent === '103.02 (101 × 1.02)');
 }
 
+
+// v3.0: noTick vchera EDA — upgrade (literacy) ne daet fejkovogo delta v tika-panele.
+// Bez edy v sravnenii: upgrade menyait produced pri tom zheli people/science -> fejkovyi delta.
+{ fresh({ people: 100, science: 5 });
+  API.ui();
+  // upgrade lit 0->1 BEZ tika: produced 100 -> 101, people/science ne menyayutsya
+  fresh({ people: 100, science: 5, literacyLevel: 1 });
+  API.ui();
+  const h = __els['tick-delta'].innerHTML;
+  check('v3.0: upgrade lit — BEZ fejkovogo delta (noTick: eda v sravnenii, got ' + h + ')',
+        !h.includes('td-delta'));
+  check('v3.0: upgrade lit — novye znacheniya (101/100/+1)', h.includes('>101'));
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);

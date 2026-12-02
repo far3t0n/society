@@ -117,14 +117,14 @@ function renderNet(food) {
 // delta = изменение за тик. UI-only, состояние не сейвится.
 let lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick };
 // v2.1: snapshot() — единая точка snapshot (было дублирование в noTick/tick-ветках).
-const snapshot = () => ({ science: state.science, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick });
+// v3.0: snapshot(food) — полные значения (net/produced/consumption — не 0):
+// snapshot держит полные значения (дельты = изменение за тик); noTick = сигнал tick.
+const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });
 function renderTickDelta(food) {
-    // v0.86: tick не прошёл (первый render / действия игрока) — дельты не считаются
-    // (state.tick равен И ничего не изменилось = тика не было).
-    const noTick = state.tick === lastTick.tick
-        && state.people === lastTick.people && state.science === lastTick.science;
-    // v2.1: дельты за тик — ВСЕ величины (наука/население/добыча/потребление/net),
-    // snapshot lastTick (единая точка computeFood: значения = состояние, дельты = изменение).
+    // v3.0: noTick — сигнал «тик прошёл» = state.tick изменился (едa/люди/science —
+    // ПОСЛЕДСТВИЯ, не сигнал; апгрейд меняет produced без тика → БЕЗ дельты).
+    // snapshot(food) теперь держит полные значения — дельты считаются от полных snapshot.
+    const noTick = state.tick === lastTick.tick;
     const d = {
         sci: state.science - lastTick.science,
         people: state.people - lastTick.people,
@@ -141,7 +141,7 @@ function renderTickDelta(food) {
         const el0 = document.getElementById('tick-delta');
         if (el0) el0.innerHTML = tdDeltaRows(food, d, false);
         // snapshot и здесь — иначе next render посчитает дельту от старого lastTick
-        lastTick = snapshot(); lastTick.net = food.netSurplus; lastTick.produced = food.produced; lastTick.consumption = food.consumption;
+        lastTick = snapshot(food);
         return;
     }
     // v0.90: «🔬 за тик» = дельта науки за тик
@@ -149,7 +149,7 @@ function renderTickDelta(food) {
     const el = document.getElementById('tick-delta');
     if (el) el.innerHTML = tdDeltaRows(food, d, true);
     // snapshot для следующего тика
-    lastTick = snapshot(); lastTick.net = food.netSurplus; lastTick.produced = food.produced; lastTick.consumption = food.consumption;
+    lastTick = snapshot(food);
 }
 
 // v0.13: панель логов (последние события)
