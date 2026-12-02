@@ -196,6 +196,13 @@ function renderTickDelta(food) {
     // const sciStock = document.getElementById('td-v-sci-stock');
     // if (sciStock) sciStock.textContent = String(Math.floor(state.science));
     // const toolsTd = document.getElementById('td-v-tools');
+    // v4.5 (global-UI): палка — тик прошёл, но движения нет (net<=0, люди не выросли) →
+    // панель гаснет (.td-stall, opacity 0.55). Флеш/пульс работают как есть: тик
+    // ЧУВСТВУЕТСЯ (вспышка), но видно, что движения нет. Класс уходит, когда тик дал движение.
+    const stalled = !noTick && net <= 0 && d.people <= 0;
+    const panelEl = document.getElementById('tick-panel');
+    if (panelEl && panelEl.classList && panelEl.classList.toggle) panelEl.classList.toggle('td-stall', stalled);
+
     // if (toolsTd) toolsTd.textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     // классы строк (pos/neg/zero) — без пересоздания узлов
     // v3.22: querySelector — guard (headless sim document без querySelector)

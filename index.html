@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v4.4</title>
+    <title>Society v4.5</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -355,6 +355,10 @@
         .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
         .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
+        /* v4.5 (global-UI): палка — нет движения (тик прошёл, sci/люди/net не изменились): */
+        /* панель гаснет (opacity 0.55) — «ничего не происходит» видно, не прочитывается. */
+        .tick-delta.td-stall { opacity: 0.55; }
+
         /* v3.11 (B25): flash — на обёртке #tick-panel (страница не дёргается) */
         #tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }
         @keyframes tickflash {
