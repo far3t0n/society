@@ -1,4 +1,6 @@
-// UI (v0.32)
+// UI (v0.33)
+// v0.33: net surplus в UI (prod - cons) — gross surplus не показывал,
+// сколько еды реально идёт на рост (research: баланс 10 мин). net<0 — красный.
 // v0.32: progress-видимость (research idle-design: CC-style bar): все цены/наука —
 // целые (Math.floor), sciRate 2dp при <1 (late: rate 0.4 → ETA 250 тиков, не 250.0),
 // "макс" когда все sinks maxed (hint молчал — игрок не понимал почему).
@@ -26,6 +28,14 @@ function updateUI() {
     // v0.22: surplus — синхронно с game.js (computeFood, gross surplus)
     const sEl = document.getElementById('surplus');
     if (sEl) sEl.textContent = Math.floor(food.surplus);
+    // v0.33: net = prod - cons (сколько еды реально идёт на рост, 0 = break-even).
+    // Gross surplus (от eff) выше — не равен росту; net<0 = голод/потери.
+    const netEl = document.getElementById('net');
+    if (netEl) {
+        const net = Math.floor(food.netSurplus);
+        netEl.textContent = (net > 0 ? '+' : '') + net;
+        netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
+    }
 
     // v0.13: панель логов (последние события)
     const logEl = document.getElementById('event-log');
