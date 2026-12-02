@@ -1,4 +1,6 @@
 // UI (v0.50). v0.55: cost-текст кнопки дерева — из CONFIG.STICK_EFF (был hardcoded в HTML)
+// v0.89: «за тик» — строки дробные (p/4: 17.50) + Δnet-дельта (было floor: 17 и 0 —
+// изначальная схема медленная: net 0.7/тик не читался в целых). UI-only, математика 1:1.
 // v0.50: updateUI() разбит на render*() (глобал-рефакторинг: 1 функция = 139 строк).
 // Поведение 1:1: каждая секция — дословный перенос из updateUI (v0.49).
 // updateUI() — точка входа (gameTick, actions, init), теперь только оркестрация.
@@ -20,15 +22,18 @@ function updateUI() {
     renderProgress();
 }
 
+// v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
+function fmtTick(n) { return Math.abs(n % 1) > 1e-9 ? n.toFixed(2) : String(Math.floor(n)); }
+
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
 function renderCore(food) {
     document.getElementById('people').textContent = state.people;
     document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
     // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
     // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
-    document.getElementById('produced').textContent = Math.floor(food.produced) + ' еда/тик';
-    document.getElementById('consumption').textContent = food.consumption + ' еда/тик';
-    document.getElementById('tools').textContent = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER) + ' инструментов/тик';
+    document.getElementById('produced').textContent = fmtTick(food.produced) + ' еда/тик';
+    document.getElementById('consumption').textContent = fmtTick(food.consumption) + ' еда/тик';
+    document.getElementById('tools').textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + ' инструментов/тик';
     document.getElementById('science').textContent = Math.floor(state.science);
     document.getElementById('free').textContent = getFree();
     document.getElementById('priests').textContent = state.priests;
@@ -51,8 +56,9 @@ function renderCore(food) {
 function renderNet(food) {
     const netEl = document.getElementById('net');
     if (!netEl) return;
-    const net = Math.floor(food.netSurplus);
-    netEl.textContent = (net > 0 ? '+' : '') + net;
+    // v0.89: net — дробный (0.7/тик не читался в floor: было 0)
+    const net = food.netSurplus;
+    netEl.textContent = (net > 0 ? '+' : '') + fmtTick(net);
     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
 }
 
@@ -75,21 +81,24 @@ function renderTickDelta(food) {
     const noTick = state.tick === lastTick.tick
         && state.people === lastTick.people && state.science === lastTick.science;
     if (noTick) {
-        const net0 = Math.floor(food.netSurplus);
+        // v0.89: дробные значения (fmtTick) — изначальная схема медленная,
+        // 0.7/тик не читался в floor
+        const net0 = food.netSurplus;
         const sr0 = scienceRate();
-        const tools0 = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
+        const tools0 = state.people * CONFIG.TOOL_CONSUMPTION_PER;
         const el0 = document.getElementById('tick-delta');
         if (el0) el0.innerHTML = '<div class="td-row1 td-rate">⏱ 🔬 ' + (sr0 < 1 ? sr0.toFixed(2) : Math.floor(sr0))
-            + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption)
-            + ' · net ' + (net0 > 0 ? '+' : '') + net0 + ' · 🛠 ' + tools0 + '</div>';
+            + ' · 🌾 ' + fmtTick(food.produced) + ' · 🍽 ' + fmtTick(food.consumption)
+            + ' · net ' + (net0 > 0 ? '+' : '') + fmtTick(net0) + ' · 🛠 ' + fmtTick(tools0) + '</div>';
         // v0.86: snapshot и здесь — иначе next render посчитает дельту от старого lastTick
         // (смена state без тика: people/science другие → фейковая дельта)
-        lastTick = { science: state.science, people: state.people, net: Math.floor(food.netSurplus), tick: state.tick };
+        lastTick = { science: state.science, people: state.people, net: food.netSurplus, tick: state.tick };
         return;
     }
     const dPeople = state.people - lastTick.people;
-    const dNet = Math.floor(food.netSurplus) - lastTick.net;
-    const net = Math.floor(food.netSurplus);
+    // v0.89: Δnet — дробная дельта (net 0→0.7 = +0.70/тик, не 0 в floor)
+    const dNet = food.netSurplus - lastTick.net;
+    const net = food.netSurplus;
     const el = document.getElementById('tick-delta');
     if (el) {
         // Строка 1: произошло за последний тик (дельты)
@@ -98,18 +107,18 @@ function renderTickDelta(food) {
         if (dPeople > 0) row1.push('<span class="pos">👶 +' + dPeople + '</span>');
         else if (dPeople < 0) row1.push('<span class="neg">💀 ' + dPeople + '</span>');
         else row1.push('👥 ' + state.people);
-        row1.push('<span class="' + (dNet > 0 ? 'pos' : dNet < 0 ? 'neg' : '') + '">🍞 ' + (dNet > 0 ? '+' : '') + dNet + '</span>');
+        row1.push('<span class="' + (dNet > 0 ? 'pos' : dNet < 0 ? 'neg' : '') + '">🍞 ' + (dNet > 0 ? '+' : '') + fmtTick(dNet) + '</span>');
         // Строка 2: темп — ставка за тик (единая точка scienceRate/computeFood)
         const sr = scienceRate();
-        const tools = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
+        const tools = state.people * CONFIG.TOOL_CONSUMPTION_PER;
         const row2 = '⏱ 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr))
-            + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption)
-            + ' · net ' + (net > 0 ? '+' : '') + net + ' · 🛠 ' + tools;
+            + ' · 🌾 ' + fmtTick(food.produced) + ' · 🍽 ' + fmtTick(food.consumption)
+            + ' · net ' + (net > 0 ? '+' : '') + fmtTick(net) + ' · 🛠 ' + fmtTick(tools);
         el.innerHTML = '<div class="td-row1">' + row1.join(' · ') + '</div>'
             + '<div class="td-row2">' + row2 + '</div>';
     }
     // snapshot для следующего тика (v0.86: + tick — без тика дельты не считаются, только темп)
-    if (!noTick) lastTick = { science: state.science, people: state.people, net: Math.floor(food.netSurplus), tick: state.tick };
+    if (!noTick) lastTick = { science: state.science, people: state.people, net: food.netSurplus, tick: state.tick };
 }
 
 // v0.13: панель логов (последние события)

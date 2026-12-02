@@ -475,7 +475,7 @@ console.log('\n--- checks ---');
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — рост (👶 +1, net=150, got ' + h2 + ')', h2.includes('👶 +1'));
-  check('v0.80: tick-delta — net в темпе (v0.88: строка 1 = Δnet = 0) (net +150, got ' + h2 + ')', h2.includes('net +150') && h2.includes('🍞 0'));
+  check('v0.80: tick-delta — net в темпе (v0.89: дробный, Δnet) (net +150.50, got ' + h2 + ')', h2.includes('net +150.50') && h2.includes('🍞 +0.50'));
 }
 
 // v0.84: tick-delta — 2 строки (визуализация тика). Строка 1 (td-row1): произошло
@@ -508,7 +508,7 @@ console.log('\n--- checks ---');
   API.tick();
   const h = __els['tick-delta'].innerHTML;
   check('v0.84: строка 1 — рост (👶 +1, net=150, got ' + h + ')', h.includes('👶 +1'));
-  check('v0.84: net в темпе (v0.88: строка 1 = Δnet = 0) (net +150, got ' + h + ')', h.includes('net +150') && h.includes('🍞 0'));
+  check('v0.84: net в темпе (v0.89: дробный, Δnet) (net +150.50, got ' + h + ')', h.includes('net +150.50') && h.includes('🍞 +0.50'));
 }
 
 // v0.85: tick-progress — прогресс-бар тика (CSS-only; HTML-элемент в index.html).
