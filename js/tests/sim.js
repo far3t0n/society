@@ -381,7 +381,7 @@ console.log('\n--- checks ---');
   check('v0.92 B12: tick-delta — рост (👥 население +1, net=2, got ' + h + ')', h.includes('👥 население') && h.includes('>+1<'));
   check('v1.2: tick-delta — net строкой (🍞 +2.02, got ' + h + ')', h.includes('td-row pos') && h.includes('>+2.02 <span'));
   check('v2.4: net — акцент (td-row td-net, font-size 20px), got ' + h + ')', h.includes('td-row td-net pos'));
-  check('v2.4: index.html — .td-net CSS (20px/900)', require('fs').readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8').includes('.tick-delta .td-row.td-net { font-size: 20px; }'));
+  check('v2.4: index.html — .td-net CSS (24px/900, v3.11)', require('fs').readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8').includes('.tick-delta .td-row.td-net { font-size: 24px; }'));
 }
 
 // v0.75: PRESTIGE_CAP (research late-prestige-loop-v0.75.md).

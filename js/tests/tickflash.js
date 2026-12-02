@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.8: CONFIG.VERSION', cfg.includes("VERSION: 'v3.10'"));
-check('v3.8: title', html.includes('<title>Society v3.8</title>'));
+check('v3.11: CONFIG.VERSION', cfg.includes("VERSION: 'v3.11'"));
+check('v3.11: title', html.includes('<title>Society v3.11</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -25,5 +25,10 @@ check('v2.8: main.js adds tick-pulse to bar', main.includes('b.classList.add(\'t
 // tdDeltaRows: net row carries pos/neg class (existing behavior, regression)
 const ui = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v2.8: tdDeltaRows net-row class pos/neg (regression)', ui.includes('<div class="td-row td-net \' + cls(net) + \'">'));
+// v3.11: B25 — flash на обёртке #tick-panel (страница не дёргается) + net 24px/glow
+check('v3.11: CSS #tick-panel.tick-flash', html.includes('#tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }'));
+check('v3.11: main.js tickFlash → #tick-panel flash', main.includes("const panel = document.getElementById('tick-panel');") && main.includes('panel.classList.add(\'tick-flash\');'));
+check('v3.11: element #tick-panel', html.includes('id="tick-panel"'));
+check('v3.11: CSS .td-net 24px + glow', html.includes('.tick-delta .td-row.td-net { font-size: 24px; }') && html.includes('text-shadow: 0 0 10px currentColor;'));
 
 process.exit(failures ? 1 : 0);

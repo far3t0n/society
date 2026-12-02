@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.8</title>
+    <title>Society v3.11</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -307,8 +307,9 @@
         .tick-delta .td-row-v { font-weight: 800; }
         /* v2.4: td-net — net-строка крупнее (изначальная схема: net = сердце тика;
            +N = зелёная, 0 = серая, -N = красная — цвет + размер = чувствовать тик) */
-        .tick-delta .td-row.td-net { font-size: 20px; }
-        .tick-delta .td-row.td-net .td-row-v { font-weight: 900; }
+        .tick-delta .td-row.td-net { font-size: 24px; }
+        /* v3.11: net = сердце тика (surplus решает всё) — крупнее + glow */
+        .tick-delta .td-row.td-net .td-row-v { font-weight: 900; text-shadow: 0 0 10px currentColor; }
         /* v2.8: net-color v tika-panele (bylo odnocvetnoe #eee: +N ne chitalos kak plus) */
         .tick-delta .td-row.td-net.pos { color: #4aff8a; }
         .tick-delta .td-row.td-net.neg { color: #ff4a4a; }
@@ -318,6 +319,8 @@
         .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
         .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
+        /* v3.11 (B25): flash — на обёртке #tick-panel (страница не дёргается) */
+        #tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }
         @keyframes tickflash {
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }
             100% { background: #12121a; box-shadow: none; }
@@ -462,7 +465,7 @@
         </div>
 
         <!-- v0.84: tick-delta — 2 строки: «произошло» (дельты) + «темп» (ставка) -->
-        <div class="tick-delta" id="tick-delta"><div class="td-row1">🔬 +0 sci</div><div class="td-row2"></div></div>
+        <div class="tick-delta" id="tick-panel"><div id="tick-delta"><div class="td-row1">🔬 +0 sci</div><div class="td-row2"></div></div></div>
         <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
         <div id="tick-progress"><div class="tick-bar"></div></div>
         <!-- v3.6 (B23): balans — gorizontalnaya liniya (0 → 2×cons, centr = consumption, marker = produced) -->
@@ -507,7 +510,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v3.7</div>
+        <div class="version" id="version">Society v3.11</div>
         </div>
         </div>
     </div>

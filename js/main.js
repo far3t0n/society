@@ -2,6 +2,13 @@
 // Было отдельный второй 1000ms-таймер — дрейфовал от таймера gameTick:
 // flash/pulse сдвигались от реального тика (чувствование тика = мигание В МОМЕНТ тика).
 function tickFlash() {
+    // v3.11 (B25): flash — на ОБЁРТКЕ #tick-panel (строки мигают, страница не дёргается)
+    const panel = document.getElementById('tick-panel');
+    if (panel) {
+        panel.classList.remove('tick-flash');
+        void panel.offsetWidth;
+        panel.classList.add('tick-flash');
+    }
     const el = document.getElementById('tick-delta');
     if (el) {
         el.classList.remove('tick-flash');
