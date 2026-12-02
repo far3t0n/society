@@ -1,4 +1,6 @@
 // UI (v0.50). v0.55: cost-текст кнопки дерева — из CONFIG.STICK_EFF (был hardcoded в HTML)
+// v0.90: «🔬 за тик» — отдельная стат-строка (дельта науки за тик, fmtSciDelta):
+// tick-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
 // v0.89: «за тик» — строки дробные (p/4: 17.50) + Δnet-дельта (было floor: 17 и 0 —
 // изначальная схема медленная: net 0.7/тик не читался в целых). UI-only, математика 1:1.
 // v0.50: updateUI() разбит на render*() (глобал-рефакторинг: 1 функция = 139 строк).
@@ -24,6 +26,13 @@ function updateUI() {
 
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
 function fmtTick(n) { return Math.abs(n % 1) > 1e-9 ? n.toFixed(2) : String(Math.floor(n)); }
+
+// v0.90: fmtSciDelta — дельта науки за тик (⊕-значок, дробная: +0.70, +2).
+// Единый формат для строки «🔬 за тик» и tick-delta row1.
+function fmtSciDelta(d) {
+    const v = Math.abs(d % 1) > 1e-9 ? d.toFixed(2) : String(Math.floor(d));
+    return (d > 0 ? '+' : '') + v;
+}
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
 function renderCore(food) {
@@ -87,6 +96,9 @@ function renderTickDelta(food) {
         const sr0 = scienceRate();
         const tools0 = state.people * CONFIG.TOOL_CONSUMPTION_PER;
         const el0 = document.getElementById('tick-delta');
+        // v0.90: «🔬 за тик» = ставка (тика не было — дельты не считаются)
+        const spt0 = document.getElementById('science-per-tick');
+        if (spt0) spt0.textContent = fmtSciDelta(sr0);
         if (el0) el0.innerHTML = '<div class="td-row1 td-rate">⏱ 🔬 ' + (sr0 < 1 ? sr0.toFixed(2) : Math.floor(sr0))
             + ' · 🌾 ' + fmtTick(food.produced) + ' · 🍽 ' + fmtTick(food.consumption)
             + ' · net ' + (net0 > 0 ? '+' : '') + fmtTick(net0) + ' · 🛠 ' + fmtTick(tools0) + '</div>';
@@ -99,11 +111,14 @@ function renderTickDelta(food) {
     // v0.89: Δnet — дробная дельта (net 0→0.7 = +0.70/тик, не 0 в floor)
     const dNet = food.netSurplus - lastTick.net;
     const net = food.netSurplus;
+    // v0.90: «🔬 за тик» = дельта науки за тик (snapshot в начале renderCore — дельта к прошлому)
+    const spt1 = document.getElementById('science-per-tick');
+    if (spt1) spt1.textContent = fmtSciDelta(dSci);
     const el = document.getElementById('tick-delta');
     if (el) {
         // Строка 1: произошло за последний тик (дельты)
         const row1 = [];
-        row1.push('🔬 +' + (dSci < 1 ? dSci.toFixed(1) : Math.floor(dSci)) + ' sci');
+        row1.push('🔬 ' + fmtSciDelta(dSci) + ' sci');
         if (dPeople > 0) row1.push('<span class="pos">👶 +' + dPeople + '</span>');
         else if (dPeople < 0) row1.push('<span class="neg">💀 ' + dPeople + '</span>');
         else row1.push('👥 ' + state.people);

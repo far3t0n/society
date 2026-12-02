@@ -535,8 +535,8 @@ console.log('\n--- checks ---');
   const h = __els['tick-delta'].innerHTML;
   check('v0.84: idle — строка 2 (🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17, got ' + h + ')',
         h.includes('🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17'));
-  check('v0.84: idle — строка 1 дельты (🔬 +0.7 sci, 🍞 0)',
-        h.includes('🔬 +0.7 sci') && h.includes('🍞 0'));
+  check('v0.84: idle — строка 1 дельты (🔬 +0.70 sci, 🍞 0; v0.90: fmtSciDelta 2dp)',
+        h.includes('🔬 +0.70 sci') && h.includes('🍞 0'));
 }
 
 // v0.86: tick-delta — нет фальшивых дельт без тика. updateUI() (init/действия игрока)
@@ -546,8 +546,8 @@ console.log('\n--- checks ---');
   API.ui(); // init render (tick=0: td-rate, snapshot {0,70,0})
   API.tick(); // тик 1: sci +0.7, p 70
   const h1 = __els['tick-delta'].innerHTML;
-  check('v0.86: после тика — дельты (🔬 +0.7 sci, 🍞 0), без td-rate (got ' + h1 + ')',
-        h1.includes('🔬 +0.7 sci') && h1.includes('🍞 0') && !h1.includes('td-rate'));
+  check('v0.86: после тика — дельты (🔬 +0.70 sci, 🍞 0), без td-rate (v0.90: fmtSciDelta 2dp, got ' + h1 + ')',
+        h1.includes('🔬 +0.70 sci') && h1.includes('🍞 0') && !h1.includes('td-rate'));
   // updateUI без тика (игрок кликнул) — темп, не дельты
   API.ui();
   const h2 = __els['tick-delta'].innerHTML;
@@ -559,8 +559,8 @@ console.log('\n--- checks ---');
         h3.includes('td-rate') && !h3.includes('🍞'));
   API.tick(); // тик 2: sci +0.7
   const h4 = __els['tick-delta'].innerHTML;
-  check('v0.86: после 2-го тика — дельты (🔬 +0.7 sci), без td-rate (got ' + h4 + ')',
-        h4.includes('🔬 +0.7 sci') && !h4.includes('td-rate'));
+  check('v0.86: после 2-го тика — дельты (🔬 +0.70 sci), без td-rate (v0.90: fmtSciDelta 2dp, got ' + h4 + ')',
+        h4.includes('🔬 +0.70 sci') && !h4.includes('td-rate'));
 }
 
 
@@ -574,6 +574,24 @@ console.log('\n--- checks ---');
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   check('v0.88: net-дельта — net не меняется (+5→+5) → 🍞 0, sci +2 (got ' + h2 + ')', h2.includes('🍞 0') && h2.includes('🔬 +2 sci'));
+}
+
+// v0.90: «🔬 за тик» — отдельная стат-строка (дельта науки за тик; noTick = ставка).
+{ fresh({ people: 70 });
+  API.ui(); // init (noTick: ставка) — NOTE: lastTick stale от предыдущих блоков сим-файла,
+  // init-дельта = sci - lastTick.sci (проверка тиков ниже — snapshot там свежий)
+  API.tick(); // тик 1: дельта 0.70
+  check('v0.90: 🔬 за тик — после тика = дельта (+0.70, got ' + __els['science-per-tick'].textContent + ')',
+        __els['science-per-tick'].textContent === '+0.70');
+  API.tick(); // тик 2: дельта 0.70 (стабильно)
+  check('v0.90: 🔬 за тик — тик 2 (дельта 0.70, got ' + __els['science-per-tick'].textContent + ')',
+        __els['science-per-tick'].textContent === '+0.70');
+  // p=100 lit5: sciRate = 1%×100+elders(1) = 2 → дельта +2 (целая)
+  fresh({ people: 100, literacyLevel: 5 });
+  API.ui();
+  API.tick();
+  check('v0.90: 🔬 за тик — целая дельта (+2, got ' + __els['science-per-tick'].textContent + ')',
+        __els['science-per-tick'].textContent === '+2');
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

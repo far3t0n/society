@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.89</title>
+    <title>Society v0.90</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -41,15 +41,16 @@
         .stats {
             background: #1a1a2e;
             border-radius: 8px;
-            padding: 12px 15px;
+            padding: 8px 15px;
             margin-bottom: 12px;
         }
+        /* v0.90: stat-rows компактные (было margin 8px 0 — панель раздувала экран, тик-панель уезжала в скролл) */
         .stat-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin: 8px 0;
+            margin: 4px 0;
         }
         .stat-label { color: #888; }
         .stat-value { color: #4a9eff; font-weight: bold; }
@@ -236,7 +237,8 @@
             font-size: 12px; color: #aaa; margin-top: 8px;
             padding: 8px 6px; background: #12121a; border-radius: 8px;
         }
-        .tick-delta .td-row1 { font-size: 13px; color: #ddd; }
+        /* v0.90: «произошло» — жирное (главная строка: что за тик произошло) */
+        .tick-delta .td-row1 { font-size: 14px; font-weight: 600; color: #eee; }
         .tick-delta .td-row1.td-rate { font-size: 11px; color: #777; }
         .tick-delta .td-row2 { font-size: 11px; color: #777; }
         .tick-delta span.pos { color: #4aff8a; }
@@ -320,6 +322,11 @@
             <div class="stat-row">
                 <span class="stat-label">Наука</span>
                 <span class="stat-value purple" id="science">0</span>
+            </div>
+            <!-- v0.90: дельта науки за тик (видеть, сколько капнуло) -->
+            <div class="stat-row">
+                <span class="stat-label">🔬 за тик</span>
+                <span class="stat-value purple" id="science-per-tick">+0</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Палки</span>
