@@ -1,4 +1,4 @@
-// UI (v0.50)
+// UI (v0.50). v0.55: cost-текст кнопки дерева — из CONFIG.STICK_EFF (был hardcoded в HTML)
 // v0.50: updateUI() разбит на render*() (глобал-рефакторинг: 1 функция = 139 строк).
 // Поведение 1:1: каждая секция — дословный перенос из updateUI (v0.49).
 // updateUI() — точка входа (gameTick, actions, init), теперь только оркестрация.
@@ -78,6 +78,8 @@ function renderButtons(foodCap) {
     }
     document.getElementById('btn-priest').disabled = getFree() < 1;
     document.getElementById('btn-wood').disabled = getFree() < 1;
+    const wc = document.getElementById('wood-cost');
+    if (wc) wc.textContent = '1 свободный → 1 палка/тик (сток даёт +' + CONFIG.STICK_EFF.toFixed(1) + ' к еде)';
 
     // Территория
     const tBtn = document.getElementById('btn-territory');

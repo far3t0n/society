@@ -1,6 +1,5 @@
-// CONFIG (v0.20) — все константы баланса в одном месте
-// v0.47: SCIENCE_PER_CAP 0.08 → 0.10 (mid-game wall: eff1 при p=150+ net=0 → sci 7.7/тик,
-// terr2 = 1455 тиков = 24 мин до следующей стены. research: wall-soften-v0.46.md, late-wall-v0.44.md)
+// CONFIG (v0.55) — все константы баланса в одном месте
+// v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // Еда
     FOOD_SURPLUS_CAP: 0.50,      // v0.21: 50% (было 30% — потолок p = cap/0.7 = 1.43×cap, village oscillates at ceiling, kills woodworkers)
@@ -42,9 +41,9 @@ const CONFIG = {
     YIELD_COST_MULT: 1.2,       // v0.39: ×2→×1.5 (late wall). v0.44: →×1.4 (yld17 cap 456, p=912 net=0 — chain обрывался; ×1.4: chain тянется до yld20 maxed)
 
     // Палки (v0.10: сток)
-    STICK_CAP_MULT: 0.5,         // кап стока = people × 0.5
+    STICK_EFF: 0.5,               // v0.55: вернулся в CONFIG (был вынесен в index.html — тесты падали: STICK_EFF не определён; v0.54 и ранее: здесь)
+    STICK_CAP_MULT: 0.5,         // v0.55: вернулся в CONFIG (вместе с STICK_EFF — оба были вынесены в index.html)
     STICK_BURN_PER: 0.1,         // v0.16: burn = people × 0.1 (был 0.25 — 10 дровосеков не могли удержать сток: 10/тик vs 17.5/тик)
-    STICK_EFF: 0.5,
 
     // UI: панель логов
     LOG_LIMIT: 10,               // последние N событий в логе

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.54</title>
+    <title>Society v0.55</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -293,7 +293,7 @@
             </button>
             <button class="btn" id="btn-wood" onclick="assignWood()">
                 🌲 Дерево
-                <div class="cost">1 свободный → 1 палка/тик (сток даёт +0.5 к еде)</div>
+                <div class="cost" id="wood-cost">1 свободный → 1 палка/тик (сток даёт +0.5 к еде)</div>
             </button>
             <button class="btn" id="btn-yield" onclick="buyYield()">
                 🌾 Урожайность
@@ -308,7 +308,7 @@
             </button>
         </div>
         
-        <div class="version">Society v0.54</div>
+        <div class="version">Society v0.55</div>
     </div>
     
     <script src="js/config.js"></script>
