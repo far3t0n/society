@@ -208,6 +208,41 @@ function check(name, cond) {
     try { API.markMaxed(null, __els['yield-cost'], 'x'); } catch (e) { threw = /markMaxed: нет btn/.test(e.message); }
     check('T3 v11.7 markMaxed: throw на missing btn', threw);
 }
+// --- v11.32 (test-renderbuttons): renderButtons unit-тесты — disabled/maxed/prestige-ветки ---
+{
+    // markMaxed: costEl throw
+    let threw = false;
+    try { API.markMaxed(__els['btn-yield'], null, 'x'); } catch (e) { threw = /markMaxed: нет costEl/.test(e.message); }
+    check('v11.32 markMaxed: throw на missing costEl', threw);
+
+    // Literacy disabled: science < cost
+    const litBase = API.DEFAULT();
+    const litCost = litBase.literacyCost;
+    API.setState({ ...litBase, science: Math.floor(litCost) - 1, literacyLevel: 0 });
+    API.renderButtonsLiteracy();
+    check('v11.32 renderButtonsLiteracy: disabled при sci < cost', __els['btn-literacy'].disabled === true);
+    check('v11.32 renderButtonsLiteracy: текст цены при sci < cost', __els['literacy-cost'].textContent.includes('наука → +1%'));
+
+    // Territory maxed: текст содержит 'мест'
+    API.setState({ ...litBase, territoryLevel: 10 });
+    API.renderButtonsTerritory(500);
+    check('v11.32 renderButtonsTerritory: maxed — текст содержит мест', __els['territory-cost'].textContent.includes('мест') && __els['btn-territory'].disabled === true);
+
+    // Yield maxed: текст содержит '% ёмкости'
+    API.setState({ ...litBase, yieldLevel: 40 });
+    API.renderButtonsYield(500);
+    check('v11.32 renderButtonsYield: maxed — текст содержит % ёмкости', __els['yield-cost'].textContent.includes('% ёмкости') && __els['btn-yield'].disabled === true);
+
+    // Prestige N>0: текст содержит '→ +'
+    API.setState({ ...litBase, runSci: 6000, prestige: 0 });
+    API.renderButtonsPrestige();
+    check('v11.32 renderButtonsPrestige: N>0 — текст содержит → +', __els['prestige-cost'].textContent.includes('→ +') && __els['btn-prestige'].disabled === false);
+
+    // Prestige capped: текст содержит 'макс' (total > CAP: 41+1=42)
+    API.setState({ ...litBase, runSci: 6000, prestige: 41 });
+    API.renderButtonsPrestige();
+    check('v11.32 renderButtonsPrestige: capped — текст содержит (макс)', __els['prestige-cost'].textContent.includes('(макс)'));
+}
 // --- T5: hint — 4 ветки (v8.3 refactor-hint) ---
 {
     const base = API.DEFAULT();
