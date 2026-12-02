@@ -1,4 +1,7 @@
-// UI (v0.28)
+// UI (v0.32)
+// v0.32: progress-видимость (research idle-design: CC-style bar): все цены/наука —
+// целые (Math.floor), sciRate 2dp при <1 (late: rate 0.4 → ETA 250 тиков, не 250.0),
+// "макс" когда все sinks maxed (hint молчал — игрок не понимал почему).
 // v0.28: hint — два состояния: готова к покупке / ETA до покупки (research idle-design: progress-видимость, CC-style bar).
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
 // v0.22: подсказка — science >= min(cost) → подсвечивать (v0.24: всегда, не только при нет-росте).
@@ -42,7 +45,7 @@ function updateUI() {
     if (litMaxed) {
         document.getElementById('literacy-cost').textContent = 'максимальный уровень (+' + CONFIG.LITERACY_MAX_LEVEL + '% эффективности)';
     } else {
-        document.getElementById('literacy-cost').textContent = `${state.literacyCost} наука → +1% эффективности`;
+        document.getElementById('literacy-cost').textContent = `${Math.floor(state.literacyCost)} наука → +1% эффективности`; // v0.32: целая цена
     }
     document.getElementById('btn-priest').disabled = free < 1;
     document.getElementById('btn-wood').disabled = free < 1;
@@ -57,7 +60,7 @@ function updateUI() {
         } else {
             const cost = territoryCost(state.territoryLevel);
             tBtn.disabled = state.science < cost;
-            tCost.textContent = cost + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + 25) + ' мест';
+            tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + 25) + ' мест'; // v0.32: целая цена
         }
     }
 
@@ -71,7 +74,7 @@ function updateUI() {
         } else {
             const cost = yieldCost(state.yieldLevel);
             yBtn.disabled = state.science < cost;
-            yCost.textContent = cost + ' наука → +' + (2) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')';
+            yCost.textContent = Math.floor(cost) + ' наука → +' + (2) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')'; // v0.32: целая цена
         }
     }
 
@@ -91,19 +94,25 @@ function updateUI() {
             options.push({ name: '🌍 территория', cost: territoryCost(state.territoryLevel) });
         }
         options.sort((a, b) => a.cost - b.cost);
-        if (options.length > 0) {
+        if (options.length === 0) {
+            // v0.32: все sinks maxed — hint молчал (игрок не понимал почему)
+            hint = '✅ Все апгрейды максимальны — деревня живёт сама';
+        } else {
             const next = options[0];
             if (state.science >= next.cost) {
                 hint = '💡 ' + next.name + ' готова к покупке';
             } else {
                 // v0.28: ETA — сколько тиков до ближайшей покупки (science-поток сейчас)
+                // v0.32: sciRate 2dp при <1 (late: 0.4 → ETA 250, не 250.000); цена целая
                 const sciRate = scienceRate();
+                const rateStr = sciRate < 1 ? sciRate.toFixed(2) : Math.floor(sciRate);
                 const eta = Math.ceil((next.cost - state.science) / sciRate);
                 if (free > 0) {
-                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + next.cost + ')'
-                        + ' · 🧙 жрец ускорит науку';
+                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
+                        + rateStr + '/т · 🧙 жрец ускорит науку';
                 } else {
-                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + next.cost + ')';
+                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
+                        + rateStr + '/т';
                 }
             }
         }
