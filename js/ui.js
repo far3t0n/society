@@ -67,11 +67,13 @@ function tdDeltaRows(food, d, hasTick) {
     // noTick — potoch (znameniya tika, Δ net). UI-only, mat 1:1.
     const prodCls = hasTick ? 'pos' : '';
     const consCls = hasTick ? 'neg' : '';
+    // v6.6 (global-UI): td-d-* = DELTA za tik (chto proishlo, vpered); value/stock = fon (dim).
+    // DOM-skeleton sync (v3.24 B25): to zhe HTML, chto v index.html.
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">#' + state.tick + '</div>' + delta(1) + '</div></div>'
-        + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + (hasTick ? '+' : '') + fmtTick(food.produced) + '</div><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>'
-        + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + (hasTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption) + '</div><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>'
+        + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">' + fmtTick(food.produced) + '</div><span class="td-delta td-d-prod" id="td-d-prod"></span><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>'
+        + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">' + fmtTick(food.consumption) + '</div><span class="td-delta td-d-cons" id="td-d-cons"></span><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock" id="td-v-sci-stock">' + Math.floor(state.science) + '</span></div>'
+        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-delta td-d-sci" id="td-d-sci"></span><span class="td-v-dim td-stock" id="td-v-sci-stock">' + Math.floor(state.science) + '</span></div>'
         + '<div class="td-row td-people ' + pCls + '" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">' + state.people + '</div><span class="td-delta" id="td-d-people">' + delta(d.people).replace(/<span class=\"td-delta[^>]*>/, '').replace(/<\/span>/, '').replace(/^\s*/, '') + '</span></div>'
         // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
         // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
@@ -204,11 +206,15 @@ function renderTickDelta(food) {
     const sCls = d.sci > 0 ? 'pos' : (d.sci < 0 ? 'neg' : '');
     // v5.5 (global-UI): sci-stroka — value = Δ za tik (skolko kapnulo, vpered) + stok dim (td-v-sci-stock).
     // v5.4: stok = value (1422 dominiruet, «+1.00» na fone ne chitalos). Pattern net: value = chto proishlo.
+    // v6.6 (global-UI): sci — DELTA za tik VPRED (td-d-sci, chto kapnulo), stok = fon (dim).
+    // Bylo v5.5: value = Δ v td-v-sci (v6.5: className td-row-v — sci-bar zhiv v stroke).
+    // Teper' Δ v svoem span (pattern td-d-net/td-d-people), value/stock = kontekst.
     set('td-v-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '+0');
+    set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
     set('td-v-sci-stock', String(Math.floor(state.science)));
-    // v6.5: sci-stok — pos-класс на stoke (flash chto kapnulo); sci-row = base-классы (td-sci)
+    // v6.5: sci-stok — pos-класс (flash chto kapnulo); v6.6: + td-v-dim (fon)
     const sStock = document.getElementById('td-v-sci-stock');
-    if (sStock) sStock.className = 'td-stock' + (d.sci > 0 ? ' pos' : '');
+    if (sStock) sStock.className = 'td-v-dim td-stock' + (d.sci > 0 ? ' pos' : '');
     const sVal = document.getElementById('td-v-sci');
     // v6.5: className = ТОЛЬКО 'td-row-v' (сCls убран: sci-row держит base-классы td-sci,
     // а sci-bar (td-sci-bar absolute bottom:1px) живёт В СТРОКЕ — перезапись className
@@ -221,8 +227,14 @@ function renderTickDelta(food) {
     const tickD = document.getElementById('td-d-tick');
     if (tickD) tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
     // v5.7 (global-UI): stroki edy = chto proishlo za tik (🌾 +106.05 dobito / 🍽 -100 s'edeno) + kassy strok (pos/neg)
-    set('td-v-produced', (!noTick ? '+' : '') + fmtTick(food.produced));
-    set('td-v-consumption', (!noTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption));
+    // v6.6 (global-UI): prod/cons/sci — DELTA za tik VPRED (chto proishlo), value = fon (dim).
+    // Pattern td-d-net v6.2 / td-d-people v6.3: delta v svoem span, pulse v moment tika.
+    const prodD = food.produced - lastTick.produced;
+    set('td-v-produced', fmtTick(food.produced));
+    set('td-d-prod', (!noTick && Math.abs(prodD) > 1e-9) ? (prodD > 0 ? '+' : '') + fmtTick(prodD) : '');
+    const consD = food.consumption - lastTick.consumption;
+    set('td-v-consumption', fmtTick(food.consumption));
+    set('td-d-cons', (!noTick && Math.abs(consD) > 1e-9) ? (consD > 0 ? '+' : '') + fmtTick(consD) : '');
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
     // v6.2 (global-UI): net-delta — chto proishlo s net za tik (d = current - lastTick).
     // Bylo: chistoe znachenie (statichno: net ne menyaetsya bez upgrade). UI-only, mat 1:1.

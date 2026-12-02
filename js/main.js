@@ -24,6 +24,13 @@ function tickFlash() {
         if (nd) { nd.classList.remove('tick-pulse'); void nd.offsetWidth; nd.classList.add('tick-pulse'); }
         const pd2 = el.querySelector('#td-d-people');
         if (pd2) { pd2.classList.remove('tick-pulse'); void pd2.offsetWidth; pd2.classList.add('tick-pulse'); }
+        // v6.6 (global-UI): pulse na prod/cons/sci-delta (chto proishlo za tik)
+        const pdd = el.querySelector('#td-d-prod');
+        if (pdd) { pdd.classList.remove('tick-pulse'); void pdd.offsetWidth; pdd.classList.add('tick-pulse'); }
+        const cd = el.querySelector('#td-d-cons');
+        if (cd) { cd.classList.remove('tick-pulse'); void cd.offsetWidth; cd.classList.add('tick-pulse'); }
+        const sd = el.querySelector('#td-d-sci');
+        if (sd) { sd.classList.remove('tick-pulse'); void sd.offsetWidth; sd.classList.add('tick-pulse'); }
         if (s) { s.classList.remove('tick-pulse'); void s.offsetWidth; s.classList.add('tick-pulse'); }
     }
     const t = document.getElementById('tick');

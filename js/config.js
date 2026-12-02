@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v6.5',  // v6.4 (global-UI): tdDeltaRows = DOM skeleton sync (v3.24 B25). v6.2 (global-UI): net-flow = growth bar (growth/maxShare) + td-d-net delta + sci/people pulses. v6.1 (global-UI): flow-polozy dorycha/potreblenie (value/max(prod,cons); pattern net-flow v5.9 / sci-flow v6.0). v6.0: sci-flow bar. v5.9: net-flow bar. v5.8: tick-bar sync. v5.7: tik-panel = chto proishlo
+    VERSION: 'v6.6',  // v6.6 (global-UI): td-d-* DELTA vpered (prod/cons/sci) + value/stock dim (chto proishlo za tik; pattern td-d-net v6.2/td-d-people v6.3). v6.5: sci-bar alive. v6.4: DOM skeleton sync. v6.2: net-flow growth + td-d-net. v6.1: flow-polozy. v6.0: sci-flow. v5.9: net-flow. v5.8: tick-bar sync. v5.7: tik-panel = chto proishlo
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
