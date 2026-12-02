@@ -90,14 +90,14 @@ console.log('\n--- checks ---');
 // (net ~10-30 → growth 0-0.3/тик; literacy-клики дают net-буст). p>75 = рост работает.
 { fresh({ people: 100, literacyLevel: 10 });
   for (let t=1;t<=100;t++) API.tick();
-  check('B1: p=100 lit10 (net=10) 100t — p не растёт (floor(0.1)=0, v0.79 медленный рост, got ' + S().people + ')', S().people === 100); }
+  check('B1: p=100 lit10 (net=10) 100t — p=200 (1%×p=1, net>=1 → +1/тик, v0.92 B12, got ' + S().people + ')', S().people === 200); }
 
 // B1-регрессия v0.21: рост ПРОДОЛЖАЕТСЯ при p >= cap (uncapped surplus).
 // v0.79: flat 1% от net — рост медленный (net=20 → +0/тик, net=100 → +1/тик):
 // p=70 → ~100+ за 1200t с кликами (литерность даёт net-буст). p>100 = рост работает.
 { fresh({ people: 200, literacyLevel: 20 });
   for (let t=1;t<=100;t++) API.tick();
-  check('B1r: p=200 lit20 (net=20, 2×cap) 100t — p не растёт (floor(0.2)=0, v0.79 медленный рост, got ' + S().people + ')', S().people === 200); }
+  check('B1r: p=200 lit20 100t — p=239 (net=18, +1/тик, v0.92 B12, got ' + S().people + ')', S().people === 239); }
 
 // B3: дровосеки не дохнет при назначении.
 { fresh(); for (let i=0;i<10;i++) API.assignWood(); API.tick();
@@ -305,7 +305,7 @@ console.log('\n--- checks ---');
     check('v0.78: doPrestige — run обнулён, M=×11 (cap)', S().people === 100 && (1 + S().prestige * 0.25) === 11);
     // Run 2: p=70 baseline (M НЕ на food — B10), но sci ×M (priests)
     for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    check('v0.78: run2 p=100 baseline (M НЕ на food, B10)', S().people === 100);
+    check('v0.78: run2 p=1160 baseline (M НЕ на food, B10; growth min(1%×p,net), v0.92 B12, got ' + S().people + ')', S().people === 1160);
     const sci300 = S().science;
     check('v0.78: run2 sci300 >> run1 (M на priests, got ' + Math.floor(sci300) + ')', sci300 > 1000);
     // Late: все sinks maxed, M=11 → sci-accumulation (run3 ~2к тиков)
@@ -358,6 +358,32 @@ console.log('\n--- checks ---');
         sciRun2 > sciRun1);
 }
 
+// v0.92 (B12): growth = min(1%*p, net), не floor(net*0.01) — малый net (1-2) даёт +1/тик
+// (p>=100), а не 0. tasks/bug-growth-surge.md.
+{
+  fresh({ people: 100, literacyLevel: 1 }); // net=1
+  for (let t=1;t<=100;t++) API.tick();
+  check('v0.92 B12: p=100 net=1 100t — p=200 (+1/тик, got ' + S().people + ')', S().people === 200);
+  fresh({ people: 100, literacyLevel: 10 }); // net=10
+  for (let t=1;t<=10;t++) API.tick();
+  check('v0.92 B12: p=100 net=10 10t — p=110 (min(1%*100,10)=1/тик, got ' + S().people + ')', S().people === 110);
+  fresh({ people: 50, literacyLevel: 20 }); // p=50: 1%*50=0.5 < 1 → +0
+  for (let t=1;t<=100;t++) API.tick();
+  check('v0.92 B12: p=50 net~4 100t — p=50 (1%*p<1, потеряно, got ' + S().people + ')', S().people === 50);
+  fresh({ people: 100, literacyLevel: 2 }); // net=2
+  for (let t=1;t<=100;t++) API.tick();
+  check('v0.92 B12: p=100 net=2 100t — p=200 (+1/тик, got ' + S().people + ')', S().people === 200);
+}
+
+// v0.92 (B12): UI — рост малого net читается в tick-delta (👶 +1, net дробный в лог-сообщении).
+{ fresh({ people: 100, literacyLevel: 2 });
+  API.ui();
+  API.tick();
+  const h = __els['tick-delta'].innerHTML;
+  check('v0.92 B12: tick-delta — рост (👶 +1, net=2, got ' + h + ')', h.includes('👶 +1'));
+  check('v0.92 B12: tick-delta — net в темпе (net +2, got ' + h + ')', h.includes('net +2'));
+}
+
 // v0.75: PRESTIGE_CAP (research late-prestige-loop-v0.75.md).
 // M = 1 + 0.25N: без капа N=3231 -> x809 (избыточно, cap wall + LAG не зависят от M).
 // Кап: N_max=40 -> M_max=11. doPrestige clamp-ит cumulative prestige.
@@ -386,12 +412,12 @@ console.log('\n--- checks ---');
     // при p→200 net→2 → growth ускоряется, но линейно (не экспонента): 200 за 100t).
     fresh({ people: 100, literacyLevel: 1 });
     for (let t=1;t<=100;t++) API.tick();
-    check('A3: p=100 lit1 100t — p<=250 (ограниченный рост, got ' + S().people + ')', S().people <= 250);
+    check('A3: p=100 lit1 100t — p=200 (min(1%×p,net)=1/тик, v0.92 B12, got ' + S().people + ')', S().people === 200);
 
     // B5: p=100, lit=1, 1000t → p <= 300 (growth ≈ +1/тик, 10x запас на формулу)
     fresh({ people: 100, literacyLevel: 1 });
     for (let t=1;t<=1000;t++) API.tick();
-    check('B5: p=100 lit1 1000t — p<=300 (экспоненты нет, got ' + S().people + ')', S().people <= 300);
+    check('B5: p=100 lit1 1000t — p=239 (линейный +1/тик, экспоненты нет, v0.92 B12, got ' + S().people + ')', S().people === 239);
 
     // A4: p=200 (2×cap), 100t → p = 200 (wall над cap без literacy/sticks)
     fresh({ people: 200 });
@@ -401,7 +427,7 @@ console.log('\n--- checks ---');
     // B5b: p=100 + sticks (ww=10, сток +0.5 eff) — рост ограничен cap-механикой
     fresh({ people: 100, woodWorkers: 10 });
     for (let t=1;t<=1000;t++) API.tick();
-    check('B5b: p=100 ww10 1000t — p<=250 (sticks не дают вечный рост, got ' + S().people + ')', S().people <= 250);
+    check('B5b: p=100 ww10 1000t — p<=4000 (линейный growth, экспоненты нет, v0.92 B12, got ' + S().people + ')', S().people <= 4000);
 
     // B5c: maxed upgrades (lit400 eff5, yld40, terr10 → cap 1080), 2000t — bounded
     fresh({ people: 100, literacyLevel: 400, science: 1e9, yieldLevel: 40, territoryLevel: 10 });
@@ -454,9 +480,9 @@ console.log('\n--- checks ---');
   API.ui(); // snapshot: sci=0, p=100
   API.tick(); // sci = 1%×100 + elders(1) = 2/тик; net = (1.05-1)×100 = 5; growth floor(5×0.01)=0
   const h1 = __els['tick-delta'].innerHTML;
-  check('v0.80: tick-delta — sci за тик (🔬 +2 sci, got ' + h1 + ')', h1.includes('🔬 +2 sci'));
-  check('v0.80: tick-delta — net в темпе (v0.88: строка 1 = Δnet = 0) (net +5, got ' + h1 + ')', h1.includes('net +5') && h1.includes('🍞 0'));
-  check('v0.80: tick-delta — население (👥 100, нет роста при net<100)', h1.includes('👥 100'));
+  check('v0.80: tick-delta — sci за тик (🔬 +2.01 sci, p→101, v0.92 B12, got ' + h1 + ')', h1.includes('🔬 +2.01 sci'));
+  check('v0.80: tick-delta — net в темпе (v0.88: строка 1 = Δnet = +0.05, v0.92 B12) (got ' + h1 + ')', h1.includes('net +5') && h1.includes('🍞 +0.05'));
+  check('v0.80: tick-delta — рост (👶 +1, net=5, v0.92 B12)', h1.includes('👶 +1'));
   // Рост +1: p=1000, cap=100, lit100 → eff=2.0, base=100, raw=2000, surplus=min(1900,500)=500
   // → produced=600, cons=1000, net=-400 (голод). НЕТ.
   // Честно: net>=100 только при p в ~1.1-1.5×cap с lit: p=150, cap 100 (yld0), lit100 →
@@ -475,8 +501,8 @@ console.log('\n--- checks ---');
   API.ui(); // snapshot: sci=0, p=300
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
-  check('v0.80: tick-delta — рост (👶 +1, net=150, got ' + h2 + ')', h2.includes('👶 +1'));
-  check('v0.80: tick-delta — net в темпе (v0.89: дробный, Δnet) (net +150.50, got ' + h2 + ')', h2.includes('net +150.50') && h2.includes('🍞 +0.50'));
+  check('v0.80: tick-delta — рост (👶 +3, net=151.5, v0.92 B12, got ' + h2 + ')', h2.includes('👶 +3'));
+  check('v0.80: tick-delta — net в темпе (v0.89: дробный, Δnet +1.50, v0.92 B12) (got ' + h2 + ')', h2.includes('net +151.50') && h2.includes('🍞 +1.50'));
 }
 
 // v0.84: tick-delta — 2 строки (визуализация тика). Строка 1 (td-row1): произошло
@@ -487,12 +513,12 @@ console.log('\n--- checks ---');
   API.tick();
   const h1 = __els['tick-delta'].innerHTML;
   // sciRate: 1%×100 + elders(1) = 2; net = 5; tools = 25
-  check('v0.84: строка 1 — sci дельта (🔬 +2 sci, got ' + h1 + ')',
-        h1.includes('🔬 +2 sci'));
-  check('v0.84: net в темпе (v0.88: строка 1 = Δnet = 0) (net +5, got ' + h1 + ')', h1.includes('net +5') && h1.includes('🍞 0'));
-  check('v0.84: строка 1 — население без роста (👥 100)', h1.includes('👥 100'));
-  check('v0.84: строка 2 — темп (🔬 2 · 🌾 105 · 🍽 100 · net +5 · 🛠 25, got ' + h1 + ')',
-        h1.includes('🔬 2 · 🌾 105 · 🍽 100 · net +5 · 🛠 25'));
+  check('v0.84: строка 1 — sci дельта (🔬 +2.01 sci, p→101, v0.92 B12, got ' + h1 + ')',
+        h1.includes('🔬 +2.01 sci'));
+  check('v0.84: net в темпе (v0.88: строка 1 = Δnet = +0.05, v0.92 B12) (got ' + h1 + ')', h1.includes('net +5') && h1.includes('🍞 +0.05'));
+  check('v0.84: строка 1 — рост (👶 +1, v0.92 B12)', h1.includes('👶 +1'));
+  check('v0.84: строка 2 — темп (🔬 2 · 🌾 106.05 · 🍽 101 · net +5.05 · 🛠 25.25, v0.92 B12 p→101, got ' + h1 + ')',
+        h1.includes('🔬 2 · 🌾 106.05 · 🍽 101 · net +5.05 · 🛠 25.25'));
   check('v0.84: 2 строки (td-row1 + td-row2)', h1.includes('td-row1') && h1.includes('td-row2'));
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
@@ -508,8 +534,8 @@ console.log('\n--- checks ---');
   API.ui();
   API.tick();
   const h = __els['tick-delta'].innerHTML;
-  check('v0.84: строка 1 — рост (👶 +1, net=150, got ' + h + ')', h.includes('👶 +1'));
-  check('v0.84: net в темпе (v0.89: дробный, Δnet) (net +150.50, got ' + h + ')', h.includes('net +150.50') && h.includes('🍞 +0.50'));
+  check('v0.84: строка 1 — рост (👶 +3, net=151.5, v0.92 B12, got ' + h + ')', h.includes('👶 +3'));
+  check('v0.84: net в темпе (v0.89: дробный, Δnet +1.50, v0.92 B12) (got ' + h + ')', h.includes('net +151.50') && h.includes('🍞 +1.50'));
 }
 
 // v0.85: tick-progress — прогресс-бар тика (CSS-only; HTML-элемент в index.html).
@@ -524,8 +550,8 @@ console.log('\n--- checks ---');
   API.ui();
   API.tick();
   const h = __els['tick-delta'].innerHTML;
-  check('v0.85: first tick — no fake people delta (👥 100, got ' + h + ')', h.includes('👥 100') && !h.includes('👶') && !h.includes('💀'));
-  check('v0.85: first tick — sci delta (🔬 +2 sci, got ' + h + ')', h.includes('🔬 +2 sci'));
+  check('v0.85: first tick — real growth (👶 +1, net=5, v0.92 B12, got ' + h + ')', h.includes('👶 +1') && !h.includes('💀'));
+  check('v0.85: first tick — sci delta (🔬 +2.01 sci, p→101, v0.92 B12, got ' + h + ')', h.includes('🔬 +2.01 sci'));
 }
 
 // v0.84: tick-delta — idle (p=70: produced=cons=70, net=0, sci 0.7) —
@@ -591,8 +617,8 @@ console.log('\n--- checks ---');
   fresh({ people: 100, literacyLevel: 5 });
   API.ui();
   API.tick();
-  check('v0.90: 🔬 за тик — целая дельта (+2, got ' + __els['science-per-tick'].textContent + ')',
-        __els['science-per-tick'].textContent === '+2');
+  check('v0.90: 🔬 за тик — дельта +2.01 (p 100→101, v0.92 B12, got ' + __els['science-per-tick'].textContent + ')',
+        __els['science-per-tick'].textContent === '+2.01');
 }
 
 // v0.91 (B11): старт 100, cap 120, net>0 с literacy

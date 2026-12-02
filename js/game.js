@@ -60,12 +60,13 @@ function killDeficit(food) {
 // → дровосеки дохнут на p>200 (B3-регрессия). V0.21: growth = (prod - cons) × rate.
 function applyGrowth(food) {
     if (food.netSurplus <= 0) return;
-    const surplusRate = 1 + Math.min((food.netSurplus / state.people) * 10 * CONFIG.GROWTH_SURPLUS_MULT, (CONFIG.GROWTH_SURPLUS_CAP - 1));
     // v0.76 (B10): Math.max(1,...) убран — был +1/тик вечно при net>0 (B5: "растут вечно").
-    // v0.79: изначальная схема — flat 1% от net (бонус выключен, GROWTH_SURPLUS_MULT=0).
-    // floor(net×0.01): +1/тик при net=100 (p=100, lit1: net=1 → 0 — медленный рост, по задумке).
-    const growth = Math.floor(food.netSurplus * CONFIG.GROWTH_RATE * surplusRate);
+    // v0.79: flat 1% от net. v0.92 (B12): min(1%×p, net) — floor(net×0.01) убивал малые net
+    // (net=1-2 → floor(0.01-0.02)=0: рост не работал при surplus, tasks/bug-growth-surge.md).
+    // Net >= 1 и 1%×p >= 1 (p>=100) → +1/тик. Net < 1 → +0. p<100 → +0 (1%×p < 1, потеряно).
+    const growth = Math.min(state.people * CONFIG.GROWTH_RATE, food.netSurplus);
     if (growth < 1) return;
-    state.people += growth;
-    logMsg(`👶 +${growth} (net surplus ${Math.floor(food.netSurplus)})`);
+    const n = Math.floor(growth);
+    state.people += n;
+    logMsg(`👶 +${n} (net ${food.netSurplus.toFixed(1)})`);
 }

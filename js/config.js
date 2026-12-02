@@ -13,8 +13,8 @@ const CONFIG = {
     // v0.17: growth = surplus × rate (было p × rate × (surplus/p) — двойное
     // умножение: 30 surplus при p=100 давал floor(1)=0 — люди не росли при cap)
     GROWTH_RATE: 0.01,           // v0.79: изначальная схема — 1%/тик от net surplus (было 0.08 + bonus — геймдизайн-бамп v0.72)
-    GROWTH_SURPLUS_MULT: 0.0,    // v0.79: 0.05→0 — бонус от surplus убран (изначальная схема: flat 1%)
-    GROWTH_SURPLUS_CAP: 1.0,     // v0.79: 1.5→1.0 (бонус выключен, cap = 1.0)
+    GROWTH_SURPLUS_MULT: 0.0,    // v0.79: 0.05→0 — бонус от surplus убран. v0.92 (B12): мёртвый (surplusRate из applyGrowth убран, min(1%×p, net)) — оставлен для истории
+    GROWTH_SURPLUS_CAP: 1.0,     // v0.79: 1.5→1.0. v0.92 (B12): мёртвый (см. GROWTH_SURPLUS_MULT) — оставлен для истории
 
     // Наука
     // v0.23: база растёт с деревней — research v0.21: LAG (игрок ждёт кнопки).
