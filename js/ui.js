@@ -52,7 +52,9 @@ function tdDeltaRows(food, d, hasTick) {
     const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
     const cls = (v) => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
     const net = food.netSurplus;
-    const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : '');
+    // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
+    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
+    const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero');
     const sciCls = d.sci > 0 ? 'sci' : '';
     // v2.1: delta(v) — Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
     const delta = (v) => !hasTick ? '' : (Math.abs(v) < 1e-9 ? '' : ' <span class="td-delta ' + cls(v) + '">' + sign(v) + '</span>');
@@ -62,7 +64,7 @@ function tdDeltaRows(food, d, hasTick) {
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">' + state.tick + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + delta(d.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + delta(d.consumption) + '</div></div>'
-        + '<div class="td-row td-net ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
+        + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
         + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 за тик</div><div class="td-row-v">' + (hasTick ? fmtSciDelta(d.sci) : fmtSciDelta(scienceRate())) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div><div class="td-row-v">' + Math.floor(state.science) + '</div></div>'

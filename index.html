@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.17</title>
+    <title>Society v3.18</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -234,6 +234,7 @@
             .tick-delta { padding: 6px 8px; font-size: 12px; }
             .tick-delta .td-row { font-size: 14px; }
             .tick-delta .td-row.td-net { font-size: 18px; }
+            .tick-delta .td-row.td-net.zero { color: #666; }
             .tick-delta .td-row.td-head { font-size: 11px; }
             .tick-delta .td-delta { font-size: 11px; }
             /* v2.5: ползунки на 375px — label короче, range не сжимается */
@@ -316,6 +317,11 @@
         .tick-delta .td-row.td-net.neg { color: #ff4a4a; }
         .tick-delta .td-row.td-net.pos .td-row-v,
         .tick-delta .td-row.td-net.neg .td-row-v { color: inherit; }
+        /* v3.18: net=0 — явный серый (break-even, не «ничего не происходит») */
+        .tick-delta .td-row.td-net.zero { color: #666; }
+        .tick-delta .td-row.td-net.zero .td-row-v { color: #666; text-shadow: none; }
+        /* v3.18: население Δ=0 — не изменилось (dimmer, не шум) */
+        .tick-delta .td-row.zero { opacity: 0.6; }
         /* v3.14 (global-UI): 🔬 за тик — сколько науки капнуло (изначальная схема; сток — на фоне, не доминирует) */
         .tick-delta .td-row.td-sci { font-size: 15px; }
         /* v3.14 (global-UI): td-state — состояние (сток/инструменты) на фоне: тик = что произошло */
