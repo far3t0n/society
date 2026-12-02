@@ -16,7 +16,7 @@ let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
-    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
+    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
     + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, renderTickDelta };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -100,8 +100,10 @@ function check(name, cond) {
     API.renderTickDeltaFood(food, false);
     check('T1 renderTickDeltaFood: td-v-produced = fmtTick(prod)', String(__els['td-v-produced'].textContent) === API.fmtTick(food.produced));
     check('T1 renderTickDeltaFood: td-v-net со знаком', /(^-?\+?)/.test(__els['td-v-net'].textContent) && String(__els['td-v-net'].textContent) === (food.netSurplus > 0 ? '+' : '') + API.fmtTick(food.netSurplus));
+    API.renderTickDeltaTick(false); // v11.19: tick-строка — отдельная функция (не renderTickDeltaScience)
+    check('T1 v11.19 renderTickDeltaTick: td-v-tick = #tick', __els['td-v-tick'].textContent === '#6');
+    check('T1 v11.19 renderTickDeltaTick: td-d-tick = +1 pos', __els['td-d-tick'].textContent === '+1' && __els['td-d-tick'].className === 'td-delta pos');
     API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
-    check('T1 renderTickDeltaScience: td-v-tick = #tick', __els['td-v-tick'].textContent === '#6');
     check('T1 renderTickDeltaScience: td-d-sci = +Δ', __els['td-d-sci'].textContent === '+' + API.fmtTick(1));
     API.renderTickDeltaPanel(food, { sci: 1, people: 0 }, false);
     check('T1 renderTickDeltaPanel: не падает (td-rows в mock)', true);

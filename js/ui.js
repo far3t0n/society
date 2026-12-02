@@ -165,6 +165,7 @@ function renderTickDelta(food) {
     const net = food.netSurplus;
     renderTickDeltaFood(food, d, noTick);
     renderTickDeltaScience(d, noTick);
+    renderTickDeltaTick(noTick);
     renderTickDeltaPeople(d);
     // v4.7: tik proshel, no dvizheniya net
     const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;
@@ -213,15 +214,16 @@ function renderTickDeltaFood(food, noTick) {
     netBar.style.width = pct(growthPerTick(net), share) + '%';
 }
 
+// v11.19 (refactor-tickdelta-tickrow): тик-строка — td-v-tick + td-d-tick (не наука; CODING_RULES 8: функция = одна задача).
+function renderTickDeltaTick(noTick) {
+    set('td-v-tick', '#' + state.tick);
+    tdDeltaCell('td-d-tick', 1, CONFIG.EPSILON, true); // Δ = +1 за прошедший тик; noTick — через noTickRender
+}
+
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
 function renderTickDeltaScience(d, noTick) {
     set('td-v-sci', String(Math.floor(state.science)));
     set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
-    set('td-v-tick', '#' + state.tick);
-    set('td-d-tick', !noTick ? '+1' : '');
-    const tickD = document.getElementById('td-d-tick');
-    if (!tickD) throw new Error('renderTickDeltaScience: нет #td-d-tick'); // v9.3: явный (CODING_RULES 12)
-    tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
     const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
