@@ -171,7 +171,7 @@ console.log('\n--- checks ---');
   check('v0.67/S10: greedy t300 — дровосеки назначены (ww>0)', S().woodWorkers > 0);
   check('v0.67/S10: greedy t300 — сток палок держится (sticks>0)', S().sticks > 0); }
 
-// v1.4 (B17): старейшины удалены — sciRate = 1%×p + priests×10×M
+// v3.16: старейшины удалены, жрец = +1/тик (исходная схема) — sciRate = 1%×p + priests×1×M
 { fresh({ people: 500 });
   check('v1.4 B17: sciRate(500) = 5 (1%×p, без elders)', Math.abs(API.sciRate() - 5) < 0.001); }
 
@@ -252,7 +252,7 @@ console.log('\n--- checks ---');
     // S7: scienceRate exact
     {
         fresh({ people: 500, priests: 30 });
-        check('v1.4 B17: scienceRate(500, pr30) = 5+300 = 305 (без elders)', Math.abs(API.sciRate() - 305) < 0.001);
+        check('v1.4 B17: scienceRate(500, pr30) = 5+30 = 35 (жрец=+1, v3.16, без elders)', Math.abs(API.sciRate() - 35) < 0.001);
         fresh({ people: 70, priests: 0 });
         check('S7: scienceRate(70, pr0) = 0.7', Math.abs(API.sciRate() - 0.7) < 0.001);
     }
@@ -290,7 +290,7 @@ console.log('\n--- checks ---');
 
 // v0.78: LATE PRESTIGE — meta-loop: run2 быстрее run1 (M на priests+elders),
 // late sci-accumulation (все sinks maxed) — run3 prestige ~2к тиков.
-// v1.4 (B17): изначальная схема (sci = 1%×p + priests×10×M) — late maxed p=100:
+// v3.16: исходная схема (sci = 1%×p + priests×1×M) — late maxed p=100:
 // sci = 1 + 0×11 = 1/тик (fresh() без priests; M НЕ на 1%×p, B10).
 {
     // Run 1: realPlayer 8000 тиков (без prestige)
@@ -303,7 +303,8 @@ console.log('\n--- checks ---');
     check('v0.78: doPrestige — run обнулён, M=×11 (cap)', S().people === 100 && (1 + S().prestige * 0.25) === 11);
     // Run 2: p=70 baseline (M НЕ на food — B10), но sci ×M (priests)
     for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    check('v0.78: run2 p=868 baseline (M НЕ на food, B10; wall=cap, v3.2 B26, got ' + S().people + ')', S().people === 868);
+    // v3.16: жрец=+1 (было ×10) — run2 медленнее: p=660 @300t (was 868: жрецы давали sci-буст кликам)
+    check('v0.78: run2 p=660 baseline (M НЕ на food, B10; wall=cap, v3.2 B26; v3.16 жрец=+1, got ' + S().people + ')', S().people === 660);
     const sci300 = S().science;
     check('v0.78: run2 sci300 >> run1 (M на priests, got ' + Math.floor(sci300) + ')', sci300 > 1000);
     // Late: все sinks maxed, M=11 → sci-accumulation (run3 ~2к тиков)
@@ -444,11 +445,11 @@ console.log('\n--- checks ---');
     fresh({ people: 100 });
     check('B10a: sciRate(p=100, M=1) = 1 (1%×100, без elders, rules.md)', Math.abs(API.sciRate() - 1) < 0.001);
 
-    // B10b: sciRate p=100, pr=10, M=11 → 1%×100 + 11×(10×10) = 1 + 1100 = 1101
-    // (M на priests: 10×10×11=1100; base 1%×100=1 — НЕ ×11)
+    // B10b: sciRate p=100, pr=10, M=11 → 1%×100 + 11×(10×1) = 1 + 110 = 111
+    // (v3.16: жрец = +1/тик (исходная схема, rules.md); M на priests: 10×1×11=110; base 1%×100=1 — НЕ ×11)
     fresh({ people: 100, priests: 10, prestige: 40 });
-    const expected = 1 + 11 * (10 * 10); // = 1101
-    check('B10b: sciRate(p=100, pr=10, M=11) = 1101 (M НЕ на 1%×p, без elders, got ' + API.sciRate() + ')',
+    const expected = 1 + 11 * (10 * 1); // = 111
+    check('B10b: sciRate(p=100, pr=10, M=11) = 111 (M НЕ на 1%×p, жрец=+1, got ' + API.sciRate() + ')',
         Math.abs(API.sciRate() - expected) < 0.001);
 
     // B10c: getLaborEff — M НЕ на literacy-eff (eff = 1 + lit×0.01, без ×M)

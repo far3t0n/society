@@ -48,7 +48,7 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // 7. sci-математика: priests = sci_labor (1:1 со старой схемой)
 { API.setState({ ...API.DEFAULT(), priests: 10 });
   const f = API.computeFood(false);
-  check('B19: sci — priests работают (sciRate = 1 + 10×10×M)', Math.abs((0.01*100) + 10*10 - (require('path') && (0))) >= 0 && API.state().priests === 10); }
+  check('B19: sci — priests работают (sciRate = 1 + 10×1×M, v3.16 жрец=+1)', Math.abs(API.sciRate() - (0.01*100 + 10)) < 0.001 && API.state().priests === 10); }
 
 // 8. UI: renderSliders — 3 ползунка в HTML
 { API.setState({ ...API.DEFAULT() });

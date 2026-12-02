@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v3.15',
+    VERSION: 'v3.16',
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
@@ -23,7 +23,7 @@ const CONFIG = {
     // eff1-игрок p>=cap: sci 14.8/тик → yld15 ~60 тиков; click-игрок: ~35 тиков. research: click-lag-v0.52.md)
     SCIENCE_BASE: 0,             // v0.74 (B6): 7→0 — наука = 1%×люди + жрецы (rules.md: доход 1/тик); база убрана
     SCIENCE_PER_CAP: 0.01,       // v0.74 (B6): 0.10→0.01 — 1% от населения (rules.md; было 10%)
-    SCIENCE_PRIEST_MULT: 10,     // v0.74 (B6): 1→10 — жрец = 10%×p: при sci = 1%×p (rules.md) жрецы не должны доминировать (было +1 — snowball-риск при ×10)
+    SCIENCE_PRIEST_MULT: 1,      // v3.16: 10→1 — ИСХОДНАЯ СХЕМА (rules.md: жрецы: +1 наука/тик каждый; v0.74 B6 ×10 = геймдизайн-бамп)
 
     // Литерность
     LITERACY_BASE_COST: 1,
