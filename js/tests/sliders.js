@@ -35,10 +35,10 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   API.setSlider('sci', 40);
   check('B19: setSlider(sci,40) — sci=40, sum=100', S().priests === 40 && S().woodWorkers + S().priests === 100); }
 
-// 5. setSlider food: pinned → все = 0
+// 5. v3.1 (B21): setSlider('food') НЕ разпинывает (drag еда ≠ пин: wood/sci не обнуляются; пин = ТОЛЬКО pin-кнопка)
 { API.setState({ ...API.DEFAULT(), woodWorkers: 30, priests: 30 });
-  API.setSlider('food', 100);
-  check('B19: setSlider(food) — pinned (wood=0, sci=0)', S().woodWorkers === 0 && S().priests === 0); }
+  API.setSlider('food', 100); API.pinFood();
+  check('B19: v3.1 setSlider(food)+pinFood — pinned (wood=0, sci=0)', S().woodWorkers === 0 && S().priests === 0); }
 
 // 6. clamp: p упало (голод) — назначения ≤ people
 { API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 40, priests: 30 });

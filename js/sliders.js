@@ -38,11 +38,7 @@ function setSlider(which, value) {
         }
         state[mine] = Math.min(value, rest);
     }
-    // 'food' — pinned: весь труд еде, остальные = 0
-    if (which === 'food') {
-        state.woodWorkers = 0;
-        state.priests = 0;
-    }
+    // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются (после — clampLabor: sum ≤ labor, при голоде ≤ people). Пин/разпин = ТОЛЬКО pin-кнопка pinFood/unpinFood. Было: setSlider(food) → wood=0, sci=0 — drag еда сбрасывал другие ползунки (B21a).
     clampLabor();
     saveState();
     updateUI();
