@@ -121,13 +121,15 @@ function updateUI() {
                 const sciRate = scienceRate();
                 const rateStr = sciRate < 1 ? sciRate.toFixed(2) : Math.floor(sciRate);
                 const eta = Math.ceil((next.cost - state.science) / sciRate);
-                if (free > 0) {
-                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
-                        + rateStr + '/т · 🧙 жрец ускорит науку';
-                } else {
-                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
-                        + rateStr + '/т';
-                }
+                // v0.41: hint — actionable (research 10min: click-игрок копил sci без sink,
+                // roles=0; жрец/дровосек = первый актив). Палки сгорают без дровосеков — зовём на 🪵.
+                const roleCue = free > 0
+                    ? (state.woodWorkers === 0 && state.sticks > 0
+                        ? ' · 🪵 дровосек (палки сгорают)'
+                        : ' · 🧙 жрец ускорит')
+                    : '';
+                hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
+                    + rateStr + '/т' + roleCue;
             }
         }
         hintEl.textContent = hint;
