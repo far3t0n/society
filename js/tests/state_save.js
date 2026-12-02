@@ -1,0 +1,65 @@
+// test-state-save: saveState/loadState/resetGame — unit-тесты (v11.52).
+// CODING_RULES 4: тест на каждую функцию. Headless, eval js в одном scope (паттерн game_core.js).
+const fs = require('fs'), path = require('path');
+const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
+const __els = {};
+const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; }, querySelector(){ return { className:'' }; } };
+global.setInterval = () => 0;
+let confirmVal = true;
+global.confirm = () => confirmVal;
+const dir = path.join(__dirname, '..');
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
+let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
+const API = (new Function('localStorage','document',
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, DEFAULT: () => DEFAULT_STATE, log: () => log, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
+
+let failures = 0;
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+    if (!cond) failures++;
+}
+
+// saveState: state → localStorage (JSON)
+{ API.setState({ ...API.DEFAULT(), people: 77, science: 42 });
+  API.saveState();
+  const raw = localStorage.getItem(API.SAVE_KEY());
+  check('saveState: JSON в localStorage под SAVE_KEY', raw !== null && JSON.parse(raw).people === 77 && JSON.parse(raw).science === 42); }
+
+// loadState: пустой localStorage → DEFAULT
+{ localStorage._d = {};
+  const s = API.loadState();
+  check('loadState: пустой localStorage → DEFAULT', JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
+
+// loadState: валидный save → merge (только ключи save override)
+{ localStorage._d[API.SAVE_KEY()] = JSON.stringify({ people: 55, tick: 99 });
+  const s = API.loadState();
+  check('loadState: merge — save override, отсутствующие = DEFAULT', s.people === 55 && s.tick === 99 && s.prestige === API.DEFAULT().prestige && s.priests === API.DEFAULT().priests); }
+
+// loadState: corrupt JSON → DEFAULT (не crash)
+{ let warned = false;
+  const origWarn = console.warn;
+  console.warn = () => { warned = true; };
+  localStorage._d[API.SAVE_KEY()] = '{не json';
+  const s = API.loadState();
+  console.warn = origWarn;
+  check('loadState: corrupt JSON → DEFAULT + warn, не crash', warned && JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
+
+// resetGame: confirm → state = DEFAULT, log = [], saveState вызван
+{ API.setState({ ...API.DEFAULT(), people: 200, prestige: 5 });
+  localStorage._d[API.SAVE_KEY()] = '{"people":200,"prestige":5}';
+  confirmVal = true;
+  API.resetGame();
+  const s = API.state();
+  check('resetGame: confirm → state = DEFAULT', JSON.stringify(s) === JSON.stringify(API.DEFAULT()));
+  check('resetGame: log очищен', API.log().length === 0);
+  check('resetGame: saveState — localStorage = DEFAULT', JSON.parse(localStorage.getItem(API.SAVE_KEY())).people === API.DEFAULT().people); }
+
+// resetGame: decline → ничего не меняет
+{ API.setState({ ...API.DEFAULT(), people: 200 });
+  confirmVal = false;
+  API.resetGame();
+  check('resetGame: decline — state не меняется', API.state().people === 200); }
+
+console.log('');
+if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
+else console.log('ALL PASS');
