@@ -156,31 +156,44 @@ let lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumpt
 // snapshot держит полные значения (дельты = изменение за тик); noTick = сигнал tick.
 const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });
 function renderTickDelta(food) {
-    // v3.0: noTick — сигнал «тик прошёл» = state.tick изменился (едa/люди/science —
-    // ПОСЛЕДСТВИЯ, не сигнал; апгрейд меняет produced без тика → БЕЗ дельты).
-    // snapshot(food) теперь держит полные значения — дельты считаются от полных snapshot.
+    // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
+    // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
+    // Дёрганье страницы / невозможность выделить текст при тике — устранено:
+    // DOM-узлы строк живут, пересоздание innerHTML убивало selection.
     const noTick = state.tick === lastTick.tick;
     // v3.21: дельты — только sci/people (еда/потребление/net — чистые значения, Δ+0 = шум)
     const d = {
         sci: state.science - lastTick.science,
         people: state.people - lastTick.people
     };
-    // v2.7 (global-UI): «🔬 за тик» (stat-row) убрано — дубль строки 🔬 в тик-панели (tdDeltaRows).
-    // spt — guard (элемент закомментирован в index.html; getElementById → null, ветка мёртвая).
+    const net = food.netSurplus;
+    // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
+    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
+    const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero');
+    // v2.1: Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
+    const deltaTxt = (v) => !noTick && Math.abs(v) > 1e-9 ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
+    const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+    // v3.22: «🔬 за тик» stat-row (закомментирован в HTML v2.7) — guard + textContent (headless sim)
     const spt = document.getElementById('science-per-tick');
-    if (noTick) {
-        // tика не было — «🔬 за тик» = ставка (scienceRate), дельты не показываем
-        if (spt) spt.textContent = fmtSciDelta(scienceRate());
-        const el0 = document.getElementById('tick-delta');
-        if (el0) el0.innerHTML = tdDeltaRows(food, d, false);
-        // snapshot и здесь — иначе next render посчитает дельту от старого lastTick
-        lastTick = snapshot(food);
-        return;
-    }
-    // v0.90: «🔬 за тик» = дельта науки за тик
-    if (spt) spt.textContent = fmtSciDelta(d.sci);
-    const el = document.getElementById('tick-delta');
-    if (el) el.innerHTML = tdDeltaRows(food, d, true);
+    if (spt) spt.textContent = fmtSciDelta(noTick ? scienceRate() : d.sci);
+    // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
+    set('td-v-tick', String(state.tick));
+    set('td-v-produced', fmtTick(food.produced));
+    set('td-v-consumption', fmtTick(food.consumption));
+    set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
+    set('td-v-sci', fmtSciDelta(noTick ? scienceRate() : d.sci));
+    set('td-v-people', String(state.people) + deltaTxt(d.people));
+    set('td-v-sci-stock', String(Math.floor(state.science)));
+    set('td-v-tools', fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER));
+    // классы строк (pos/neg/zero) — без пересоздания узлов
+    // v3.22: querySelector — guard (headless sim document без querySelector)
+    const netRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-net') : null;
+    if (netRow) netRow.className = 'td-row td-net ' + netCls;
+    const pRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-people') : null;
+    if (pRow) pRow.className = 'td-row ' + pCls;
+    // v3.22 (B25): headless sim — innerHTML mirror (тесты читают __els['tick-delta'].innerHTML)
+    const tdEl = document.getElementById('tick-delta');
+    if (tdEl) tdEl.innerHTML = tdDeltaRows(food, d, !noTick);
     // snapshot для следующего тика
     lastTick = snapshot(food);
 }

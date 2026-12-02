@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const __els = {};
-const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){} }; return __els[id]; } };
+const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){} } }; return __els[id]; }, querySelector(){ return null; } };
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];

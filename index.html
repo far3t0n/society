@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.21</title>
+    <title>Society v3.22</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -480,7 +480,19 @@
         </div>
 
         <!-- v0.84: tick-delta — 2 строки: «произошло» (дельты) + «темп» (ставка) -->
-        <div class="tick-delta" id="tick-panel"><div id="tick-delta"></div></div>
+        <div class="tick-delta" id="tick-panel"><div id="tick-delta">
+            <!-- v3.22 (B25): статичный скелет строк — innerHTML перестройка каждый тик
+                 убивала text-selection (версия/строки не выделялись) и дёргала страницу.
+                 Теперь renderTickDelta пишет ТОЛЬКО textContent в td-v-*/td-d-* узлы. -->
+            <div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">0</div></div>
+            <div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div></div>
+            <div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div></div>
+            <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div></div>
+            <div class="td-row td-sci"><div class="td-row-l">🔬 за тик</div><div class="td-row-v" id="td-v-sci">+0</div></div>
+            <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div> <span class="td-delta" id="td-d-people"></span></div>
+            <div class="td-row td-state"><div class="td-row-l">🔬 сток</div><div class="td-row-v" id="td-v-sci-stock">0</div></div>
+            <div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v" id="td-v-tools">0</div></div>
+        </div></div>
         <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
         <div id="tick-progress"><div class="tick-bar"></div></div>
         <!-- v3.6 (B23): balans — gorizontalnaya liniya (0 → 2×cons, centr = consumption, marker = produced) -->

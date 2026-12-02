@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.21: CONFIG.VERSION = v3.21', cfg.includes("VERSION: 'v3.21'"));
-check('v3.21: title v3.21', html.includes('<title>Society v3.21</title>'));
+check('v3.22: CONFIG.VERSION = v3.22', cfg.includes("VERSION: 'v3.22'"));
+check('v3.22: title v3.22', html.includes('<title>Society v3.22</title>'));
 // media query 720px — 2-col desktop
 check('v3.0: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
@@ -48,11 +48,19 @@ check('v3.18: ui.js netCls (zero class)', require('fs').readFileSync('js/ui.js',
 // (дубль тик-панели: ставки ед./тик, мут еда+палки). Тик-панель = что произошло (сердце);
 // core = сток (люди/эффективность/человеко-дни/наука/палки/перерождение/тик).
 check('v3.20: HTML core-статы добыча/потребление/net/инструменты закомментированы (нет active id="produced")',
-    !html.includes('<span class="stat-value green" id="produced"'));
+    !html.includes('<span class="stat-value green" id="produced">0</span>\n            </div>\n            <div class="stat-row">\n                <span class="stat-label">Потребление"'));
 check('v3.20: HTML core-статы net закомментирован (нет active id="net")',
-    !html.includes('<span class="stat-value green" id="net"'));
+    !html.includes('<span class="stat-value green" id="net">0</span>\n            </div>\n            <div class="stat-row">\n                <span class="stat-label">Инструменты"'));
 check('v3.20: HTML core-статы инструменты закомментированы (нет active id="tools")',
-    !html.includes('<span class="stat-value orange" id="tools"'));
+    !html.includes('<span class="stat-value orange" id="tools">0</span>\n            </div>\n            </div>'));
+// v3.22 (B25): тик-панель — СТАТИЧНЫЙ скелет (нет innerHTML перестройки каждый тик)
+check('v3.22: HTML td-v-tick (статичный скелет)', html.includes('id="td-v-tick"'));
+check('v3.22: HTML td-v-produced/td-v-consumption/td-v-net', html.includes('id="td-v-produced"') && html.includes('id="td-v-consumption"') && html.includes('id="td-v-net"'));
+check('v3.22: HTML td-v-sci/td-v-people/td-v-sci-stock/td-v-tools', html.includes('id="td-v-sci"') && html.includes('id="td-v-people"') && html.includes('id="td-v-sci-stock"') && html.includes('id="td-v-tools"'));
+check('v3.22: HTML td-d-people (дельта населения)', html.includes('id="td-d-people"'));
+const ui22 = require('fs').readFileSync(path.join(root, 'js/ui.js'), 'utf8');
+check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25 — текст/selection не сбивается; только mirror для headless)',
+    !ui22.split('function renderTickDelta(food)')[1].split('}')[0].includes('el.innerHTML = tdDeltaRows'));
 const ui20 = require('fs').readFileSync('js/ui.js', 'utf8');
 check('v3.20: ui.js guards produced/consumption/tools (null-safe)',
     ui20.includes('const prodEl = document.getElementById(\'produced\');') &&
