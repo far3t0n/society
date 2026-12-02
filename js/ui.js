@@ -182,7 +182,7 @@ function renderTickDelta(food) {
     const panelEl = document.getElementById('tick-panel');
     if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
     panelEl.classList.toggle('td-stall', stalled);
-    renderTickDeltaPanel(net, d, noTick);
+    renderTickDeltaPanel(food, d, noTick); // v11.53: food (объект), не net (число) — food.netSurplus
     lastTick = snapshot(food); // snapshot для следующего тика
 }
 

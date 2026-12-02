@@ -193,6 +193,12 @@ function check(name, cond) {
     __rows = {};
     API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true);
     check('v11.13 renderTickDeltaPanel: noTick → prod/cons без pos/neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod zero' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons zero' && __rows['#tick-delta .td-net'].className === 'td-row td-net zero');
+    // v11.53 (bug-tdpanel-sig): renderTickDeltaPanel принимает food (объект), не net (число)
+    // Регресс: food.netSurplus должен работать (было: net (число) → .netSurplus = undefined)
+    API.renderTickDeltaPanel({ netSurplus: 7 }, { people: 0, sci: 0 }, false);
+    check('v11.53 renderTickDeltaPanel: food.netSurplus=7 → td-net pos', __rows['#tick-delta .td-net'].className === 'td-row td-net pos');
+    API.renderTickDeltaPanel({ netSurplus: -2 }, { people: 0, sci: 0 }, false);
+    check('v11.53 renderTickDeltaPanel: food.netSurplus=-2 → td-net neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg');
     document.querySelector = savedQ;
     check('T1 v9.3: rowCls throw на missing row (renderTickDeltaPanel: нет ...)', threw);
 }
