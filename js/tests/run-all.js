@@ -1,0 +1,28 @@
+// v7.7: единый прогон тестовой suite — 1 команда = все тесты, единый вывод.
+// Использование: node js/tests/run-all.js
+// bug-detector.js — НЕ в suite: фаззинг-скрипт, пишет bug-report.json (отдельно: node bug-detector.js).
+const { execFileSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+
+const files = ['smoke.js','sim.js','sliders.js','sliders_buttons.js','sliders_tdd.js','layout.js','tickflash.js','refactored.js'];
+let pass = 0, fail = 0, failedFiles = [];
+
+for (const f of files) {
+    let out = '';
+    try {
+        out = execFileSync(process.execPath, [path.join(__dirname, f)], { encoding: 'utf8' });
+    } catch (e) {
+        out = (e.stdout || '') + (e.stderr || '');
+        failedFiles.push(f);
+        console.log('FAIL  ' + f + ' (non-zero exit)');
+    }
+    const p = (out.match(/^PASS/gm) || []).length;
+    const fl = (out.match(/^FAIL/gm) || []).length;
+    pass += p; fail += fl;
+    console.log((fl ? 'FAIL' : 'PASS') + '  ' + f + '  (' + p + ' pass, ' + fl + ' fail)');
+}
+
+console.log('---');
+console.log(pass + ' PASS, ' + fail + ' FAIL' + (failedFiles.length ? '  [вышли с ошибкой: ' + failedFiles.join(', ') + ']' : ''));
+process.exit(fail || failedFiles.length ? 1 : 0);

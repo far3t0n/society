@@ -1,5 +1,5 @@
-// v3.6 (B32): TDD — тесты, которые ПАДАЮТ (tasks/test-sliders-fail.md).
-// Sum invariant: food + wood + sci = total_labor. Сейчас ломается:
+// v3.6 (B32) → v7.7: invariant-тесты food+wood+sci = labor (были TDD "должны падать" —
+// инвариант починен в v3.7-v3.10, тесты permanent, 14 PASS). Имя fail → tdd: история.
 //   setSlider('wood')/setSlider('sci') ставят СВОЙ ползунок = value и НЕ трогают
 //   еду (pinned, = labor - wood - sci в UI) — но state не хранит food, и
 //   clampLabor() масштабирует wood+sci ≤ labor, НЕ обеспечивая sum = labor.
@@ -20,8 +20,8 @@ const S = () => API.state();
 
 let pass = 0, fail = 0;
 function check(name, cond, detail='') {
-    if (cond) { pass++; console.log('PASS', name, detail); }
-    else { fail++; console.log('FAIL', name, detail); }
+    if (cond) { pass++; console.log('PASS  ' + name + (detail ? ' [' + detail + ']' : '')); }
+    else { fail++; console.log('FAIL  ' + name + (detail ? ' [' + detail + ']' : '')); }
 }
 
 // food = pinned = labor - wood - sci (единая точка: UI renderSliders так считает).
@@ -100,5 +100,5 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   check('T14: death → sum = labor', sumOk(), 'p=' + S().people + ' sum=' + (foodVal()+S().woodWorkers+S().priests) + ' labor=' + API.laborTotal()); }
 
 console.log('---');
-console.log(fail + ' failing (ОЖИДАНИЕ: >0 — TDD, тесты должны падать сейчас), ' + pass + ' passing');
-process.exit(0); // TDD-файл: не падает как CI, показывает сколько FAIL
+console.log(pass + ' PASS, ' + fail + ' FAIL');
+process.exit(fail ? 1 : 0);
