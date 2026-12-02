@@ -35,7 +35,7 @@ const CONFIG = {
     TERRITORY_COST_MULT: 1.5,       // v0.29: x3.5. v0.35: →x2.5. v0.44: →x2.0. v0.57: →x1.5 (late click-LAG: maxGap 440→147, sci 45k→16.7k)
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
-    YIELD_MAX_LEVEL: 30,          // v0.60: 20→30 (cap 840→960 @terr10/yld30). v0.59: p=1680=2×cap, lit400 cost-wall (lit5≈1.9M), sci 1.4M без сиска @t6000. Yield — дешёвый sink (×1.4), тянет дальше. research late-wall-v0.60.md
+    YIELD_MAX_LEVEL: 40,          // v0.61: 30→40 (cap 960→1080 @terr10/yld40). v0.60: p=1920=2×cap @t1200+, sci копится (832k @t4000) — последний бамп yield-цепочки. research late-wall-v0.61.md
     YIELD_STEP: 0.02,            // +2% ёмкости еды за уровень
     YIELD_BASE_COST: 100,
     YIELD_COST_MULT: 1.2,       // v0.39: ×2→×1.5 (late wall). v0.44: →×1.4 (yld17 cap 456, p=912 net=0 — chain обрывался; ×1.4: chain тянется до yld20 maxed)
