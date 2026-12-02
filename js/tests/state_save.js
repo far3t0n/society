@@ -8,7 +8,7 @@ global.setInterval = () => 0;
 let confirmVal = true;
 global.confirm = () => confirmVal;
 const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
   js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, DEFAULT: () => DEFAULT_STATE, log: () => log, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
