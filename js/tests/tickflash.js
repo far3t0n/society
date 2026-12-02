@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v8.4: CONFIG VERSION + title = v9.7', cfg.includes("VERSION: 'v9.8'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v9.8'));
-check('v8.4: title = v9.7', html.includes('<title>Society v9.8</title>'))
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v10.0'"));
+check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v9.1: main.js tickFlash — все 5 Δ-целей в цикле (net/people/prod/cons/sci)', main.includes("for (const id of ['td-d-net', 'td-d-people', 'td-d-prod', 'td-d-cons', 'td-d-sci']"));
 // net-color in tick panel
