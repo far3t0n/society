@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.9 (history): CONFIG VERSION (v4.5->v4.9)', cfg.includes("VERSION: 'v4.9'"));
-check('v4.9 (history): title v4.5 -> v4.9', html.includes('<title>Society v4.9</title>'));
+check('v5.0 (history): CONFIG VERSION (v4.5->v5.0)', cfg.includes("VERSION: 'v5.0'"));
+check('v5.0 (history): title v4.5 -> v5.0', html.includes('<title>Society v5.0</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -60,8 +60,8 @@ check('v3.22: HTML td-v-produced/td-v-consumption/td-v-net', html.includes('id="
 check('v3.22: HTML td-v-sci/td-v-people', html.includes('id="td-v-sci"') && html.includes('id="td-v-people"'));
 // v4.2: 🔬 сток / 🛠 инструменты — закомментированы в HTML (дубль core-статов: Наука / мут еда+палки)
 const activeHtml42 = html.replace(/<!--[\s\S]*?-->/g, '');
-check('v4.2: HTML td-v-sci-stock/td-v-tools закомментированы (нет active id)',
-    !activeHtml42.includes('id="td-v-sci-stock"') && !activeHtml42.includes('id="td-v-tools"'));
+check('v5.0: HTML td-v-tools закомментирован; td-v-sci-stock — active (sci-сток на фоне, v5.0)',
+    activeHtml42.includes('id="td-v-sci-stock"') && !activeHtml42.includes('id="td-v-tools"'));
 check('v3.22: HTML td-d-people (дельта населения)', html.includes('id="td-d-people"'));
 const ui22 = require('fs').readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25 — текст/selection не сбивается; только mirror для headless)',
@@ -105,7 +105,7 @@ check('v4.4: CSS mobile .tick-delta gap 2px (строки плотнее)', html
 check('v4.5: CSS .td-stall opacity 0.55 (палка — нет движения)', html.includes('.tick-delta.td-stall { opacity: 0.55; }'));
 check('v4.5: renderTickDelta — toggle td-stall (нет движения → панель гаснет)', rtd.includes("classList.toggle('td-stall', stalled);"));
 // v4.9 (global-UI): flash на СТРОКАХ тик-панели (было: animation на обёртке #tick-delta — строки не светились)
-check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));check('v4.9 (history): VERSION v4.8 -> v4.9', cfg.includes("VERSION: 'v4.9'") && html.includes('<title>Society v4.9</title>'));
+check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));check('v5.0 (history): VERSION v4.8 -> v5.0', cfg.includes("VERSION: 'v5.0'") && html.includes('<title>Society v5.0</title>'));
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 process.exit(failures ? 1 : 0);

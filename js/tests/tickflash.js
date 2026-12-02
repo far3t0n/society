@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.9: CONFIG VERSION', cfg.includes("VERSION: 'v4.9'"));
-check('v4.9: title', html.includes('<title>Society v4.9</title>'));
+check('v5.0: CONFIG VERSION', cfg.includes("VERSION: 'v5.0'"));
+check('v5.0: title', html.includes('<title>Society v5.0</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -33,11 +33,12 @@ check('v3.24 (B22): CSS .td-net 22px + glow', html.includes('.tick-delta .td-row
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v4.9: CONFIG VERSION (dup pin — history)', cfg.includes("VERSION: 'v4.9'"));
-check('v4.9: title (dup pin — history)', html.includes('<title>Society v4.9</title>'));
+check('v5.0: CONFIG VERSION (dup pin — history)', cfg.includes("VERSION: 'v5.0'"));
+check('v5.0: title (dup pin — history)', html.includes('<title>Society v5.0</title>'));
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
-check('v4.8: HTML sci-строка = «🔬 наука» (stock+Δ, не «за тик»)', html.includes('🔬 наука</div><div class="td-row-v" id="td-v-sci">0</div>'))
+check('v5.0: HTML sci-строка = «🔬 наука за тик» (value = Δ за тик, сток — td-v-sci-stock)', html.includes('🔬 наука за тик</div><div class="td-row-v" id="td-v-sci">0</div><span class="td-stock" id="td-v-sci-stock"></span>'))
+check('v5.0: CSS .td-sci .td-stock (сток на фоне, dim)', html.includes('.tick-delta .td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.55; margin-left: 6px; }'))
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)
