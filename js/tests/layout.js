@@ -9,13 +9,14 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.22: CONFIG.VERSION = v3.22', cfg.includes("VERSION: 'v3.22'"));
-check('v3.22: title v3.22', html.includes('<title>Society v3.22</title>'));
+check('v3.23: CONFIG.VERSION = v3.23', cfg.includes("VERSION: 'v3.23'"));
+check('v3.23: title v3.23', html.includes('<title>Society v3.23</title>'));
 // media query 720px — 2-col desktop
-check('v3.0: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
+check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
+check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
 check('v3.0: CSS .col-l', html.includes('.col-l { flex: 1 1 0;'));
-check('v3.0: CSS .col-r', html.includes('.col-r { flex: 0 0 240px; }'));
+check('v3.23 (B22): CSS .col-r', html.includes('.col-r { flex: 0 0 250px;'));
 // structure: main-grid wraps col-l + col-r
 const body = html.slice(html.indexOf('<body>'));
 const mg = body.indexOf('main-grid');

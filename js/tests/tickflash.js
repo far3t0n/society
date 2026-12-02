@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.21: CONFIG.VERSION', cfg.includes("VERSION: 'v3.22'"));
-check('v3.21: title', html.includes('<title>Society v3.22</title>'));
+check('v3.23: CONFIG.VERSION', cfg.includes("VERSION: 'v3.23'"));
+check('v3.23: title', html.includes('<title>Society v3.23</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -29,12 +29,12 @@ check('v3.18: tdDeltaRows net-row class pos/neg/zero (regression)', ui.includes(
 check('v3.11: CSS #tick-panel.tick-flash', html.includes('#tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }'));
 check('v3.11: main.js tickFlash → #tick-panel flash', main.includes("const panel = document.getElementById('tick-panel');") && main.includes('panel.classList.add(\'tick-flash\');'));
 check('v3.11: element #tick-panel', html.includes('id="tick-panel"'));
-check('v3.11: CSS .td-net 24px + glow', html.includes('.tick-delta .td-row.td-net { font-size: 24px; }') && html.includes('text-shadow: 0 0 10px currentColor;'));
+check('v3.23 (B22): CSS .td-net 22px + glow', html.includes('.tick-delta .td-row.td-net { font-size: 22px; }') && html.includes('text-shadow: 0 0 10px currentColor;'));
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v3.21: CONFIG.VERSION (dup pin — history)', cfg.includes("VERSION: 'v3.22'"));
-check('v3.21: title (dup pin — history)', html.includes('<title>Society v3.22</title>'));
+check('v3.23: CONFIG.VERSION (dup pin — history)', cfg.includes("VERSION: 'v3.23'"));
+check('v3.23: title (dup pin — history)', html.includes('<title>Society v3.23</title>'));
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
