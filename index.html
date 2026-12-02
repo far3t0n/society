@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v2.0</title>
+    <title>Society v2.1</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -233,8 +233,9 @@
             100% { color: inherit; text-shadow: none; }
         }
         /* v0.85: tick-progress — прогресс-бар тика (чувствовать, как проходит тик; CSS-only, JS не трогать) */
-        #tick-progress { height: 3px; width: 100%; margin-top: 4px; border-radius: 2px; overflow: hidden; background: #12121a; }
-        #tick-progress .tick-bar { height: 100%; background: #ffcc55; transform-origin: left; animation: tickbar 1s linear infinite; }
+        /* v2.1: бар 3px→6px + glow — тик читается как живой процесс */
+        #tick-progress { height: 6px; width: 100%; margin-top: 6px; border-radius: 3px; overflow: hidden; background: #12121a; box-shadow: inset 0 0 4px #000; }
+        #tick-progress .tick-bar { height: 100%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); transform-origin: left; animation: tickbar 1s linear infinite; box-shadow: 0 0 6px #ffcc5588; }
         @keyframes tickbar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
@@ -263,10 +264,16 @@
         .tick-delta .td-row.tick-pulse .td-row-l,
         .tick-delta .td-row.tick-pulse .td-row-v { animation: rowpulse 0.6s ease-out; }
         /* v1.5: pulse НЕ сбрасывает цвет строки (net +/-, sci) — только glow + shift */
+        /* v2.1: pulse сильнее (0.6s→0.8s, glow 8→12px, shift 4→6px) */
         @keyframes rowpulse {
-            0% { text-shadow: 0 0 8px #ffcc55; transform: translateX(4px); }
+            0% { text-shadow: 0 0 12px #ffcc55; transform: translateX(6px); }
             100% { text-shadow: none; transform: none; }
         }
+        /* v2.1: td-delta — что произошло за последний тик (Δ в скобках, справа) */
+        .tick-delta .td-delta { font-size: 12px; font-weight: 600; margin-left: 6px; }
+        .tick-delta .td-delta.pos { color: #4aff8a; }
+        .tick-delta .td-delta.neg { color: #ff4a4a; }
+        .tick-delta .tick-pulse { animation-duration: 0.8s; }
         /* v1.5: тик-панель крупнее (чувствовать тик) */
         .tick-delta .td-row { font-size: 16px; }
         .tick-delta .td-row-v { font-weight: 800; }
@@ -422,7 +429,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v2.0</div>
+        <div class="version" id="version">Society v2.1</div>
     </div>
     
     <script src="js/config.js"></script>
