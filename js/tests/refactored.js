@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
-    + 'renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -113,6 +113,13 @@ function check(name, cond) {
     try { API.renderLog(); } catch (e) { threw = /renderLog: нет #event-log/.test(e.message); }
     document.getElementById = savedGet;
     check('T2 v9.3: renderLog throw на missing #event-log', threw);
+    // v11.58 (test-renderlog): контент-тесты renderLog
+    API.logMsg('засуха');
+    API.renderLog();
+    check('v11.58 renderLog: 1 событие → div c текстом', String(__els['event-log'].innerHTML).includes('<div>[') && String(__els['event-log'].innerHTML).includes('засуха</div>'));
+    API.setLog([]);
+    API.renderLog();
+    check('v11.58 renderLog: пустой log → innerHTML пуст', __els['event-log'].innerHTML === '');
     document.getElementById = (id) => (id === 'hint' ? null : savedGet(id));
     threw = false;
     try { API.renderHint(200); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
