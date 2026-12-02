@@ -62,7 +62,7 @@ function tdDeltaRows(food, d, hasTick) {
     // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
     // v3.14 (глобал-UI): тик = что произошло (добыча/потребление/net/🔬 за тик/население);
     // сток 🔬 + инструменты — на фоне (td-state, dim).
-    return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">' + state.tick + '</div></div>'
+    return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">#' + state.tick + '</div>' + delta(1) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
@@ -192,7 +192,11 @@ function renderTickDelta(food) {
     if (sVal) sVal.className = 'td-row-v ' + sCls;
     set('td-v-sci-stock', Math.floor(state.science) ? (' ' + Math.floor(state.science)) : '');
     // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
-    set('td-v-tick', String(state.tick));
+    // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel; bylo chistoe chislo — statichnoe)
+    set('td-v-tick', '#' + state.tick);
+    set('td-d-tick', !noTick ? '+1' : '');
+    const tickD = document.getElementById('td-d-tick');
+    if (tickD) tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
     set('td-v-produced', fmtTick(food.produced));
     set('td-v-consumption', fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));

@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.2 (history): CONFIG VERSION v5.1->v5.2 (было v5.1 — stale после B24)', cfg.includes("VERSION: 'v5.2'"));
-check('v5.2 (history): title v5.1->v5.2', html.includes('<title>Society v5.2</title>'));
+check('v5.3 (history): CONFIG VERSION v5.2->v5.3 (tik-signal)', cfg.includes("VERSION: 'v5.3'"));
+check('v5.3 (history): title v5.2->v5.3', html.includes('<title>Society v5.3</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));

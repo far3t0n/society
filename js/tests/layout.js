@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v5.2: CONFIG VERSION = v5.2', cfg.includes("VERSION: 'v5.2'"));
-check('v5.2: title = v5.2', html.includes('<title>Society v5.2</title>'));
+check('v5.3: CONFIG VERSION = v5.3', cfg.includes("VERSION: 'v5.3'"));
+check('v5.3: title = v5.3', html.includes('<title>Society v5.3</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -102,7 +102,7 @@ check('v3.21: renderNet закомментирован (id=net только в �
 check('v4.4: CSS mobile .td-net 22px (сердце тика)', html.includes('.tick-delta .td-row.td-net { font-size: 22px; }'));
 check('v4.4: CSS mobile td-net.pos glow', html.includes('.tick-delta .td-row.td-net.pos { text-shadow: 0 0 12px #4aff8a88; }'));
 check('v4.4: CSS mobile .td-sci .td-row-v color', html.includes('.tick-delta .td-row.td-sci .td-row-v { color: #b09aff; }'));
-check('v4.4: CSS mobile .tick-delta gap 2px (строки плотнее)', html.includes('.tick-delta { gap: 2px; }'));
+check('v5.3: CSS .tick-delta gap 3px (строки дышат, было 2px v4.4)', html.includes('.tick-delta { gap: 3px; }'));
 // v4.5 (global-UI): палка — тик прошёл без движения → панель гаснет (td-stall, opacity 0.55)
 check('v4.5: CSS .td-stall opacity 0.55 (палка — нет движения)', html.includes('.tick-delta.td-stall { opacity: 0.55; }'));
 check('v4.5: renderTickDelta — toggle td-stall (нет движения → панель гаснет)', rtd.includes("classList.toggle('td-stall', stalled);"));
@@ -112,7 +112,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v5.2 (history): VERSION v5.1 -> v5.2', cfg.includes("VERSION: 'v5.2'") && html.includes('<title>Society v5.2</title>'));
+check('v5.3 (history): VERSION v5.2 -> v5.3', cfg.includes("VERSION: 'v5.3'") && html.includes('<title>Society v5.3</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -130,3 +130,11 @@ check('v4.3: mobile .sl-pin 28x26 (было 24x20)', html.includes('.sliders .sl
 check('v4.3: mobile #balance .bl-nums 10px', html.includes('#balance .bl-nums { font-size: 10px;'));
 check('v4.3: mobile .progress-track 6px', html.includes('.progress-track { height: 6px; }'));
 check('v4.3: mobile .progress-pct 10px', html.includes('.progress-pct { font-size: 10px; }'));
+
+// v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel)
+check('v5.3: HTML td-d-tick (Δ tick signal)', html.includes('id="td-d-tick"'));
+check('v5.3: tdDeltaRows tick row "#N" + delta(1)', require('fs').readFileSync('js/ui.js','utf8').includes("'#' + state.tick + '</div>' + delta(1) + '</div></div>'"));
+check('v5.3: renderTickDelta set td-v-tick "#N"', require('fs').readFileSync('js/ui.js','utf8').includes("set('td-v-tick', '#' + state.tick)"));
+check('v5.3: renderTickDelta set td-d-tick +1', require('fs').readFileSync('js/ui.js','utf8').includes("set('td-d-tick', !noTick ? '+1' : '')"));
+check('v5.3: CSS .tick-delta gap 3px (strocki dyshat)', html.includes('.tick-delta { gap: 3px; }'));
+check('v5.3: VERSION v5.2 -> v5.3', cfg.includes("VERSION: 'v5.3'"));
