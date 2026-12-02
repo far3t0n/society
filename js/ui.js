@@ -27,6 +27,7 @@ function updateUI() {
     renderTickDelta(food);
     renderDonut(food.cap);
     renderButtons(food.cap);
+    renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka)
     renderHint(food.cap);
     renderProgress();
 }
@@ -80,8 +81,11 @@ function renderCore(food) {
     document.getElementById('consumption').textContent = fmtTick(food.consumption);
     document.getElementById('tools').textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     document.getElementById('science').textContent = Math.floor(state.science);
-    document.getElementById('priests').textContent = state.priests;
-    document.getElementById('woodworkers').textContent = state.woodWorkers;
+    // v1.8 (B19): stroki Zhretsy/Drovoseki commented out in HTML (polzunki) — guard
+    const prsEl = document.getElementById('priests');
+    if (prsEl) prsEl.textContent = state.priests;
+    const wwEl = document.getElementById('woodworkers');
+    if (wwEl) wwEl.textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
     // v0.72: prestige — permanent multiplier (meta-loop)
     const prEl = document.getElementById('prestige');

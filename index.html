@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v1.6</title>
+    <title>Society v1.8</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -269,6 +269,20 @@
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }
             100% { background: #12121a; box-shadow: none; }
         }
+        /* v1.8 (B19): polzunki truda — eda/derevo/nauka (tasks/feature-sliders.md) */
+        .sliders {
+            background: #1a1a2e; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
+        }
+        .sliders .sl-title { font-size: 11px; color: #888; margin-bottom: 6px; text-align: center; }
+        .sliders .sl-row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+        .sliders .sl-l { width: 74px; font-size: 12px; color: #ccc; flex-shrink: 0; }
+        .sliders .sl-v { width: 34px; text-align: right; font-size: 12px; font-weight: bold; color: #4a9eff; flex-shrink: 0; }
+        .sliders input[type=range] { flex: 1; accent-color: #4a9eff; height: 22px; margin: 0; }
+        .sliders .sl-pin {
+            background: #2a2a4a; border: 1px solid #4a4a6a; border-radius: 5px;
+            color: #e0e0e0; font-size: 12px; width: 26px; height: 22px; cursor: pointer; flex-shrink: 0; padding: 0;
+        }
+        .sliders .sl-pin:active { background: #3a3a5a; }
     </style>
 </head>
 <body>
@@ -328,6 +342,7 @@
                 <span class="stat-label">Инструменты</span>
                 <span class="stat-value orange" id="tools">0</span>
             </div>
+            <!-- v1.8 (B19): stroki Zhretsy/Drovoseki — commented out (polzunki truda; roly = dolya truda)
             <div class="stat-row">
                 <span class="stat-label">Жрецы</span>
                 <span class="stat-value purple" id="priests">0</span>
@@ -336,6 +351,7 @@
                 <span class="stat-label">Дровосеки</span>
                 <span class="stat-value orange" id="woodworkers">0</span>
             </div>
+            -->
             <div class="stat-row">
                 <span class="stat-label">Наука</span>
                 <span class="stat-value purple" id="science">0</span>
@@ -364,6 +380,10 @@
         <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
         <div id="tick-progress"><div class="tick-bar"></div></div>
         
+        <!-- v1.8 (B19): polzunki truda — eda/derevo/nauka (pin = eda beret vese trud) -->
+        <div class="sliders" id="sliders">
+            <div class="sl-title">Trud: raspredelenie (summa = p × eff)</div>
+        </div>
         <div class="event-log" id="event-log"></div>
         <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>
         
@@ -396,7 +416,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v1.6</div>
+        <div class="version" id="version">Society v1.8</div>
     </div>
     
     <script src="js/config.js"></script>
@@ -409,6 +429,7 @@
     <script src="js/prestige.js"></script>
     <script src="js/progress.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/sliders.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

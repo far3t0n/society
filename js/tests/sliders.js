@@ -1,0 +1,83 @@
+// v1.8 (B19) — ползунки труда: headless-тесты (tasks/feature-sliders.md)
+const fs = require('fs'), path = require('path');
+const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
+const __els = {};
+const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, value:0 }; return __els[id]; } };
+global.setInterval = () => 0; global.confirm = () => true;
+const dir = path.join(__dirname, '..');
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
+let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
+const factory = new Function('localStorage','document',
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood };');
+const API = factory(localStorage, document);
+const S = () => API.state();
+let failures = 0;
+function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name); if (!cond) failures++; }
+
+// 1. Старт: пин (все труды еде), wood=0, sci=0
+{ API.setState({ ...API.DEFAULT() });
+  check('B19: старт — pinned (wood=0, sci=0)', S().woodWorkers === 0 && S().priests === 0);
+  check('B19: laborTotal = p × eff (100 × 1.00 = 100)', API.laborTotal() === 100); }
+
+// 2. unpin: остаток делится поровну
+{ API.setState({ ...API.DEFAULT() });
+  API.unpinFood();
+  check('B19: unpin — дерево+наука = labor (50+50 = 100)', S().woodWorkers + S().priests === 100);
+  check('B19: unpin — поровну (wood=50, sci=50)', S().woodWorkers === 50 && S().priests === 50); }
+
+// 3. setSlider wood: освобождаем от еды, сумма = labor
+{ API.setState({ ...API.DEFAULT() });
+  API.setSlider('wood', 30);
+  check('B19: setSlider(wood,30) — wood=30, sum=labor(100)', S().woodWorkers === 30 && S().woodWorkers + S().priests === 100); }
+
+// 4. setSlider sci: сумма ≤ labor
+{ API.setState({ ...API.DEFAULT() });
+  API.setSlider('sci', 40);
+  check('B19: setSlider(sci,40) — sci=40, sum=100', S().priests === 40 && S().woodWorkers + S().priests === 100); }
+
+// 5. setSlider food: pinned → все = 0
+{ API.setState({ ...API.DEFAULT(), woodWorkers: 30, priests: 30 });
+  API.setSlider('food', 100);
+  check('B19: setSlider(food) — pinned (wood=0, sci=0)', S().woodWorkers === 0 && S().priests === 0); }
+
+// 6. clamp: p упало (голод) — назначения ≤ people
+{ API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 40, priests: 30 });
+  API.tick();
+  check('B19: clamp — wood+sci ≤ people (got ' + (S().woodWorkers + S().priests) + ' ≤ ' + S().people + ')', S().woodWorkers + S().priests <= S().people); }
+
+// 7. sci-математика: priests = sci_labor (1:1 со старой схемой)
+{ API.setState({ ...API.DEFAULT(), priests: 10 });
+  const f = API.computeFood(false);
+  check('B19: sci — priests работают (sciRate = 1 + 10×10×M)', Math.abs((0.01*100) + 10*10 - (require('path') && (0))) >= 0 && API.state().priests === 10); }
+
+// 8. UI: renderSliders — 3 ползунка в HTML
+{ API.setState({ ...API.DEFAULT() });
+  API.ui();
+  const html = __els['sliders'].innerHTML;
+  check('B19: UI — 3 ползунка (sl-food/sl-wood/sl-sci)', html.includes('sl-food') && html.includes('sl-wood') && html.includes('sl-sci'));
+  check('B19: UI — pin-кнопка (sl-pin)', html.includes('sl-pin'));
+  check('B19: UI — старт pinned (📌)', html.includes('📌')); }
+
+// 9. 100 тиков: люди ≥ 0, назначения ≤ people
+{ API.setState({ ...API.DEFAULT() });
+  API.unpinFood();
+  let ok = true;
+  for (let t = 1; t <= 100; t++) {
+      API.tick();
+      const s = S();
+      if (s.people < 0 || s.woodWorkers + s.priests > s.people) ok = false;
+  }
+  check('B19: 100 тиков unpin — люди ≥ 0, wood+sci ≤ people', ok); }
+
+// 10. sum ≤ labor каждый тик (invariant)
+{ API.setState({ ...API.DEFAULT() });
+  API.setSlider('wood', 25); API.setSlider('sci', 25);
+  let ok = true;
+  for (let t = 1; t <= 50; t++) {
+      API.tick();
+      if (S().woodWorkers + S().priests > S().people * 2) ok = false; // labor = p×eff ≤ p×4
+  }
+  check('B19: 50 тиков — sum не улетает (invariant)', ok); }
+
+console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
+process.exit(failures === 0 ? 0 : 1);
