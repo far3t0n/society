@@ -5,30 +5,33 @@
 // V0.21-баг: growth = surplus × rate → surplus > prod - cons → growth завышен
 // → дровосеки дохнут на p>200 (B3-регрессия). V0.21: growth = (prod - cons) × rate.
 // Порядок: death→growth (deficit на старом p).
+// v8.4 (refactor-gametick): gameTick = оркестратор — порядок операций (architecture.md):
+// tick → food (смерть→рост) → наука → clamp → save/UI/flash. Блоки вынесены в tickFood()/tickScience().
 function gameTick() {
     state.tick += 1;
-
-    // v4.0 (B33): палки — ненакапливающийся ресурс: production → consumption → bonus → food
-    // (derived: stickProduction/stickConsumption/stickBonusLabor в stick.js; стока нет).
-    // Еда (v0.16→v0.22: computeFood — единая точка, game + UI синхронны)
-    const food = computeFood();
-    const foodCap = food.cap;
-
-    // v0.25: смерть и рост — вынесены в killDeficit()/applyGrowth() (architecture.md: порядок операций)
-    killDeficit(food);
-    applyGrowth(food);
-
-    // Наука: база + люди (v0.23) + жрецы. v0.31: scienceRate() — единая точка (dub fix)
-    state.science += scienceRate();
-    // v0.72: runSci — gross science за run (prestige-валюта, не тратится покупками)
-    state.runSci = (state.runSci || 0) + scienceRate();
-
-    // Clamp назначений к доступным (v2.2: clampRoles — единая точка, дубль был в sliders.js)
+    tickFood();
+    tickScience();
     clampRoles();
-
     saveState();
     updateUI();
     if (typeof tickFlash === 'function') tickFlash(); // v0.87: пульс + flash В МОМЕНТ тика (main.js; guard — sim не грузит main.js)
+}
+
+// v8.4 (refactor-gametick): еда — computeFood (единая точка, game + UI синхронны) → смерть → рост.
+// Порядок: killDeficit ДО applyGrowth (deficit на старом p; architecture.md).
+// v4.0 (B33): палки — ненакапливающийся ресурс, baked в computeFood (stick.js: derived, стока нет).
+function tickFood() {
+    const food = computeFood();
+    killDeficit(food);
+    applyGrowth(food);
+}
+
+// v8.4 (refactor-gametick): наука — scienceRate() (единая точка, dub fix v0.31) → science + runSci.
+// v0.72: runSci — gross science за run (prestige-валюта, не тратится покупками).
+function tickScience() {
+    const rate = scienceRate();
+    state.science += rate;
+    state.runSci = (state.runSci || 0) + rate;
 }
 
 // v2.2: clampRoles — единая точка clamp priests+ww (было дублирование:

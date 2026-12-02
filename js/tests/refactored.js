@@ -16,7 +16,7 @@ const factory = new Function('localStorage','document',
     js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -126,6 +126,27 @@ function check(name, cond) {
     // hintCapReached — чистая функция (ветка renderHint p>cap && terr<max; в живом state nextTarget() не null при terr<max — ветка на unit-уровне)
     API.setState({ ...base, people: 1200 });
     check('T5 hintCapReached: text p/cap + расширь территорию', /1200\/200 — расширь территорию/.test(API.hintCapReached(200)));
+}
+
+// --- T6: tickFood/tickScience (v8.4 refactor-gametick) — gameTick = оркестратор ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, science: 0 });
+    const foodBefore = API.computeFood();
+    API.tickFood();
+    check('T6 tickFood: people = f(food) — net surplus даёт рост', S().people >= 100);
+    check('T6 tickFood: наука не трогается', S().science === 0);
+
+    API.setState({ ...API.DEFAULT(), people: 100, science: 5 });
+    const rate = API.scienceRate();
+    API.tickScience();
+    check('T6 tickScience: science += rate', Math.abs(S().science - (5 + rate)) < 1e-9);
+    check('T6 tickScience: runSci += rate (gross за run)', Math.abs(S().runSci - rate) < 1e-9);
+    check('T6 tickScience: люди не трогается', S().people === 100);
+
+    // gameTick = оркестратор: eда + наука + clamp за один тик
+    API.setState({ ...API.DEFAULT(), people: 100, science: 5, woodWorkers: 5, priests: 5 });
+    API.tick();
+    check('T6 gameTick: и еда, и наука за тик', S().science > 5 && S().people >= 100);
 }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
