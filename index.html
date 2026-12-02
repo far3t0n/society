@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v4.2</title>
+    <title>Society v4.3</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -249,7 +249,16 @@
             .sliders .sl-l { width: 64px; font-size: 11px; }
             .sliders .sl-v { width: 30px; font-size: 11px; }
             .sliders input[type=range] { height: 20px; }
-            .sliders .sl-pin { width: 24px; height: 20px; font-size: 11px; }
+            .sliders .sl-pin { width: 28px; height: 26px; font-size: 12px; }
+            /* v4.3 (mobile 375px): +1/−1 кнопки — тач-цель (было 24×22 — мелковато, пальцы не берут) */
+            .sliders .sl-btn { width: 28px; height: 26px; font-size: 13px; }
+            /* v4.3 (mobile 375px): balance — компактнее (nums 10px, scale 5px) */
+            #balance .bl-scale { height: 5px; }
+            #balance .bl-nums { font-size: 10px; margin-top: 3px; }
+            #balance .bl-net { font-size: 12px; }
+            /* v4.3 (mobile 375px): progress-секция — компактнее */
+            .progress-track { height: 6px; }
+            .progress-pct { font-size: 10px; }
             /* v2.5: прогресс-бар тика тоньше на mobile */
             #tick-progress { height: 4px; margin-top: 4px; }
         }

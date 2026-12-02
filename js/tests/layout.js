@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.2: CONFIG VERSION', cfg.includes("VERSION: 'v4.2'"));
-check('v4.2: title v4.2', html.includes('<title>Society v4.2</title>'));
+check('v4.3: CONFIG VERSION', cfg.includes("VERSION: 'v4.3'"));
+check('v4.3: title v4.3', html.includes('<title>Society v4.3</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -97,3 +97,10 @@ check('v3.21: renderNet закомментирован (id=net только в �
     ui21.includes('// function renderNet(food) {'));
 
 process.exit(failures ? 1 : 0);
+
+// v4.3 (mobile 375px): тач-цели + компактность
+check('v4.3: mobile .sl-btn 28x26 (тач-цель, было 24x22)', html.includes('.sliders .sl-btn { width: 28px; height: 26px;'));
+check('v4.3: mobile .sl-pin 28x26 (было 24x20)', html.includes('.sliders .sl-pin { width: 28px; height: 26px;'));
+check('v4.3: mobile #balance .bl-nums 10px', html.includes('#balance .bl-nums { font-size: 10px;'));
+check('v4.3: mobile .progress-track 6px', html.includes('.progress-track { height: 6px; }'));
+check('v4.3: mobile .progress-pct 10px', html.includes('.progress-pct { font-size: 10px; }'));
