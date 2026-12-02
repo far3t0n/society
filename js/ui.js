@@ -23,11 +23,11 @@ function updateUI() {
 function renderCore(food) {
     document.getElementById('people').textContent = state.people;
     document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
-    // v0.48: плашка потребления наглядная (глобал-UI): единицы + суммарная строка.
+    // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
+    // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
+    document.getElementById('produced').textContent = Math.floor(food.produced) + ' еда/тик';
     document.getElementById('consumption').textContent = food.consumption + ' еда/тик';
     document.getElementById('tools').textContent = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER) + ' инструментов/тик';
-    const totalEl = document.getElementById('total-consumption');
-    if (totalEl) totalEl.textContent = (food.consumption + Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER)) + ' ед./тик';
     document.getElementById('science').textContent = Math.floor(state.science);
     document.getElementById('free').textContent = getFree();
     document.getElementById('priests').textContent = state.priests;
@@ -43,9 +43,6 @@ function renderCore(food) {
     document.title = 'Society ' + CONFIG.VERSION;
     const verEl = document.getElementById('version');
     if (verEl) verEl.textContent = 'Society ' + CONFIG.VERSION;
-    // v0.22: surplus — синхронно с game.js (computeFood, gross surplus)
-    const sEl = document.getElementById('surplus');
-    if (sEl) sEl.textContent = Math.floor(food.surplus);
 }
 
 // v0.33: net = prod - cons (сколько еды реально идёт на рост, 0 = break-even).

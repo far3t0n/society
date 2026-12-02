@@ -51,5 +51,17 @@ function check(name, cond) {
   check('v0.56: resetGame — прогресс удалён (p/tick/level = default)',
         r.people === 70 && r.tick === 0 && r.literacyLevel === 0 && r.science === 0); }
 
+// v0.77: B9 (tasks/bug-sticks-reset.md) — resetGame() → sticks = 0, save перезаписан.
+// Блок выше уже проверяет people/tick/level; здесь — сток палок + localStorage.
+{ API.setState({ ...API.DEFAULT(), sticks: 42, woodWorkers: 3 });
+  localStorage.setItem('society_save_v11', JSON.stringify({ people: 300, sticks: 42, tick: 999 }));
+  const api3 = (new Function('localStorage','document','updateUI',
+    fs.readFileSync(path.join(dir,'state.js'),'utf8')
+    + 'return { state: () => state, reset: resetGame, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document, () => {});
+  api3.reset();
+  const saved = JSON.parse(localStorage.getItem('society_save_v11'));
+  check('v0.77 B9: resetGame — sticks = 0 в state и в save (было 42)',
+        api3.state().sticks === 0 && saved.sticks === 0); }
+
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
