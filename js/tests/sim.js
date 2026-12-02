@@ -511,6 +511,22 @@ console.log('\n--- checks ---');
   check('v0.84: строка 1 — net (🍞 +150)', h.includes('🍞 +150'));
 }
 
+// v0.85: tick-progress — прогресс-бар тика (CSS-only; HTML-элемент в index.html).
+{ const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  check('v0.85: tick-progress — #tick-progress в index.html', html.includes('id="tick-progress"'));
+  check('v0.85: tick-progress — .tick-bar + animation 1s (sync c setInterval 1000ms)',
+        html.includes('tick-bar') && html.includes('tickbar 1s linear infinite'));
+}
+
+// v0.85: lastTick init — people из state (было 70: фейковая дельта при p!=70).
+{ fresh({ people: 100, literacyLevel: 5 });
+  API.ui();
+  API.tick();
+  const h = __els['tick-delta'].innerHTML;
+  check('v0.85: first tick — no fake people delta (👥 100, got ' + h + ')', h.includes('👥 100') && !h.includes('👶') && !h.includes('💀'));
+  check('v0.85: first tick — sci delta (🔬 +2 sci, got ' + h + ')', h.includes('🔬 +2 sci'));
+}
+
 // v0.84: tick-delta — idle (p=70: produced=cons=70, net=0, sci 0.7) —
 // изначальная схема: тик читается через строку 2 (темп), даже когда дельты = 0.
 { fresh({ people: 70 });

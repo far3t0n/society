@@ -225,6 +225,10 @@
             0% { color: #ffcc55; text-shadow: 0 0 8px #ffcc55; }
             100% { color: inherit; text-shadow: none; }
         }
+        /* v0.85: tick-progress — прогресс-бар тика (чувствовать, как проходит тик; CSS-only, JS не трогать) */
+        #tick-progress { height: 3px; width: 100%; margin-top: 4px; border-radius: 2px; overflow: hidden; background: #12121a; }
+        #tick-progress .tick-bar { height: 100%; background: #ffcc55; transform-origin: left; animation: tickbar 1s linear infinite; }
+        @keyframes tickbar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
         .tick-delta {
@@ -336,6 +340,8 @@
 
         <!-- v0.84: tick-delta — 2 строки: «произошло» (дельты) + «темп» (ставка) -->
         <div class="tick-delta" id="tick-delta"><div class="td-row1">🔬 +0 sci</div><div class="td-row2"></div></div>
+        <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
+        <div id="tick-progress"><div class="tick-bar"></div></div>
         
         <div class="event-log" id="event-log"></div>
         <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>

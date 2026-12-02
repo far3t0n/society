@@ -56,6 +56,7 @@ function renderNet(food) {
     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
 }
 
+// v0.85: lastTick init — people из state (было 70 — первый тик после loadState показывал фейковую дельту при p!=70).
 // v0.84: tick-delta — 2 строки (визуализация тика: чувствовать тик, ясно видеть
 // что произошло). Строка 1 «произошло» — ДЕЛЬТЫ за последний тик (sci/люди/net):
 // при медленной изначальной схеме дельта sci = 0.7, net = 0 — тик не читался
@@ -64,7 +65,7 @@ function renderNet(food) {
 // капает/тратится каждый тик: 🔬 sci · 🌾 добыча · 🍽 потребление · net · 🛠.
 // updateUI() в КОНЦЕ gameTick — lastTick = snapshot предыдущего renderTickDelta,
 // delta = изменение за тик. UI-only, состояние не сейвится.
-let lastTick = { science: 0, people: 70 };
+let lastTick = { science: 0, people: state.people };
 function renderTickDelta(food) {
     const dSci = state.science - lastTick.science;
     const dPeople = state.people - lastTick.people;
