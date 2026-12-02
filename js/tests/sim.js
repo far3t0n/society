@@ -715,7 +715,7 @@ console.log('\n--- checks ---');
     check('v2.0: panel — 6 strok (dobycha/potreblenie/net/nauka/naselenie/instrum), bez trud-row, got ' + h2 + '',
         h2.includes('🌾 добыча') && h2.includes('🍽 потребление') && h2.includes('🍞 net') && h2.includes('🔬 наука')
         && h2.includes('👥 население') && h2.includes('🛠 инструменты') && !h2.includes('td-lab-w') && !h2.includes('trud'));
-    check('v2.6 B21: core stat — eff 1.02 + человеко-дни 103.02 (101 × 1.02)', __els['labor'].textContent === '1.02' && __els['labor-days'].textContent === '103.02 (101 × 1.02)');
+    check('v3.4 B21b: core stat — eff 1.02 + человеко-дни 103.02 (chistoe znachenie, bez formuly)', __els['labor'].textContent === '1.02' && __els['labor-days'].textContent === '103.02');
 }
 
 

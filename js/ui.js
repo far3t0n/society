@@ -72,7 +72,7 @@ function renderCore(food) {
     // v2.6 (B21): Эффективность = множитель (1.01), Человеко-дни = p × eff (121.20).
     // Было смешано в одну строку (B21b).
     document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
-    document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff(state.sticks > 0)) + ' (' + state.people + ' × ' + getLaborEff(state.sticks > 0).toFixed(2) + ')';
+    document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff(state.sticks > 0));
     // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
     // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
     document.getElementById('produced').textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
