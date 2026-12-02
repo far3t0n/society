@@ -12,6 +12,17 @@
 //
 // НЕ ломает существующее: без реродения M=1 — поведение 1:1 (assert-ы sim.js не тронуты).
 // runSci — gross science за run (после покупок не обнуляется — "вклад в перерождение").
+// v0.75: PRESTIGE_CAP — потолок очков (research late-prestige-loop-v0.75.md).
+// M = 1 + 0.25N при N=3231 = ×809 — избыточно: cap wall 2160 и LAG (sci копится
+// после maxed sinks) не зависят от M. Потолок: N_max=40 → M_max=11 (run2 p300
+// 578→2160, дальше cap wall). N>40 не даёт ничего нового (cap wall + LAG те же).
+const PRESTIGE_CAP = 40;
+
+// v0.75: clamp — очки не копятся бесконечно (M bounded).
+function clampPrestige(n) {
+    return Math.min(n, PRESTIGE_CAP);
+}
+
 const PRESTIGE = {
     SCIENCE_DIV: 5000,      // runSci / 5000 → 1 очко N
     MULT_STEP: 0.25         // +25% на очко (M = 1 + 0.25N)
@@ -32,7 +43,7 @@ function prestigeMult() {
 function doPrestige() {
     const n = prestigeN(state.runSci);
     if (n < 1) return;
-    state.prestige += n;
+    state.prestige = clampPrestige((state.prestige || 0) + n);
     // run обнуляется, prestige — permanent (meta-loop)
     state = { ...DEFAULT_STATE, prestige: state.prestige };
     logMsg(`🌳 Дерево переродилось: +${n} (×${prestigeMult().toFixed(2)} навсегда)`);
@@ -52,10 +63,12 @@ function askPrestige() {
 // UI: прогноз очков (N if ascend now) + multiplier после (CC-style: игрок решает сам).
 function prestigeInfo() {
     const n = prestigeN(state.runSci);
+    const total = (state.prestige || 0) + n;
     return {
         n,
         canPrestige: n >= 1,
         currentMult: prestigeMult(),
-        nextMult: 1 + ((state.prestige || 0) + n) * PRESTIGE.MULT_STEP
+        nextMult: 1 + clampPrestige(total) * PRESTIGE.MULT_STEP,
+        capped: total > PRESTIGE_CAP
     };
 }

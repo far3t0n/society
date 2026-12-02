@@ -9,9 +9,14 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo };');
+  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP };');
 const API = factory(localStorage, document);
 const S = () => API.state();
+
+// v0.75: __state — прямой доступ к state внутри factory scope (headless-checks late wall, prestige-loop).
+// API.setState() мутация не видна closure'-ам factory (let state) — только через этот accessor.
+const __set = (over) => { globalThis.__state = { ...globalThis.__state, ...over }; };
+const __run = (strategy, ticks) => { for (let t = 1; t <= ticks; t++) { strategy(t); API.tick(); } };
 
 function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); }
 
@@ -148,8 +153,10 @@ console.log('\n--- checks ---');
   let maxGap = 0; let prev = 0;
   for (const c of clicks) { const g = c - prev; if (g > maxGap) maxGap = g; prev = c; }
   console.log(`realPlayer 8000t: p=${S().people} lit=${S().literacyLevel} yld=${S().yieldLevel} terr=${S().territoryLevel} pr=${S().priests} sci=${Math.floor(S().science)} clicks=${clicks.length} maxGap=${maxGap}`);
-  check('v0.64: real player mid-game — 40+ кликов до t1500 (ритм не хуже v0.62)', mid >= 40);
-  check('v0.64: real player — 50+ кликов за 8000 тиков (chain тянется)', clicks.length >= 50); }
+  // v0.76 (B10): sci = 1%×p (rules.md, B6 v0.74) — mid-game slower (было 10%×p).
+  // 40+ кликов → 25+ (calibrated v0.76). Chain тянется (50+ за 8000t).
+  check('v0.76: real player mid-game — 25+ кликов до t1500 (calibrated v0.76, got ' + mid + ')', mid >= 25);
+  check('v0.76: real player — 50+ кликов за 8000 тиков (chain тянется, got ' + clicks.length + ')', clicks.length >= 50); }
 
 // v0.67: S10 — stick-механика покрыта в симуляции (regression: до v0.67 greedy
 // назначал дровосеков по устаревшему S() → ww=0 во всех row'ах, S10 отсутствовал).
@@ -295,21 +302,42 @@ console.log('\n--- checks ---');
     const s2 = S();
     check('v0.72: doPrestige — run обнулён (p=70, tick=0, science=0, runSci=0)',
         s2.people === 70 && s2.tick === 0 && s2.science === 0 && s2.runSci === 0);
-    check('v0.72: doPrestige — prestige накоплен (N=' + s2.prestige + ')', s2.prestige === n);
+    check('v0.75: doPrestige — prestige накоплен (N=' + s2.prestige + ', cap 40)', s2.prestige === Math.min(n, 40));
     const S0prestige = s2.prestige;
     check('v0.72: M вырос (×' + mBefore.toFixed(2) + ' -> ×' + API.prestigeMult().toFixed(2) + ')',
         API.prestigeMult() > mBefore + 0.01);
-    // run2 быстрее: p(300t) с ×M > baseline p(300t) — prestige сохранён после doPrestige
-    let pRun1 = 0;
+    // v0.76 (B10): prestige НЕ ускоряет growth (M только на priests+elders sci,
+    // не на literacy-eff/food). Run2 быстрее = sci копится быстрее (не p).
+    // p(300t) одинаковый (M=1 и M=3): growth от food, не от M.
+    let pRun1 = 0, sciRun1 = 0;
     fresh();
     for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
     pRun1 = S().people;
+    sciRun1 = S().science;
     fresh({ prestige: S0prestige });
     for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    check('v0.72: run2 (×' + API.prestigeMult().toFixed(2) + ') быстрее: p300 ' + S().people + ' > ' + pRun1,
-        S().people > pRun1);
+    const pRun2 = S().people, sciRun2 = S().science;
+    check('v0.76: run2 (×' + API.prestigeMult().toFixed(2) + ') — p300=' + pRun2 + ' (growth = food, не M; baseline ' + pRun1 + ')',
+        pRun2 >= pRun1);
+    check('v0.76: run2 sci300 > run1 (M на priests+elders, got ' + Math.floor(sciRun2) + ' vs ' + Math.floor(sciRun1) + ')',
+        sciRun2 > sciRun1);
 }
 
+// v0.75: PRESTIGE_CAP (research late-prestige-loop-v0.75.md).
+// M = 1 + 0.25N: без капа N=3231 -> x809 (избыточно, cap wall + LAG не зависят от M).
+// Кап: N_max=40 -> M_max=11. doPrestige clamp-ит cumulative prestige.
+{ fresh({ science: 1000000, runSci: 1000000 });
+  check("v0.75: PRESTIGE_CAP = 40", API.PRESTIGE_CAP === 40);
+  API.doPrestige();
+  check("v0.75: doPrestige clamp (got " + S().prestige + ")", S().prestige === 40);
+  check("v0.75: M bounded (x" + API.prestigeMult().toFixed(2) + ")", API.prestigeMult() <= 11.001);
+  fresh({ science: 1000000, runSci: 1000000, prestige: 40 });
+  API.doPrestige();
+  check("v0.75: 2nd doPrestige stays at cap", S().prestige === 40);
+  fresh({ science: 1000000, runSci: 1000000 });
+  const inf = API.prestigeInfo();
+  check("v0.75: prestigeInfo.capped=true, nextMult=11.00", inf.capped === true && Math.abs(inf.nextMult - 11) < 0.001);
+}
 // v0.73: B5/B7 — adequacy-тесты (tasks/bug-infinite-growth.md, bug-sim-adequacy.md).
 // A1-A4: рост ограничен (не экспоненциальный). B5-кейсы: p=cap с/без literacy.
 // Формула роста: eff = 1 + lit×0.01 → net = (eff−1)×p = 0.01×lit×p → growth ≈ p×GROWTH_RATE (lit1).
@@ -345,6 +373,43 @@ console.log('\n--- checks ---');
     let mx = 100;
     for (let t=1;t<=2000;t++){ API.tick(); if (S().people > mx) mx = S().people; }
     check('B5c: maxed 2000t — p<=3×cap (bounded, got ' + mx + ' cap 1080)', mx <= 3240);
+}
+
+// v0.76 (B10): prestige M НЕ на 1%×p (rules.md: "Доход: 1%/тик", B6 v0.74).
+// M только на priests+elders. getLaborEff: M НЕ на literacy-eff.
+// applyGrowth: Math.max(1,...) убран (B5: +1/тик вечно при net>0).
+{
+    // B10a: sciRate p=100, M=1 → 1%×100 + elders(1) = 2
+    fresh({ people: 100 });
+    check('B10a: sciRate(p=100, M=1) = 2 (1%×100 + elders, rules.md)', Math.abs(API.sciRate() - 2) < 0.001);
+
+    // B10b: sciRate p=100, pr=10, M=11 → 1%×100 + 11×(10×10 + elders(1)) = 1 + 111 = 112
+    // (M на priests+elders: (10×10+1)×11=111; base 1%×100=1 — НЕ ×11)
+    fresh({ people: 100, priests: 10, prestige: 40 });
+    const expected = 1 + 11 * (10 * 10 + 1); // = 1112
+    check('B10b: sciRate(p=100, pr=10, M=11) = 1112 (M НЕ на 1%×p, got ' + API.sciRate() + ')',
+        Math.abs(API.sciRate() - expected) < 0.001);
+
+    // B10c: getLaborEff — M НЕ на literacy-eff (eff = 1 + lit×0.01, без ×M)
+    fresh({ people: 100, literacyLevel: 10, prestige: 40 });
+    // eff = 1 + 10×0.01 = 1.10 (НЕ 1 + 10×0.01×11 = 2.10)
+    const f = API.computeFood(false);
+    check('B10c: eff(p=100, lit=10, M=11) = 1.10 (M НЕ на literacy-eff, got ' + f.eff + ')',
+        Math.abs(f.eff - 1.10) < 0.001);
+
+    // B10d: applyGrowth — net=0.5 → p не растёт (floor(0.5×0.08)=0, не +1)
+    // p=70, cap=100, no literacy, no sticks: net = 0 (p<cap → base=p, surplus=0, net=0)
+    // Нужно net>0: p=70, lit=1 → eff=1.01, rawLabor=70.7, base=70, surplus=min(0.7, 35)=0.7
+    // produced=70.7, cons=70, net=0.7 → growth=floor(0.7×0.08×1)=floor(0.056)=0
+    fresh({ people: 70, literacyLevel: 1 });
+    const pBefore = S().people;
+    API.tick();
+    check('B10d: growth net=0.7 → p не растёт (floor(0.056)=0, got ' + S().people + ')',
+        S().people === pBefore);
+
+    // B10e: regression M=1 — поведение 1:1 (sciRate p=100 = 2: 1%×100 + elders)
+    fresh({ people: 100 });
+    check('B10e: M=1 regression — sciRate(p=100) = 2', Math.abs(API.sciRate() - 2) < 0.001);
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

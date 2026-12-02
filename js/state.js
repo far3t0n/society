@@ -61,9 +61,12 @@ function resetGame() {
 // Total elder sci = min(elderCount, ELDER_SCI) — 1 sci/elder, потолок ELDER_SCI/тик.
 function scienceRate() {
     // v0.72: ×prestigeMult() — meta-loop (без очков M=1, поведение 1:1)
-    return (CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
-        + state.priests * CONFIG.SCIENCE_PRIEST_MULT
+    // v0.76 (B10): M НЕ на 1%×p (rules.md: "Доход: 1%/тик" — фикс, B6 v0.74).
+    // M только на priests+elders (specialists — meta-scaling), не на base population.
+    const base = CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP;
+    const specialists = (state.priests * CONFIG.SCIENCE_PRIEST_MULT
         + Math.min(elderCount(), CONFIG.ELDER_SCI)) * prestigeMult();
+    return base + specialists;
 }
 
 // DERIVED (v0.49: getFoodWorkers убран — дубль getFree(), 0 вызовов. refactor-глобал: дублирование)
@@ -76,7 +79,9 @@ function elderCount() {
 
 function getLaborEff(hasSticks = false) {
     // v0.72: literacy-eff ×prestigeMult() (stick-eff — run-механика, вне мультипликатора)
-    let eff = 1.0 + state.literacyLevel * 0.01 * prestigeMult();
+    // v0.76 (B10): M НЕ на literacy-eff — food-математика не меняется от prestige.
+    // Prestige-scaling только через sci (priests+elders), не через food production.
+    let eff = 1.0 + state.literacyLevel * 0.01;
     if (hasSticks) eff += CONFIG.STICK_EFF;
     return eff;
 }

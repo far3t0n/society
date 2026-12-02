@@ -60,7 +60,10 @@ function killDeficit(food) {
 function applyGrowth(food) {
     if (food.netSurplus <= 0) return;
     const surplusRate = 1 + Math.min((food.netSurplus / state.people) * 10 * CONFIG.GROWTH_SURPLUS_MULT, (CONFIG.GROWTH_SURPLUS_CAP - 1));
-    const growth = Math.max(1, Math.floor(food.netSurplus * CONFIG.GROWTH_RATE * surplusRate));
+    // v0.76 (B10): Math.max(1,...) убран — был +1/тик вечно при net>0 (B5: "растут вечно").
+    // floor(net×0.08×bonus): net=0.5 → 0 (нет роста), net=12.5 → +1.
+    const growth = Math.floor(food.netSurplus * CONFIG.GROWTH_RATE * surplusRate);
+    if (growth < 1) return;
     state.people += growth;
     logMsg(`👶 +${growth} (net surplus ${Math.floor(food.netSurplus)})`);
 }
