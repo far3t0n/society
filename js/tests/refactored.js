@@ -74,6 +74,32 @@ function check(name, cond) {
     try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #people-d/.test(e.message); }
     document.getElementById = savedGet;
     check('T2 v9.3: renderCorePeople throw на missing #people-d', threw);
+    // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
+    document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #people/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 renderCorePeople throw на missing #people', threw);
+    document.getElementById = (id) => (id === 'labor' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #labor/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 renderCorePeople throw на missing #labor', threw);
+    document.getElementById = (id) => (id === 'labor-days' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #labor-days/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 renderCorePeople throw на missing #labor-days', threw);
+    document.getElementById = (id) => (id === 'science' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCoreScience(); } catch (e) { threw = /renderCoreScience: нет #science/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 renderCoreScience throw на missing #science', threw);
+    document.getElementById = (id) => (id === 'stickTicks' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCoreEquipment(); } catch (e) { threw = /renderCoreEquipment: нет #stickTicks/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 renderCoreEquipment throw на missing #stickTicks', threw);
     document.getElementById = (id) => (id === 'balance' ? null : savedGet(id));
     threw = false;
     try { API.renderBalance(food0()); } catch (e) { threw = /renderBalance: нет #balance/.test(e.message); }

@@ -82,7 +82,9 @@ function renderCore(food) {
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
 function renderCorePeople() {
-    document.getElementById('people').textContent = state.people;
+    const pEl = document.getElementById('people');
+    if (!pEl) throw new Error('renderCorePeople: нет #people'); // v9.3: явный (CODING_RULES 12)
+    pEl.textContent = state.people;
     // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
     const pdEl = document.getElementById('people-d');
     if (!pdEl) throw new Error('renderCorePeople: нет #people-d'); // v9.3: явный (CODING_RULES 12)
@@ -91,8 +93,12 @@ function renderCorePeople() {
     pdEl.className = 'st-delta' + (deltaCls(pd) ? ' ' + deltaCls(pd) : '');
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
-    document.getElementById('labor').textContent = getLaborEff().toFixed(2);
-    document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff());
+    const labEl = document.getElementById('labor');
+    if (!labEl) throw new Error('renderCorePeople: нет #labor'); // v9.3: явный (CODING_RULES 12)
+    labEl.textContent = getLaborEff().toFixed(2);
+    const ldEl = document.getElementById('labor-days');
+    if (!ldEl) throw new Error('renderCorePeople: нет #labor-days'); // v9.3: явный (CODING_RULES 12)
+    ldEl.textContent = fmtTick(state.people * getLaborEff());
 }
 
 // v8.2: renderCoreResources — оркестратор (v7.0: 39 строк → 4 подфункции)
@@ -103,7 +109,9 @@ function renderCoreResources(food) {
 }
 // v8.2: renderCoreScience — наука (floor — дробная наука не читается)
 function renderCoreScience() {
-    document.getElementById('science').textContent = Math.floor(state.science);
+    const sciEl = document.getElementById('science');
+    if (!sciEl) throw new Error('renderCoreScience: нет #science'); // v9.3: явный (CODING_RULES 12)
+    sciEl.textContent = Math.floor(state.science);
 }
 // v11.12: renderCoreRoles УБРАН — узлы #priests/#woodworkers закомментированы в index.html
 // (v1.8 B19: роли = доля труда в ползунках, статик-значения, не данные) — мёртвый код.
@@ -111,7 +119,9 @@ function renderCoreScience() {
 function renderCoreEquipment() {
     const eq = stickConsumption() / Math.max(1, state.people);
     const eqPct = Math.min(100, Math.round(eq * 100));
-    document.getElementById('stickTicks').textContent = eqPct + '%';
+    const stEl = document.getElementById('stickTicks');
+    if (!stEl) throw new Error('renderCoreEquipment: нет #stickTicks'); // v9.3: явный (CODING_RULES 12)
+    stEl.textContent = eqPct + '%';
     const eqFill = document.getElementById('eq-fill');
     if (!eqFill) throw new Error('renderCoreEquipment: нет #eq-fill'); // v9.3: явный (CODING_RULES 12)
     eqFill.style.width = eqPct + '%';
