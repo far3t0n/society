@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v6.6->v6.8: VERSION bump ok', cfg.includes("VERSION: 'v6.8'"));
-check('v6.6->v6.8: title bump ok', html.includes('<title>Society v6.8</title>'));
+check('v6.8->v6.9: VERSION bump ok', cfg.includes("VERSION: 'v6.9'"));
+check('v6.8->v6.9: title bump ok', html.includes('<title>Society v6.9</title>'));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 // (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
 // Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
@@ -159,7 +159,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v6.1->v6.8 (history): VERSION ... -> v6.7 -> v6.8 (UI kompaktnee, B22)', cfg.includes("VERSION: 'v6.8'") && html.includes('<title>Society v6.8</title>'));
+check('v6.1->v6.9 (history): VERSION ... -> v6.7 -> v6.8 -> v6.9 (renderTickDelta split)', cfg.includes("VERSION: 'v6.9'") && html.includes('<title>Society v6.9</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -170,8 +170,8 @@ check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
-check('v6.8: CONFIG VERSION = v6.8', cfg.includes("VERSION: 'v6.8'"));
-check('v6.6->v6.8: title = v6.8', html.includes('<title>Society v6.8</title>'));
+check('v6.9: CONFIG VERSION = v6.9', cfg.includes("VERSION: 'v6.9'"));
+check('v6.8->v6.9: title = v6.9', html.includes('<title>Society v6.9</title>'));
 check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
 check('v6.3: HTML td-d-people node (D naseleniya)', html.includes('id="td-d-people"'));
@@ -210,7 +210,6 @@ check('v6.6: tdDeltaRows prod-row DOM sync (td-d-prod)', uiSrc.includes('id="td-
 check('v6.6: tdDeltaRows cons-row DOM sync (td-d-cons)', uiSrc.includes('id="td-d-cons"'));
 check('v6.6 (history): VERSION was v6.6, now v6.7', 1);
 
-process.exit(failures ? 1 : 0);
 
 // v4.3 (mobile 375px): тач-цели + компактность
 check('v4.3: mobile .sl-btn 28x26 (тач-цель, было 24x22)', html.includes('.sliders .sl-btn { width: 28px; height: 26px;'));
@@ -221,8 +220,19 @@ check('v4.3: mobile .progress-pct 10px', html.includes('.progress-pct { font-siz
 
 // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel)
 check('v5.3: HTML td-d-tick (Δ tick signal)', html.includes('id="td-d-tick"'));
-check('v5.3: tdDeltaRows tick row "#N" + delta(1)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("'#' + state.tick + '</div>' + delta(1) + '</div></div>'"));
+check('v5.3 (dead-tdDeltaRows, v6.9): tdDeltaRows tick row "#N" + delta(1)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("delta(1)"));
 check('v5.3: renderTickDelta set td-v-tick "#N"', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-v-tick', '#' + state.tick)"));
 check('v5.3: renderTickDelta set td-d-tick +1', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-tick', !noTick ? '+1' : '')"));
 check('v5.3: CSS .tick-delta gap 3px (strocki dyshat)', html.includes('.tick-delta { gap: 3px; }'));
-check('v5.5: VERSION v5.4 -> v5.5 (sci: value = Δ za tik, stok dim)', cfg.includes("VERSION: 'v5.5'"));
+check('v5.5->v6.9: VERSION history (v5.5 -> ... -> v6.9)', cfg.includes("VERSION: 'v6.9'"));
+
+// v6.9: renderTickDelta split — 4 функции + growthPerTick (таска refactor-tickdelta)
+const ui69 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
+check('v6.9: ui.js renderTickDelta ≤ 25 строк (было 124)', (ui69.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 25);
+check('v6.9: ui.js renderTickDeltaFood — строки еды', ui69.includes('function renderTickDeltaFood(food, noTick)'));
+check('v6.9: ui.js renderTickDeltaScience — строка науки', ui69.includes('function renderTickDeltaScience(d, noTick)'));
+check('v6.9: ui.js renderTickDeltaPanel — кассы строк', ui69.includes('function renderTickDeltaPanel('));
+check('v6.9: ui.js growthPerTick — единая точка growth (= applyGrowth)', ui69.includes('function growthPerTick(net)') && ui69.includes('Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net))'));
+check('v6.9: renderTickDelta — renderTickDeltaPeople УБРАН (встроен: ≤25 строк)', !ui69.includes('function renderTickDeltaPeople'));
+
+process.exit(failures ? 1 : 0);

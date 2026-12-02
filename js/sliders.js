@@ -11,16 +11,14 @@ function laborTotal() {
     return state.people * getLaborEff();
 }
 
-// Clamp назначений к labor: sum ≤ labor (остаток — еде, pinned)
+// v6.9 (bug-clamplabor-dup): clampLabor — дубль clampRoles УБРАН.
+// Было: 2 clamp-функции с РАЗНОЙ семантикой (clampLabor: floor по отдельности,
+// clampRoles: proportional scale к people). gameTick зовёт clampRoles КАЖДЫЙ тик,
+// setSlider зовёт clampLabor — при голоде (people < labor) бой двух clamp:
+// setSlider ставит sum ≤ labor, next tick clampRoles перезаписывает sum = people.
+// setSlider уже делает labor-clamp на входе: state[mine] = min(value, labor - other).
+// clampRoles — единственная точка people-clamp (game.js, каждый тик).
 function clampLabor() {
-    const labor = laborTotal();
-    let used = state.priests + state.woodWorkers;
-    if (used > labor) {
-        const scale = labor / used;
-        state.priests = Math.floor(state.priests * scale);
-        state.woodWorkers = Math.floor(state.woodWorkers * scale);
-    }
-    // люди не уменьшились — clamp к people (при голоде) (v2.2: единая точка clampRoles)
     clampRoles();
 }
 

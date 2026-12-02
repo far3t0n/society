@@ -182,125 +182,88 @@ const snapshot = (food) => ({ science: state.science, people: state.people, net:
 function renderTickDelta(food) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
-    // Дёрганье страницы / невозможность выделить текст при тике — устранено:
-    // DOM-узлы строк живут, пересоздание innerHTML убивало selection.
     const noTick = state.tick === lastTick.tick;
     noTickRender = noTick; // v5.6: core-«Люди» Δ — tolko kogda tik proshel
-    // v3.21: дельты — только sci/people (еда/потребление/net — чистые значения, Δ+0 = шум)
-    const d = {
-        sci: state.science - lastTick.science,
-        people: state.people - lastTick.people
-    };
+    const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people };
     const net = food.netSurplus;
-    // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
-    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
-    const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero');
-    // v4.7 (global-UI): stall — palka: tik proshel, no dvizheniya net (net<=0, lyudi ne vyrosli, sci ne kapnulo).
-    // Bylo: net<=0 && d.people<=0 (sci vsegda kapet -> stall tolko pri smerti).
-    const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;
-    // v2.1: Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
-    const deltaTxt = (v) => !noTick && Math.abs(v) > 1e-9 ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
-    const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
-    // v5.0 (global-UI): sci-строка = «за тик» ВПЕРЁД (value = d.sci — сколько капнуло),
-// сток — dim (td-v-sci-stock, паттерн td-state). science-per-tick — мёртв (HTML v2.7).
-    const sCls = d.sci > 0 ? 'pos' : (d.sci < 0 ? 'neg' : '');
-    // v5.5 (global-UI): sci-stroka — value = Δ za tik (skolko kapnulo, vpered) + stok dim (td-v-sci-stock).
-    // v5.4: stok = value (1422 dominiruet, «+1.00» na fone ne chitalos). Pattern net: value = chto proishlo.
-    // v6.6 (global-UI): sci — DELTA za tik VPRED (td-d-sci, chto kapnulo), stok = fon (dim).
-    // Bylo v5.5: value = Δ v td-v-sci (v6.5: className td-row-v — sci-bar zhiv v stroke).
-    // Teper' Δ v svoem span (pattern td-d-net/td-d-people), value/stock = kontekst.
-    // v6.7 (global-UI): sci-row = паттерн v6.6 prod/cons — value = СТОК (фон, dim),
-    // td-d-sci = Δ за тик (вперёд, «сколько капнуло»). td-v-sci-stock УБРАН (дубль value).
-    // sci-bar (td-sci-bar absolute bottom:1px) живёт в СТРОКЕ .td-sci — td-v-sci =
-    // td-row-v td-v-dim (фон), sci-bar не роняется. UI-only, мат 1:1.
-    set('td-v-sci', String(Math.floor(state.science)));
-    set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
-    // v6.8 (B22): td-sci-per-tick ubran (dubl sci-flow bar v6.0 + core-«Наука»; mertvyi uzел).
-    // v6.8 (B22): perewpisyv className ubran (klass zafiksen v skeleton —
-    // per-tick perewpisyv = shum; sci-bar zhiv v stroke, td-sci ne trogaem).
-    // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
-    // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel; bylo chistoe chislo — statichnoe)
-    set('td-v-tick', '#' + state.tick);
-    set('td-d-tick', !noTick ? '+1' : '');
-    const tickD = document.getElementById('td-d-tick');
-    if (tickD) tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
-    // v5.7 (global-UI): stroki edy = chto proishlo za tik (🌾 +106.05 dobito / 🍽 -100 s'edeno) + kassy strok (pos/neg)
-    // v6.6 (global-UI): prod/cons/sci — DELTA za tik VPRED (chto proishlo), value = fon (dim).
-    // Pattern td-d-net v6.2 / td-d-people v6.3: delta v svoem span, pulse v moment tika.
-    const prodD = food.produced - lastTick.produced;
+    renderTickDeltaFood(food, d, noTick);
+    renderTickDeltaScience(d, noTick);
+    // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете
+    set('td-v-people', String(state.people));
+    set('td-d-people', deltaTxt(d.people).replace(/^\s*/, ''));
+    const dEl = document.getElementById('td-d-people');
+    if (dEl) dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
+    const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0; // v4.7: tik proshel, no dvizheniya net
+    const panelEl = document.getElementById('tick-panel');
+    if (panelEl && panelEl.classList && panelEl.classList.toggle) panelEl.classList.toggle('td-stall', stalled);
+    // v6.9: кассы строк (pos/neg/zero) — в renderTickDeltaPanel
+    renderTickDeltaPanel(net, d, noTick);
+    lastTick = snapshot(food); // snapshot для следующего тика
+}
+
+// v6.9: growthPerTick — единая точка growth (applyGrowth game.js: min(1%*p, net)) —
+// дубль формулы в UI-баре убран (CODING_RULES: одна формула = одно место).
+function growthPerTick(net) {
+    return Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net));
+}
+
+// v6.9: prod/cons/net Δ за тик — чистые функции (тестируемы, без DOM).
+const prodDelta = (food) => food.produced - lastTick.produced;
+const consDelta = (food) => food.consumption - lastTick.consumption;
+const netDelta = (net) => net - lastTick.net;
+
+// v6.9: set — textContent в узел статичного скелета (v3.22: DOM не пересоздаётся)
+const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+const setBar = (id, pct) => { const b = document.getElementById(id); if (b) b.style.width = Math.max(0, Math.min(100, pct)) + '%'; };
+
+// v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
+function renderTickDeltaFood(food, noTick) {
     set('td-v-produced', fmtTick(food.produced));
+    const prodD = food.produced - lastTick.produced;
     set('td-d-prod', (!noTick && Math.abs(prodD) > 1e-9) ? (prodD > 0 ? '+' : '') + fmtTick(prodD) : '');
-    const consD = food.consumption - lastTick.consumption;
     set('td-v-consumption', fmtTick(food.consumption));
+    const consD = food.consumption - lastTick.consumption;
     set('td-d-cons', (!noTick && Math.abs(consD) > 1e-9) ? (consD > 0 ? '+' : '') + fmtTick(consD) : '');
+    const net = food.netSurplus;
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
-    // v6.2 (global-UI): net-delta — chto proishlo s net za tik (d = current - lastTick).
-    // Bylo: chistoe znachenie (statichno: net ne menyaetsya bez upgrade). UI-only, mat 1:1.
     const netD = net - lastTick.net;
     set('td-d-net', (!noTick && Math.abs(netD) > 1e-9) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');
-    // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
-    // (dvizhenie tika vidno glazom: kol'sko polnyh polos = kto bol'shij, otrel = chto
-    // oshtalos' na rast). Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
+    // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);
     const prodBar = document.getElementById('td-prod-fill');
     if (prodBar) prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';
     const consBar = document.getElementById('td-cons-fill');
     if (consBar) consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
-    // v6.2 (global-UI): net-flow bar (v5.9: |net|/max(prod,cons) — убран: net-полоса
-    // дублировала prod/cons-полосы; теперь = growth, см. ниже). UI-only, mat 1:1.
+    // v6.2: net-flow = GROWTH bar — growth = growthPerTick (v6.9: единая точка = applyGrowth)
+    const share = Math.max(state.people * CONFIG.GROWTH_RATE, 1e-9);
     const netBar = document.getElementById('td-net-fill');
-    if (netBar) {
-        // v6.2 (global-UI): net-flow = GROWTH bar — growth = min(1%*p, net), to zhe
-        // chto applyGrowth (game.js, edinaia tochka). share = 1%*p (max growth pri p).
-        // Pri net>=1%*p — 100% (rastut na maksimal'nom); pri net=0.7 (p=100) — 70%:
-        // medlen'kaya iskhozhniai shema vidna glazom. UI-only, mat 1:1.
-        const share = Math.max(state.people * CONFIG.GROWTH_RATE, 1e-9);
-        netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';
-    }
+    if (netBar) netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';
+}
 
-    // v6.0 (global-UI): sci-flow — polosya = (D sci/lik) / scienceRate() (dolya nauki ot naseleniya;
-    // zhretsy = nadbavka verkh rate — polosa ~100% pri p=100. Pattern net-flow v5.9. UI-only, mat 1:1.)
+// v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
+function renderTickDeltaScience(d, noTick) {
+    set('td-v-sci', String(Math.floor(state.science)));
+    set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
+    set('td-v-tick', '#' + state.tick);
+    set('td-d-tick', !noTick ? '+1' : '');
+    const tickD = document.getElementById('td-d-tick');
+    if (tickD) tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
+    const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');
-    if (sciBar) {
-        const rate = scienceRate();
-        sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';
-    }
-    // v5.7: kassy strok dobycha/potreblenie (pos/neg) — chto proishlo vidno tsvetom
-    const prodRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-prod') : null;
-    if (prodRow) prodRow.className = 'td-row td-prod' + (!noTick ? ' pos' : '');
-    const consRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-cons') : null;
-    if (consRow) consRow.className = 'td-row td-cons' + (!noTick ? ' neg' : '');
-    // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете (index.html).
-    // Было: set(people + deltaTxt(...)) — в реальном DOM в td-v-people влезал экранированный
-    // <span>-текст, Δ населения не рендерилось. Теперь: value и delta — в свои узлы, textContent.
-    set('td-v-people', String(state.people));
-    set('td-d-people', deltaTxt(d.people).replace(/^\s*/, ''));
-    const dEl = document.getElementById('td-d-people');
-    if (dEl) dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
-    // v4.2: 🔬 сток / 🛠 инструменты — узлы закомментированы в HTML (дубль core) — guard
-    // v4.2: 🔬 сток / 🛠 инструменты — узлы закомментированы в HTML (дубль core) — не рендерим
-    // const sciStock = document.getElementById('td-v-sci-stock');
-    // if (sciStock) sciStock.textContent = String(Math.floor(state.science));
-    // const toolsTd = document.getElementById('td-v-tools');
-    // v4.5 (global-UI): палка — тик прошёл, но движения нет (net<=0, люди не выросли) →
-    // панель гаснет (.td-stall, opacity 0.55). Флеш/пульс работают как есть: тик
-    // ЧУВСТВУЕТСЯ (вспышка), но видно, что движения нет. Класс уходит, когда тик дал движение.
-    const panelEl = document.getElementById('tick-panel');
-    if (panelEl && panelEl.classList && panelEl.classList.toggle) panelEl.classList.toggle('td-stall', stalled);
+    if (sciBar) sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';
+}
 
-    // if (toolsTd) toolsTd.textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
-    // классы строк (pos/neg/zero) — без пересоздания узлов
-    // v3.22: querySelector — guard (headless sim document без querySelector)
-    const netRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-net') : null;
-    if (netRow) netRow.className = 'td-row td-net ' + netCls;
-    const pRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-people') : null;
-    if (pRow) pRow.className = 'td-row ' + pCls;
-    // v3.24 (B25-регрессия): innerHTML mirror в renderTickDelta УБРАН — render = ТОЛЬКО
-    // textContent в td-v-*/td-d-* узлы статичного скелета (v3.22: DOM не пересоздаётся,
-    // selection жив). Headless-тесты: tdDeltaRows() — чистая функция (тот же HTML, что
-    // рендерится в браузер) — доступна через globalThis.__tdRows (factory, sim.js).
-    // snapshot для следующего тика
-    lastTick = snapshot(food);
+// v2.1: Δ за тик (только когда тик прошёл; 0 = пусто, не шум)
+const deltaTxt = (v) => !noTickRender && Math.abs(v) > 1e-9 ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
+
+// v6.9: кассы строк (pos/neg/zero) + stall (тик прошёл, но движения нет).
+function renderTickDeltaPanel(food, d, noTick) {
+    const rowCls = (sel, cls) => { const r = (typeof document.querySelector === 'function') ? document.querySelector(sel) : null; if (r) r.className = cls; };
+    rowCls('#tick-delta .td-prod', 'td-row td-prod' + (!noTick ? ' pos' : ''));
+    rowCls('#tick-delta .td-cons', 'td-row td-cons' + (!noTick ? ' neg' : ''));
+    const net = food.netSurplus;
+    rowCls('#tick-delta .td-net', 'td-row td-net ' + (net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero')));
+    rowCls('#tick-delta .td-people', 'td-row ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero')));
 }
 
 // v0.13: панель логов (последние события)
