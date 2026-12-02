@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, renderTickDelta };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -351,6 +351,38 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.16 deltaCls: v>0 → pos', API.deltaCls(2) === 'pos');
     check('v11.16 deltaCls: v<0 → neg', API.deltaCls(-3) === 'neg');
     check('v11.16 deltaCls: v=0 → пуст', API.deltaCls(0) === '');
+}
+
+
+// --- v11.18 (test-stallassert): stalled-ветка renderTickDelta — 0 покрытия -> unit-тесты ---
+// stalled = !noTick && net<=0 && d.people<=0 && d.sci<=0 -> panelEl.classList.toggle('td-stall')
+{
+    let toggleCalls = [];
+    const panel = __els['tick-panel'] || (__els['tick-panel'] = { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(c, on){ toggleCalls.push([c, on]); } } });
+    panel.classList.toggle = function(c, on){ toggleCalls.push([c, on]); };
+    const ltMove = { science: 0, people: 100, net: 10, produced: 110, consumption: 100, tick: 4 };
+    const ltStall = { science: 0, people: 100, net: 0, produced: 100, consumption: 100, tick: 4 };
+
+    // 1. stalled=true: тик прошёл, net=0, d.people=0, d.sci=0 (p=100=cap, prod=100, sci 0->0)
+    API.setLastTick({ ...ltStall });
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 0, tick: 5 });
+    toggleCalls = [];
+    API.renderTickDelta(API.computeFood());
+    check('v11.18 stalled: нет движения (net 0, Dp 0, Dsci 0) -> td-stall true', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === true));
+
+    // 2. stalled=false: тик прошёл, движение есть (sci +10, net>0)
+    API.setLastTick({ ...ltMove });
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 10, tick: 5 });
+    toggleCalls = [];
+    API.renderTickDelta(API.computeFood());
+    check('v11.18 stalled: движение (Dsci +10, net>0) -> td-stall false', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === false));
+
+    // 3. noTick -> не stalled (условие !noTick; tick=4 = lastTick.tick)
+    API.setLastTick({ ...ltStall });
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 0, tick: 4 });
+    toggleCalls = [];
+    API.renderTickDelta(API.computeFood());
+    check('v11.18 stalled: noTick (tick=lastTick) -> td-stall false', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === false));
 }
 
 process.exit(failures === 0 ? 0 : 1);
