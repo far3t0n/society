@@ -334,34 +334,37 @@ function renderButtonsYield(foodCap) {
         yCost.textContent = Math.floor(cost) + ' наука → +' + Math.round(CONFIG.YIELD_STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')'; // v0.32: целая цена; v2.2: +1% из CONFIG.YIELD_STEP
     }
 }
-// v0.22: подсказка — science копится, но игрок не покупает.
-// v0.28: три состояния: готова к покупке / ETA до покупки / пусто.
-// v0.32: sciRate 2dp при <1; v0.41: actionable cue (🧙/🪵 при free>0);
-// v0.46: wall-состояние (p>cap, territory не max → зовём на расширение).
+function hintMaxedAll() {
+    return '✅ Все апгрейды максимальны — деревня живёт сама';
+}
+
+function hintCapReached(foodCap) {
+    // u упора по еде и есть куда расти по территории — cue расширяется
+    return '🧱 Деревня у упора: ' + Math.floor(state.people) + '/' + Math.floor(foodCap) + ' — расширь территорию ↑';
+}
+
+function hintReady(next) {
+    return '💡 ' + next.name + ' готова к покупке';
+}
+
+function hintEta(next) {
+    const sciRate = scienceRate();
+    const rateStr = sciRate < 1 ? sciRate.toFixed(2) : Math.floor(sciRate);
+    const eta = Math.ceil((next.cost - state.science) / sciRate);
+    return '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') ' + rateStr + '/т';
+}
+
+// v8.3: renderHint разбит (37→12): 4 ветки = 4 функции (hintCapReached/hintReady/hintEta/hintMaxedAll).
 function renderHint(foodCap) {
     const hintEl = document.getElementById('hint');
     if (!hintEl) return;
     let hint = '';
-    // v0.68: nextTarget() — единая точка (было дублирование в renderHint).
     const next = nextTarget();
     if (next === null) {
-        if (state.people > foodCap && state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
-            hint = '🧱 Деревня у упора: ' + Math.floor(state.people) + '/' + Math.floor(foodCap) + ' — расширь территорию ↑';
-        } else {
-            hint = '✅ Все апгрейды максимальны — деревня живёт сама';
-        }
+        hint = state.people > foodCap && state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL
+            ? hintCapReached(foodCap) : hintMaxedAll();
     } else {
-        if (state.science >= next.cost) {
-            hint = '💡 ' + next.name + ' готова к покупке';
-        } else {
-            const sciRate = scienceRate();
-            const rateStr = sciRate < 1 ? sciRate.toFixed(2) : Math.floor(sciRate);
-            const eta = Math.ceil((next.cost - state.science) / sciRate);
-            // v1.3 (B16): roleCue убран — кнопок назначения нет (ползунки B18)
-            const roleCue = '';
-            hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
-                + rateStr + '/т' + roleCue;
-        }
+        hint = state.science >= next.cost ? hintReady(next) : hintEta(next);
     }
     hintEl.textContent = hint;
     hintEl.style.display = hint ? 'block' : 'none';

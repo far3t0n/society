@@ -16,7 +16,7 @@ const factory = new Function('localStorage','document',
     js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -104,8 +104,28 @@ function check(name, cond) {
     API.renderButtonsYield(200);
     check('T3 renderButtonsYield: cost-текст = floor(yieldCost)', /наука → /.test(__els['yield-cost'].textContent));
     API.setState({ ...S(), yieldLevel: 40 }); // YIELD_MAX_LEVEL
+
     API.renderButtonsYield(200);
     check('T3 renderButtonsYield: max — disabled', __els['btn-yield'].disabled === true);
+}
+// --- T5: hint — 4 ветки (v8.3 refactor-hint) ---
+{
+    const base = API.DEFAULT();
+    API.setState({ ...base, science: 0, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0, people: 10 });
+    API.renderHint(200);
+    check('T5 hintEta: sci=0 — через ~N тиков', /через ~\d+ тиков/.test(__els['hint'].textContent));
+
+    API.setState({ ...base, science: 100000, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0, people: 10 });
+    API.renderHint(200);
+    check('T5 hintReady: sci>=cost — готова к покупке', /готова к покупке/.test(__els['hint'].textContent));
+
+    API.setState({ ...base, science: 0, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10, people: 10 });
+    API.renderHint(200);
+    check('T5 hintMaxedAll: все max — живёт сама', /живёт сама/.test(__els['hint'].textContent));
+
+    // hintCapReached — чистая функция (ветка renderHint p>cap && terr<max; в живом state nextTarget() не null при terr<max — ветка на unit-уровне)
+    API.setState({ ...base, people: 1200 });
+    check('T5 hintCapReached: text p/cap + расширь территорию', /1200\/200 — расширь территорию/.test(API.hintCapReached(200)));
 }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
