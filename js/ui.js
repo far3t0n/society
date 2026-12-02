@@ -34,6 +34,9 @@ function updateUI() {
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
 function fmtTick(n) { return Math.abs(n % 1) > CONFIG.EPSILON ? n.toFixed(2) : String(Math.floor(n)); }
 
+// v11.2 (refactor-balance-inline-pct): clamp-pct — одна формула (CODING_RULES 3): 6 мест (blScale ×2, tick-delta ×4)
+const pct = (v, max) => Math.max(0, Math.min(100, (v / max) * 100));
+
 
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
@@ -52,8 +55,7 @@ function renderBalance(food) {
 
 // blScale — дуги: deficit/surplus/center/marker (pct от max)
 function blScale(food, max) {
-    const pct = (v) => Math.max(0, Math.min(100, (v / max) * 100));
-    const c = pct(food.consumption);
+    const c = pct(food.consumption, max);
     return '<div class="bl-scale">' +
         '<div class="bl-deficit" style="width:' + c + '%"></div>' +
         '<div class="bl-surplus" style="left:' + c + '%;width:' + (100 - c) + '%"></div>' +
@@ -176,15 +178,15 @@ function renderTickDeltaFood(food, noTick) {
     const flowShare = Math.max(food.produced, food.consumption, 1);
     const prodBar = document.getElementById('td-prod-fill');
     if (!prodBar) throw new Error('renderTickDeltaFood: нет #td-prod-fill'); // v9.3: явный (CODING_RULES 12)
-    prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';
+    prodBar.style.width = pct(food.produced, flowShare) + '%';
     const consBar = document.getElementById('td-cons-fill');
     if (!consBar) throw new Error('renderTickDeltaFood: нет #td-cons-fill');
-    consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
+    consBar.style.width = pct(food.consumption, flowShare) + '%';
     // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
     const share = Math.max(growthPerTick(Infinity), CONFIG.EPSILON);
     const netBar = document.getElementById('td-net-fill');
     if (!netBar) throw new Error('renderTickDeltaFood: нет #td-net-fill'); // v9.3: явный (CODING_RULES 12)
-    netBar.style.width = Math.max(0, Math.min(100, (growthPerTick(net) / share) * 100)) + '%';
+    netBar.style.width = pct(growthPerTick(net), share) + '%';
 }
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
@@ -199,7 +201,7 @@ function renderTickDeltaScience(d, noTick) {
     const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
-    sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, CONFIG.EPSILON)) * 100)) + '%';
+    sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.EPSILON)) + '%';
 }
 
 // v2.1: Δ за тик (только когда тик прошёл; 0 = пусто, не шум)

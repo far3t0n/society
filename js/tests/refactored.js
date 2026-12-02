@@ -17,8 +17,9 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, pct };');
 const API = factory(localStorage, document);
+const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
 
 let failures = 0;
@@ -173,6 +174,13 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 200 });
     check('T7 growthPerTick: net=50, p=200 → min(2, 50) = 2', API.growthPerTick(50) === 2);
 }
+
+
+// v11.2 (refactor-balance-inline-pct): pct clamp — одна формула
+(function () {
+    check('v11.2: pct clamp низ/верх/середина', pct(0, 100) === 0 && pct(50, 100) === 50 && pct(100, 100) === 100);
+    check('v11.2: pct over → 100, negative → 0', pct(150, 100) === 100 && pct(-10, 100) === 0);
+})();
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 
