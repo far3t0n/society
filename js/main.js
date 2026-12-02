@@ -42,5 +42,8 @@ function tickFlash() {
 }
 
 // INIT
+// v3.15: updateUI() DO intervala — tika paneli na starte bylo pustoe (stale placeholder
+// <div class="td-row1">🔬 +0 sci</div> v index.html: renderTickDelta zovyos' tolko v
+// pervom gameTick cherez 1s — pervaia sekunda = proshlyi kontent, ne nulyovoe sostoyanie).
 updateUI();
 setInterval(gameTick, 1000);

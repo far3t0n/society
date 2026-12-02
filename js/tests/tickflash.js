@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.14: CONFIG.VERSION (regression v3.13)', cfg.includes("VERSION: 'v3.14'"));
-check('v3.14: title (regression v3.13)', html.includes('<title>Society v3.14</title>'));
+check('v3.15: CONFIG.VERSION (regression v3.14)', cfg.includes("VERSION: 'v3.15'"));
+check('v3.15: title (regression v3.14)', html.includes('<title>Society v3.15</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -33,9 +33,12 @@ check('v3.11: CSS .td-net 24px + glow', html.includes('.tick-delta .td-row.td-ne
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v3.14: CONFIG.VERSION', cfg.includes("VERSION: 'v3.14'"));
-check('v3.14: title', html.includes('<title>Society v3.14</title>'));
+check('v3.15: CONFIG.VERSION', cfg.includes("VERSION: 'v3.15'"));
+check('v3.15: title', html.includes('<title>Society v3.15</title>'));
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
+// v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)
+check('v3.15: main.js updateUI() before setInterval (чистая панель на старте, не placeholder)',
+    main.includes('updateUI();') && main.indexOf('updateUI();') < main.indexOf('setInterval(gameTick, 1000);'));
 process.exit(failures ? 1 : 0);
