@@ -60,6 +60,30 @@ function check(name, cond) {
   API.resetGame();
   check('resetGame: decline — state не меняется', API.state().people === 200); }
 
+// loadState: corrupt JSON → DEFAULT + warn (regression: try/catch жив)
+{ let warned = false;
+  const origWarn = console.warn;
+  console.warn = () => { warned = true; };
+  localStorage._d = {};
+  localStorage.setItem(API.SAVE_KEY(), '{не json');
+  const s = API.loadState();
+  console.warn = origWarn;
+  check('loadState: corrupt JSON → DEFAULT + warn, не crash', warned && JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
+
+// loadState: partial shape (чужой save) → merge, не replace
+{ localStorage._d = {};
+  localStorage.setItem(API.SAVE_KEY(), JSON.stringify({ people: 55, tick: 99 }));
+  const s = API.loadState();
+  check('loadState: partial shape — merge (отсутствующие = DEFAULT)', s.people === 55 && s.tick === 99 && s.prestige === API.DEFAULT().prestige && s.priests === API.DEFAULT().priests); }
+
+// save→load round-trip: idempotent (второй load = тот же state)
+{ API.setState({ ...API.DEFAULT(), people: 123, science: 77, tick: 5 });
+  API.saveState();
+  const first = API.loadState();
+  API.saveState();
+  const second = API.loadState();
+  check('save→load: round-trip idempotent', JSON.stringify(first) === JSON.stringify(second) && first.people === 123 && first.science === 77); }
+
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
 else console.log('ALL PASS');
