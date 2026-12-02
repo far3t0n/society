@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v2.1</title>
+    <title>Society v2.3</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -277,6 +277,9 @@
         /* v1.5: тик-панель крупнее (чувствовать тик) */
         .tick-delta .td-row { font-size: 16px; }
         .tick-delta .td-row-v { font-weight: 800; }
+        /* v2.3: td-head — header row (tick number), dimmer + smaller */
+        .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
+        .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
         @keyframes tickflash {
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }
@@ -429,7 +432,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v2.1</div>
+        <div class="version" id="version">Society v2.3</div>
     </div>
     
     <script src="js/config.js"></script>

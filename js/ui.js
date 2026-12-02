@@ -28,6 +28,7 @@ function updateUI() {
     renderDonut(food.cap);
     renderButtons(food.cap);
     renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka)
+    renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka)
     renderHint(food.cap);
     renderProgress();
 }
@@ -56,11 +57,12 @@ function tdDeltaRows(food, d, hasTick) {
     // v2.1: delta(v) — Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
     const delta = (v) => !hasTick ? '' : (Math.abs(v) < 1e-9 ? '' : ' <span class="td-delta ' + cls(v) + '">' + sign(v) + '</span>');
     // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
-    return '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + delta(d.produced) + '</div></div>'
+    return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">' + state.tick + '</div></div>'
+        + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + delta(d.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + delta(d.consumption) + '</div></div>'
         + '<div class="td-row ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
-        + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + sign(d.sci) + delta(d.sci) + '</div></div>'
-        + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + sign(d.people) + delta(d.people) + '</div></div>'
+        + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + Math.floor(state.science) + delta(d.sci) + '</div></div>'
+        + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';
 }
 
