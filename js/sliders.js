@@ -44,30 +44,9 @@ function setSlider(which, value) {
         const mine = which === 'wood' ? 'woodWorkers' : 'priests';
         const other = which === 'wood' ? 'priests' : 'woodWorkers';
         // v3.5 (B21): свой ползунок = value (rest в другой — было: sci=101 → wood=0).
-        // v3.7 (B27b/d): увеличение одного → уменьшение ДРУГОГО (правило user:
-        // sum = total_labor ВСЕГДА, выделенные человеко-дни не пропадают).
-        // v3.7 (B27b): уменьшение другого = ТОЛЬКО при росте (value > mine).
-        // value ≤ mine — свой ползунок просто двигается, другой НЕ меняется
-        // (B19/T7: wood 10→5 не двигает sci; food pinned берёт остаток сам).
-        // v3.9 (B29/B27): increase mine by delta -> decrease other by delta
-        // (было: rest = min(labor-value, other) — при labor-value > other,
-        // other НЕ уменьшался: sci 0->30, wood 50 -> wood 50, pr 30, sum 80.
-        // Правильно: other -= delta, clamp 0; mine = min(value, labor - other)).
-        // v3.10 (B31 T9): other -= delta, clamp 0; mine = min(value, labor - other).
-        // БЫЛО: mine = min(value, labor - other) — при labor - other < value (p=120 lit2:
-        // labor 122.4, wood 1, sci 1 → mine = min(1, 121.4) ок, НО wood 1→sci 1: other=wood 1→0,
-        // mine = min(1, 122.4-0) = 1 — ок... НАСТОЯЩИЙ баг: value > mine и other=0 → mine=value
-        // (sum > labor). Фикс: mine = min(value, labor - other) ПОСЛЕ other-=delta — уже так;
-        // баг: other-=delta только при value > mine; при wood=1 sci=1: sci 0→1, wood 1→0,
-        // sum=1 < labor — норм, НО wood потерял своё. Правило: sum = labor ВСЕГДА — food pinned
-        // = labor - wood - sci. foodVal = pinned ? labor - used : ... (renderSliders).
-        // v3.10 (B31 T9): pinned food = labor - wood - sci (food берёт остаток).
-        // Увеличение mine на delta НЕ трогает other (food погашает delta) — sum = labor:
-        // wood 1 → sci 1 → wood 1, sci 1 (было: sci 1 → wood 0 — food погашал wood,
-        // а sci забирал: sum 1, food 121.4 — выделенные человеко-дни пропали).
-        state[mine] = Math.min(value, Math.max(0, labor - state[other])); // ≤ labor - other
+        state[mine] = Math.min(value, Math.max(0, labor - state[other]));
     }
-    // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются. clampLabor: sum ≤ labor, при голоде ≤ people.
+    // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampLabor: sum ≤ labor
     clampLabor();
     saveState();
     syncSliderValues(); // v3.25 (T11b): input.value = state (headless stub + живые слушатели)
