@@ -87,7 +87,7 @@ function computeFood(hasSticks) {
     const base = Math.min(cap, state.people);
     // v0.21: surplus = uncapped rawLabor - base (cap 50% p). Было min(raw,cap) —
     // при p>=cap surplus всегда 0: рост останавливался вечно на cap (B1-регрессия).
-    const surplus = Math.min(Math.max(0, rawLabor - base), state.people * CONFIG.FOOD_SURPLUS_CAP);
+    const surplus = Math.min(Math.max(0, rawLabor - base), Math.max(state.people, base) * CONFIG.FOOD_SURPLUS_CAP);
     const produced = base + surplus;
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
     // V0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.

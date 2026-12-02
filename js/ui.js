@@ -110,7 +110,13 @@ function updateUI() {
         options.sort((a, b) => a.cost - b.cost);
         if (options.length === 0) {
             // v0.32: все sinks maxed — hint молчал (игрок не понимал почему)
-            hint = '✅ Все апгрейды максимальны — деревня живёт сама';
+            // v0.46: + wall-состояние (research surplus-cap-wall-v0.45.md): p > cap —
+            // рост невозможен (net=0), следующий шаг = territory (кнопка выше, цена).
+            if (state.people > foodCap && state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
+                hint = '🧱 Деревня у упора: ' + Math.floor(state.people) + '/' + Math.floor(foodCap) + ' — расширь территорию ↑';
+            } else {
+                hint = '✅ Все апгрейды максимальны — деревня живёт сама';
+            }
         } else {
             const next = options[0];
             if (state.science >= next.cost) {
