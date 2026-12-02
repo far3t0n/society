@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.42'"));
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.43'"));
 check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v11.9: main.js parses without SyntaxError', (function() { try { new Function(main); return true; } catch(e) { console.log('  parse error:', e.message); return false; } })());
@@ -31,7 +31,7 @@ const ui = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v7.2: tdRowCls net-row class pos/neg/zero (regression)', ui.includes('tdRowCls'));
 // v3.11: B25 — flash на обёртке #tick-panel (страница не дёргается) + net 24px/glow
 check('v3.11: CSS #tick-panel.tick-flash', html.includes('#tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }'));
-check('v9.1: main.js tickFlash → #tick-panel flash', main.includes("pulse(document.getElementById('tick-panel'), 'tick-flash')"));
+check('v9.1: main.js tickFlash → #tick-panel flash', main.includes("pulse(panel, 'tick-flash')"));
 check('v3.11: element #tick-panel', html.includes('id="tick-panel"'));
 check('v3.24 (B22): CSS .td-net 22px + glow', html.includes('.tick-delta .td-row.td-net { font-size: 22px; }') && html.includes('text-shadow: 0 0 10px currentColor;'));
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
@@ -62,12 +62,19 @@ const html17 = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), '
 check('v3.17: index.html без placeholder (td-row1/+0 sci)', !html17.includes('td-row1') && !html17.includes('+0 sci'));
 
 // v9.1 (refactor-tickflash): все 9+ целей tickFlash на месте (regression)
-check('v9.1: tickFlash — hex-home pulse', main.includes("pulse(document.getElementById('hex-home'), 'tick-pulse')"));
-check('v9.1: tickFlash — people-d pulse', main.includes("pulse(document.getElementById('people-d'), 'tick-pulse')"));
-check('v9.1: tickFlash — balance bl-flash', main.includes("pulse(document.getElementById('balance'), 'bl-flash')"));
+check('v9.1: tickFlash — hex-home pulse', main.includes("pulse(hexEl, 'tick-pulse')"));
+check('v9.1: tickFlash — people-d pulse', main.includes("pulse(pdEl, 'tick-pulse')"));
+check('v9.1: tickFlash — balance bl-flash', main.includes("pulse(balEl, 'bl-flash')"));
 check('v9.1: tickFlash — .td-row forEach pulse', main.includes("el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'))"));
 check('v9.1: main.js без дублей remove→add (всё через pulse)', (main.replace(/function pulse[\s\S]*?\n}/, '').split('classList.remove').length - 1) <= 1);
 
+// v11.43 (refactor-main-throw): flashExternals/flashTickBar/tickFlash - getElementById -> throw (CODING_RULES 12)
+check('v11.43: flashExternals - #tick guard -> throw', main.includes("throw new Error('flashExternals: нет #tick')"));
+check('v11.43: flashExternals - #hex-home guard -> throw', main.includes("throw new Error('flashExternals: нет #hex-home')"));
+check('v11.43: flashExternals - #people-d guard -> throw', main.includes("throw new Error('flashExternals: нет #people-d')"));
+check('v11.43: flashExternals - #balance guard -> throw', main.includes("throw new Error('flashExternals: нет #balance')"));
+check('v11.43: flashTickBar - guard-silence -> throw', main.includes("throw new Error('flashTickBar: нет #tick-progress .tick-bar')"));
+check('v11.43: tickFlash - #tick-panel guard -> throw', main.includes("throw new Error('tickFlash: нет #tick-panel')"));
 process.exit(failures ? 1 : 0);
 
 // v3.19 (B25): tick-bar flash НЕ ломает заполнение (было: tickbarflash replace tickbar — bar stop 0.5s)

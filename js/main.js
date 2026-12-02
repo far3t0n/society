@@ -25,24 +25,38 @@ function flashTickPanel() {
 }
 function flashExternals() {
     // v2.0: hex 🏠 — мигает в момент тика (дом = деревня живёт)
-    pulse(document.getElementById('tick'), 'tick-pulse');
-    pulse(document.getElementById('hex-home'), 'tick-pulse');
+    // v11.43: getElementById -> throw (CODING_RULES 12, patrern flashTickPanel v11.9)
+    const tickEl = document.getElementById('tick');
+    if (!tickEl) throw new Error('flashExternals: нет #tick');
+    pulse(tickEl, 'tick-pulse');
+    const hexEl = document.getElementById('hex-home');
+    if (!hexEl) throw new Error('flashExternals: нет #hex-home');
+    pulse(hexEl, 'tick-pulse');
     // v5.6 (global-UI): core-«Люди» Δ — рядом с панелью
-    pulse(document.getElementById('people-d'), 'tick-pulse');
+    const pdEl = document.getElementById('people-d');
+    if (!pdEl) throw new Error('flashExternals: нет #people-d');
+    pulse(pdEl, 'tick-pulse');
     // v4.7 (global-UI): баланс — marker prod скакнул в момент тика (bl-flash)
-    pulse(document.getElementById('balance'), 'bl-flash');
+    const balEl = document.getElementById('balance');
+    if (!balEl) throw new Error('flashExternals: нет #balance');
+    pulse(balEl, 'bl-flash');
 }
 function flashTickBar() {
     // v2.8: tick-bar — вспышка в момент тика (bar = чувство, как проходит тик)
     // v5.8 (global-UI): tick-sync — CSS-анимация (1s infinite) и setInterval (1000ms) дрейфуют:
     // полоса заканчивается ДО/ПОСЛЕ фактического тика. Fix: reflow-restart —
     // анимация ВСЕГДА начинается с тика, заканчивается на следующем. UI-only, математика 1:1.
+    // v11.43: guard-silence -> throw (CODING_RULES 12) - uzel statichen v index.html
     const b = document.querySelector('#tick-progress .tick-bar');
-    if (b) { pulse(b, 'tick-pulse'); pulse(b, 'tick-sync'); }
+    if (!b) throw new Error('flashTickBar: нет #tick-progress .tick-bar');
+    pulse(b, 'tick-pulse'); pulse(b, 'tick-sync');
 }
 // v11.11: tickFlash 28→оркестратор 3 подфункции (flashTickPanel/flashExternals/flashTickBar)
 function tickFlash() {
-    pulse(document.getElementById('tick-panel'), 'tick-flash');
+    // v11.43: getElementById -> throw (CODING_RULES 12)
+    const panel = document.getElementById('tick-panel');
+    if (!panel) throw new Error('tickFlash: нет #tick-panel');
+    pulse(panel, 'tick-flash');
     flashTickPanel();
     flashExternals();
     flashTickBar();
