@@ -65,7 +65,7 @@ function renderNet(food) {
 // капает/тратится каждый тик: 🔬 sci · 🌾 добыча · 🍽 потребление · net · 🛠.
 // updateUI() в КОНЦЕ gameTick — lastTick = snapshot предыдущего renderTickDelta,
 // delta = изменение за тик. UI-only, состояние не сейвится.
-let lastTick = { science: 0, people: state.people, tick: state.tick };
+let lastTick = { science: 0, people: state.people, net: 0, tick: state.tick };
 function renderTickDelta(food) {
     const dSci = state.science - lastTick.science;
     // v0.86: tick не прошёл (первый render / действия игрока) — без фальшивых «произошло»:
@@ -84,10 +84,11 @@ function renderTickDelta(food) {
             + ' · net ' + (net0 > 0 ? '+' : '') + net0 + ' · 🛠 ' + tools0 + '</div>';
         // v0.86: snapshot и здесь — иначе next render посчитает дельту от старого lastTick
         // (смена state без тика: people/science другие → фейковая дельта)
-        lastTick = { science: state.science, people: state.people, tick: state.tick };
+        lastTick = { science: state.science, people: state.people, net: Math.floor(food.netSurplus), tick: state.tick };
         return;
     }
     const dPeople = state.people - lastTick.people;
+    const dNet = Math.floor(food.netSurplus) - lastTick.net;
     const net = Math.floor(food.netSurplus);
     const el = document.getElementById('tick-delta');
     if (el) {
@@ -97,7 +98,7 @@ function renderTickDelta(food) {
         if (dPeople > 0) row1.push('<span class="pos">👶 +' + dPeople + '</span>');
         else if (dPeople < 0) row1.push('<span class="neg">💀 ' + dPeople + '</span>');
         else row1.push('👥 ' + state.people);
-        row1.push('<span class="' + (net > 0 ? 'pos' : net < 0 ? 'neg' : '') + '">🍞 ' + (net > 0 ? '+' : '') + net + '</span>');
+        row1.push('<span class="' + (dNet > 0 ? 'pos' : dNet < 0 ? 'neg' : '') + '">🍞 ' + (dNet > 0 ? '+' : '') + dNet + '</span>');
         // Строка 2: темп — ставка за тик (единая точка scienceRate/computeFood)
         const sr = scienceRate();
         const tools = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
@@ -108,7 +109,7 @@ function renderTickDelta(food) {
             + '<div class="td-row2">' + row2 + '</div>';
     }
     // snapshot для следующего тика (v0.86: + tick — без тика дельты не считаются, только темп)
-    if (!noTick) lastTick = { science: state.science, people: state.people, tick: state.tick };
+    if (!noTick) lastTick = { science: state.science, people: state.people, net: Math.floor(food.netSurplus), tick: state.tick };
 }
 
 // v0.13: панель логов (последние события)

@@ -454,7 +454,7 @@ console.log('\n--- checks ---');
   API.tick(); // sci = 1%×100 + elders(1) = 2/тик; net = (1.05-1)×100 = 5; growth floor(5×0.01)=0
   const h1 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — sci за тик (🔬 +2 sci, got ' + h1 + ')', h1.includes('🔬 +2 sci'));
-  check('v0.80: tick-delta — net за тик (🍞 +5)', h1.includes('🍞 +5'));
+  check('v0.80: tick-delta — net в темпе (v0.88: строка 1 = Δnet = 0) (net +5, got ' + h1 + ')', h1.includes('net +5') && h1.includes('🍞 0'));
   check('v0.80: tick-delta — население (👥 100, нет роста при net<100)', h1.includes('👥 100'));
   // Рост +1: p=1000, cap=100, lit100 → eff=2.0, base=100, raw=2000, surplus=min(1900,500)=500
   // → produced=600, cons=1000, net=-400 (голод). НЕТ.
@@ -475,7 +475,7 @@ console.log('\n--- checks ---');
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — рост (👶 +1, net=150, got ' + h2 + ')', h2.includes('👶 +1'));
-  check('v0.80: tick-delta — net (🍞 +150)', h2.includes('🍞 +150'));
+  check('v0.80: tick-delta — net в темпе (v0.88: строка 1 = Δnet = 0) (net +150, got ' + h2 + ')', h2.includes('net +150') && h2.includes('🍞 0'));
 }
 
 // v0.84: tick-delta — 2 строки (визуализация тика). Строка 1 (td-row1): произошло
@@ -488,7 +488,7 @@ console.log('\n--- checks ---');
   // sciRate: 1%×100 + elders(1) = 2; net = 5; tools = 25
   check('v0.84: строка 1 — sci дельта (🔬 +2 sci, got ' + h1 + ')',
         h1.includes('🔬 +2 sci'));
-  check('v0.84: строка 1 — net дельта (🍞 +5)', h1.includes('🍞 +5'));
+  check('v0.84: net в темпе (v0.88: строка 1 = Δnet = 0) (net +5, got ' + h1 + ')', h1.includes('net +5') && h1.includes('🍞 0'));
   check('v0.84: строка 1 — население без роста (👥 100)', h1.includes('👥 100'));
   check('v0.84: строка 2 — темп (🔬 2 · 🌾 105 · 🍽 100 · net +5 · 🛠 25, got ' + h1 + ')',
         h1.includes('🔬 2 · 🌾 105 · 🍽 100 · net +5 · 🛠 25'));
@@ -508,7 +508,7 @@ console.log('\n--- checks ---');
   API.tick();
   const h = __els['tick-delta'].innerHTML;
   check('v0.84: строка 1 — рост (👶 +1, net=150, got ' + h + ')', h.includes('👶 +1'));
-  check('v0.84: строка 1 — net (🍞 +150)', h.includes('🍞 +150'));
+  check('v0.84: net в темпе (v0.88: строка 1 = Δnet = 0) (net +150, got ' + h + ')', h.includes('net +150') && h.includes('🍞 0'));
 }
 
 // v0.85: tick-progress — прогресс-бар тика (CSS-only; HTML-элемент в index.html).
@@ -561,6 +561,19 @@ console.log('\n--- checks ---');
   const h4 = __els['tick-delta'].innerHTML;
   check('v0.86: после 2-го тика — дельты (🔬 +0.7 sci), без td-rate (got ' + h4 + ')',
         h4.includes('🔬 +0.7 sci') && !h4.includes('td-rate'));
+}
+
+
+// v0.88: net-дельта — «произошло» показывает Δnet (стала еда лучше/хуже), не текущий net.
+// p=100 → net 0, тик → 🍞 0 (net не менялся); p 100→110 → net 0→+1 → 🍞 +1.
+{ fresh({ people: 100 });
+  API.ui(); API.tick();
+  const h1 = __els['tick-delta'].innerHTML;
+  check('v0.88: net-дельта — net не изменился (p=100, 0→0) → 🍞 0 (got ' + h1 + ')', h1.includes('🍞 0') && !h1.includes('🍞 +'));
+  // lit 5: net +5/тик, 2 тика: sci 0→2→4, net +5→+5 (Δnet = 0, net-дельта не фальшивит)
+  API.tick();
+  const h2 = __els['tick-delta'].innerHTML;
+  check('v0.88: net-дельта — net не меняется (+5→+5) → 🍞 0, sci +2 (got ' + h2 + ')', h2.includes('🍞 0') && h2.includes('🔬 +2 sci'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
