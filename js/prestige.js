@@ -39,7 +39,7 @@ function doPrestige() {
     state.prestige = clampPrestige((state.prestige || 0) + n);
     // run обнуляется, prestige — permanent (meta-loop)
     state = { ...DEFAULT_STATE, prestige: state.prestige };
-    logMsg(`🌳 Дерево переродилось: +${n} (×${prestigeMult().toFixed(2)} навсегда)`);
+    logMsg(`🌳 Дерево переродилось: +${n} (×${fmtMult(prestigeMult())} навсегда)`);
     saveState();
     updateUI();
 }
@@ -48,7 +48,7 @@ function doPrestige() {
 function askPrestige() {
     const info = prestigeInfo();
     if (!info.canPrestige) return;
-    if (confirm('🌳 Дерево переродилось?\n+' + info.n + ' очков (×' + info.currentMult.toFixed(2) + ' → ×' + info.nextMult.toFixed(2) + ' навсегда).\nВесь прогресс run будет удалён.')) {
+    if (confirm('🌳 Дерево переродилось?\n+' + info.n + ' очков (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + ' навсегда).\nВесь прогресс run будет удалён.')) {
         doPrestige();
     }
 }

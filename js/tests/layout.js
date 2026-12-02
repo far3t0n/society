@@ -303,6 +303,16 @@ check('v10.5: setSlider НЕ вызывает syncSliderValues', !slidersJs105.m
 check('v10.6: foodSliderValue НЕ в sliders.js (мёртвый код, v10.6)', !slidersJs105.includes('function foodSliderValue'));
 check('v10.6: capSliderValue НЕ в sliders.js (мёртвый код, v10.6)', !slidersJs105.includes('function capSliderValue'));
 check('v10.7: 1e-9 НЕ в ui.js (CONFIG.EPSILON единственная точка)', !uiSrc.includes('1e-9'));
+// v11.64 (refactor-fmtmult): .toFixed(2) — только в ui.js (fmtTick/fmtMult) + config.js; 0 в core/buttons/prestige/game
+const _coreSrc = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8');
+const _btnSrc = fs.readFileSync(path.join(root, 'js/buttons.js'), 'utf8');
+const _prSrc = fs.readFileSync(path.join(root, 'js/prestige.js'), 'utf8');
+const _gameSrc = fs.readFileSync(path.join(root, 'js/game.js'), 'utf8');
+check('v11.64: core.js — 0 .toFixed(2) (fmtMult)', !_coreSrc.includes('.toFixed(2)'));
+check('v11.64: buttons.js — 0 .toFixed(2) (fmtMult)', !_btnSrc.includes('.toFixed(2)'));
+check('v11.64: prestige.js — 0 .toFixed(2) (fmtMult)', !_prSrc.includes('.toFixed(2)'));
+check('v11.64: game.js — 0 .toFixed(1) (DECIMALS_NET)', !_gameSrc.includes('.toFixed(1)'));
+check('v11.64: ui.js fmtMult = toFixed(DECIMALS_MULT)', uiSrc.includes('function fmtMult(n) { return n.toFixed(CONFIG.UI.DECIMALS_MULT); }'));
 
 
 // v11.4 (test-hex-grid): hex-grid — скелет (5 hex, #hex-home active) + tickFlash pulse

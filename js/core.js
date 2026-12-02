@@ -18,7 +18,7 @@ function renderCorePeople(noTick) { // v11.47: noTick — явный парам�
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     const labEl = document.getElementById('labor');
     if (!labEl) throw new Error('renderCorePeople: нет #labor'); // v9.3: явный (CODING_RULES 12)
-    labEl.textContent = getLaborEff().toFixed(2);
+    labEl.textContent = fmtMult(getLaborEff()); // v11.64: fmtMult
     const ldEl = document.getElementById('labor-days');
     if (!ldEl) throw new Error('renderCorePeople: нет #labor-days'); // v9.3: явный (CODING_RULES 12)
     ldEl.textContent = fmtTick(state.people * getLaborEff());
@@ -59,7 +59,7 @@ function renderCoreMeta() {
 function renderCorePrestige() {
     const prEl = document.getElementById('prestige');
     if (!prEl) throw new Error('renderCorePrestige: нет #prestige'); // v9.3: явный (CODING_RULES 12)
-    prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
+    prEl.textContent = '×' + fmtMult(prestigeMult()) + ' (N=' + (state.prestige||0) + ')'; // v11.64: fmtMult
 }
 // v11.4: renderCoreTick — номер тика
 function renderCoreTick() {

@@ -60,6 +60,8 @@ const CONFIG = {
         ALMOST_PCT: 90,            // «почти готово» ≥ 90%
         COLOR_ACCENT: '#ffaa4a',   // accent (почти готово)
         COLOR_DIM: '#888',         // dim (обычный)
+        DECIMALS_MULT: 2,          // v11.64: множители (eff/×mult) — .toFixed(2) x7 -> 1
+        DECIMALS_NET: 1,           // v11.64: net в логе — .toFixed(1)
     },
 
     LOG_LIMIT: 10,               // последние N событий в логе
