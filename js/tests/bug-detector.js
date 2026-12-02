@@ -218,39 +218,37 @@ for (let seed = 1; seed <= NUM_SEEDS; seed++) {
 console.log(`Seeds: ${stats.seeds}, Ticks: ${stats.ticks}, Actions: ${stats.actions}`);
 console.log('');
 
+// v11.34: report пишется ВСЕГДА (clean run → 0 violations) — было: только при
+// violations, stale-отчёт с ложными violations оставался в репо (refactor-fuzz-report-write).
+const byInvariant = {};
+for (const v of violations) {
+    if (!byInvariant[v.invariant]) byInvariant[v.invariant] = [];
+    byInvariant[v.invariant].push(v);
+}
+
+const report = {
+    timestamp: new Date().toISOString(),
+    total_violations: violations.length,
+    by_invariant: Object.fromEntries(Object.entries(byInvariant).map(([k, v]) => [k, v.length])),
+    details: violations.slice(0, 100),
+};
+const reportPath = path.join(__dirname, 'bug-report.json');
+fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
+console.log(`Report: ${reportPath}`);
+
 if (violations.length === 0) {
     console.log('✅ ALL INVARIANTS HOLD — no bugs found');
     process.exit(0);
 } else {
     console.log(`❌ ${violations.length} INVARIANT VIOLATIONS:`);
     console.log('');
-
-    // Group by invariant
-    const byInvariant = {};
-    for (const v of violations) {
-        if (!byInvariant[v.invariant]) byInvariant[v.invariant] = [];
-        byInvariant[v.invariant].push(v);
-    }
-
     for (const [inv, list] of Object.entries(byInvariant)) {
         console.log(`  ${inv}: ${list.length} violation(s)`);
-        // Show first 3
         for (const v of list.slice(0, 3)) {
             console.log(`    seed=${v.seed} tick=${v.tick} people=${v.state.people} priests=${v.state.priests} ww=${v.state.woodWorkers} cap=${v.food.cap} produced=${v.food.produced.toFixed(2)} cons=${v.food.consumption} net=${v.food.netSurplus.toFixed(2)}`);
         }
         if (list.length > 3) console.log(`    ... +${list.length - 3} more`);
         console.log('');
     }
-
-    // Save details
-    const report = {
-        timestamp: new Date().toISOString(),
-        total_violations: violations.length,
-        by_invariant: Object.fromEntries(Object.entries(byInvariant).map(([k, v]) => [k, v.length])),
-        details: violations.slice(0, 100),
-    };
-    const reportPath = path.join(__dirname, 'bug-report.json');
-    fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
-    console.log(`Report: ${reportPath}`);
     process.exit(1);
 }
