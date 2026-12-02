@@ -481,7 +481,8 @@ console.log('\n--- checks ---');
   API.tick(); // sci = 1%×100 + elders(1) = 2/тик; net = (1.05-1)×100 = 5; growth floor(5×0.01)=0
   const h1 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — sci за тик (🔬 +2.01 sci, p→101, v0.92 B12, got ' + h1 + ')', h1.includes('🔬 наука') && h1.includes('td-row-v') && h1.includes('>+2.01<'));
-  check('v0.80: tick-delta — net в темпе (v0.88: строка 1 = Δnet = +0.05, v0.92 B12) (got ' + h1 + ')', h1.includes('>+5.05<') && h1.includes('>+0.05<'));
+  // v1.1: «произошло» — поток еды за тик (значения): добыча 106.05 / потребление 101 / net +5.05 (Δnet убран — шум)
+  check('v1.1: «произошло» — поток еды за тик (🌾 106.05 / 🍽 101 / 🍞 +5.05, got ' + h1 + ')', h1.includes('>106.05<') && h1.includes('>101<') && h1.includes('>+5.05<'));
   check('v0.80: tick-delta — рост (👥 население +1, net=5, v0.92 B12)', h1.includes('👥 население') && h1.includes('>+1<'));
   // Рост +1: p=1000, cap=100, lit100 → eff=2.0, base=100, raw=2000, surplus=min(1900,500)=500
   // → produced=600, cons=1000, net=-400 (голод). НЕТ.
@@ -502,7 +503,8 @@ console.log('\n--- checks ---');
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — рост (👥 население +3, net=151.5, v0.92 B12, got ' + h2 + ')', h2.includes('👥 население') && h2.includes('>+3<'));
-  check('v0.98 B15: tick-delta — net в темпе (net=+49, Δnet -3, got ' + h2 + ')', h2.includes('>+49<') && h2.includes('>-3<'));
+  // v1.1: поток еды за тик — net +49 (значения, не Δnet)
+  check('v1.1: «произошло» — net за тик +49 (значения, got ' + h2 + ')', h2.includes('>+49<') && !h2.includes('>-3<'));
 }
 
 // v0.84: tick-delta — 2 строки (визуализация тика). Строка 1 (td-row1): произошло
@@ -515,11 +517,12 @@ console.log('\n--- checks ---');
   // sciRate: 1%×100 + elders(1) = 2; net = 5; tools = 25
   check('v0.84: строка 1 — sci дельта (🔬 наука +2.01, p→101, v0.92 B12, got ' + h1 + ')',
         h1.includes('🔬 наука') && h1.includes('td-row-v') && h1.includes('>+2.01<'));
-  check('v0.98 B15: net в темпе (net=+5, Δnet +0.05, got ' + h1 + ')', h1.includes('>+5.05<') && h1.includes('>+0.05<'));
+  // v1.1: поток еды за тик — значения (Δnet убран)
+  check('v1.1: «произошло» — добыча 106.05 / net +5.05 (значения, got ' + h1 + ')', h1.includes('>106.05<') && h1.includes('>+5.05<'));
   check('v0.84: строка 1 — рост (👥 население +1, v0.92 B12)', h1.includes('👥 население') && h1.includes('>+1<'));
-  // v0.95: темп — по строкам (🌾 добыча / 🍽 потребление / net / 🔬 наука · 🛠)
-  check('v0.95: темп по строкам (🌾 добыча 106.05 · 🍽 потребление 101 · net +5.05 · 🔬 +2 · 🛠 25.25, got ' + h1 + ')',
-        h1.includes('>106.05<') && h1.includes('>101<') && h1.includes('>+5.05<') && h1.includes('🛠 инструменты') && h1.includes('>25.25<'));
+  // v1.1: темп — 🌾/🍽/🍞 (🔬/🛠 убраны: наука = Δ в «произошло», инструменты = core-стат)
+  check('v1.1: темп по строкам (🌾 106.05 · 🍽 101 · 🍞 +5.05, без 🔬/🛠, got ' + h1 + ')',
+        h1.includes('>106.05<') && h1.includes('>101<') && h1.includes('>+5.05<') && !h1.includes('🛠 инструменты') && !h1.includes('td-rate-dim td-row"><div class="td-row-l">🔬'));
   check('v0.96: 2 строки (td-delta + td-rate)', h1.includes('td-delta') && h1.includes('td-rate'));
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
@@ -527,8 +530,9 @@ console.log('\n--- checks ---');
   const h2 = __els['tick-delta'].innerHTML;
   // sciRate: 1%×10 = 0.1 → 2dp; net=0; tools = floor(10×0.25)=2
   // v0.95: строки (small: sci 0.10, net 0)
-  check('v0.95: строки small (🌾 добыча 10 · 🍽 потребление 10 · net 0 · 🔬 +0.10 · 🛠 2, got ' + h2 + ')',
-        h2.includes('>10<') && h2.includes('>0<') && h2.includes('🔬 наука') && h2.includes('>+0.10<') && h2.includes('🛠 инструменты') && h2.includes('>2.50<'));
+  // v1.1: поток еды за тик + наука Δ + население Δ (темп без 🔬/🛠)
+  check('v1.1: «произошло» small (🌾 10 · 🍽 10 · 🍞 0 · 🔬 +0.10 · 👥 0, got ' + h2 + ')',
+        h2.includes('>10<') && h2.includes('>0<') && h2.includes('🔬 наука') && h2.includes('>+0.10<') && h2.includes('👥 население') && !h2.includes('🛠 инструменты'));
 }
 
 // v0.84: tick-delta — рост (👶 +1, net=150) в строке 1.
@@ -537,7 +541,8 @@ console.log('\n--- checks ---');
   API.tick();
   const h = __els['tick-delta'].innerHTML;
   check('v0.84: строка 1 — рост (👥 население +3, net=151.5, v0.92 B12, got ' + h + ')', h.includes('👥 население') && h.includes('>+3<'));
-  check('v0.98 B15: net в темпе (net=+49, Δnet -3, got ' + h + ')', h.includes('>+49<') && h.includes('>-3<'));
+  // v1.1: поток еды за тик — net +49 (значения)
+  check('v1.1: «произошло» — net за тик +49 (значения, got ' + h + ')', h.includes('>+49<') && !h.includes('>-3<'));
 }
 
 // v0.85: tick-progress — прогресс-бар тика (CSS-only; HTML-элемент в index.html).
@@ -563,8 +568,9 @@ console.log('\n--- checks ---');
   API.tick();
   const h = __els['tick-delta'].innerHTML;
   // v0.95: idle — темп по строкам
-  check('v0.95: idle — строки (🌾 добыча 100 · 🍽 потребление 100 · net 0 · 🔬 +2 · 🛠 25, v0.91 B11, got ' + h + ')',
-        h.includes('🌾 добыча') && h.includes('>100<') && h.includes('🍽 потребление') && h.includes('>0<') && h.includes('🔬 наука') && h.includes('>+2<') && h.includes('🛠 инструменты') && h.includes('>25<'));
+  // v1.1: поток еды за тик + наука Δ (темп без 🔬/🛠)
+  check('v1.1: idle — «произошло» (🌾 100 · 🍽 100 · 🍞 0 · 🔬 +2, v0.91 B11, got ' + h + ')',
+        h.includes('🌾 добыча') && h.includes('>100<') && h.includes('🍽 потребление') && h.includes('>0<') && h.includes('🔬 наука') && h.includes('>+2<') && !h.includes('🛠 инструменты'));
   check('v0.84: idle — строка 1 дельты (🔬 наука +2, 🍞 net 0)',
         h.includes('🔬 наука') && h.includes('>+2<') && h.includes('🍞 net') && h.includes('>0<'));
 }
@@ -583,13 +589,15 @@ console.log('\n--- checks ---');
   API.ui();
   const h2 = __els['tick-delta'].innerHTML;
   // v0.95: tdRateRows содержит 🍞 (net-строка) — assert по маркерам дельт (👥/👶) и классу td-rate
-  check('v0.86: updateUI без тика — темп (td-rate), не дельты (got ' + h2 + ')',
-        h2.includes('td-rate') && !h2.includes('td-delta') && !h2.includes('население'));
+  // v1.1: noTick — поток еды (значения) + темп; наука/население = 0 (тика не было)
+  check('v0.86: updateUI без тика — поток + темп (td-rate), без ложных дельт (got ' + h2 + ')',
+        h2.includes('td-rate') && h2.includes('🌾 добыча') && h2.includes('>0<') && !h2.includes('>+1<') && !h2.includes('>+2<'));
   API.ui(); // повторный — всё ещё темп
   const h3 = __els['tick-delta'].innerHTML;
   // v0.97: темп — td-row (каждая строка pulse-ится); class td-rate теперь «td-rate td-row»
-  check('v0.86: повторный updateUI без тика — темп (got ' + h3 + ')',
-        h3.includes('td-rate') && h3.includes('td-row') && !h3.includes('td-delta') && !h3.includes('население'));
+  // v1.1: повторный noTick — поток + темп, без ложных дельт
+  check('v0.86: повторный updateUI без тика — поток + темп (got ' + h3 + ')',
+        h3.includes('td-rate') && h3.includes('td-row') && h3.includes('🌾 добыча') && !h3.includes('>+1<') && !h3.includes('>+2<'));
   API.tick(); // тик 2: sci +1
   const h4 = __els['tick-delta'].innerHTML;
   check('v0.86: после 2-го тика — дельты (🔬 наука +2), без noTick td-rate (v0.91 B11, got ' + h4 + ')',
@@ -603,9 +611,9 @@ console.log('\n--- checks ---');
   API.ui(); // первый render после fresh: тик-ветка (snapshot из прошлого блока) + snapshot {0,100,0}
   API.ui(); // noTick: темп по строкам (tick===lastTick.tick, p/sci без изменений)
   const hn = __els['tick-delta'].innerHTML;
-  check('v0.95: noTick — темп по строкам (td-rate: 🌾 добыча 100 · 🍽 потребление 100 · net 0 · 🔬 +2 · 🛠 25, got ' + hn + ')',
-        hn.includes('td-rate') && hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && hn.includes('🔬 наука') && hn.includes('>+2<') && hn.includes('🛠 инструменты') && hn.includes('>25<'));
-  check('v0.96: noTick — без дельт и без «произошло» (td-delta)', !hn.includes('td-delta') && !hn.includes('население'));
+  // v1.1: noTick — поток еды (значения: 100/100/0) + темп; Δнаука/Δнаселение = 0 (тика не было)
+  check('v1.1: noTick — поток еды + темп (🌾 100 · 🍽 100 · 🍞 0 · 🔬 0 · 👥 0, got ' + hn + ')',
+        hn.includes('td-rate') && hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && !hn.includes('>+2<') && !hn.includes('>+1<'));
   API.tick(); // tick-ветка: «произошло» + темп (dim)
   const ht = __els['tick-delta'].innerHTML;
   check('v0.96: tick — «произошло» (td-delta) + темп (td-rate-dim), got ' + ht + ')',
@@ -648,16 +656,17 @@ console.log('\n--- checks ---');
   API.ui(); API.tick();
   const h1 = __els['tick-delta'].innerHTML;
   // v0.97: Δдобыча/Δпотребление убраны из «произошло» (ставки в темпе ниже, дельта 0 — шум)
-  check('v0.97: «произошло» по строкам (🔬 наука +2 / 👥 население 0 / 🍞 net 0, без Δдобычи, got ' + h1 + ')',
-        h1.includes('td-delta') && h1.includes('🔬 наука') && h1.includes('>+2<') && h1.includes('👥 население') && h1.includes('🍞 net') && h1.includes('>0<') && !h1.includes('>0</div></div><div class="td-row-l">🌾'));
+  // v1.1: поток еды за тик (значения) + наука Δ + население Δ
+  check('v1.1: «произошло» — поток еды (🌾 100 · 🍽 100 · 🍞 0) + 🔬 +2 + 👥 0 (got ' + h1 + ')',
+        h1.includes('td-delta') && h1.includes('>100<') && h1.includes('🍞 net') && h1.includes('>0<') && h1.includes('🔬 наука') && h1.includes('>+2<') && h1.includes('👥 население'));
   // lit 0→1: eff 1.00→1.01, produced 100→101, net 0→1, p 100→101 (рост: min(1%×100, 1)=1)
   API.buyLiteracy();
   const h2 = __els['tick-delta'].innerHTML; // updateUI без тика — темп (td-rate), snapshot обновлён
   API.tick();
   const h3 = __els['tick-delta'].innerHTML;
-  // v0.97: апгрейд — видно в «произошло» (рост, Δnet) + в темпе (ставка добычи 102.01)
-  check('v0.97: апгрейд lit — рост +1, Δnet +0.01, темп добыча 102.01 (got ' + h3 + ')',
-        h3.includes('>+0.01<') && h3.includes('👥 население') && h3.includes('>+1<') && h3.includes('🌾 добыча') && h3.includes('>102.01<'));
+  // v1.1: апгрейд — видно в «произошло» (поток: добыча 102.01, net +1.01; рост +1)
+  check('v1.1: апгрейд lit — поток за тик (🌾 102.01, 🍞 +1.01) + рост +1 (got ' + h3 + ')',
+        h3.includes('🌾 добыча') && h3.includes('>102.01<') && h3.includes('>+1.01<') && h3.includes('👥 население') && h3.includes('>+1<'));
 }
 
 // v0.91 (B11): старт 100, cap 120, net>0 с literacy
@@ -672,17 +681,18 @@ console.log('\n--- checks ---');
   check('B11: p=100 lit1 — net>0 (got ' + f1.netSurplus + ')', f1.netSurplus > 0);
 }
 
-// v0.99: tick-delta — инструменты СВОЯ строка, население div.td-row (pulse строкой)
+// v1.1: «произошло» — поток еды за тик (🌾/🍽/🍞 значения) + 🔬 Δ + 👥 Δ; темп без 🔬/🛠
 { fresh({ people: 100, literacyLevel: 2 });
   API.ui();
   API.tick();
   const h = __els['tick-delta'].innerHTML;
-  check('v0.99: темп — 🛠 инструменты отдельная строка (got ' + (h.match(/td-row-l">🛠[^<]*/) ? h.match(/td-row-l">🛠[^<]*/)[0] : 'N/A') + ')',
-        h.includes('td-row-l">🛠 инструменты') && h.includes('>25.25<'));
-  check('v0.99: темп — 🔬 наука отдельная строка (без · 🛠)',
-        h.includes('td-row-l">🔬 наука') && h.includes('>+2.01<'));
-  check('v0.99: «произошло» — население div.td-row (got ' + (h.match(/td-row-l">👥[^<]*/) ? h.match(/td-row-l">👥[^<]*/)[0] : 'N/A') + ')',
-        h.includes('td-row-l">👥 население') && h.includes('>+1<'));
+  // p=101, lit2: eff 1.02, raw 103.02, net +3.02; sciRate = 1.01+1 = 2.01
+  check('v1.1: «произошло» — поток еды (🌾 103.02 · 🍽 101 · 🍞 +2.02, got ' + h + ')',
+        h.includes('>103.02<') && h.includes('>101<') && h.includes('>+2.02<'));
+  check('v1.1: «произошло» — 🔬 наука +2.01 и 👥 население +1 (div.td-row, got ' + h + ')',
+        h.includes('td-row-l">🔬 наука') && h.includes('>+2.01<') && h.includes('td-row-l">👥 население') && h.includes('>+1<'));
+  check('v1.1: темп — без 🔬/🛠 (ушли в «произошло»/core-статы, got ' + h + ')',
+        !h.includes('🛠 инструменты') && !h.includes('td-rate-dim td-row"><div class="td-row-l">🔬'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
