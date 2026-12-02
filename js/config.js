@@ -3,7 +3,7 @@
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
     EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные) — магическое число из ui.js
-    VERSION: 'v11.32',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
+    VERSION: 'v11.33',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
@@ -26,7 +26,6 @@ const CONFIG = {
     SCIENCE_PRIEST_MULT: 1,      // v3.16: 10→1 — ИСХОДНАЯ СХЕМА (rules.md: жрецы: +1 наука/тик каждый; v0.74 B6 ×10 = геймдизайн-бамп)
 
     // Литерность
-    LITERACY_BASE_COST: 1,
     LITERACY_COST_MULT: 10,      // ×10 за уровень (B13: 1, 10, 100, 1000...)
     LITERACY_STEP: 0.01,         // +1% эффективности за уровень (refactor-глобал: было 0.01 в getLaborEff)
     LITERACY_MAX_LEVEL: 400,     // v0.59: 250→400 (eff 3.50→4.50). v0.58: p=1680=2×cap тупик @t900+, sci 1M+ без сиска. research late-wall-v0.59.md
