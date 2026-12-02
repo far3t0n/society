@@ -237,8 +237,8 @@
             font-size: 12px; color: #aaa; margin-top: 8px;
             padding: 8px 6px; background: #12121a; border-radius: 8px;
         }
-        /* v0.90: «произошло» — жирное (главная строка: что за тик произошло) */
-        .tick-delta .td-row1 { font-size: 14px; font-weight: 600; color: #eee; }
+        /* v0.96: «произошло» — по строкам (1 величина = 1 строка с Δ; было v0.95 td-row1 — каша через ·) */
+        .tick-delta .td-delta { display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 600; color: #eee; }
         /* v0.95: темп — по строкам (было td-row2 одной строкой) */
         .tick-delta .td-rate { font-size: 11px; color: #777; display: flex; flex-direction: column; gap: 2px; }
         .tick-delta .td-rate-dim { opacity: 0.85; margin-top: 4px; }
