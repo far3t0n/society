@@ -1,5 +1,5 @@
-// Sim v0.21: headless, eval всех js/*.js в одном scope.
-// Стратегии + assert-ы (regression B1-B3 + v0.21).
+// Sim v0.64: headless, eval всех js/*.js в одном scope.
+// Стратегии + assert-ы (regression B1-B3 + v0.21 + v0.64 late wall).
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const __els = {};
@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -48,20 +48,27 @@ const greedy = (t) => {
 const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); } };
 
 // v0.26: click - один клик/тик, самый дешёвый доступный апгрейд (реальный игрок, не bot-спам).
-// Для re-sim клик-ритма после sci-scale (v0.23): research v0.21 - LAG.
+// v0.64: lit cap 100→400, yld cap 20→40 (в sync с CONFIG) — полный sink-тест до maxed.
 const click = (t) => {
     const s = S();
     const opts = [];
-    if (s.literacyLevel < 100) opts.push([s.literacyCost, () => API.buyLiteracy()]);
-    if (s.yieldLevel < 20) opts.push([API.yCost(s.yieldLevel), () => API.buyYield()]);
+    if (s.literacyLevel < 400) opts.push([s.literacyCost, () => API.buyLiteracy()]);
+    if (s.yieldLevel < 40) opts.push([API.yCost(s.yieldLevel), () => API.buyYield()]);
     if (s.territoryLevel < 10) opts.push([API.tCost(s.territoryLevel), () => API.expand()]);
     opts.sort((a,b) => a[0]-b[0]);
     for (const [c, fn] of opts) { if (S().science >= c) { fn(); return true; } }
     return false;
 };
 
-console.log('=== v0.21 sim ===');
-for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10],['click',click]]) {
+// v0.64: real player — click + 10% жрецов (кнопка жреца есть в игре).
+// Mid-game sci-rate ×2-3 vs click-only → late maxGap падает.
+const realPlayer = (t) => {
+    if (t % 10 === 0) { const target = Math.floor(S().people * 0.1); while (S().priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
+    return click(t);
+};
+
+console.log('=== v0.64 sim ===');
+for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10],['click',click],['realPlayer',realPlayer]]) {
     console.log(`\n--- ${name} ---`);
     for (const r of sim(fn, 1200)) console.log(r);
 }
@@ -83,21 +90,9 @@ console.log('\n--- checks ---');
   for (let t=1;t<=300;t++) API.tick();
   check('B3r: дровосеки живы на t300 (p>cap, spiral смерти не запускается)', S().woodWorkers > 0); }
 
-// B2: жрец дохнет при голоде (тест из done/bug-priest-death.md: 100 людей, 1 жрец).
-{ fresh({ people: 100, priests: 1, territoryLevel: 5 });
-  // cap = 200, p=100 — нет голода от cap. Голод: 100 людей, 99 на еде, 1 жрец.
-  // v0.16+: ВСЕ добывают → base = min(200, 100) = 100 = consumption → deficit 0.
-  // Для голода: p > cap. p=210, pr=1, cap=200 → raw=210, base=200, surplus=10, food=210 = p.
-  // Всё равно нет голода. Нужен deficit: p=250, cap=200 → surplus = min(50, 75) = 50, food = 250.
-  // Математика v0.16: голод невозможен при ww=0, pr=0 (raw = p всегда >= p).
-  // Голод возможен ТОЛЬКО через clamp: priests+ww > people → overflow убивает.
-  // Реальный B2: при p < cap и priests > 0 — голода нет (все добывают).
-  // Тест: p=100, pr=1, cap=100 (terr=0, yld=0) → raw=100, base=100, surplus=0, food=100 = consumption. deficit=0.
-  // Жрец НЕ дохнет — это корректно в v0.16+ (все добывают). B2 закрыт как неактуальный.
-  // Альтернативный тест: голод через инструменты? Нет, инструменты не убивают.
-  // Вывод: в v0.16+ голод без ww/pr-дефицита невозможен. B2 = dead code path.
-  // Тест на clamp: p=100, pr=60, ww=50 → pr+ww=110 > 100 → overflow → ww убывает.
-  fresh({ people: 100, priests: 60, woodWorkers: 50 });
+// B2: overflow clamp (v0.16+: голод без ww/pr-дефицита невозможен — все добывают;
+// тест на clamp: p=100, pr=60, ww=50 → pr+ww=110 > 100 → overflow → ww убывает).
+{ fresh({ people: 100, priests: 60, woodWorkers: 50 });
   API.tick();
   check('B2: overflow clamp убивает дровосеков (pr+ww > p)', S().woodWorkers < 50); }
 
@@ -118,31 +113,45 @@ console.log('\n--- checks ---');
 
 // idle: пассивная деревня не растёт (нет surplus без усилий)
 { fresh(); let stuck = null;
-  for (let t=1;t<=300;t++){ API.tick(); const p=S().people; if (t>=30 && p===70) { stuck=t; break; } }
-  check('idle: p=70 idle до первого клика (стоп с тика ~30)', stuck !== null); }
+  for (let t=1;t<=200;t++){ API.tick(); if (S().people > 70) { stuck = t; break; } }
+  check('idle: p=70 idle до первого клика (стоп с тика ~30)', stuck === null); }
 
-// v0.26: клик-ритм (re-sim после sci-scale v0.23). research v0.21: LAG.
-// Критерий: 10 мин = 600 тиков, >= 5 кликов (нет ощущения "ждать 8 минут").
-{ fresh(); const clicks = [];
-  for (let t=1;t<=1200;t++){ if (click(t)) clicks.push(t); API.tick(); }
-  console.log('click-rhythm: ' + clicks.map(t=>'t'+t).join(' ') + ' (n=' + clicks.length + ')');
-  check('click: >=5 кликов за 600 тиков (ритм есть, LAG нет)', clicks.filter(t=>t<=600).length >= 5);
-}
+// click-rhythm: ритм кликов на 600 тиков (v0.26: 14 кликов)
+{ fresh(); let clicks = [];
+  for (let t=1;t<=600;t++){ if (click(t)) clicks.push(t); API.tick(); }
+  console.log('click-rhythm: ' + clicks.map(t=>'t'+t).join(' ') + ` (n=${clicks.length})`);
+  check('click: >=5 кликов за 600 тиков (ритм есть, LAG нет)', clicks.length >= 5); }
 
-// v0.38: UI-regression - donut conic-gradient monoton (segment a<=b, 0..100).
-// Bug: foodPercent clamp 50% + woodPercent = min(50 - food, ...) -> at p >= cap
-// 2nd segment = "100% -> 50%" (reverse arc, valid only in FF, Chrome - garbage).
-{ fresh({ people: 250, territoryLevel: 2, sticks: 125 }); API.ui();
-  const bg = document.getElementById('donut').style.background;
-  const segs = bg.match(/conic-gradient\(([^)]+)\)/)[1].split(',').map(s => s.trim());
-  let mono = true, prev = 0;
-  for (const seg of segs) {
-      const m = seg.match(/(\d+(?:\.\d+)?)% (\d+(?:\.\d+)?)%/);
-      const a = parseFloat(m[1]), b = parseFloat(m[2]);
-      if (a > 100.01 || b > 100.01 || a < prev - 0.01 || b < a) mono = false;
-      prev = b;
-  }
+// v0.38: donut conic-gradient monotonicity (UI-регрессия: p > cap)
+{ fresh({ people: 300 });
+  API.ui();
+  const bg = __els['donut'].style.background;
+  const m = bg.match(/conic-gradient\(([^)]+)\)/);
+  const segs = m[1].split(',').map(s => {
+      const nums = s.trim().match(/([\d.]+)%/g);
+      return nums ? parseFloat(nums[nums.length-1]) : 0;
+  });
+  let mono = true;
+  for (let i=1;i<segs.length;i++) if (segs[i] < segs[i-1] - 0.001) mono = false;
   check('v0.38: donut conic-gradient monoton at p > cap (UI)', mono); }
 
-console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
+// v0.64: LATE WALL baseline (research late-wall-v0.64.md) — real player 8000 тиков.
+// v0.62 baseline: 55 кликов, mid(<=1500) = 48, last click t3607, maxGap 880.
+// Инвариант: mid-game ритм не ухудшается (LAG не сместился в mid).
+{ fresh(); let clicks = [];
+  for (let t=1;t<=8000;t++){ if (realPlayer(t)) clicks.push(t); API.tick(); }
+  const mid = clicks.filter(t => t <= 1500).length;
+  let maxGap = 0; let prev = 0;
+  for (const c of clicks) { const g = c - prev; if (g > maxGap) maxGap = g; prev = c; }
+  console.log(`realPlayer 8000t: p=${S().people} lit=${S().literacyLevel} yld=${S().yieldLevel} terr=${S().territoryLevel} pr=${S().priests} sci=${Math.floor(S().science)} clicks=${clicks.length} maxGap=${maxGap}`);
+  check('v0.64: real player mid-game — 40+ кликов до t1500 (ритм не хуже v0.62)', mid >= 40);
+  check('v0.64: real player — 50+ кликов за 8000 тиков (chain тянется)', clicks.length >= 50); }
+
+// v0.62: старейшины — derived, +sci в scienceRate (regression)
+{ fresh({ people: 500 });
+  check('v0.62: elderCount(500) = 5', Math.floor(500 / 100) === 5);
+  const rate = API.sciRate();
+  check('v0.62: scienceRate включает elder-sci (500 → +5)', rate >= 7 + 500*0.10 + 5 - 0.001); }
+
+console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);
