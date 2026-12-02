@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSliderBtns, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -386,6 +386,20 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     try { API.syncSliderBtns(); } catch (e) { threw = /syncSliderBtns: нет #sl-food-p/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.1 syncSliderBtns: throw на missing #sl-food-p', threw);
+}
+// --- v11.38 (refactor-sliders-throw2): syncSlider guard → throw ---
+{
+    const savedGet = document.getElementById;
+    document.getElementById = (id) => (id === 'sl-food-v' ? null : savedGet(id));
+    let threw = false;
+    try { API.syncSlider('sl-food', 5, 10); } catch (e) { threw = /syncSlider: нет #sl-food-v/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 syncSlider: throw на missing #sl-food-v', threw);
+    document.getElementById = (id) => (id === 'sl-pin' ? null : savedGet(id));
+    threw = false;
+    try { API.syncSlider('sl-food', 5, 10, '📌'); } catch (e) { threw = /syncSlider: нет #sl-pin/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.38 syncSlider: throw на missing #sl-pin', threw);
 }
 // --- v11.6 (refactor-sliders-throw): renderSliders guard -> throw ---
 {

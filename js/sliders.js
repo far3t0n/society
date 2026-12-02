@@ -129,8 +129,14 @@ function syncSlider(id, val, max, pinnedMark) {
     const el = document.getElementById(id);
     if (!el) throw new Error('syncSlider: нет #' + id);
     el.value = val; el.max = max;
-    document.getElementById(id + '-v').textContent = val;
-    if (pinnedMark) document.getElementById('sl-pin').textContent = pinnedMark;
+    const vEl = document.getElementById(id + '-v');
+    if (!vEl) throw new Error('syncSlider: нет #' + id + '-v'); // v9.3: явный (CODING_RULES 12)
+    vEl.textContent = val;
+    if (pinnedMark) {
+        const pinEl = document.getElementById('sl-pin');
+        if (!pinEl) throw new Error('syncSlider: нет #sl-pin'); // v9.3: явный (CODING_RULES 12)
+        pinEl.textContent = pinnedMark;
+    }
 }
 
 function syncSliderMaxVals() {
