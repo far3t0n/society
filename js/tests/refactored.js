@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -221,4 +221,13 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         check('T7 renderDonut: p=cap — food 100%, нет обратной дуги', g2.includes('0% 100%'));
     } finally { document.getElementById = savedGet; }
 })();
+// --- v11.1 (refactor-slider-btns-throw): setBtn guard → throw ---
+{
+    const savedGet = document.getElementById;
+    document.getElementById = (id) => (id === 'sl-food-p' ? null : savedGet(id));
+    let threw = false;
+    try { API.syncSliderBtns(); } catch (e) { threw = /syncSliderBtns: нет #sl-food-p/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.1 syncSliderBtns: throw на missing #sl-food-p', threw);
+}
 process.exit(failures === 0 ? 0 : 1);

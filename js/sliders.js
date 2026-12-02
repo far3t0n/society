@@ -142,7 +142,9 @@ function syncSliderMaxVals() {
 function syncSliderBtns() {
     const setBtn = (id, v, mx) => {
         const b = document.getElementById(id);
-        if (b) b.disabled = (v <= 0) || (v >= mx);
+        // v11.1 (refactor-slider-btns-throw): guard-сilence → явный throw (CODING_RULES 12)
+        if (!b) throw new Error('syncSliderBtns: нет #' + id);
+        b.disabled = (v <= 0) || (v >= mx);
     };
     const f = document.getElementById('sl-food');
     const w = document.getElementById('sl-wood');
