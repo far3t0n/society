@@ -15,8 +15,8 @@ const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
-    + 'fmtTick, ui: updateUI, '
-    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, '
+    + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
+    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
     + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -39,6 +39,33 @@ function check(name, cond) {
     check('T2 renderCoreResources: #tick = 9', String(__els['tick'].textContent) === '9');
     check('T2 renderCoreResources: #stickTicks — % оснащённости', /%$/.test(__els['stickTicks'].textContent));
     function food0(){ return API.computeFood(); }
+    // v11.13 (test-rendercorepeople): Δ-сценарии #people-d.
+    // lastTick — module-scope (state.js): детерминированный сетап через setLastTick.
+    // noTickRender — module-scope, доступен в eval-scope.
+    {
+        const baseLT = { science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 };
+        API.setLastTick({ ...baseLT });
+        API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
+        noTickRender = false;
+        API.renderCorePeople();
+        check('v11.13 renderCorePeople: Δ>0 → +2 pos (125 vs lastTick 123)', __els['people-d'].textContent === '+2' && __els['people-d'].className === 'st-delta pos');
+        API.setLastTick({ ...baseLT });
+        API.setState({ ...API.DEFAULT(), people: 121, tick: 9 });
+        noTickRender = false;
+        API.renderCorePeople();
+        check('v11.13 renderCorePeople: Δ<0 → -2 neg (121 vs 123)', __els['people-d'].textContent === '-2' && __els['people-d'].className === 'st-delta neg');
+        // noTick: tick=9 = lastTick.tick → updateUI (v5.6: noTickRender PRED renderCore) → Δ пустой
+        API.setLastTick({ ...baseLT });
+        API.setState({ ...API.DEFAULT(), people: 130, tick: 9 });
+        API.ui();
+        check('v11.13 renderCorePeople: noTick (tick=lastTick) → Δ пусто', __els['people-d'].textContent === '');
+        // Δ=0: gameTick (p=120: net 0, people не изменились; lastTick.people=120)
+        API.setLastTick({ science: 0, people: 120, net: 0, produced: 120, consumption: 120, tick: 9 });
+        API.setState({ ...API.DEFAULT(), people: 120, tick: 9 });
+        API.tick();
+        check('v11.13 renderCorePeople: Δ=0 (gameTick, net 0) → пусто', __els['people-d'].textContent === '' && __els['people-d'].className === 'st-delta');
+        noTickRender = false;
+    }
     // v9.3 (refactor-ui-throw): render* — throw на missing-узлы (CODING_RULES 12)
     const savedGet = document.getElementById;
     document.getElementById = (id) => (id === 'people-d' ? null : savedGet(id));
@@ -86,6 +113,19 @@ function check(name, cond) {
     document.querySelector = (sel) => (sel === '#tick-delta .td-prod' ? null : (sel in __rows ? __rows[sel] : (__rows[sel] = { className:'' })));
     threw = false;
     try { API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true); } catch (e) { threw = /нет #tick-delta \.td-prod/.test(e.message); }
+    document.querySelector = savedQ; // v11.13: restore (был throw-mock)
+    // v11.13 (test-tickdeltapanel): rowCls — кассы строк (pos/neg/zero)
+    __rows = {};
+    API.renderTickDeltaPanel({ netSurplus: 5 }, { people: 2, sci: 1 }, false);
+    check('v11.13 renderTickDeltaPanel: noTick=false → prod pos, cons neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod pos' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons neg');
+    check('v11.13 renderTickDeltaPanel: net>0 → td-net pos', __rows['#tick-delta .td-net'].className === 'td-row td-net pos');
+    check('v11.13 renderTickDeltaPanel: d.people>0 → td-people pos', __rows['#tick-delta .td-people'].className === 'td-row pos');
+    __rows = {};
+    API.renderTickDeltaPanel({ netSurplus: -3 }, { people: -1, sci: 0 }, false);
+    check('v11.13 renderTickDeltaPanel: net<0 → td-net neg; people<0 → neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg' && __rows['#tick-delta .td-people'].className === 'td-row neg');
+    __rows = {};
+    API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true);
+    check('v11.13 renderTickDeltaPanel: noTick → prod/cons без pos/neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons' && __rows['#tick-delta .td-net'].className === 'td-row td-net zero');
     document.querySelector = savedQ;
     check('T1 v9.3: rowCls throw на missing row (renderTickDeltaPanel: нет ...)', threw);
 }
@@ -278,6 +318,19 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     try { API.tdDeltaCell('td-d-people', 1, 1e-9); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
     document.getElementById = savedGet2;
     check('v11.12 tdDeltaCell: throw на missing id', threwNTR);
+}
+// --- v11.14 (refactor-tickdeltafood): tdDeltaTxt — одна формула Δ-текста (3 дубля → 1) ---
+{
+    check('v11.14 tdDeltaTxt: noTick=true → пусто', API.tdDeltaTxt(true, 5) === '');
+    check('v11.14 tdDeltaTxt: |d| <= EPSILON → пусто', API.tdDeltaTxt(false, 0) === '');
+    check('v11.14 tdDeltaTxt: d>0 → +N', API.tdDeltaTxt(false, 1.5) === '+1.50');
+    check('v11.14 tdDeltaTxt: d<0 → -N', API.tdDeltaTxt(false, -2) === '-2');
+    API.setState({ ...API.DEFAULT(), people: 100, tick: 0 });
+    API.setLastTick({ science: 0, people: 100, net: 0, produced: 90, consumption: 100, tick: 0 });
+    const food = API.computeFood();
+    API.renderTickDeltaFood(food, false);
+    check('v11.14 renderTickDeltaFood: td-d-prod через tdDeltaTxt (prod 100 vs 90 → +10)', __els['td-d-prod'].textContent === '+10');
+    check('v11.14 renderTickDeltaFood: td-d-cons = пусто (0)', __els['td-d-cons'].textContent === '');
 }
 // --- v11.8 (refactor-pulse-throw): pulse guard-silence → throw ---
 {

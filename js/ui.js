@@ -178,18 +178,20 @@ function renderTickDelta(food) {
 
 const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw new Error('set: нет #' + id); e.textContent = txt; }; // v9.3: явный (CODING_RULES 12)
 
+// v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).
+function tdDeltaTxt(noTick, d) {
+    return (!noTick && Math.abs(d) > CONFIG.EPSILON) ? (d > 0 ? '+' : '') + fmtTick(d) : '';
+}
+
 // v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
 function renderTickDeltaFood(food, noTick) {
     set('td-v-produced', fmtTick(food.produced));
-    const prodD = food.produced - lastTick.produced;
-    set('td-d-prod', (!noTick && Math.abs(prodD) > CONFIG.EPSILON) ? (prodD > 0 ? '+' : '') + fmtTick(prodD) : '');
+    set('td-d-prod', tdDeltaTxt(noTick, food.produced - lastTick.produced));
     set('td-v-consumption', fmtTick(food.consumption));
-    const consD = food.consumption - lastTick.consumption;
-    set('td-d-cons', (!noTick && Math.abs(consD) > CONFIG.EPSILON) ? (consD > 0 ? '+' : '') + fmtTick(consD) : '');
+    set('td-d-cons', tdDeltaTxt(noTick, food.consumption - lastTick.consumption));
     const net = food.netSurplus;
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
-    const netD = net - lastTick.net;
-    set('td-d-net', (!noTick && Math.abs(netD) > CONFIG.EPSILON) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');
+    set('td-d-net', tdDeltaTxt(noTick, net - lastTick.net));
     // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);
     const prodBar = document.getElementById('td-prod-fill');
