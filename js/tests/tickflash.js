@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v7.9: CONFIG VERSION + title = v7.9', cfg.includes("VERSION: 'v7.9'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v7.9'));
-check('v7.9: title = v7.9', html.includes('<title>Society v7.9</title>'))
+check('v8.0: CONFIG VERSION + title = v8.0', cfg.includes("VERSION: 'v8.0'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v8.0'));
+check('v8.0: title = v8.0', html.includes('<title>Society v8.0</title>'))
 check('v6.3: main.js tickFlash — pulse td-d-people (D naseleniya v moment tika)', main.includes("const pd2 = el.querySelector('#td-d-people');"));
 check('v6.6: main.js tickFlash — pulse td-d-prod/td-d-cons/td-d-sci (D za tik v moment tika)', main.includes("const pdd = el.querySelector('#td-d-prod');") && main.includes("const cd = el.querySelector('#td-d-cons');") && main.includes("const sd = el.querySelector('#td-d-sci');"));
 // net-color in tick panel

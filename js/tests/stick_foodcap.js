@@ -1,0 +1,84 @@
+// v8.0: тесты на stick.js (stickProduction/Consumption/BonusLabor) и foodcap.js (foodCapSlots/yieldCost/buyYield).
+const fs = require('fs'), path = require('path');
+const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
+const __els = {};
+const document = {
+    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, value:0, max:1 }; return __els[id]; },
+    querySelector(){ return null; }
+};
+global.setInterval = () => 0; global.confirm = () => true;
+const dir = path.join(__dirname, '..');
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
+let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
+const factory = new Function('localStorage','document',
+    js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, '
+    + 'stickProduction, stickConsumption, stickBonusLabor, foodCapSlots, yieldCost, buyYield, getLaborEff };');
+const API = factory(localStorage, document);
+const S = () => API.state();
+const C = () => API.CONFIG();
+
+let failures = 0;
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+    if (!cond) failures++;
+}
+
+// --- stickProduction: min(ww × 4, people) ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('stickProduction: ww=10 p=100 → 40', API.stickProduction() === 40);
+    API.setState({ ...API.DEFAULT(), people: 10, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('stickProduction: ww=10 p=10 → 10 (cap people)', API.stickProduction() === 10);
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('stickProduction: ww=0 → 0', API.stickProduction() === 0);
+}
+
+// --- stickConsumption: min(production, people, foodCap) ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    // foodCap = 120 × (1 + 0) = 120; production = 40; consumption = min(40, 100, 120) = 40
+    check('stickConsumption: ww=10 p=100 → 40', API.stickConsumption() === 40);
+    API.setState({ ...API.DEFAULT(), people: 10, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    // foodCap = 120; production = min(40, 10) = 10; consumption = min(10, 10, 120) = 10
+    check('stickConsumption: ww=10 p=10 → 10', API.stickConsumption() === 10);
+}
+
+// --- stickBonusLabor: consumed × 1/3 × eff ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0, literacyLevel: 0, science: 0 });
+    // eff = 1 + 0 = 1; consumed = 40; bonus = 40 × 1/3 × 1 = 13.33
+    const bonus = API.stickBonusLabor();
+    check('stickBonusLabor: consumed=40 eff=1 → 13.33', Math.abs(bonus - 40/3) < 0.01);
+}
+
+// --- foodCapSlots: territory × (1 + yield × 0.01) ---
+{
+    API.setState({ ...API.DEFAULT(), territoryLevel: 0, yieldLevel: 0 });
+    check('foodCapSlots: terr=0 yield=0 → 120', API.foodCapSlots() === 120);
+    API.setState({ ...API.DEFAULT(), territoryLevel: 1, yieldLevel: 0 });
+    check('foodCapSlots: terr=1 yield=0 → 170', API.foodCapSlots() === 170);
+    API.setState({ ...API.DEFAULT(), territoryLevel: 0, yieldLevel: 10 });
+    check('foodCapSlots: terr=0 yield=10 → 132', API.foodCapSlots() === 132);
+}
+
+// --- yieldCost: base × mult^level ---
+{
+    API.setState({ ...API.DEFAULT(), yieldLevel: 0 });
+    const base = C().YIELD_BASE_COST;
+    check('yieldCost: level=0 → base', API.yieldCost(0) === base);
+    const mult = C().YIELD_COST_MULT;
+    check('yieldCost: level=1 → base×mult', Math.abs(API.yieldCost(1) - base*mult) < 0.001);
+}
+
+// --- buyYield: science → yieldLevel+1 ---
+{
+    API.setState({ ...API.DEFAULT(), yieldLevel: 0, science: 1000 });
+    const cost = API.yieldCost(0);
+    API.setState({ ...API.DEFAULT(), yieldLevel: 0, science: cost + 10 });
+    API.buyYield();
+    check('buyYield: science → yieldLevel+1', S().yieldLevel === 1);
+    check('buyYield: science потрачена', S().science < cost + 10);
+}
+
+console.log(failures ? (failures + ' FAIL') : 'ALL PASS');
+process.exit(failures ? 1 : 0);

@@ -6,15 +6,6 @@
 //   Food:        produced = min(cap, p × eff + bonus_labor)
 // Старая механика (v0.21: сток, cap p×0.5, burn min(0.1p, ww), +0.5 eff) убрана:
 // сток мёртв (burn = production при ww = 0.1×p) — эффект +0.5 не работал (B33).
-// const stickCap = () => Math.floor(state.people * CONFIG.STICK_CAP_MULT);
-// function stickTick() {
-//     state.sticks += state.woodWorkers;
-//     const cap = stickCap();
-//     if (state.sticks > cap) state.sticks = cap;
-//     const burn = Math.min(state.people * CONFIG.STICK_BURN_PER, state.woodWorkers);
-//     state.sticks = Math.max(0, state.sticks - burn);
-//     return state.sticks > 0;
-// }
 
 // T1 (B33): production = min(ww × 4, people)
 function stickProduction() {
