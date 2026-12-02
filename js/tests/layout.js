@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v9.7: VERSION bump ok', cfg.includes("VERSION: 'v11.11'"));
+check('v9.7: VERSION bump ok', cfg.includes("VERSION: 'v11.12'"));
 check('v10.0: title БЕЗ версии (версия = CONFIG.VERSION единая точка, renderCoreMeta)', !html.match(/<title>Society v/));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 // (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
@@ -158,7 +158,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v10.0: VERSION единая точка (config.js; title без версии)', cfg.includes("VERSION: 'v11.11'"));
+check('v10.0: VERSION единая точка (config.js; title без версии)', cfg.includes("VERSION: 'v11.12'"));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -169,7 +169,7 @@ check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
-check('v9.7: CONFIG VERSION = v9.7', cfg.includes("VERSION: 'v11.11'"));
+check('v9.7: CONFIG VERSION = v9.7', cfg.includes("VERSION: 'v11.12'"));
 check('v10.0: renderCoreMeta пишет document.title из CONFIG.VERSION', uiSrc.includes("document.title = 'Society ' + CONFIG.VERSION"));
 check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
@@ -220,7 +220,7 @@ check('v5.3: HTML td-d-tick (Δ tick signal)', html.includes('id="td-d-tick"'));
 
 check('v5.3: renderTickDelta set td-d-tick +1', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-tick', !noTick ? '+1' : '')"));
 check('v5.3: CSS .tick-delta gap 3px (strocki dyshat)', html.includes('.tick-delta { gap: 3px; }'));
-check('v9.7: VERSION number (history → git log)', cfg.includes("VERSION: 'v11.11'"));
+check('v9.7: VERSION number (history → git log)', cfg.includes("VERSION: 'v11.12'"));
 
 // v6.9: renderTickDelta split — 4 функции + growthPerTick (таска refactor-tickdelta)
 const ui69 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
@@ -241,7 +241,8 @@ check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.inclu
 check('v7.0: renderCore vyzyvayet obe podfunktsii', ui70.includes('renderCorePeople();') && ui70.includes('renderCoreResources(food);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
 check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('Math.floor(state.science)'));
-check('v8.2: renderCoreRoles — priests/woodworkers guards', ui70.includes('function renderCoreRoles()') && ui70.includes("getElementById('priests')"));
+// v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
+check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
 check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
 check('v8.2: renderCoreMeta — prestige/tick/version', ui70.includes('function renderCoreMeta()') && ui70.includes('document.title'));
 check('v8.2: renderCoreResources = оркестратор (<=8 строк)', (ui70.split('function renderCoreResources(food) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 8);
@@ -276,7 +277,8 @@ check('v9.3: renderTickDeltaScience throw ×2 (td-d-tick/td-sci-fill)', ui93.inc
 check('v9.3: rowCls throw на missing row', ui93.includes("throw new Error('renderTickDeltaPanel: нет ' + sel)"));
 check('v9.3: renderLog throw на missing #event-log', ui93.includes("throw new Error('renderLog: нет #event-log')"));
 check('v9.3: renderHint throw на missing #hint', ui93.includes("throw new Error('renderHint: нет #hint')"));
-check('v9.3: renderCoreRoles — guards осознаны (comment + строки commented in HTML)', ui93.includes('Guards ОСОЗНАНЫ (v9.3)') && html.includes('<span class="stat-value purple" id="priests">0</span>') && html.includes('<!-- v1.8 (B19)'));
+// v11.12: v9.3-тест renderCoreRoles guards — инвертирован (функция удалена, узлы commented в HTML)
+check('v11.12: renderCoreRoles guards-комментарий удалён (функция мёртвая)', !ui93.includes('Guards ОСОЗНАНЫ (v9.3)'));
 
 // v10.3 (refactor-snapshot-lastsync): lastTick/snapshot — state.js (state), не ui.js (рендер)
 const stateJs = fs.readFileSync(path.join(root, 'js/state.js'), 'utf8');

@@ -96,7 +96,6 @@ function renderCorePeople() {
 // v8.2: renderCoreResources — оркестратор (v7.0: 39 строк → 4 подфункции)
 function renderCoreResources(food) {
     renderCoreScience();
-    renderCoreRoles();
     renderCoreEquipment();
     renderCoreMeta();
 }
@@ -104,15 +103,8 @@ function renderCoreResources(food) {
 function renderCoreScience() {
     document.getElementById('science').textContent = Math.floor(state.science);
 }
-// v8.2: renderCoreRoles — жрецы/дровосеки. Guards ОСОЗНАНЫ (v9.3): строки priests/woodworkers
-// закомментированы в index.html (v1.8 B19: роли = доля труда в ползунках) — throw здесь бы
-// ломал init на валидном HTML. Рендер только когда строки вернутся в скелет.
-function renderCoreRoles() {
-    const prsEl = document.getElementById('priests');
-    if (prsEl) prsEl.textContent = state.priests;
-    const wwEl = document.getElementById('woodworkers');
-    if (wwEl) wwEl.textContent = state.woodWorkers;
-}
+// v11.12: renderCoreRoles УБРАН — узлы #priests/#woodworkers закомментированы в index.html
+// (v1.8 B19: роли = доля труда в ползунках, статик-значения, не данные) — мёртвый код.
 // v8.2: renderCoreEquipment — оснащённость (v5.2 B24: eq = consumed/people, 0→100%)
 function renderCoreEquipment() {
     const eq = stickConsumption() / Math.max(1, state.people);

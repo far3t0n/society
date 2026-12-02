@@ -16,7 +16,7 @@ let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, '
-    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
+    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, '
     + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -252,6 +252,32 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     try { API.renderSliders(); } catch (e) { threw = /renderSliders: net #sliders/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.6 renderSliders: throw na missing #sliders', threw);
+}
+// --- v11.12 (refactor-coresroles-dead): set/tdDeltaCell — unit-тесты ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 0, woodWorkers: 0, tick: 5 });
+    API.set('td-v-test', '42');
+    check('v11.12 set: textContent пишет', String(__els['td-v-test'].textContent) === '42');
+    let threw = false;
+    const savedGet = document.getElementById;
+    document.getElementById = () => null;
+    try { API.set('nope', 'x'); } catch (e) { threw = /set: нет #nope/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.12 set: throw на missing id', threw);
+    API.setState({ ...API.DEFAULT(), people: 101, tick: 5 });
+    noTickRender = false;
+    API.tdDeltaCell('td-d-people', 1, 1e-9);
+    check('v11.12 tdDeltaCell: +1 → '+1, __els['td-d-people'].textContent === '+1' && __els['td-d-people'].className === 'td-delta pos');
+    API.tdDeltaCell('td-d-people', -2, 1e-9);
+    check('v11.12 tdDeltaCell: -2 → -2 neg', __els['td-d-people'].textContent === '-2' && __els['td-d-people'].className === 'td-delta neg');
+    API.tdDeltaCell('td-d-people', 0, 1e-9);
+    check('v11.12 tdDeltaCell: 0 → пусто', __els['td-d-people'].textContent === '');
+    const savedGet2 = document.getElementById;
+    document.getElementById = () => null;
+    let threwNTR = false;
+    try { API.tdDeltaCell('td-d-people', 1, 1e-9); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
+    document.getElementById = savedGet2;
+    check('v11.12 tdDeltaCell: throw на missing id', threwNTR);
 }
 // --- v11.8 (refactor-pulse-throw): pulse guard-silence → throw ---
 {
