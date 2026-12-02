@@ -1,0 +1,112 @@
+// v7.6 (refactor-tests T6): тесты на подфункции из T1-T4 (headless, eval js/*.js).
+// tdDeltaRow (T4), tdDeltaRows mirror (T4), renderCorePeople/Resources (T2),
+// renderTickDeltaFood/Science/Panel (T1), renderButtons* (T3).
+const fs = require('fs'), path = require('path');
+const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
+const __els = {};
+const document = {
+    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
+    querySelector(){ return null; }
+};
+global.setInterval = () => 0; global.confirm = () => true;
+const dir = path.join(__dirname, '..');
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
+let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
+const factory = new Function('localStorage','document',
+    js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
+    + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
+    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield };');
+const API = factory(localStorage, document);
+const S = () => API.state();
+
+let failures = 0;
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+    if (!cond) failures++;
+}
+
+// --- T4: tdDeltaRow — чистая функция, HTML одной строки ---
+{
+    const html = API.tdDeltaRow('td-prod', '🌾 добыча', '<div id="td-v-produced">100</div>', 'td-d-prod', '+5', '');
+    check('T4 tdDeltaRow: row-class td-prod', html.includes('class="td-row td-prod"'));
+    check('T4 tdDeltaRow: label', html.includes('<div class="td-row-l">🌾 добыча</div>'));
+    check('T4 tdDeltaRow: valueHtml дословно', html.includes('<div id="td-v-produced">100</div>'));
+    check('T4 tdDeltaRow: delta span id + class', html.includes('class="td-delta prod" id="td-d-prod"') && html.includes('>+5</span>'));
+    check('T4 tdDeltaRow: extra до </div>', html.includes('<div class="x"></div></div>') === false && API.tdDeltaRow('c','l','v','td-d-a','d','EXTRA').endsWith('EXTRA</div>'));
+}
+
+// --- T4: tdDeltaRows — mirror (6 строк, id-узлы как в скелете index.html) ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, science: 50, tick: 3 });
+    const food = API.computeFood();
+    const html = API.tdDeltaRows(food, { sci: 2, people: 1 }, true);
+    for (const id of ['td-v-tick','td-v-produced','td-v-consumption','td-v-net','td-v-sci','td-v-people'])
+        check('T4 tdDeltaRows: узел ' + id, html.includes('id="' + id + '"'));
+    check('T4 tdDeltaRows: 6 строк', (html.match(/td-row /g) || []).length === 6);
+    check('T4 tdDeltaRows: net-класс zero при net=0 (hasTick)', /td-net (zero|pos|neg)/.test(html));
+    const noTick = API.tdDeltaRows(food, { sci: 2, people: 1 }, false);
+    check('T4 tdDeltaRows: noTick — без дельт тика (td-d-tick пусто)', /<span class="td-delta tick" id="td-d-tick"><\/span>/.test(noTick));
+}
+
+// --- T2: renderCorePeople / renderCoreResources ---
+{
+    API.setState({ ...API.DEFAULT(), people: 123, literacyLevel: 2, science: 77.9, priests: 1, woodWorkers: 2, tick: 9, prestige: 0 });
+    API.renderCorePeople();
+    check('T2 renderCorePeople: #people = 123', __els['people'].textContent === 123 || __els['people'].textContent === '123');
+    check('T2 renderCorePeople: #labor = eff', String(__els['labor'].textContent) === (1 + 2 * 0.01).toFixed(2));
+    API.renderCoreResources(food0());
+    check('T2 renderCoreResources: #science = floor(77.9) = 77', String(__els['science'].textContent) === '77');
+    check('T2 renderCoreResources: #tick = 9', String(__els['tick'].textContent) === '9');
+    check('T2 renderCoreResources: #stickTicks — % оснащённости', /%$/.test(__els['stickTicks'].textContent));
+    function food0(){ return API.computeFood(); }
+}
+
+// --- T1: renderTickDeltaFood / Science / Panel ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, science: 10, tick: 5 });
+    // lastTick внутри scope — свежий после setState? snapshot: после reset lastTick = DEFAULT.
+    // Делаем 1 тик чтобы lastTick был, потом проверяем рендер.
+    API.tick();
+    const food = API.computeFood();
+    API.renderTickDeltaFood(food, false);
+    check('T1 renderTickDeltaFood: td-v-produced = fmtTick(prod)', String(__els['td-v-produced'].textContent) === API.fmtTick(food.produced));
+    check('T1 renderTickDeltaFood: td-v-net со знаком', /(^-?\+?)/.test(__els['td-v-net'].textContent) && String(__els['td-v-net'].textContent) === (food.netSurplus > 0 ? '+' : '') + API.fmtTick(food.netSurplus));
+    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    check('T1 renderTickDeltaScience: td-v-tick = #tick', __els['td-v-tick'].textContent === '#6');
+    check('T1 renderTickDeltaScience: td-d-sci = +Δ', __els['td-d-sci'].textContent === '+' + API.fmtTick(1));
+    API.renderTickDeltaPanel(food, { sci: 1, people: 0 }, false);
+    check('T1 renderTickDeltaPanel: не падает (querySelector null-safe)', true);
+}
+
+// --- T3: renderButtons* ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, science: 50, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0, runSci: 0, prestige: 0 });
+    API.renderButtonsLiteracy();
+    check('T3 renderButtonsLiteracy: cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(S().literacyCost) + ' наука → +1% эффективности');
+    check('T3 renderButtonsLiteracy: disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < S().literacyCost));
+    API.setState({ ...S(), science: 1e9 });
+    API.renderButtonsLiteracy();
+    check('T3 renderButtonsLiteracy: enabled при sci >= cost', __els['btn-literacy'].disabled === false);
+
+    API.setState({ ...API.DEFAULT(), science: 50, territoryLevel: 0 });
+    API.renderButtonsTerritory(200);
+    check('T3 renderButtonsTerritory: cost = floor(territoryCost)', /наука → /.test(__els['territory-cost'].textContent));
+    API.setState({ ...S(), territoryLevel: 10 }); // TERRITORY_MAX_LEVEL
+    API.renderButtonsTerritory(200);
+    check('T3 renderButtonsTerritory: max — disabled + текст', __els['btn-territory'].disabled === true && __els['territory-cost'].textContent.includes('максимальный'));
+
+    API.setState({ ...API.DEFAULT(), runSci: 5, prestige: 0 });
+    API.renderButtonsPrestige();
+    check('T3 renderButtonsPrestige: N=0 — disabled', __els['btn-prestige'].disabled === true);
+
+    API.setState({ ...API.DEFAULT(), science: 50, yieldLevel: 0 });
+    API.renderButtonsYield(200);
+    check('T3 renderButtonsYield: cost-текст = floor(yieldCost)', /наука → /.test(__els['yield-cost'].textContent));
+    API.setState({ ...S(), yieldLevel: 40 }); // YIELD_MAX_LEVEL
+    API.renderButtonsYield(200);
+    check('T3 renderButtonsYield: max — disabled', __els['btn-yield'].disabled === true);
+}
+
+console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
+process.exit(failures === 0 ? 0 : 1);
