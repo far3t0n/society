@@ -49,12 +49,16 @@ function pinFood() {
     updateUI();
 }
 
-function unpinFood() {
-    // Разпин: остаток (labor) делится поровну между деревом и наукой
-    const labor = laborTotal();
+// v9.5 (refactor-unpinfood): половина/остаток — одна формула (CODING_RULES 3).
+function splitRestLabor(labor) {
     const half = Math.floor(labor / 2);
-    state.woodWorkers = half;
-    state.priests = Math.max(0, labor - half);
+    return { wood: half, priests: Math.max(0, labor - half) };
+}
+
+function unpinFood() {
+    const { wood, priests } = splitRestLabor(laborTotal());
+    state.woodWorkers = wood;
+    state.priests = priests;
     clampRoles(); // v9.3: был clampLabor (обёртка) → напрямую
     saveState();
     updateUI();
