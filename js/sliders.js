@@ -74,6 +74,16 @@ function unpinFood() {
 // ПЕРЕСОЗДАВАЛИСЬ каждые 1000ms: drag не мог завершиться (input сбрасывался
 // между input-событиями). Фикс: строки СОЗДАЮТСЯ ОДИН РАЗ (init), renderSliders()
 // только обновляет value/pin-текст (input'ы не пересоздаются — drag работает).
+// v3.8 (B9): destroySliders() — сброс slidersInit (resetGame: state = default,
+// но input'ы/слушатели живые с ПРОШЛЫМ state — renderSliders обновляет только
+// value/pin/max, НЕ listeners: кнопки +1/−1 дёргают stale DOM). destroy →
+// re-init в renderSliders (случай 1:1, UI-only).
+function destroySliders() {
+    slidersInit = false;
+    const el = document.getElementById('sliders');
+    if (el) el.innerHTML = '';
+}
+
 let slidersInit = false;
 function renderSliders() {
     const el = document.getElementById('sliders');
@@ -137,4 +147,15 @@ function renderSliders() {
     const ss = document.getElementById('sl-sci');
     ss.value = sciVal; ss.max = Math.max(1, Math.round(labor - woodVal)); // v3.5 (B21): max = labor - wood
     document.getElementById('sl-sci-v').textContent = sciVal;
+    // v3.8 (B28): кнопки +1/−1 — disabled при 0/max (B28: min 0 / max).
+    const setBtn = (id, v, mx) => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = (v <= 0) || (v >= mx);
+    };
+    setBtn('sl-food-m', foodVal, Math.round(cap));
+    setBtn('sl-food-p', foodVal, Math.round(cap));
+    setBtn('sl-wood-m', woodVal, Math.round(labor - sciVal));
+    setBtn('sl-wood-p', woodVal, Math.round(labor - sciVal));
+    setBtn('sl-sci-m', sciVal, Math.round(labor - woodVal));
+    setBtn('sl-sci-p', sciVal, Math.round(labor - woodVal));
 }

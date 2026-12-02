@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.7</title>
+    <title>Society v3.8</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -359,6 +359,8 @@
             cursor: pointer; flex-shrink: 0; padding: 0;
         }
         .sliders .sl-btn:active { background: #3a3a5a; }
+        /* v3.8 (B28): кнопки +1/−1 disabled — полупрозрачные (min 0 / max) */
+        .sliders .sl-btn:disabled { opacity: 0.3; cursor: default; }
     </style>
 </head>
 <body>

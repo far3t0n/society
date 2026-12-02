@@ -50,6 +50,8 @@ function resetGame() {
         state = { ...DEFAULT_STATE };
         log = [];
         saveState();
+        // v3.8 (B9): sliders — destroy + re-init (stale listeners после reset)
+        if (typeof destroySliders === 'function') destroySliders();
         updateUI();
     }
 }
