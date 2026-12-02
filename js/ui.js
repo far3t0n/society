@@ -147,6 +147,23 @@ function renderCoreVersion() {
     if (!verEl) throw new Error('renderCoreVersion: нет #version');
     verEl.textContent = 'Society ' + CONFIG.VERSION;
 }
+// v11.5 (refactor-tickdelta-people): Δ-клетка — одна формула (CODING_RULES 3):
+// textContent '+N'/N + class pos/neg/zero. Было: 4 дубля (core-people, td-people, td-tick, panel-net).
+function tdDeltaCell(id, v, eps, posOnly) {
+    const el = document.getElementById(id);
+    if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
+    const on = !noTickRender && Math.abs(v) > eps && (!posOnly || v > 0);
+    el.textContent = on ? (v > 0 ? '+' : '') + fmtTick(v) : '';
+    el.className = 'td-delta ' + (on ? (v > 0 ? 'pos' : (v < 0 ? 'neg' : '')) : '');
+    return on;
+}
+
+// v11.5: td-v-people + td-d-people (было в renderTickDelta — 28 строк, >20 лимита).
+function renderTickDeltaPeople(d) {
+    set('td-v-people', String(state.people));
+    tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON);
+}
+
 function renderTickDelta(food) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
@@ -156,17 +173,12 @@ function renderTickDelta(food) {
     const net = food.netSurplus;
     renderTickDeltaFood(food, d, noTick);
     renderTickDeltaScience(d, noTick);
-    // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете
-    set('td-v-people', String(state.people));
-    set('td-d-people', deltaTxt(d.people).replace(/^\s*/, ''));
-    const dEl = document.getElementById('td-d-people');
-    if (!dEl) throw new Error('renderTickDelta: нет #td-d-people'); // v9.3: явный (CODING_RULES 12)
-    dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
-    const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0; // v4.7: tik proshel, no dvizheniya net
+    renderTickDeltaPeople(d);
+    // v4.7: tik proshel, no dvizheniya net
+    const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;
     const panelEl = document.getElementById('tick-panel');
     if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
     panelEl.classList.toggle('td-stall', stalled);
-    // v6.9: кассы строк (pos/neg/zero) — в renderTickDeltaPanel
     renderTickDeltaPanel(net, d, noTick);
     lastTick = snapshot(food); // snapshot для следующего тика
 }
@@ -195,7 +207,7 @@ function renderTickDeltaFood(food, noTick) {
     if (!consBar) throw new Error('renderTickDeltaFood: нет #td-cons-fill');
     consBar.style.width = pct(food.consumption, flowShare) + '%';
     // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
-    const share = Math.max(growthPerTick(Infinity), CONFIG.EPSILON);
+    const share = Math.max(growthPerTick(net), CONFIG.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
     const netBar = document.getElementById('td-net-fill');
     if (!netBar) throw new Error('renderTickDeltaFood: нет #td-net-fill'); // v9.3: явный (CODING_RULES 12)
     netBar.style.width = pct(growthPerTick(net), share) + '%';
@@ -215,9 +227,6 @@ function renderTickDeltaScience(d, noTick) {
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
     sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.EPSILON)) + '%';
 }
-
-// v2.1: Δ за тик (только когда тик прошёл; 0 = пусто, не шум)
-const deltaTxt = (v) => !noTickRender && Math.abs(v) > CONFIG.EPSILON ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
 
 // v6.9: кассы строк (pos/neg/zero) + stall (тик прошёл, но движения нет).
 function renderTickDeltaPanel(food, d, noTick) {

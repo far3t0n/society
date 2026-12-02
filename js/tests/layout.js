@@ -119,9 +119,11 @@ check('v6.7: sci-stroka = stok td-v-sci (set) + delta td-d-sci (v10.5: tdDeltaRo
 const rtd = ui22.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0];
 check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
     !rtd.includes('.innerHTML ='));
-check('v3.24: renderTickDelta — td-d-people свой узел (set td-d-people)', rtd.includes("set('td-d-people'"));
-check('v3.24: renderTickDelta — td-v-people = чистое число (без deltaTxt в value)',
-    rtd.includes("set('td-v-people', String(state.people));"));
+// v11.5: tdDeltaCell — единая точка Δ-клетки (4 дубля → 1)
+check('v11.5: tdDeltaCell — функция существует', ui22.includes('function tdDeltaCell(id, v, eps, posOnly)'));
+check('v11.5: deltaTxt удалён (мёртвый код)', !ui22.includes('const deltaTxt'));
+// v11.5: td-v-people переехал в renderTickDeltaPeople
+check('v11.5: renderTickDeltaPeople — td-v-people = чистое число', ui22.includes("set('td-v-people', String(state.people));"));
 // v7.5 (core-dead-stats): guards produced/consumption/tools + TOOL_CONSUMPTION_PER — УБРАНЫ (узлы удалены из HTML)
 const ui20 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 const cfg20 = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
@@ -173,10 +175,12 @@ check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
 check('v6.3: HTML td-d-people node (D naseleniya)', html.includes('id="td-d-people"'));
 check('v6.3: HTML people-row = value + delta (td-v-people + td-d-people)', html.includes('id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span>'));
-check('v6.3: ui.js renderTickDelta — set td-d-people = D za tik', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-people', deltaTxt(d.people).replace(/^\\s*/, ''));"))
+// v11.5: td-d-people через tdDeltaCell (deltaTxt убран — мёртвый код)
+check('v11.5: renderTickDeltaPeople — td-d-people через tdDeltaCell', uiSrc.includes("tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON);"));
 check('v6.2: CSS .td-delta.tick-pulse (net-delta flash в момент тика)', html.includes('.tick-delta .td-delta.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
 check('v6.2: ui.js renderTickDelta — td-d-net = Δ net (current - lastTick.net)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("const netD = net - lastTick.net;") && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-net', (!noTick && Math.abs(netD) > CONFIG.EPSILON) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');"));
-check('v9.7: ui.js net-bar share = growthPerTick(Infinity) (единая точка)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const share = Math.max(growthPerTick(Infinity), CONFIG.EPSILON);'));
+// v11.5: Infinity -> net (магическое число, CODING_RULES 10; min(1%p,net)<=net, net<=0 -> 0)
+check('v11.5: ui.js net-bar share = growthPerTick(net) (нет Infinity)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const share = Math.max(growthPerTick(net), CONFIG.EPSILON);'));
 check('v9.7: game.js growthPerTick — единая точка growth (min(1%*p, net))', fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('function growthPerTick(net)') && fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net))'));
 check('v9.1: main.js tickFlash — pulse Δ-цели (net/people/prod/cons/sci)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("'td-d-net', 'td-d-people', 'td-d-prod'"));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
@@ -225,7 +229,8 @@ check('v6.9: ui.js renderTickDeltaFood — строки еды', ui69.includes('
 check('v6.9: ui.js renderTickDeltaScience — строка науки', ui69.includes('function renderTickDeltaScience(d, noTick)'));
 check('v6.9: ui.js renderTickDeltaPanel — кассы строк', ui69.includes('function renderTickDeltaPanel('));
 check('v9.7: growthPerTick в game.js (не в ui.js — единая точка)', !ui69.includes('function growthPerTick') && fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('function growthPerTick(net)'));
-check('v6.9: renderTickDelta — renderTickDeltaPeople УБРАН (встроен: ≤25 строк)', !ui69.includes('function renderTickDeltaPeople'));
+// v11.5: renderTickDeltaPeople ВЫНЕСЕН (renderTickDelta 28->≤20, CODING_RULES 2)
+check('v11.5: renderTickDeltaPeople — отдельная функция', ui69.includes('function renderTickDeltaPeople(d)'));
 
 
 // v7.0: renderCore split — 2 подфункции (таска refactor-core)
@@ -263,7 +268,8 @@ check('v9.3: renderBalance throw на missing #balance', ui93.includes("throw ne
 check('v9.3: renderCorePeople throw на missing #people-d', ui93.includes("throw new Error('renderCorePeople: нет #people-d')"));
 check('v9.3: renderCoreEquipment throw на missing #eq-fill', ui93.includes("throw new Error('renderCoreEquipment: нет #eq-fill')"));
 check('v11.4: renderCoreMeta throw ×3 (prestige/tick/version) — 3 подфункции', ui93.includes("throw new Error('renderCorePrestige: нет #prestige')") && ui93.includes("throw new Error('renderCoreTick: нет #tick')") && ui93.includes("throw new Error('renderCoreVersion: нет #version')"));
-check('v9.3: renderTickDelta throw (td-d-people/tick-panel)', ui93.includes("throw new Error('renderTickDelta: нет #td-d-people')") && ui93.includes("throw new Error('renderTickDelta: нет #tick-panel')"));
+// v11.5: td-d-people throw переехал в tdDeltaCell (единая точка)
+check('v11.5: tdDeltaCell throw + renderTickDelta throw (tick-panel)', ui93.includes("throw new Error('tdDeltaCell: нет #'") && ui93.includes("throw new Error('renderTickDelta: нет #tick-panel')"));
 check('v9.3: set() throw на missing id', ui93.includes("throw new Error('set: нет #' + id)"));
 check('v9.3: renderTickDeltaFood throw ×3 (bars)', ui93.includes("throw new Error('renderTickDeltaFood: нет #td-prod-fill')") && ui93.includes("throw new Error('renderTickDeltaFood: нет #td-cons-fill')") && ui93.includes("throw new Error('renderTickDeltaFood: нет #td-net-fill')"));
 check('v9.3: renderTickDeltaScience throw ×2 (td-d-tick/td-sci-fill)', ui93.includes("throw new Error('renderTickDeltaScience: нет #td-d-tick')") && ui93.includes("throw new Error('renderTickDeltaScience: нет #td-sci-fill')"));
