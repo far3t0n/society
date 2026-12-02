@@ -54,12 +54,21 @@ function resetGame() {
 
 // v0.31: единая точка sci-потока (было дублирование в game.js + ui.js —
 // refactor-глобал: дублирование). game и UI синхронны по построению.
+// v0.62: + старейшины (passive sci-sink late-game, research: new-roles follow-up).
+// Total elder sci = min(elderCount, ELDER_SCI) — 1 sci/elder, потолок ELDER_SCI/тик.
 function scienceRate() {
     return CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
-        + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+        + state.priests * CONFIG.SCIENCE_PRIEST_MULT
+        + Math.min(elderCount(), CONFIG.ELDER_SCI);
 }
 
 // DERIVED (v0.49: getFoodWorkers убран — дубль getFree(), 0 вызовов. refactor-глобал: дублирование)
+
+// v0.62: старейшины — derived от людей (каждые 100 человек). НЕ новая сущность:
+// нет state-поля, нет назначения, работает с первого тика (research: new-roles follow-up).
+function elderCount() {
+    return Math.floor(state.people / CONFIG.ELDER_PER);
+}
 
 function getLaborEff(hasSticks = false) {
     let eff = 1.0 + state.literacyLevel * 0.01;

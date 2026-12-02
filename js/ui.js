@@ -32,6 +32,8 @@ function renderCore(food) {
     document.getElementById('priests').textContent = state.priests;
     document.getElementById('woodworkers').textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
+    const elEl = document.getElementById('elders');
+    if (elEl) elEl.textContent = elderCount() + ' (+' + Math.min(elderCount(), CONFIG.ELDER_SCI) + ' sci/тик)';
     document.getElementById('tick').textContent = state.tick;
     // v0.22: surplus — синхронно с game.js (computeFood, gross surplus)
     const sEl = document.getElementById('surplus');

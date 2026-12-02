@@ -45,6 +45,13 @@ const CONFIG = {
     STICK_CAP_MULT: 0.5,         // v0.55: вернулся в CONFIG (вместе с STICK_EFF — оба были вынесены в index.html)
     STICK_BURN_PER: 0.1,         // v0.16: burn = people × 0.1 (был 0.25 — 10 дровосеков не могли удержать сток: 10/тик vs 17.5/тик)
 
+    // Старейшины (v0.62) — пассивный sci-sink late-game (research: new-roles follow-up).
+    // НЕ новая сущность: механика на существующей науке, как territory/yield.
+    // ELDER_SCI = max total sci/тик от всех старейшин (потолок, не per-elder).
+    // p=100 -> 1 elder (cap 5), p=500 -> 5 elders (cap 5 — потолок).
+    ELDER_PER: 100,              // 1 старейшина на 100 людей
+    ELDER_SCI: 5,                // max total sci/тик от старейшин (потолок)
+
     // UI: панель логов
     LOG_LIMIT: 10,               // последние N событий в логе
 };
