@@ -198,7 +198,7 @@ function tdRowCls(cls, v) {
 }
 
 // v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
-function renderTickDeltaFood(food, noTick) {
+function renderTickDeltaFood(food, d, noTick) { // v11.37: (food, d, noTick) — v11.15 вызов с 3 аргументами, 2-й (noTick) был в d
     set('td-v-produced', fmtTick(food.produced));
     set('td-d-prod', tdDeltaTxt(noTick, food.produced - lastTick.produced));
     set('td-v-consumption', fmtTick(food.consumption));

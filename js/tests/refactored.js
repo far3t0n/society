@@ -133,7 +133,7 @@ function check(name, cond) {
     // Делаем 1 тик чтобы lastTick был, потом проверяем рендер.
     API.tick();
     const food = API.computeFood();
-    API.renderTickDeltaFood(food, false);
+    API.renderTickDeltaFood(food, { sci: 0, people: 0 }, false); // v11.37: (food, d, noTick)
     check('T1 renderTickDeltaFood: td-v-produced = fmtTick(prod)', String(__els['td-v-produced'].textContent) === API.fmtTick(food.produced));
     check('T1 renderTickDeltaFood: td-v-net со знаком', /(^-?\+?)/.test(__els['td-v-net'].textContent) && String(__els['td-v-net'].textContent) === (food.netSurplus > 0 ? '+' : '') + API.fmtTick(food.netSurplus));
     API.renderTickDeltaTick(false); // v11.19: tick-строка — отдельная функция (не renderTickDeltaScience)
@@ -414,7 +414,8 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     API.setState({ ...API.DEFAULT(), people: 100, tick: 0 });
     API.setLastTick({ science: 0, people: 100, net: 0, produced: 90, consumption: 100, tick: 0 });
     const food = API.computeFood();
-    API.renderTickDeltaFood(food, false);
+    const dFood = { sci: 0, people: 0 }; // v11.37: renderTickDeltaFood(food, d, noTick) — d-сигнатура
+    API.renderTickDeltaFood(food, dFood, false);
     check('v11.14 renderTickDeltaFood: td-d-prod через tdDeltaTxt (prod 100 vs 90 → +10)', __els['td-d-prod'].textContent === '+10');
     check('v11.14 renderTickDeltaFood: td-d-cons = пусто (0)', __els['td-d-cons'].textContent === '');
 }
