@@ -13,6 +13,7 @@ function updateUI() {
     renderCore(food);
     renderNet(food);
     renderLog();
+    renderTickDelta(food);
     renderDonut(food.cap);
     renderButtons(food.cap);
     renderHint(food.cap);
@@ -53,6 +54,31 @@ function renderNet(food) {
     const net = Math.floor(food.netSurplus);
     netEl.textContent = (net > 0 ? '+' : '') + net;
     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
+}
+
+// v0.79: tick-delta — что произошло ЗА тик (визуализация тика: наука/люди/net за 1 тик).
+// updateUI() вызывается в КОНЦЕ gameTick — lastTick = snapshot предыдущего updateUI,
+// delta = изменение за последний тик. UI-only, состояние не сейвится.
+let lastTick = { science: 0, people: 70, net: 0 };
+function renderTickDelta(food) {
+    const dSci = state.science - lastTick.science;
+    const dPeople = state.people - lastTick.people;
+    const dNet = food.netSurplus - lastTick.net;
+    const sciEl = document.getElementById('td-sci');
+    const pEl = document.getElementById('td-people');
+    const nEl = document.getElementById('td-net');
+    if (sciEl) sciEl.textContent = (dSci > 0 ? '+' : '') + dSci.toFixed(1) + ' sci';
+    if (pEl) {
+        pEl.textContent = (dPeople > 0 ? '+' : dPeople < 0 ? '' : '±') + dPeople + ' людей';
+        pEl.className = 'td-people' + (dPeople > 0 ? ' pos' : dPeople < 0 ? ' neg' : '');
+    }
+    if (nEl) {
+        const nd = Math.floor(dNet);
+        nEl.textContent = (nd > 0 ? '+' : '') + nd + ' net';
+        nEl.className = 'td-net' + (nd > 0 ? ' pos' : nd < 0 ? ' neg' : '');
+    }
+    // snapshot для следующего тика
+    lastTick = { science: state.science, people: state.people, net: food.netSurplus };
 }
 
 // v0.13: панель логов (последние события)

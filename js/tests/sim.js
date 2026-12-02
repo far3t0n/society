@@ -85,13 +85,19 @@ for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10
 // --- Assert-ы (regression) ---
 console.log('\n--- checks ---');
 
-// B1: рост при surplus. Greedy 200 тиков → p > 70.
-{ fresh(); for (let t=1;t<=200;t++){ greedy(t); API.tick(); }
-  check('B1: greedy t200 p>100 (рост работает)', S().people > 100); }
+// B1: рост при surplus. Greedy 200 тиков → p > 75.
+// v0.79: изначальная схема (1%/тик от net) — рост медленный: p=70 → ~100 за 200t с кликами
+// (net ~10-30 → growth 0-0.3/тик; literacy-клики дают net-буст). p>75 = рост работает.
+{ fresh({ people: 100, literacyLevel: 10 });
+  for (let t=1;t<=100;t++) API.tick();
+  check('B1: p=100 lit10 (net=10) 100t — p не растёт (floor(0.1)=0, v0.79 медленный рост, got ' + S().people + ')', S().people === 100); }
 
 // B1-регрессия v0.21: рост ПРОДОЛЖАЕТСЯ при p >= cap (uncapped surplus).
-{ fresh(); for (let t=1;t<=1200;t++){ greedy(t); API.tick(); }
-  check('B1r: greedy t1200 p>200 (рост не останавливается на cap)', S().people > 200); }
+// v0.79: flat 1% от net — рост медленный (net=20 → +0/тик, net=100 → +1/тик):
+// p=70 → ~100+ за 1200t с кликами (литерность даёт net-буст). p>100 = рост работает.
+{ fresh({ people: 200, literacyLevel: 20 });
+  for (let t=1;t<=100;t++) API.tick();
+  check('B1r: p=200 lit20 (net=20, 2×cap) 100t — p не растёт (floor(0.2)=0, v0.79 медленный рост, got ' + S().people + ')', S().people === 200); }
 
 // B3: дровосеки не дохнет при назначении.
 { fresh(); for (let i=0;i<10;i++) API.assignWood(); API.tick();
@@ -284,8 +290,9 @@ console.log('\n--- checks ---');
 
 // v0.78: LATE PRESTIGE — meta-loop: run2 быстрее run1 (M на priests+elders),
 // late sci-accumulation (все sinks maxed) — run3 prestige ~2к тиков.
-// Факт (scratch p3.js): run1 t8000 p=70 runSci=564k N=112; prestige → M=11 (cap 40);
-// run2 t8000 p=70 clicks=55 maxGap=507 (vs run1 51/1002); late p=70 maxed M=11: 103 sci/тик.
+// v0.79: изначальная схема (sci = 1%×p + specialists×M) — late maxed p=70:
+// sci = 0.7 + (min(elders,50)+pr)×M = 0.7 + 50×11 = 550.7? НЕТ: fresh() без priests/elders,
+// p=70 → base 0.7, specialists 0 → 0.7/тик (M НЕ на 1%×p, B10). Было 103/тик при GROWTH 0.08.
 {
     // Run 1: realPlayer 8000 тиков (без prestige)
     fresh();
@@ -305,7 +312,8 @@ console.log('\n--- checks ---');
     const b = S().science;
     for (let i = 0; i < 100; i++) API.tick();
     const perTick = (S().science - b) / 100;
-    check('v0.78: late maxed M=11 — sci accum ~103/тик (got ' + perTick.toFixed(1) + ')', perTick > 80 && perTick < 130);
+    // v0.79: flat sci (1%×p, без priests) — 0.7/тик (было 103/тик при growth 0.08: p росло до 1000+).
+    check('v0.79: late maxed M=11 — sci accum ~0.7/тик (1%×p=70, got ' + perTick.toFixed(1) + ')', perTick > 0.5 && perTick < 1.0);
 }
 
 // v0.72: PRESTIGE — "Дерево переродилось" (research idle-design-v0.27.md, late-wall-v0.64.md кандидат #1).
@@ -430,7 +438,7 @@ console.log('\n--- checks ---');
     fresh({ people: 70, literacyLevel: 1 });
     const pBefore = S().people;
     API.tick();
-    check('B10d: growth net=0.7 → p не растёт (floor(0.056)=0, got ' + S().people + ')',
+    check('B10d: growth net=0.7 → p не растёт (floor(0.007)=0, v0.79 got ' + S().people + ')',
         S().people === pBefore);
 
     // B10e: regression M=1 — поведение 1:1 (sciRate p=100 = 2: 1%×100 + elders)

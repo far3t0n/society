@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v0.78',
+    VERSION: 'v0.79',
 
     // Еда
     FOOD_SURPLUS_CAP: 0.50,      // v0.21: 50% (было 30% — потолок p = cap/0.7 = 1.43×cap, village oscillates at ceiling, kills woodworkers)
@@ -12,9 +12,9 @@ const CONFIG = {
     // Рост (v0.16: рост ТОЛЬКО от surplus еды; без surplus — 0)
     // v0.17: growth = surplus × rate (было p × rate × (surplus/p) — двойное
     // умножение: 30 surplus при p=100 давал floor(1)=0 — люди не росли при cap)
-    GROWTH_RATE: 0.08,           // v0.72: +8% от surplus (было 5% — floor-потолок +1/тик убивал ощущение prestige: p300 одинаковое при M=3.25)
-    GROWTH_SURPLUS_MULT: 0.05,   // +5% к growth за каждый 10% surplus (cap GROWTH_SURPLUS_CAP)
-    GROWTH_SURPLUS_CAP: 1.5,     // потолок: ×1.5
+    GROWTH_RATE: 0.01,           // v0.79: изначальная схема — 1%/тик от net surplus (было 0.08 + bonus — геймдизайн-бамп v0.72)
+    GROWTH_SURPLUS_MULT: 0.0,    // v0.79: 0.05→0 — бонус от surplus убран (изначальная схема: flat 1%)
+    GROWTH_SURPLUS_CAP: 1.0,     // v0.79: 1.5→1.0 (бонус выключен, cap = 1.0)
 
     // Наука
     // v0.23: база растёт с деревней — research v0.21: LAG (игрок ждёт кнопки).
