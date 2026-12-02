@@ -192,10 +192,10 @@ function renderSliders() {
         const b = document.getElementById(id);
         if (b) b.disabled = (v <= 0) || (v >= mx);
     };
-    setBtn('sl-food-m', foodVal, Math.round(cap));
-    setBtn('sl-food-p', foodVal, Math.round(cap));
-    setBtn('sl-wood-m', woodVal, Math.round(labor - sciVal));
-    setBtn('sl-wood-p', woodVal, Math.round(labor - sciVal));
-    setBtn('sl-sci-m', sciVal, Math.round(labor - woodVal));
-    setBtn('sl-sci-p', sciVal, Math.round(labor - woodVal));
+    setBtn('sl-food-m', foodVal, foodMax);
+    setBtn('sl-food-p', foodVal, foodMax);
+    setBtn('sl-wood-m', woodVal, parseInt(sw.max, 10));
+    setBtn('sl-wood-p', woodVal, parseInt(sw.max, 10));
+    setBtn('sl-sci-m', sciVal, parseInt(ss.max, 10));
+    setBtn('sl-sci-p', sciVal, parseInt(ss.max, 10));
 }
