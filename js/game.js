@@ -41,8 +41,9 @@ function gameTick() {
         logEvent(`👶 +${growth} (net surplus ${Math.floor(food.netSurplus)})`);
     }
 
-    // Наука: база + жрецы (v0.16: база 1/тик, жрец +1 — не snowball)
-    state.science += CONFIG.SCIENCE_BASE + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+    // Наука: база + люди (v0.23: масштаб sci-потока — research v0.21: LAG) + жрецы
+    state.science += (CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP)
+        + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
 
     // Clamp назначений к доступным
     if (state.priests + state.woodWorkers > state.people) {
