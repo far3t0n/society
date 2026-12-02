@@ -20,7 +20,7 @@ const CONFIG = {
     // Клики держат ритм 30-120 тиков весь 10-минутный цикл. Математика, не сущность.
     // v0.52: SCIENCE_BASE 3→5 (mid-game LAG: click-игрок 31 клик/600t с паузами 40-50 тиков;
     // eff1-игрок p>=cap: sci 14.8/тик → yld15 ~60 тиков; click-игрок: ~35 тиков. research: click-lag-v0.52.md)
-    SCIENCE_BASE: 5,             // v0.52: 3→5 (было 3 — паузы 40-50 тиков между кликами)
+    SCIENCE_BASE: 7,             // v0.54: 5→7 (late LAG: click-игрок t650→t868 = пауза 218 тиков @sci 105/тик — cost ×1.7/×1.4 не тянет. research: late-click-lag-v0.54.md)
     SCIENCE_PER_CAP: 0.10,       // v0.47: 0.08→0.10 (mid-game wall: p=150 eff1 net=0 → sci 18/тик, terr2 ~80 тиков)
     SCIENCE_PRIEST_MULT: 1,      // v0.16: жрец = +1 наука/тик (был ×2 — snowball: 120 жрецов = 240/тик без sink)
 
