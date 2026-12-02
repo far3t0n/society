@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v2.7</title>
+    <title>Society v2.8</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -252,6 +252,9 @@
         #tick-progress { height: 6px; width: 100%; margin-top: 6px; border-radius: 3px; overflow: hidden; background: #12121a; box-shadow: inset 0 0 4px #000; }
         #tick-progress .tick-bar { height: 100%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); transform-origin: left; animation: tickbar 1s linear infinite; box-shadow: 0 0 6px #ffcc5588; }
         @keyframes tickbar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+        /* v2.8: moment tika — vspyshka bary (tickFlash, main.js) */
+        #tick-progress .tick-bar.tick-pulse { animation: tickbarflash 0.5s ease-out; }
+        @keyframes tickbarflash { 0% { box-shadow: 0 0 14px #ffcc55, 0 0 4px #ffcc55; filter: brightness(1.6); } 100% { filter: none; } }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
         .tick-delta {
@@ -296,6 +299,11 @@
            +N = зелёная, 0 = серая, -N = красная — цвет + размер = чувствовать тик) */
         .tick-delta .td-row.td-net { font-size: 20px; }
         .tick-delta .td-row.td-net .td-row-v { font-weight: 900; }
+        /* v2.8: net-color v tika-panele (bylo odnocvetnoe #eee: +N ne chitalos kak plus) */
+        .tick-delta .td-row.td-net.pos { color: #4aff8a; }
+        .tick-delta .td-row.td-net.neg { color: #ff4a4a; }
+        .tick-delta .td-row.td-net.pos .td-row-v,
+        .tick-delta .td-row.td-net.neg .td-row-v { color: inherit; }
         /* v2.3: td-head — header row (tick number), dimmer + smaller */
         .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
         .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }
@@ -464,7 +472,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v2.6</div>
+        <div class="version" id="version">Society v2.8</div>
     </div>
     
     <script src="js/config.js"></script>

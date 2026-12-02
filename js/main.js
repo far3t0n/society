@@ -24,6 +24,14 @@ function tickFlash() {
         void h.offsetWidth;
         h.classList.add('tick-pulse');
     }
+    // v2.8: tick-bar — vspyshka V MOMENT tika (bar = chuvstvo, kak prokhodit tik;
+    // progressiya sama po CSS, sykhronizaciya = moment zaversheniya)
+    const b = document.querySelector('#tick-progress .tick-bar');
+    if (b) {
+        b.classList.remove('tick-pulse');
+        void b.offsetWidth;
+        b.classList.add('tick-pulse');
+    }
 }
 
 // INIT
