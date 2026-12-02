@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v2.3</title>
+    <title>Society v2.5</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -208,6 +208,7 @@
         }
         @media (max-width: 375px) {
             body { padding: 10px; }
+            .hex-grid { gap: 3px; margin-bottom: 12px; }
             .hex { width: 50px; height: 58px; font-size: 11px; }
             .stats { padding: 10px 12px; }
             .stat-row { font-size: 13px; }
@@ -215,10 +216,24 @@
             .donut-inner { width: 68px; height: 68px; }
             .donut-value { font-size: 12px; }
             .legend { font-size: 11px; gap: 6px 10px; }
-            .btn { padding: 10px 12px; font-size: 13px; }
+            .btn { padding: 10px 12px; font-size: 13px; min-height: 44px; }
             .btn .cost { font-size: 11px; }
             .event-log { padding: 8px 10px; }
             .version { margin-top: 14px; }
+            /* v2.5: тик-панель на 375px — строки не уезжают, net читается */
+            .tick-delta { padding: 6px 8px; font-size: 12px; }
+            .tick-delta .td-row { font-size: 14px; }
+            .tick-delta .td-row.td-net { font-size: 18px; }
+            .tick-delta .td-row.td-head { font-size: 11px; }
+            .tick-delta .td-delta { font-size: 11px; }
+            /* v2.5: ползунки на 375px — label короче, range не сжимается */
+            .sliders { padding: 6px 8px; }
+            .sliders .sl-l { width: 64px; font-size: 11px; }
+            .sliders .sl-v { width: 30px; font-size: 11px; }
+            .sliders input[type=range] { height: 20px; }
+            .sliders .sl-pin { width: 24px; height: 20px; font-size: 11px; }
+            /* v2.5: прогресс-бар тика тоньше на mobile */
+            #tick-progress { height: 4px; margin-top: 4px; }
         }
         /* v0.79: tick-pulse — пульс тика (чувствовать, что тик прошёл) */
         #tick.tick-pulse { animation: tickpulse 0.6s ease-out; }
@@ -436,7 +451,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v2.3</div>
+        <div class="version" id="version">Society v2.5</div>
     </div>
     
     <script src="js/config.js"></script>
