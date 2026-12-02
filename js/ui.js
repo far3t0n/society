@@ -19,8 +19,8 @@
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
 function updateUI() {
     const food = computeFood();
-    noTickRender = state.tick === lastTick.tick; // v5.6: PRED renderCore (core-«Люди» Δ)
-    renderCore(food);
+    const noTick = state.tick === lastTick.tick; // v11.47: явный параметр (было: глобал noTickRender)
+    renderCore(food, noTick);
     renderLog();
     renderTickDelta(food);
     renderDonut(food.cap);
@@ -75,19 +75,19 @@ function blNums(food, max) {
 }
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
-function renderCore(food) {
-    renderCorePeople();
+function renderCore(food, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
+    renderCorePeople(noTick);
     renderCoreResources(food);
 }
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
 // v11.44: Δ — через tdDeltaCell (единая точка, baseCls 'st-delta') — дубль убран (CODING_RULES 3).
-function renderCorePeople() {
+function renderCorePeople(noTick) { // v11.47: noTick — явный параметр (было: глобал noTickRender)
     const pEl = document.getElementById('people');
     if (!pEl) throw new Error('renderCorePeople: нет #people'); // v9.3: явный (CODING_RULES 12)
     pEl.textContent = state.people;
     // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
-    tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.EPSILON, false, 'st-delta');
+    tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.EPSILON, false, 'st-delta', noTick);
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     const labEl = document.getElementById('labor');
@@ -152,33 +152,32 @@ function renderCoreVersion() {
 // textContent '+N'/N + class pos/neg/zero. Было: 4 дубля (core-people, td-people, td-tick, panel-net).
 // v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент (def 'td-delta'):
 // renderCorePeople — 'st-delta' (core), td-строки — 'td-delta'. Одна точка Δ-клетки (CODING_RULES 3).
-function tdDeltaCell(id, v, eps, posOnly, baseCls) {
+function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
     const cls = baseCls || 'td-delta';
     const el = document.getElementById(id);
     if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
-    const on = !noTickRender && Math.abs(v) > eps && (!posOnly || v > 0);
+    const on = !noTick && Math.abs(v) > eps && (!posOnly || v > 0);
     el.textContent = on ? fmtSigned(v) : '';
     el.className = on ? cls + ' ' + deltaCls(v) : cls;
     return on;
 }
 
 // v11.5: td-v-people + td-d-people (было в renderTickDelta — 28 строк, >20 лимита).
-function renderTickDeltaPeople(d) {
+function renderTickDeltaPeople(d, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
     set('td-v-people', String(state.people));
-    tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON);
+    tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON, false, null, noTick);
 }
 
 function renderTickDelta(food) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
     const noTick = state.tick === lastTick.tick;
-    noTickRender = noTick; // v5.6: core-«Люди» Δ — tolko kogda tik proshel
     const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people };
     const net = food.netSurplus;
     renderTickDeltaFood(food, d, noTick);
     renderTickDeltaScience(d, noTick);
     renderTickDeltaTick(noTick);
-    renderTickDeltaPeople(d);
+    renderTickDeltaPeople(d, noTick);
     // v4.7: tik proshel, no dvizheniya net
     const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;
     const panelEl = document.getElementById('tick-panel');
@@ -234,7 +233,7 @@ function renderTickDeltaFood(food, d, noTick) { // v11.37: (food, d, noTick) —
 // v11.19 (refactor-tickdelta-tickrow): тик-строка — td-v-tick + td-d-tick (не наука; CODING_RULES 8: функция = одна задача).
 function renderTickDeltaTick(noTick) {
     set('td-v-tick', '#' + state.tick);
-    tdDeltaCell('td-d-tick', 1, CONFIG.EPSILON, true); // Δ = +1 за прошедший тик; noTick — через noTickRender
+    tdDeltaCell('td-d-tick', 1, CONFIG.EPSILON, true, null, noTick); // Δ = +1 за прошедший тик
 }
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.

@@ -104,10 +104,8 @@ function computeFood() {
     };
 }
 
-// v10.4 (refactor-synth-norender): noTickRender — flag «тик не прошёл» (renderCorePeople Δ, deltaTxt).
 // Было: implicit global (написание без let в ui.js, нигде не объявлен; браузер non-strict —
 // implicit global, strict mode → ReferenceError). Объявление здесь: ui.js = рендер, state.js = state.
-let noTickRender = false;
 
 // v10.3 (refactor-snapshot-lastsync): lastTick + snapshot — СОСТОЯНИЕ рендера
 // (snapshot предыдущего тика), перенесены из ui.js: ui.js = рендер, state.js = state.

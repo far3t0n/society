@@ -16,7 +16,7 @@ let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
-    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
+    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
     + 'renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
@@ -42,17 +42,14 @@ function check(name, cond) {
     function food0(){ return API.computeFood(); }
     // v11.13 (test-rendercorepeople): Δ-сценарии #people-d.
     // lastTick — module-scope (state.js): детерминированный сетап через setLastTick.
-    // noTickRender — module-scope, доступен в eval-scope.
     {
         const baseLT = { science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 };
         API.setLastTick({ ...baseLT });
         API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
-        noTickRender = false;
         API.renderCorePeople();
         check('v11.13 renderCorePeople: Δ>0 → +2 pos (125 vs lastTick 123)', __els['people-d'].textContent === '+2' && __els['people-d'].className === 'st-delta pos');
         API.setLastTick({ ...baseLT });
         API.setState({ ...API.DEFAULT(), people: 121, tick: 9 });
-        noTickRender = false;
         API.renderCorePeople();
         check('v11.13 renderCorePeople: Δ<0 → -2 neg (121 vs 123)', __els['people-d'].textContent === '-2' && __els['people-d'].className === 'st-delta neg');
         // noTick: tick=9 = lastTick.tick → updateUI (v5.6: noTickRender PRED renderCore) → Δ пустой
@@ -65,7 +62,6 @@ function check(name, cond) {
         API.setState({ ...API.DEFAULT(), people: 120, tick: 9 });
         API.tick();
         check('v11.13 renderCorePeople: Δ=0 (gameTick, net 0) → пусто', __els['people-d'].textContent === '' && __els['people-d'].className === 'st-delta');
-        noTickRender = false;
     }
     // v9.3 (refactor-ui-throw): render* — throw на missing-узлы (CODING_RULES 12)
     const savedGet = document.getElementById;
@@ -77,12 +73,10 @@ function check(name, cond) {
     // v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент tdDeltaCell
     API.setLastTick({ science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 });
     API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
-    noTickRender = false;
-    API.tdDeltaCell('people-d', 2, 1e-9, false, 'st-delta');
+    API.tdDeltaCell('people-d', 2, 1e-9, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: baseCls=st-delta → className "st-delta pos"', __els['people-d'].className === 'st-delta pos');
-    API.tdDeltaCell('people-d', 0, 1e-9, false, 'st-delta');
+    API.tdDeltaCell('people-d', 0, 1e-9, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: Δ=0 → className "st-delta" (без pos/neg)', __els['people-d'].className === 'st-delta' && __els['people-d'].textContent === '');
-    noTickRender = false;
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
     threw = false;
@@ -460,17 +454,21 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     document.getElementById = savedGet;
     check('v11.12 set: throw на missing id', threw);
     API.setState({ ...API.DEFAULT(), people: 101, tick: 5 });
-    noTickRender = false;
-    API.tdDeltaCell('td-d-people', 1, 1e-9);
+    API.tdDeltaCell('td-d-people', 1, 1e-9, false, null, false);
     check('v11.12 tdDeltaCell: +1 → '+1, __els['td-d-people'].textContent === '+1' && __els['td-d-people'].className === 'td-delta pos');
-    API.tdDeltaCell('td-d-people', -2, 1e-9);
+    API.tdDeltaCell('td-d-people', -2, 1e-9, false, null, false);
     check('v11.12 tdDeltaCell: -2 → -2 neg', __els['td-d-people'].textContent === '-2' && __els['td-d-people'].className === 'td-delta neg');
-    API.tdDeltaCell('td-d-people', 0, 1e-9);
+    API.tdDeltaCell('td-d-people', 0, 1e-9, false, null, false);
     check('v11.12 tdDeltaCell: 0 → пусто', __els['td-d-people'].textContent === '');
+    // v11.47: noTick — явный параметр (глобал noTickRender убран)
+    API.tdDeltaCell('td-d-people', 5, 1e-9, false, null, true);
+    check('v11.47 tdDeltaCell: noTick=true → пусто (Δ скрыт)', __els['td-d-people'].textContent === '' && __els['td-d-people'].className === 'td-delta');
+    API.tdDeltaCell('td-d-people', 5, 1e-9, false, null, false);
+    check('v11.47 tdDeltaCell: noTick=false → +5 pos', __els['td-d-people'].textContent === '+5' && __els['td-d-people'].className === 'td-delta pos');
     const savedGet2 = document.getElementById;
     document.getElementById = () => null;
     let threwNTR = false;
-    try { API.tdDeltaCell('td-d-people', 1, 1e-9); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
+    try { API.tdDeltaCell('td-d-people', 1, 1e-9, false, null, false); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
     document.getElementById = savedGet2;
     check('v11.12 tdDeltaCell: throw на missing id', threwNTR);
 }

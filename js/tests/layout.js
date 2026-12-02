@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v9.7: VERSION bump ok', cfg.includes("VERSION: 'v11.46'"));
+check('v9.7: VERSION bump ok', cfg.includes("VERSION: 'v11.47'"));
 check('v10.0: title БЕЗ версии (версия = CONFIG.VERSION единая точка, renderCoreMeta)', !html.match(/<title>Society v/));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 // (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
@@ -40,8 +40,8 @@ check('v9.1: main.js tickFlash tick-sync restart (pulse)', fs.readFileSync(path.
 check('v5.6: HTML core-people-d node', html.includes('<span class="st-delta" id="people-d"></span>'));
 check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { color: #4aff8a; }') && html.includes('.stat-row .st-delta.neg { color: #ff4a4a; }'));
 check('v5.6: CSS .st-delta.tick-pulse (flash в момент тика)', html.includes('.stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
-check('v5.6: ui.js renderCore — people-d = Δ (lastTick, v11.44: tdDeltaCell)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.EPSILON, false, 'st-delta')"));
-check('v5.6: updateUI — noTickRender PRED renderCore', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('noTickRender = state.tick === lastTick.tick; // v5.6'));
+check('v5.6+v11.47: ui.js renderCorePeople — people-d = Δ (lastTick, tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.EPSILON, false, 'st-delta', noTick)"));
+check('v5.6+v11.47: updateUI — noTick (const, явный) PRED renderCore (глобал noTickRender убран)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('renderCore(food, noTick);'));
 check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("getElementById('people-d')"));
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.tick-delta .td-row.td-sci .td-stock {'));
 // media query 720px — 2-col desktop
@@ -120,7 +120,7 @@ const rtd = ui22.split('function renderTickDelta(food) {')[1].split(String.fromC
 check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
     !rtd.includes('.innerHTML ='));
 // v11.5: tdDeltaCell — единая точка Δ-клетки (4 дубля → 1)
-check('v11.5: tdDeltaCell — функция существует (v11.44: +baseCls)', ui22.includes('function tdDeltaCell(id, v, eps, posOnly, baseCls)'));
+check('v11.5+v11.47: tdDeltaCell — функция существует (+baseCls, +noTick)', ui22.includes('function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick)'));
 check('v11.5: deltaTxt удалён (мёртвый код)', !ui22.includes('const deltaTxt'));
 // v11.5: td-v-people переехал в renderTickDeltaPeople
 check('v11.5: renderTickDeltaPeople — td-v-people = чистое число', ui22.includes("set('td-v-people', String(state.people));"));
@@ -159,7 +159,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v10.0: VERSION единая точка (config.js; title без версии)', cfg.includes("VERSION: 'v11.46'"));
+check('v10.0: VERSION единая точка (config.js; title без версии)', cfg.includes("VERSION: 'v11.47'"));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -170,14 +170,14 @@ check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
-check('v9.7: CONFIG VERSION = v9.7', cfg.includes("VERSION: 'v11.46'"));
+check('v9.7: CONFIG VERSION = v9.7', cfg.includes("VERSION: 'v11.47'"));
 check('v10.0: renderCoreMeta пишет document.title из CONFIG.VERSION', uiSrc.includes("document.title = 'Society ' + CONFIG.VERSION"));
 check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
 check('v6.3: HTML td-d-people node (D naseleniya)', html.includes('id="td-d-people"'));
 check('v6.3: HTML people-row = value + delta (td-v-people + td-d-people)', html.includes('id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span>'));
 // v11.5: td-d-people через tdDeltaCell (deltaTxt убран — мёртвый код)
-check('v11.5: renderTickDeltaPeople — td-d-people через tdDeltaCell', uiSrc.includes("tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON);"));
+check('v11.5+v11.47: renderTickDeltaPeople — td-d-people через tdDeltaCell (noTick явный)', uiSrc.includes("tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON, false, null, noTick)"));
 check('v6.2: CSS .td-delta.tick-pulse (net-delta flash в момент тика)', html.includes('.tick-delta .td-delta.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
 // v11.14 (refactor-tickdeltafood): td-d-net через tdDeltaTxt (3 дубля → 1 формула)
 check('v11.14: ui.js renderTickDeltaFood — td-d-net = tdDeltaTxt(net - lastTick.net)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-net', tdDeltaTxt(noTick, net - lastTick.net));"));
@@ -221,9 +221,9 @@ check('v4.3: mobile .progress-pct 10px', html.includes('.progress-pct { font-siz
 // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel)
 check('v5.3: HTML td-d-tick (Δ tick signal)', html.includes('id="td-d-tick"'));
 
-check('v11.19: renderTickDeltaTick — td-d-tick +1 (tdDeltaCell, была в renderTickDelta v5.3)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("function renderTickDeltaTick(noTick)") && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("tdDeltaCell('td-d-tick', 1, CONFIG.EPSILON, true)") && !fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-tick'"));
+check('v11.19+v11.47: renderTickDeltaTick — td-d-tick +1 (tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("function renderTickDeltaTick(noTick)") && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("tdDeltaCell('td-d-tick', 1, CONFIG.EPSILON, true, null, noTick)") && !fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-tick'"));
 check('v5.3: CSS .tick-delta gap 3px (strocki dyshat)', html.includes('.tick-delta { gap: 3px; }'));
-check('v9.7: VERSION number (history → git log)', cfg.includes("VERSION: 'v11.46'"));
+check('v9.7: VERSION number (history → git log)', cfg.includes("VERSION: 'v11.47'"));
 
 // v6.9: renderTickDelta split — 4 функции + growthPerTick (таска refactor-tickdelta)
 const ui69 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
@@ -233,15 +233,15 @@ check('v6.9: ui.js renderTickDeltaScience — строка науки', ui69.inc
 check('v6.9: ui.js renderTickDeltaPanel — кассы строк', ui69.includes('function renderTickDeltaPanel('));
 check('v9.7: growthPerTick в game.js (не в ui.js — единая точка)', !ui69.includes('function growthPerTick') && fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('function growthPerTick(net)'));
 // v11.5: renderTickDeltaPeople ВЫНЕСЕН (renderTickDelta 28->≤20, CODING_RULES 2)
-check('v11.5: renderTickDeltaPeople — отдельная функция', ui69.includes('function renderTickDeltaPeople(d)'));
+check('v11.5+v11.47: renderTickDeltaPeople — отдельная функция (d, noTick)', ui69.includes('function renderTickDeltaPeople(d, noTick)'));
 
 
 // v7.0: renderCore split — 2 подфункции (таска refactor-core)
 const ui70 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
-check('v7.0: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
-check('v7.0: ui.js renderCorePeople — население + delta + trud', ui70.includes('function renderCorePeople()') && ui70.includes("tdDeltaCell('people-d'"));
+check('v7.0+v11.47: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food, noTick) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
+check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud (noTick явный)', ui70.includes('function renderCorePeople(noTick)') && ui70.includes("tdDeltaCell('people-d'"));
 check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.includes('function renderCoreResources(food)') && ui70.includes("document.getElementById('stickTicks')"));
-check('v7.0: renderCore vyzyvayet obe podfunktsii', ui70.includes('renderCorePeople();') && ui70.includes('renderCoreResources(food);'));
+check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick);') && ui70.includes('renderCoreResources(food);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
 check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('Math.floor(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
@@ -290,12 +290,9 @@ check('v10.3: lastTick в state.js (init people из state)', stateJs.includes('
 check('v10.3: snapshot в state.js', stateJs.includes('const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });'));
 check('v10.3: lastTick/snapshot НЕ в ui.js', !uiJs103.includes('let lastTick') && !uiJs103.includes('const snapshot'));
 
-// v10.4 (refactor-synth-norender): noTickRender — объявлен (state.js), не implicit global
 const stateJs104 = fs.readFileSync(path.join(root, 'js/state.js'), 'utf8');
 const uiJs104 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
-check('v10.4: noTickRender объявлен let в state.js', stateJs104.includes('let noTickRender = false;'));
-check('v10.4: noTickRender НЕ объявлен в ui.js (рисуем, не объявляем)', !uiJs104.match(/^(let|var|const) noTickRender/m));
-check('v10.4: updateUI пишет noTickRender PRED renderCore (v5.6)', uiJs104.includes('noTickRender = state.tick === lastTick.tick; // v5.6'));
+check('v11.47: noTickRender УБРАН (state.js + ui.js) — tdDeltaCell явный параметр', !stateJs104.includes('noTickRender') && !uiJs104.match(/^(let|var|const) noTickRender/m));
 
 // v10.5 (bug-syncslider-values): syncSliderValues удалён (дубль syncSliderMaxVals)
 const slidersJs105 = fs.readFileSync(path.join(root, 'js/sliders.js'), 'utf8');
