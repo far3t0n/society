@@ -182,7 +182,13 @@ function renderTickDelta(food) {
     set('td-v-consumption', fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
     set('td-v-sci', fmtSciDelta(noTick ? scienceRate() : d.sci));
-    set('td-v-people', String(state.people) + deltaTxt(d.people));
+    // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете (index.html).
+    // Было: set(people + deltaTxt(...)) — в реальном DOM в td-v-people влезал экранированный
+    // <span>-текст, Δ населения не рендерилось. Теперь: value и delta — в свои узлы, textContent.
+    set('td-v-people', String(state.people));
+    set('td-d-people', deltaTxt(d.people).replace(/^\s*/, ''));
+    const dEl = document.getElementById('td-d-people');
+    if (dEl) dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
     set('td-v-sci-stock', String(Math.floor(state.science)));
     set('td-v-tools', fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER));
     // классы строк (pos/neg/zero) — без пересоздания узлов
@@ -191,9 +197,10 @@ function renderTickDelta(food) {
     if (netRow) netRow.className = 'td-row td-net ' + netCls;
     const pRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-people') : null;
     if (pRow) pRow.className = 'td-row ' + pCls;
-    // v3.22 (B25): headless sim — innerHTML mirror (тесты читают __els['tick-delta'].innerHTML)
-    const tdEl = document.getElementById('tick-delta');
-    if (tdEl) tdEl.innerHTML = tdDeltaRows(food, d, !noTick);
+    // v3.24 (B25-регрессия): innerHTML mirror в renderTickDelta УБРАН — render = ТОЛЬКО
+    // textContent в td-v-*/td-d-* узлы статичного скелета (v3.22: DOM не пересоздаётся,
+    // selection жив). Headless-тесты: tdDeltaRows() — чистая функция (тот же HTML, что
+    // рендерится в браузер) — доступна через globalThis.__tdRows (factory, sim.js).
     // snapshot для следующего тика
     lastTick = snapshot(food);
 }

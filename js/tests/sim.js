@@ -9,9 +9,17 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nObject.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });\nObject.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP };');
+  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nObject.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });\nObject.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__tdRows`, { get(){ return tdDeltaRows; }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP };');
 const API = factory(localStorage, document);
 const S = () => API.state();
+// v3.24: mirror innerHTML из renderTickDelta УБРАН (статичный скелет, textContent only).
+// tdHtml() — тот же HTML, что рендерится в браузер: tdDeltaRows(food, d, hasTick).
+let __lastFood = null, __lastD = { sci: 0, people: 0 }, __lastNoTick = false;
+const tdHtml = () => globalThis.__tdRows(__lastFood, __lastD, !__lastNoTick);
+const __origTick = API.tick;
+API.tick = () => { const b = { sci: S().science, people: S().people }; __origTick(); __lastD = { sci: S().science - b.sci, people: S().people - b.people }; __lastFood = API.computeFood(S().sticks > 0); __lastNoTick = false; };
+const __origUi = API.ui;
+API.ui = () => { __origUi(); __lastFood = API.computeFood(S().sticks > 0); __lastNoTick = true; };
 
 // v0.75: __state — прямой доступ к state внутри factory scope (headless-checks late wall, prestige-loop).
 // API.setState() мутация не видна closure'-ам factory (let state) — только через этот accessor.
@@ -378,7 +386,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 100, literacyLevel: 2 });
   API.ui();
   API.tick();
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   check('v0.92 B12: tick-delta — рост (👥 население +1, net=2, got ' + h + ')', h.includes('👥 население') && h.includes('>+1<'));
   check('v1.2: tick-delta — net строкой (🍞 +2.02), v3.21 без Δ-дубля (got ' + h + ')', h.includes('td-row pos') && h.includes('>+2.02</div>'));
   check('v2.4: net — акцент (td-row td-net, font-size 20px), got ' + h + ')', h.includes('td-row td-net pos'));
@@ -480,7 +488,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 100, literacyLevel: 5 });
   API.ui(); // snapshot: sci=0, p=100
   API.tick(); // sci = 1%×100 = 1/тик (v1.4 B17: без elders); net = (1.05-1)×100 = 5
-  const h1 = __els['tick-delta'].innerHTML;
+  const h1 = tdHtml();
   check('v1.4 B17: tick-delta — sci за тик (🔬 +1.01 sci, p→101, got ' + h1 + ')', h1.includes('🔬 за тик') && h1.includes('td-row-v') && h1.includes('>+1.01<'));
   // v1.1: «произошло» — поток еды за тик (значения): добыча 106.05 / потребление 101 / net +5.05 (Δnet убран — шум)
   check('v1.1: «произошло» — поток еды за тик (🌾 106.05 / 🍽 101 / 🍞 +5.05, got ' + h1 + ')', h1.includes('>106.05</div>') && h1.includes('>101</div>') && h1.includes('>+5.05</div>'));
@@ -502,7 +510,7 @@ console.log('\n--- checks ---');
   fresh({ people: 300, territoryLevel: 4, yieldLevel: 10, literacyLevel: 100 });
   API.ui(); // snapshot: sci=0, p=300
   API.tick();
-  const h2 = __els['tick-delta'].innerHTML;
+  const h2 = tdHtml();
   check('v0.80: tick-delta — рост (👥 население +3, net=151.5, v0.92 B12, got ' + h2 + ')', h2.includes('👥 население') && h2.includes('>+3<'));
   // v1.1: поток еды за тик — net +49 (значения, не Δnet)
   check('v1.1: «прошло» — net за тик +49 (значения, v3.2 B26, got ' + h2 + ')', h2.includes('>+49</div>'));
@@ -514,7 +522,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 100, literacyLevel: 5 });
   API.ui(); // snapshot
   API.tick();
-  const h1 = __els['tick-delta'].innerHTML;
+  const h1 = tdHtml();
   // sciRate: 1%×100 = 1 (v1.4 B17: без elders); net = 5; tools = 25
   check('v1.4 B17: строка 1 — sci дельта (🔬 наука +1.01, p→101, got ' + h1 + ')',
         h1.includes('🔬 за тик') && h1.includes('td-row-v') && h1.includes('>+1.01<'));
@@ -527,7 +535,7 @@ console.log('\n--- checks ---');
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
   API.tick();
-  const h2 = __els['tick-delta'].innerHTML;
+  const h2 = tdHtml();
   // sciRate: 1%×10 = 0.1 → 2dp; net=0; tools = floor(10×0.25)=2
   // v0.95: строки (small: sci 0.10, net 0)
   // v1.1: поток еды за тик + наука Δ + население Δ (темп без 🔬/🛠)
@@ -539,7 +547,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 300, territoryLevel: 4, yieldLevel: 10, literacyLevel: 100 });
   API.ui();
   API.tick();
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   check('v0.84: строка 1 — рост (👥 население +3, net=151.5, v0.92 B12, got ' + h + ')', h.includes('👥 население') && h.includes('>+3<'));
   // v1.1: поток еды за тик — net +49 (значения)
   check('v1.1: «произошло» — net за тик +49 (значения, v3.2 B26, got ' + h + ')', h.includes('>+49</div>'));
@@ -556,7 +564,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 100, literacyLevel: 5 });
   API.ui();
   API.tick();
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   check('v0.85: first tick — real growth (👥 население +1, net=5, v0.92 B12, got ' + h + ')', h.includes('👥 население') && h.includes('>+1<'));
   check('v1.4 B17: first tick — sci delta (🔬 наука +1.01, p→101, got ' + h + ')', h.includes('🔬 за тик') && h.includes('>+1.01<'));
 }
@@ -566,7 +574,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 100 });
   API.ui();
   API.tick();
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   // v0.95: idle — темп по строкам
   // v1.1: поток еды за тик + наука Δ (темп без 🔬/🛠)
   check('v1.4 B17: idle — «произошло» (🌾 100 · 🍽 100 · 🍞 0 · 🔬 +1, got ' + h + ')',
@@ -581,23 +589,23 @@ console.log('\n--- checks ---');
 { fresh({ people: 100 });
   API.ui(); // init render (tick=0: td-rate, snapshot {0,100,0})
   API.tick(); // тик 1: sci +1, p 100
-  const h1 = __els['tick-delta'].innerHTML;
+  const h1 = tdHtml();
   // v1.2: tick-ветка — 5 строк «произошло», без td-rate (дубль удалён)
   check('v1.4 B17: после тика — дельты (🔬 наука +1, 🍞 net 0), без td-rate (got ' + h1 + ')',
         h1.includes('🔬 за тик') && h1.includes('>+1<') && h1.includes('🍞 net') && h1.includes('>0<') && !h1.includes('td-rate'));
   // updateUI без тика (игрок кликнул) — поток, не дельты
   API.ui();
-  const h2 = __els['tick-delta'].innerHTML;
+  const h2 = tdHtml();
   // v1.2: noTick — поток еды (значения); наука/население = 0 (тика не было)
   check('v0.86: updateUI без тика — поток (🌾 100), без ложных дельт (got ' + h2 + ')',
         h2.includes('🌾 добыча') && h2.includes('>0<') && !h2.includes('>+2<') && !h2.match(/td-delta[^>]*>\+1</)); // v3.13: «⊕ за тик» = ставка (+1), не ложная дельта
   API.ui(); // повторный — всё ещё поток
-  const h3 = __els['tick-delta'].innerHTML;
+  const h3 = tdHtml();
   // v1.2: повторный noTick — поток, без ложных дельт
   check('v0.86: повторный updateUI без тика — поток (td-row) (got ' + h3 + ')',
         h3.includes('td-row') && h3.includes('🌾 добыча') && !h3.includes('>+2<') && !h3.match(/td-delta[^>]*>\+1</)); // v3.13
   API.tick(); // тик 2: sci +1
-  const h4 = __els['tick-delta'].innerHTML;
+  const h4 = tdHtml();
   check('v1.4 B17: после 2-го тика — дельты (🔬 наука +1), без td-rate (got ' + h4 + ')',
         h4.includes('🔬 за тик') && h4.includes('>+1<') && !h4.includes('td-rate'));
 }
@@ -607,12 +615,12 @@ console.log('\n--- checks ---');
 { fresh({ people: 100 });
   API.ui(); // первый render после fresh: тик-ветка (snapshot из прошлого блока) + snapshot {0,100,0}
   API.ui(); // noTick: поток по строкам (tick===lastTick.tick, p/sci без изменений)
-  const hn = __els['tick-delta'].innerHTML;
+  const hn = tdHtml();
   // v1.2: noTick — поток еды (значения: 100/100/0); Δнаука/Δнаселение = 0 (тика не было)
   check('v1.2: noTick — поток (🌾 100 · 🍽 100 · 🍞 0 · 🔬 0 · 👥 0), без td-rate (got ' + hn + ')',
         hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && !hn.includes('>+2<') && !hn.match(/td-delta[^>]*>\+1</) && !hn.includes('td-rate'));
   API.tick(); // tick-ветка: «произошло» (5 строк)
-  const ht = __els['tick-delta'].innerHTML;
+  const ht = tdHtml();
   check('v1.2: tick — «произошло» 5 строк (td-row), без td-rate/td-delta (got ' + ht + ')',
         ht.includes('td-row') && ht.includes('🌾 добыча') && ht.includes('>100<') && ht.includes('🍽 потребление') && !ht.includes('td-rate')); // v3.14: панель = добыча/потребление/net/🔬 за тик/население/td-state
 }
@@ -621,11 +629,11 @@ console.log('\n--- checks ---');
 // p=100 → net 0, тик → 🍞 0 (net не менялся); p 100→110 → net 0→+1 → 🍞 +1.
 { fresh({ people: 100 });
   API.ui(); API.tick();
-  const h1 = __els['tick-delta'].innerHTML;
+  const h1 = tdHtml();
   check('v0.88: net-дельта — net не изменился (p=100, 0→0) → 🍞 net 0 (got ' + h1 + ')', h1.includes('🍞 net') && h1.includes('>0<') && !h1.includes('td-row-v pos'));
   // 2 тика: sci 0→1→2, net 0→0 (Δnet = 0, net-дельта не фальшивит)
   API.tick();
-  const h2 = __els['tick-delta'].innerHTML;
+  const h2 = tdHtml();
   check('v0.88: net-дельта — net не меняется (0→0) → 🍞 net 0, sci +1 (got ' + h2 + ')', h2.includes('🍞 net') && h2.includes('>0<') && h2.includes('🔬 за тик') && h2.includes('>+1<'));
 }
 
@@ -657,7 +665,7 @@ console.log('\n--- checks ---');
   const activeHtml = html.replace(/<!--[\s\S]*?-->/g, ''); // без комментариев (закоммент. строка)
   check('v2.7: index.html — «🔬 за тик» (science-per-tick) закомментировано (нет активного id)',
         !activeHtml.includes('science-per-tick'));
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   check('v2.7: tick-panel — строка 🔬 наука на месте (видеть, сколько капнуло)',
         h.includes('🔬 за тик'));
 }
@@ -666,7 +674,7 @@ console.log('\n--- checks ---');
 // (глобал-UI «ясно видеть что произошло»). Апгрейд literacy → Δдобыча/Δпотребление/Δnet видимы.
 { fresh({ people: 100 });
   API.ui(); API.tick();
-  const h1 = __els['tick-delta'].innerHTML;
+  const h1 = tdHtml();
   // v0.97: Δдобыча/Δпотребление убраны из «произошло» (ставки в темпе ниже, дельта 0 — шум)
   // v1.1: поток еды за тик (значения) + наука Δ + население Δ
   // v1.2: td-delta мёртв (обёртка убрана) — 5 строк td-row
@@ -674,9 +682,9 @@ console.log('\n--- checks ---');
         h1.includes('>100<') && h1.includes('🍞 net') && h1.includes('>0<') && h1.includes('🔬 за тик') && h1.includes('>+1<') && h1.includes('👥 население'));
   // lit 0→1: eff 1.00→1.01, produced 100→101, net 0→1, p 100→101 (рост: min(1%×100, 1)=1)
   API.buyLiteracy();
-  const h2 = __els['tick-delta'].innerHTML; // updateUI без тика — темп (td-rate), snapshot обновлён
+  const h2 = tdHtml(); // updateUI без тика — темп (td-rate), snapshot обновлён
   API.tick();
-  const h3 = __els['tick-delta'].innerHTML;
+  const h3 = tdHtml();
   // v1.1: апгрейд — видно в «произошло» (поток: добыча 102.01, net +1.01; рост +1)
   check('v1.1: апгрейд lit — поток за тик (🌾 102.01, 🍞 +1.01) + рост +1 (got ' + h3 + ')',
         h3.includes('🌾 добыча') && h3.includes('>102.01</div>') && h3.includes('>+1.01</div>') && h3.includes('👥 население') && h3.includes('>+1<'));
@@ -698,7 +706,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 100, literacyLevel: 2 });
   API.ui();
   API.tick();
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   // p=101, lit2: eff 1.02, raw 103.02, net +2.02; sciRate = 1%×101 = 1.01 (v1.4 B17: без elders)
   check('v1.1: «произошло» — поток еды (🌾 103.02 · 🍽 101 · 🍞 +2.02, got ' + h + ')',
         h.includes('>103.02</div>') && h.includes('>101</div>') && h.includes('>+2.02</div>'));
@@ -712,7 +720,7 @@ console.log('\n--- checks ---');
     fresh({ people: 100, literacyLevel: 2 });
     API.ui();
     API.tick();
-    const h2 = __els['tick-delta'].innerHTML;
+    const h2 = tdHtml();
     check('v2.0/v3.14: panel — 6 strok vperyod + 2 td-state (stock/instrum), got ' + h2 + '',
         h2.includes('🌾 добыча') && h2.includes('🍽 потребление') && h2.includes('🍞 net') && h2.includes('🔬 за тик')
         && h2.includes('👥 население') && h2.includes('td-state') && h2.includes('🔬 сток') && h2.includes('🛠 инструменты') && !h2.includes('td-lab-w') && !h2.includes('trud'));
@@ -727,7 +735,7 @@ console.log('\n--- checks ---');
   // upgrade lit 0->1 BEZ tika: produced 100 -> 101, people/science ne menyayutsya
   fresh({ people: 100, science: 5, literacyLevel: 1 });
   API.ui();
-  const h = __els['tick-delta'].innerHTML;
+  const h = tdHtml();
   check('v3.0: upgrade lit — BEZ fejkovogo delta (noTick: eda v sravnenii, got ' + h + ')',
         !h.includes('td-delta'));
   check('v3.0: upgrade lit — novye znacheniya (101/100/+1)', h.includes('>101'));
@@ -736,7 +744,7 @@ console.log('\n--- checks ---');
 { // v3.14 (global-UI): tick = что произошло (🔬 за тик), сток/инструменты — на фоне (td-state)
     fresh({ people: 100, science: 50 });
     API.ui();
-    const h0 = __els['tick-delta'].innerHTML;
+    const h0 = tdHtml();
     const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v">([^<]*)/); return m ? m[1] : null; };
     check('v3.14: noTick — «🔬 за тик» = ставка +1 (scienceRate 1%×100, got ' + sciRow(h0) + ')',
           h0.includes('🔬 за тик') && sciRow(h0) === '+1');
@@ -745,7 +753,7 @@ console.log('\n--- checks ---');
     check('v3.14: нет дубля «⊕ за тик» (v3.13) — одна sci-строка',
           (h0.match(/td-sci/g) || []).length === 1 && !h0.includes('⊕ за тик'));
     API.tick();
-    const h1 = __els['tick-delta'].innerHTML;
+    const h1 = tdHtml();
     check('v3.14: после тика — «🔬 за тик» = дельта +1, сток 51',
           sciRow(h1) === '+1' && h1.includes('>51<'));
 }

@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.23: CONFIG.VERSION = v3.23', cfg.includes("VERSION: 'v3.23'"));
-check('v3.23: title v3.23', html.includes('<title>Society v3.23</title>'));
+check('v3.24: CONFIG.VERSION = v3.24', cfg.includes("VERSION: 'v3.24'"));
+check('v3.24: title v3.24', html.includes('<title>Society v3.24</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -62,6 +62,15 @@ check('v3.22: HTML td-d-people (дельта населения)', html.includes
 const ui22 = require('fs').readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25 — текст/selection не сбивается; только mirror для headless)',
     !ui22.split('function renderTickDelta(food)')[1].split('}')[0].includes('el.innerHTML = tdDeltaRows'));
+// v3.24 (B25-регрессия): innerHTML mirror УБРАН из renderTickDelta (было: tdEl.innerHTML = tdDeltaRows каждый тик
+// — DOM пересоздавался, v3.22-обещание нарушено, selection убивалось). + td-d-people — свой узел (Δ населения не
+// влезало в td-v-people как экранированный <span>-текст).
+const rtd = ui22.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0];
+check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
+    !rtd.includes('.innerHTML ='));
+check('v3.24: renderTickDelta — td-d-people свой узел (set td-d-people)', rtd.includes("set('td-d-people'"));
+check('v3.24: renderTickDelta — td-v-people = чистое число (без deltaTxt в value)',
+    rtd.includes("set('td-v-people', String(state.people));"));
 const ui20 = require('fs').readFileSync('js/ui.js', 'utf8');
 check('v3.20: ui.js guards produced/consumption/tools (null-safe)',
     ui20.includes('const prodEl = document.getElementById(\'produced\');') &&
