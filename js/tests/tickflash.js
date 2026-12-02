@@ -10,10 +10,10 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.6 (history): CONFIG VERSION v5.5->v5.6 (core-Lyudi delta, sci stok)', cfg.includes("VERSION: 'v5.6'"));
-check('v5.6 (history): title v5.5->v5.6', html.includes('<title>Society v5.6</title>'));
+check('v5.8 (history): CONFIG VERSION v5.5->v5.6->v5.8 (tick-bar sync)', cfg.includes("VERSION: 'v5.8'"));
+check('v5.8 (history): title v5.5->v5.6->v5.8', html.includes('<title>Society v5.8</title>'));
 // net-color in tick panel
-check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
+check('v5.7: CSS .td-net.pos + .td-row.pos (green)', html.includes('.tick-delta .td-row.td-net.pos, .tick-delta .td-row.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
 check('v2.8: CSS td-net .td-row-v inherit (color goes to value)', html.includes('.tick-delta .td-row.td-net.pos .td-row-v,'));
 // tick-bar flash

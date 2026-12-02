@@ -10,8 +10,12 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v5.6: CONFIG VERSION = v5.6', cfg.includes("VERSION: 'v5.6'"));
-check('v5.6: title = v5.6', html.includes('<title>Society v5.6</title>'));
+check('v5.8: CONFIG VERSION = v5.8', cfg.includes("VERSION: 'v5.8'"));
+check('v5.8: title = v5.8', html.includes('<title>Society v5.8</title>'));
+// v5.8 (global-UI): tick-bar sync — CSS anim (1s infinite) i setInterval (1000ms) = 2 clocka
+// (dreift: bar zakonyachivaetsya DO/POSLE tika). Fix: tickFlash restart (remove→reflow→add tick-sync).
+check('v5.8: CSS tick-sync restart (bar v intervalah mezhdu tikami)', html.includes("#tick-progress .tick-bar.tick-sync { animation: tickbar 1s linear infinite, tickbarflash 0.5s ease-out; }"));
+check('v5.8: main.js tickFlash tick-sync restart', fs.readFileSync('js/main.js','utf8').includes("b.classList.add('tick-sync')"));
 // v5.6 (global-UI): core-«Люди» — Δ за тик рядом (что произошло: выросло/умерло/нет)
 check('v5.6: HTML core-people-d node', html.includes('<span class="st-delta" id="people-d"></span>'));
 check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { color: #4aff8a; }') && html.includes('.stat-row .st-delta.neg { color: #ff4a4a; }'));
@@ -124,7 +128,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v5.6 (history): VERSION v5.5 -> v5.6 (core-Lyudi delta, sci stok chitaemoe)', cfg.includes("VERSION: 'v5.6'") && html.includes('<title>Society v5.6</title>'));
+check('v5.8 (history): VERSION v5.5 -> v5.6 -> v5.8 (core-Lyudi delta, tick-bar sync)', cfg.includes("VERSION: 'v5.8'") && html.includes('<title>Society v5.8</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
