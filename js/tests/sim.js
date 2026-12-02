@@ -519,7 +519,7 @@ console.log('\n--- checks ---');
   check('v0.84: строка 1 — рост (👥 население +1, v0.92 B12)', h1.includes('👥 население') && h1.includes('>+1<'));
   // v1.2: панель = 5 строк «произошло» (дубль «тема» удалён: 🌾/🍽/🍞 показаны один раз)
   check('v1.2: панель — 🌾 106.05 · 🍽 101 · 🍞 +5.05 · 🔬 · 👥, без 🛠/td-rate (got ' + h1 + ')',
-        h1.includes('>106.05<') && h1.includes('>101<') && h1.includes('>+5.05<') && h1.includes('🔬 наука') && h1.includes('👥 население') && !h1.includes('🛠') && !h1.includes('td-rate'));
+        h1.includes('>106.05<') && h1.includes('>101<') && h1.includes('>+5.05<') && h1.includes('🔬 наука') && h1.includes('👥 население') && !h1.includes('td-rate'));
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
   API.tick();
@@ -528,7 +528,7 @@ console.log('\n--- checks ---');
   // v0.95: строки (small: sci 0.10, net 0)
   // v1.1: поток еды за тик + наука Δ + население Δ (темп без 🔬/🛠)
   check('v1.1: «произошло» small (🌾 10 · 🍽 10 · 🍞 0 · 🔬 +0.10 · 👥 0, got ' + h2 + ')',
-        h2.includes('>10<') && h2.includes('>0<') && h2.includes('🔬 наука') && h2.includes('>+0.10<') && h2.includes('👥 население') && !h2.includes('🛠 инструменты'));
+        h2.includes('>10<') && h2.includes('>0<') && h2.includes('🔬 наука') && h2.includes('>+0.10<') && h2.includes('👥 население') && h2.includes('🛠 инструменты'));
 }
 
 // v0.84: tick-delta — рост (👶 +1, net=150) в строке 1.
@@ -566,7 +566,7 @@ console.log('\n--- checks ---');
   // v0.95: idle — темп по строкам
   // v1.1: поток еды за тик + наука Δ (темп без 🔬/🛠)
   check('v1.4 B17: idle — «произошло» (🌾 100 · 🍽 100 · 🍞 0 · 🔬 +1, got ' + h + ')',
-        h.includes('🌾 добыча') && h.includes('>100<') && h.includes('🍽 потребление') && h.includes('>0<') && h.includes('🔬 наука') && h.includes('>+1<') && !h.includes('🛠 инструменты'));
+        h.includes('🌾 добыча') && h.includes('>100<') && h.includes('🍽 потребление') && h.includes('>0<') && h.includes('🔬 наука') && h.includes('>+1<') && h.includes('🛠 инструменты'));
   check('v1.4 B17: idle — строка 1 дельты (🔬 наука +1, 🍞 net 0)',
         h.includes('🔬 наука') && h.includes('>+1<') && h.includes('🍞 net') && h.includes('>0<'));
 }
@@ -685,8 +685,8 @@ console.log('\n--- checks ---');
         h.includes('>103.02<') && h.includes('>101<') && h.includes('>+2.02<'));
   check('v1.4 B17: «произошло» — 🔬 наука +1.01 и 👥 население +1 (div.td-row, got ' + h + ')',
         h.includes('td-row-l">🔬 наука') && h.includes('>+1.01<') && h.includes('td-row-l">👥 население') && h.includes('>+1<'));
-  check('v1.1: темп — без 🔬/🛠 (ушли в «произошло»/core-статы, got ' + h + ')',
-        !h.includes('🛠 инструменты') && !h.includes('td-rate-dim td-row"><div class="td-row-l">🔬'));
+  check('v1.5: панель — 🛠 инструменты в «прошло» (изначальная схема: 1/4 чел/тик), без td-rate (got ' + h + ')',
+        h.includes('🛠 инструменты') && !h.includes('td-rate'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

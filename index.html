@@ -244,16 +244,21 @@
         /* v1.0: строка = 2 колонки (метка слева / значение справа, space-between) */
         .tick-delta .td-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; transition: none; }
         .tick-delta .td-row-l { color: inherit; opacity: 0.85; }
-        .tick-delta .td-row-v { font-weight: 700; color: inherit; }
+        .tick-delta .td-row-v { font-weight: 800; color: inherit; }
+        .tick-delta .td-row.sci .td-row-v { color: #b09aff; } /* v1.5: наука — фиолетовая (как 🔬 в core) */
         /* v0.97: pulse на строки (td-row) — строки мигают в момент тика (tickFlash, main.js).
            v1.0: .td-row — flex-контейнер (2 колонки); метка/значение наследуют animation (animation inherit). */
         .tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }
         .tick-delta .td-row.tick-pulse .td-row-l,
         .tick-delta .td-row.tick-pulse .td-row-v { animation: rowpulse 0.6s ease-out; }
+        /* v1.5: pulse НЕ сбрасывает цвет строки (net +/-, sci) — только glow + shift */
         @keyframes rowpulse {
-            0% { color: #ffcc55; text-shadow: 0 0 6px #ffcc55; transform: translateX(3px); }
-            100% { color: inherit; text-shadow: none; transform: none; }
+            0% { text-shadow: 0 0 8px #ffcc55; transform: translateX(4px); }
+            100% { text-shadow: none; transform: none; }
         }
+        /* v1.5: тик-панель крупнее (чувствовать тик) */
+        .tick-delta .td-row { font-size: 16px; }
+        .tick-delta .td-row-v { font-weight: 800; }
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
         @keyframes tickflash {
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }

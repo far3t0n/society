@@ -51,11 +51,14 @@ function tdDeltaRows(food, dSci, dPeople) {
     const net = food.netSurplus;
     // v0.99: каждая строка = div.td-row (pulse мигает строкой). v1.0: 2 колонки.
     const pCls = dPeople > 0 ? 'pos' : (dPeople < 0 ? 'neg' : '');
+    // v1.5: 🔬 наука — класс sci (pulse не сбрасывает цвет); + 🛠 инструменты (изначальная схема: 1/4 чел/тик)
+    const sciCls = dSci > 0 ? 'sci' : '';
     return '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
-        + '<div class="td-row"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + sign(dSci) + '</div></div>'
-        + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + sign(dPeople) + '</div></div>';
+        + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + sign(dSci) + '</div></div>'
+        + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + sign(dPeople) + '</div></div>'
+        + '<div class="td-row"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';
 }
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
