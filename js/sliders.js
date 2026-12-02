@@ -62,9 +62,11 @@ function unpinFood() {
 // value/pin/max, НЕ listeners: кнопки +1/−1 дёргают stale DOM). destroy →
 // re-init в renderSliders (случай 1:1, UI-only).
 function destroySliders() {
+    // v11.32 (bug-sliders-destroy-guard): guard-silence -> yavny throw (CODING_RULES 12)
     slidersInit = false;
     const el = document.getElementById('sliders');
-    if (el) el.innerHTML = '';
+    if (!el) throw new Error('destroySliders: net #sliders');
+    el.innerHTML = '';
 }
 
 let slidersInit = false;
