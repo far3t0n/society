@@ -1,0 +1,43 @@
+// Smoke-тест (глобал-тесты): 100 тиков, люди не ушли в -1, еда не ушла в -1.
+// Headless, eval всех js/*.js в одном scope (как sim.js).
+const fs = require('fs'), path = require('path');
+const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
+const __els = {};
+const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'' }; return __els[id]; } };
+global.setInterval = () => 0; global.confirm = () => true;
+const dir = path.join(__dirname, '..');
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','ui.js'];
+let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
+const factory = new Function('localStorage','document',
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE };');
+const API = factory(localStorage, document);
+const S = () => API.state();
+
+let failures = 0;
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+    if (!cond) failures++;
+}
+
+// 100 тиков: люди >= 0, еда produced >= 0, consumption >= 0
+{ API.setState({ ...API.DEFAULT() });
+  let ok = true, minPeople = Infinity;
+  for (let t = 1; t <= 100; t++) {
+      API.tick();
+      const s = S();
+      const food = API.computeFood(s.sticks > 0);
+      if (s.people < 0 || !Number.isFinite(s.people)) ok = false;
+      if (food.produced < 0 || food.consumption < 0) ok = false;
+      minPeople = Math.min(minPeople, s.people);
+  }
+  check('smoke: 100 тиков — люди >= 0, еда >= 0 (мин. людей ' + minPeople + ')', ok && minPeople >= 0);
+}
+
+// people не уходит в отрицательные после роста + clamp
+{ API.setState({ ...API.DEFAULT() });
+  for (let t = 1; t <= 100; t++) API.tick();
+  check('smoke: people целое >= 0', Number.isInteger(S().people) && S().people >= 0);
+}
+
+console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);
