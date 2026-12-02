@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -193,7 +193,6 @@ function check(name, cond) {
 }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
-process.exit(failures === 0 ? 0 : 1);
 
 // v9.8: blScale/blNums — разбивка renderBalance (27→12, оркестратор)
 (function () {
@@ -208,3 +207,36 @@ process.exit(failures === 0 ? 0 : 1);
     check('v9.8: renderBalance = blScale+blNums (оркестратор)',
         API.renderBalance.length >= 0 && typeof API.blScale === 'function' && typeof API.blNums === 'function');
 })();
+
+// --- T7: renderDonut (таска test-renderdonut) ---
+// conic-gradient монотонен: food% ≤ food%+wood% ≤ 100 (v0.38-инвариант)
+(function () {
+    const savedGet = document.getElementById;
+    const donut = { style: {} };
+    const foodEl = { textContent: '' };
+    const woodEl = { textContent: '' };
+    document.getElementById = (id) => {
+        if (id === 'donut') return donut;
+        if (id === 'donut-food') return foodEl;
+        if (id === 'donut-wood') return woodEl;
+        return savedGet(id);
+    };
+    try {
+        API.setState({ ...API.DEFAULT(), people: 100, science: 50, woodWorkers: 10, tick: 3 });
+        const f = API.computeFood();
+        API.renderDonut(f.cap);
+        const grad = donut.style.background;
+        const segs = (grad.match(/[\d.]+%/g) || []).map(x => parseFloat(x));
+        check('T7 renderDonut: conic-gradient', grad.includes('conic-gradient'));
+        check('T7 renderDonut: монотонный (f <= f+w <= 100)', segs.length >= 4 && segs[2] <= segs[4] && segs[4] <= 100);
+        check('T7 renderDonut: #donut-food = people/cap', foodEl.textContent === '100/' + Math.floor(f.cap));
+        check('T7 renderDonut: #donut-wood = prod/cons', woodEl.textContent === (API.stickProduction() + '/' + API.stickConsumption()));
+        // p = cap: food-сегмент = 100%, без обратной дуги (v0.38)
+        API.setState({ ...API.DEFAULT(), people: 1000, science: 50, woodWorkers: 0, tick: 3 });
+        const f2 = API.computeFood();
+        API.renderDonut(f2.cap);
+        const g2 = donut.style.background;
+        check('T7 renderDonut: p=cap — food 100%, нет обратной дуги', g2.includes('0% 100%'));
+    } finally { document.getElementById = savedGet; }
+})();
+process.exit(failures === 0 ? 0 : 1);
