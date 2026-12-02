@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.19: CONFIG.VERSION = v3.19', cfg.includes("VERSION: 'v3.19'"));
-check('v3.19: title v3.19', html.includes('<title>Society v3.19</title>'));
+check('v3.20: CONFIG.VERSION = v3.20', cfg.includes("VERSION: 'v3.20'"));
+check('v3.20: title v3.20', html.includes('<title>Society v3.20</title>'));
 // media query 720px — 2-col desktop
 check('v3.0: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
@@ -44,3 +44,18 @@ check('v3.18: CSS .td-net.zero (net=0 серый)', html.includes('.tick-delta .
 check('v3.18: CSS .td-row.zero (Δ=0 dimmer)', html.includes('.tick-delta .td-row.zero { opacity: 0.6; }'));
 check('v3.18: ui.js netCls (zero class)', require('fs').readFileSync('js/ui.js','utf8').includes("netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero')"));
 process.exit(failures ? 1 : 0);
+
+// v3.20 (global-UI): core-статы добыча/потребление/net/инструменты — закомментированы в HTML
+// (дубль тик-панели: ставки ед./тик, мут еда+палки). Тик-панель = что произошло (сердце);
+// core = сток (люди/эффективность/человеко-дни/наука/палки/перерождение/тик).
+check('v3.20: HTML core-статы добыча/потребление/net/инструменты закомментированы (нет active id="produced")',
+    !html.includes('<span class="stat-value green" id="produced"'));
+check('v3.20: HTML core-статы net закомментирован (нет active id="net")',
+    !html.includes('<span class="stat-value green" id="net"'));
+check('v3.20: HTML core-статы инструменты закомментированы (нет active id="tools")',
+    !html.includes('<span class="stat-value orange" id="tools"'));
+const ui20 = require('fs').readFileSync('js/ui.js', 'utf8');
+check('v3.20: ui.js guards produced/consumption/tools (null-safe)',
+    ui20.includes('const prodEl = document.getElementById(\'produced\');') &&
+    ui20.includes('if (prodEl) prodEl.textContent') &&
+    ui20.includes('const toolsEl = document.getElementById(\'tools\');'));

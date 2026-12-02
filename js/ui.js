@@ -104,11 +104,15 @@ function renderCore(food) {
     // Было смешано в одну строку (B21b).
     document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
     document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff(state.sticks > 0));
-    // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
-    // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
-    document.getElementById('produced').textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
-    document.getElementById('consumption').textContent = fmtTick(food.consumption);
-    document.getElementById('tools').textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
+    // v3.20 (global-UI): core-статы добыча/потребление/net/инструменты закомментированы в HTML
+    // (дубль тик-панели, мут еда+палки) — guards (getElementById → null, как v2.7 science-per-tick).
+    // Единая точка computeFood(): тик-панель tdDeltaRows (сердце) + баланс-линия renderBalance.
+    const prodEl = document.getElementById('produced');
+    if (prodEl) prodEl.textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
+    const consEl = document.getElementById('consumption');
+    if (consEl) consEl.textContent = fmtTick(food.consumption);
+    const toolsEl = document.getElementById('tools');
+    if (toolsEl) toolsEl.textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     document.getElementById('science').textContent = Math.floor(state.science);
     // v1.8 (B19): stroki Zhretsy/Drovoseki commented out in HTML (polzunki) — guard
     const prsEl = document.getElementById('priests');
