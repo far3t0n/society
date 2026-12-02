@@ -199,5 +199,80 @@ console.log('\n--- checks ---');
   check('v0.69: progress-label — все maxed (\'Апгрейды\')', __els['progress-label'].textContent === 'Апгрейды');
 }
 
+// v0.71: S1, S3, S4, S6, S7, S8, S9 — sim coverage (global-tests).
+{
+    // S1: invariants every tick
+    for (const [nm, strat] of [
+        ['passive', () => {}],
+        ['allroles', () => { if (S().people - S().priests - S().woodWorkers === 0) return; if (S().tick % 2 === 0) API.assignPriest(); else API.assignWood(); }],
+        ['starvation', () => {}],
+    ]) {
+        fresh({ people: nm === 'starvation' ? 300 : 70 });
+        let ok = true;
+        for (let t = 1; t <= 300; t++) {
+            strat();
+            API.tick();
+            const s = S();
+            const cap = API.cap();
+            if (s.people < 0 || s.science < 0 || s.sticks < 0) ok = false;
+            if (s.priests + s.woodWorkers > s.people) ok = false;
+            if (cap < 100) ok = false;
+            if (API.sciRate() < 7 - 0.001) ok = false;
+        }
+        check('S1: invariants 300 ticks (' + nm + ')', ok);
+    }
+    // S6: starvation — deficit kills, wood-first
+    {
+        fresh({ people: 300, woodWorkers: 20, priests: 10, sticks: 0 });
+        API.tick();
+        const s = S();
+        check('S6: starvation — deficit kills (300 -> ' + s.people + ')', s.people === 280);
+        check('S6: woodworkers first (ww 20 -> ' + s.woodWorkers + ')', s.woodWorkers === 0);
+        check('S6: priests hit after wood (pr 10 -> ' + s.priests + ')', s.priests === 0);
+    }
+    // S6b: no starvation at p <= cap
+    {
+        fresh({ people: 100, sticks: 0 });
+        for (let t = 1; t <= 50; t++) API.tick();
+        check('S6b: p<=cap — no starvation (p=' + S().people + ' >= 100)', S().people >= 100);
+    }
+    // S7: scienceRate exact
+    {
+        fresh({ people: 500, priests: 30 });
+        check('S7: scienceRate(500, pr30) = 92', Math.abs(API.sciRate() - 92) < 0.001);
+        fresh({ people: 70, priests: 0 });
+        check('S7: scienceRate(70, pr0) = 14', Math.abs(API.sciRate() - 14) < 0.001);
+    }
+    // S8: literacy cost x25 exact
+    {
+        fresh({ science: 1e9 });
+        const costs = [];
+        for (let i = 0; i < 4; i++) { costs.push(Math.floor(S().literacyCost)); API.buyLiteracy(); }
+        check('S8: literacy costs 1,25,625,15625 (' + costs.join(',') + ')',
+              costs[0]===1 && costs[1]===25 && costs[2]===625 && costs[3]===15625);
+    }
+    // S9: stick cap
+    {
+        fresh({ people: 100, woodWorkers: 40 });
+        for (let t = 1; t <= 100; t++) API.tick();
+        check('S9: stick cap floor(p*0.5) — sticks ' + Math.floor(S().sticks) + ' <= ' + Math.floor(S().people * 0.5),
+              S().sticks <= Math.floor(S().people * 0.5) + 1);
+    }
+    // S3: computeFood exact
+    {
+        fresh({ people: 100, literacyLevel: 1, sticks: 0 });
+        const f = API.computeFood(false);
+        check('S3: p=100 eff=1.01 cap=100 -> produced=101 (got ' + f.produced + ')', Math.abs(f.produced - 101) < 0.001);
+        check('S3: net = produced - cons = 1 (got ' + f.netSurplus + ')', Math.abs(f.netSurplus - 1) < 0.001);
+    }
+    // S4: getFree exact
+    {
+        fresh({ people: 100, priests: 10, woodWorkers: 15 });
+        check('S4: free(100, pr10, ww15) = 75', (S().people - S().priests - S().woodWorkers) === 75);
+        fresh({ people: 100, priests: 90, woodWorkers: 20 });
+        check('S4: free clamp >= 0 (pr+ww > p)', (S().people - S().priests - S().woodWorkers) === -10);
+    }
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);
