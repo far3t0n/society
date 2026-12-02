@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v6.6->v7.0 (history): CONFIG VERSION v5.6->...->v6.8 (B22) -> v6.9 (tickdelta) -> v7.0 (renderCore split)', cfg.includes("VERSION: 'v7.0'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v7.0'));
-check('v6.9->v7.0 (history): title v6.9->v7.0 (renderCore split)', html.includes('<title>Society v7.0</title>'))
+check('v6.6->v7.1 (history): CONFIG VERSION v5.6->...->v6.8 (B22) -> v6.9 (tickdelta) -> v7.0 (core) -> v7.1 (buttons)', cfg.includes("VERSION: 'v7.1'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v7.1'));
+check('v6.9->v7.1 (history): title v6.9->v7.1 (renderCore -> buttons)', html.includes('<title>Society v7.1</title>'))
 check('v6.3: main.js tickFlash — pulse td-d-people (D naseleniya v moment tika)', main.includes("const pd2 = el.querySelector('#td-d-people');"));
 check('v6.6: main.js tickFlash — pulse td-d-prod/td-d-cons/td-d-sci (D za tik v moment tika)', main.includes("const pdd = el.querySelector('#td-d-prod');") && main.includes("const cd = el.querySelector('#td-d-cons');") && main.includes("const sd = el.querySelector('#td-d-sci');"));
 // net-color in tick panel
