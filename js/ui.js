@@ -66,7 +66,7 @@ function updateUI() {
     if (tBtn && tCost) {
         if (state.territoryLevel >= CONFIG.TERRITORY_MAX_LEVEL) {
             tBtn.disabled = true;
-            tCost.textContent = 'максимальный уровень (200 мест)';
+            tCost.textContent = 'максимальный уровень (' + (100 + CONFIG.TERRITORY_MAX_LEVEL * CONFIG.TERRITORY_STEP) + ' мест)';
         } else {
             const cost = territoryCost(state.territoryLevel);
             tBtn.disabled = state.science < cost;
