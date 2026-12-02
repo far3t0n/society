@@ -23,10 +23,10 @@ const CONFIG = {
     // Литерность
     LITERACY_BASE_COST: 1,
     LITERACY_COST_MULT: 25,      // ×25 за уровень
-    LITERACY_MAX_LEVEL: 50,      // v0.17: потолок 50 → eff 1.50 (было без потолка — snowball)
+    LITERACY_MAX_LEVEL: 100,     // v0.27: 50→100 (eff 1.50→2.00). Late sink: click-gaps после yld max — цепочка обрывалась (PLAN next steps)
 
     // Территория (v0.11: ×2)
-    TERRITORY_MAX_LEVEL: 5,
+    TERRITORY_MAX_LEVEL: 7,      // v0.27: 5→7 (cap 200→300): endgame sink после lit 100
     TERRITORY_STEP: 25,
     TERRITORY_BASE_COST: 500,
     TERRITORY_COST_MULT: 5,          // v0.19: x5 (было x2 — 10 мин = весь max, цепочка обрывалась)
