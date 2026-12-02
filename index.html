@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.77</title>
+    <title>Society v0.84</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -226,14 +226,16 @@
             100% { color: inherit; text-shadow: none; }
         }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
+        /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
         .tick-delta {
-            display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap;
+            display: flex; flex-direction: column; gap: 3px; align-items: center;
             font-size: 12px; color: #aaa; margin-top: 8px;
-            padding: 7px 6px; background: #12121a; border-radius: 8px;
+            padding: 8px 6px; background: #12121a; border-radius: 8px;
         }
+        .tick-delta .td-row1 { font-size: 13px; color: #ddd; }
+        .tick-delta .td-row2 { font-size: 11px; color: #777; }
         .tick-delta span.pos { color: #4aff8a; }
         .tick-delta span.neg { color: #ff4a4a; }
-        .tick-delta .td-sep { color: #444; }
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
         @keyframes tickflash {
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }
@@ -332,8 +334,8 @@
             </div>
         </div>
 
-        <!-- v0.80: tick-delta — «последний тик» (строка событий: что произошло за 1 тик) -->
-        <div class="tick-delta" id="tick-delta"><span>🔬 +0 sci</span></div>
+        <!-- v0.84: tick-delta — 2 строки: «произошло» (дельты) + «темп» (ставка) -->
+        <div class="tick-delta" id="tick-delta"><div class="td-row1">🔬 +0 sci</div><div class="td-row2"></div></div>
         
         <div class="event-log" id="event-log"></div>
         <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>

@@ -56,38 +56,36 @@ function renderNet(food) {
     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
 }
 
-// v0.80: tick-delta — «последний тик» (визуализация тика: читаемая строка событий).
-// v0.81: + «за тик» (наука/ед на тик) — при изначальной схеме (sci 1%, рост floor(net×0.01))
-// дельта 1-го тика = 0/0 — тик не читался. «За тик» = scienceRate() (единая точка
-// с game.js/hint) + netSurplus (food) — статика, честна при медленной схеме.
-// updateUI() вызывается в КОНЦЕ gameTick — lastTick = snapshot предыдущего updateUI,
-// delta = изменение за последний тик. UI-only, состояние не сейвится.
+// v0.84: tick-delta — 2 строки (визуализация тика: чувствовать тик, ясно видеть
+// что произошло). Строка 1 «произошло» — ДЕЛЬТЫ за последний тик (sci/люди/net):
+// при медленной изначальной схеме дельта sci = 0.7, net = 0 — тик не читался
+// (v0.80-0.83: каша из 6+ фрагментов, net дублировался, «за тик» = ставка).
+// Строка 2 «темп» — СТАВКА (единые точки scienceRate/computeFood): сколько
+// капает/тратится каждый тик: 🔬 sci · 🌾 добыча · 🍽 потребление · net · 🛠.
+// updateUI() в КОНЦЕ gameTick — lastTick = snapshot предыдущего renderTickDelta,
+// delta = изменение за тик. UI-only, состояние не сейвится.
 let lastTick = { science: 0, people: 70 };
 function renderTickDelta(food) {
     const dSci = state.science - lastTick.science;
     const dPeople = state.people - lastTick.people;
-    const parts = [];
-    // Наука за тик (всегда, 1 dp при <1)
-    parts.push({ cls: '', txt: '🔬 +' + (dSci < 1 ? dSci.toFixed(1) : Math.floor(dSci)) + ' sci' });
-    // Население за тик: выросло/умерло/не изменилось
-    if (dPeople > 0) parts.push({ cls: 'pos', txt: '👶 +' + dPeople });
-    else if (dPeople < 0) parts.push({ cls: 'neg', txt: '💀 ' + dPeople });
-    else parts.push({ cls: '', txt: '👥 ' + state.people });
-    // Net за тик (статика: сколько еды уходит на рост в этот тик)
     const net = Math.floor(food.netSurplus);
-    parts.push({ cls: net > 0 ? 'pos' : (net < 0 ? 'neg' : ''), txt: '🍞 net ' + (net > 0 ? '+' : '') + net });
-    // v0.81: «за тик» — наука и еда на тик (изначальная схема: медленно, дельта 1-го
-    // тика = 0/0 — тик не «виделся»). Единая точка: scienceRate() (game.js + hint),
-    // netSurplus (food) — статика, честна при медленной схеме. UI-only.
-    // v0.82: + добыча/потребление (food.produced/food.consumption — та же data, что в
-    // строках Добыча/Потребление выше; единая точка computeFood). Глобал-UI: видеть всю еду за тик.
-    // v0.83: + 🛠 инструменты (p×0.25 — та же ставка, что в строке «Инструменты»; единая точка CONFIG)
-    const sr = scienceRate();
-    const tools = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
-    parts.push({ cls: '', txt: '⏱ за тик: 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr)) + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption) + ' · 🛠 ' + tools + ' · net ' + (net > 0 ? '+' : '') + net });
     const el = document.getElementById('tick-delta');
     if (el) {
-        el.innerHTML = parts.map(p => '<span class="' + p.cls + '">' + p.txt + '</span>').join('<span class="td-sep">·</span>');
+        // Строка 1: произошло за последний тик (дельты)
+        const row1 = [];
+        row1.push('🔬 +' + (dSci < 1 ? dSci.toFixed(1) : Math.floor(dSci)) + ' sci');
+        if (dPeople > 0) row1.push('<span class="pos">👶 +' + dPeople + '</span>');
+        else if (dPeople < 0) row1.push('<span class="neg">💀 ' + dPeople + '</span>');
+        else row1.push('👥 ' + state.people);
+        row1.push('<span class="' + (net > 0 ? 'pos' : net < 0 ? 'neg' : '') + '">🍞 ' + (net > 0 ? '+' : '') + net + '</span>');
+        // Строка 2: темп — ставка за тик (единая точка scienceRate/computeFood)
+        const sr = scienceRate();
+        const tools = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
+        const row2 = '⏱ 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr))
+            + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption)
+            + ' · net ' + (net > 0 ? '+' : '') + net + ' · 🛠 ' + tools;
+        el.innerHTML = '<div class="td-row1">' + row1.join(' · ') + '</div>'
+            + '<div class="td-row2">' + row2 + '</div>';
     }
     // snapshot для следующего тика
     lastTick = { science: state.science, people: state.people };

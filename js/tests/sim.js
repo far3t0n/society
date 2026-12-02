@@ -454,7 +454,7 @@ console.log('\n--- checks ---');
   API.tick(); // sci = 1%×100 + elders(1) = 2/тик; net = (1.05-1)×100 = 5; growth floor(5×0.01)=0
   const h1 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — sci за тик (🔬 +2 sci, got ' + h1 + ')', h1.includes('🔬 +2 sci'));
-  check('v0.80: tick-delta — net за тик (🍞 net +5)', h1.includes('🍞 net +5'));
+  check('v0.80: tick-delta — net за тик (🍞 +5)', h1.includes('🍞 +5'));
   check('v0.80: tick-delta — население (👥 100, нет роста при net<100)', h1.includes('👥 100'));
   // Рост +1: p=1000, cap=100, lit100 → eff=2.0, base=100, raw=2000, surplus=min(1900,500)=500
   // → produced=600, cons=1000, net=-400 (голод). НЕТ.
@@ -475,63 +475,52 @@ console.log('\n--- checks ---');
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   check('v0.80: tick-delta — рост (👶 +1, net=150, got ' + h2 + ')', h2.includes('👶 +1'));
-  check('v0.80: tick-delta — net (🍞 net +150)', h2.includes('🍞 net +150'));
+  check('v0.80: tick-delta — net (🍞 +150)', h2.includes('🍞 +150'));
 }
 
-// v0.81: tick-delta — «за тик» (наука/ед на тик, единая точка scienceRate/food).
-// Изначальная схема: sci 1%×p — дельта 1-го тика = 0 — тик не читался; «за тик»
-// даёт ставку (статика, честна при медленной схеме). UI-only assert.
+// v0.84: tick-delta — 2 строки (визуализация тика). Строка 1 (td-row1): произошло
+// за тик — дельты sci/люди/net. Строка 2 (td-row2): темп — ставка за тик
+// (единые точки scienceRate/computeFood). UI-only assert.
 { fresh({ people: 100, literacyLevel: 5 });
   API.ui(); // snapshot
   API.tick();
   const h1 = __els['tick-delta'].innerHTML;
-  // sciRate: 1%×100 + elders(1)×M1 = 2 → «⏱ за тик: 🔬 2 · 🍞 net +5»
-  check('v0.81: tick-delta — за тик (sci=2, net=5, got ' + h1 + ')',
-        h1.includes('за тик: 🔬 2 · 🌾 105 · 🍽 100 · 🛠 25 · net +5'));
+  // sciRate: 1%×100 + elders(1) = 2; net = 5; tools = 25
+  check('v0.84: строка 1 — sci дельта (🔬 +2 sci, got ' + h1 + ')',
+        h1.includes('🔬 +2 sci'));
+  check('v0.84: строка 1 — net дельта (🍞 +5)', h1.includes('🍞 +5'));
+  check('v0.84: строка 1 — население без роста (👥 100)', h1.includes('👥 100'));
+  check('v0.84: строка 2 — темп (🔬 2 · 🌾 105 · 🍽 100 · net +5 · 🛠 25, got ' + h1 + ')',
+        h1.includes('🔬 2 · 🌾 105 · 🍽 100 · net +5 · 🛠 25'));
+  check('v0.84: 2 строки (td-row1 + td-row2)', h1.includes('td-row1') && h1.includes('td-row2'));
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
-  // sciRate: 1%×10 + 0 = 0.1 → 2dp; net = (1.0-1)×10 = 0
-  check('v0.81: tick-delta — за тик small (sci=0.10, net=0, got ' + h2 + ')',
-        h2.includes('за тик: 🔬 0.10 · 🌾 10 · 🍽 10 · 🛠 2 · net 0'));
+  // sciRate: 1%×10 = 0.1 → 2dp; net=0; tools = floor(10×0.25)=2
+  check('v0.84: строка 2 small (🔬 0.10 · 🌾 10 · 🍽 10 · net 0 · 🛠 2, got ' + h2 + ')',
+        h2.includes('🔬 0.10 · 🌾 10 · 🍽 10 · net 0 · 🛠 2'));
 }
 
-// v0.82: tick-delta «за тик» — добыча/потребление (food.produced/food.consumption,
-// единая точка computeFood — та же data, что в строках Добыча/Потребление в stats).
-// Глобал-UI: видеть всю еду за тик. UI-only assert.
-{ fresh({ people: 100, literacyLevel: 5 });
+// v0.84: tick-delta — рост (👶 +1, net=150) в строке 1.
+{ fresh({ people: 300, territoryLevel: 4, yieldLevel: 10, literacyLevel: 100 });
   API.ui();
   API.tick();
-  // eff=1.05, base=min(100,100)=100, raw=105, surplus=min(5,50)=5 → produced=105, cons=100, net=5
-  const h1 = __els['tick-delta'].innerHTML;
-  check('v0.82: tick-delta — добыча/потребление (🌾 105 · 🍽 100 · 🛠 25 · net +5, got ' + h1 + ')',
-        h1.includes('🌾 105 · 🍽 100 · 🛠 25 · net +5'));
-  fresh({ people: 70 });
-  API.ui();
-  API.tick();
-  const h2 = __els['tick-delta'].innerHTML;
-  // eff=1.0, base=70, raw=70, surplus=0 → produced=70, cons=70, net=0
-  check('v0.82: tick-delta — idle (🌾 70 · 🍽 70 · 🛠 17 · net 0, got ' + h2 + ')',
-        h2.includes('🌾 70 · 🍽 70 · 🛠 17 · net 0'));
+  const h = __els['tick-delta'].innerHTML;
+  check('v0.84: строка 1 — рост (👶 +1, net=150, got ' + h + ')', h.includes('👶 +1'));
+  check('v0.84: строка 1 — net (🍞 +150)', h.includes('🍞 +150'));
 }
 
-// v0.83: tick-delta «за тик» — 🛠 инструменты (p×0.25, единая точка CONFIG.TOOL_CONSUMPTION_PER).
-// + tick-pulse: CSS class теперь добавляется (v0.79 был мёртвый код). UI-only assert.
-{ fresh({ people: 100, literacyLevel: 5 });
+// v0.84: tick-delta — idle (p=70: produced=cons=70, net=0, sci 0.7) —
+// изначальная схема: тик читается через строку 2 (темп), даже когда дельты = 0.
+{ fresh({ people: 70 });
   API.ui();
   API.tick();
-  const h1 = __els['tick-delta'].innerHTML;
-  // tools = floor(100×0.25) = 25
-  check('v0.83: tick-delta — инструменты (🛠 25, got ' + h1 + ')',
-        h1.includes('🛠 25'));
-  fresh({ people: 10 });
-  API.ui();
-  API.tick();
-  const h2 = __els['tick-delta'].innerHTML;
-  // tools = floor(10×0.25) = 2
-  check('v0.83: tick-delta — инструменты small (🛠 2, got ' + h2 + ')',
-        h2.includes('🛠 2'));
+  const h = __els['tick-delta'].innerHTML;
+  check('v0.84: idle — строка 2 (🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17, got ' + h + ')',
+        h.includes('🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17'));
+  check('v0.84: idle — строка 1 дельты (🔬 +0.7 sci, 🍞 0)',
+        h.includes('🔬 +0.7 sci') && h.includes('🍞 0'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
