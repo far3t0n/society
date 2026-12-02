@@ -6,10 +6,10 @@ const __els = {};
 const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'' }; return __els[id]; } };
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','progress.js','ui.js'];
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -274,5 +274,86 @@ console.log('\n--- checks ---');
     }
 }
 
+
+// v0.72: PRESTIGE — "Дерево переродилось" (research idle-design-v0.27.md, late-wall-v0.64.md кандидат #1).
+// N = floor(runSci/5000), M = 1 + 0.25N. Без очков M=1 — поведение 1:1 (regression выше).
+{
+    check('v0.72: prestigeN(0)=0, 5000=1, 9999=1, 15000=3',
+        API.prestigeN(0)===0 && API.prestigeN(5000)===1 && API.prestigeN(9999)===1 && API.prestigeN(15000)===3);
+    fresh();
+    check('v0.72: M=1 без очков (поведение 1:1)', Math.abs(API.prestigeMult() - 1) < 0.001);
+    for (let t = 1; t <= 600; t++) { realPlayer(t); API.tick(); }
+    const runSci = S().runSci;
+    const n = API.prestigeN(runSci);
+    check('v0.72: runSci копит (600t = ' + Math.floor(runSci) + ')', runSci > 10000);
+    check('v0.72: N>=1 к t600 (N=' + n + ')', n >= 1);
+    const info = API.prestigeInfo();
+    check('v0.72: prestigeInfo — canPrestige, nextMult > currentMult',
+        info.canPrestige && info.nextMult > info.currentMult);
+    const mBefore = API.prestigeMult();
+    API.doPrestige();
+    const s2 = S();
+    check('v0.72: doPrestige — run обнулён (p=70, tick=0, science=0, runSci=0)',
+        s2.people === 70 && s2.tick === 0 && s2.science === 0 && s2.runSci === 0);
+    check('v0.72: doPrestige — prestige накоплен (N=' + s2.prestige + ')', s2.prestige === n);
+    const S0prestige = s2.prestige;
+    check('v0.72: M вырос (×' + mBefore.toFixed(2) + ' -> ×' + API.prestigeMult().toFixed(2) + ')',
+        API.prestigeMult() > mBefore + 0.01);
+    // run2 быстрее: p(300t) с ×M > baseline p(300t) — prestige сохранён после doPrestige
+    let pRun1 = 0;
+    fresh();
+    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
+    pRun1 = S().people;
+    fresh({ prestige: S0prestige });
+    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
+    check('v0.72: run2 (×' + API.prestigeMult().toFixed(2) + ') быстрее: p300 ' + S().people + ' > ' + pRun1,
+        S().people > pRun1);
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);
+
+
+console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
+process.exit(failures === 0 ? 0 : 1);
+
+
+
+
+console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
+process.exit(failures === 0 ? 0 : 1);
+
+// v0.72: PRESTIGE — "Дерево переродилось" (research idle-design-v0.27.md, late-wall-v0.64.md кандидат #1).
+// N = floor(runSci/5000), M = 1 + 0.25N. Без очков M=1 — поведение 1:1 (regression выше).
+{
+    check('v0.72: prestigeN(0)=0, 5000=1, 9999=1, 15000=3',
+        API.prestigeN(0)===0 && API.prestigeN(5000)===1 && API.prestigeN(9999)===1 && API.prestigeN(15000)===3);
+    fresh();
+    check('v0.72: M=1 без очков (поведение 1:1)', Math.abs(API.prestigeMult() - 1) < 0.001);
+    for (let t = 1; t <= 600; t++) { realPlayer(t); API.tick(); }
+    const runSci = S().runSci;
+    const n = API.prestigeN(runSci);
+    check('v0.72: runSci копит (600t = ' + Math.floor(runSci) + ')', runSci > 10000);
+    check('v0.72: N>=1 к t600 (N=' + n + ')', n >= 1);
+    const info = API.prestigeInfo();
+    check('v0.72: prestigeInfo — canPrestige, nextMult > currentMult',
+        info.canPrestige && info.nextMult > info.currentMult);
+    const mBefore = API.prestigeMult();
+    API.doPrestige();
+    const s2 = S();
+    check('v0.72: doPrestige — run обнулён (p=70, tick=0, science=0, runSci=0)',
+        s2.people === 70 && s2.tick === 0 && s2.science === 0 && s2.runSci === 0);
+    check('v0.72: doPrestige — prestige накоплен (N=' + s2.prestige + ')', s2.prestige === n);
+    const S0prestige = s2.prestige;
+    check('v0.72: M вырос (×' + mBefore.toFixed(2) + ' -> ×' + API.prestigeMult().toFixed(2) + ')',
+        API.prestigeMult() > mBefore + 0.01);
+    // run2 быстрее: p(300t) с ×M > baseline p(300t) — prestige сохранён после doPrestige
+    let pRun1 = 0;
+    fresh();
+    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
+    pRun1 = S().people;
+    fresh({ prestige: S0prestige });
+    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
+    check('v0.72: run2 (×' + API.prestigeMult().toFixed(2) + ') быстрее: p300 ' + S().people + ' > ' + pRun1,
+        S().people > pRun1);
+}

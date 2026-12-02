@@ -22,6 +22,8 @@ function gameTick() {
 
     // Наука: база + люди (v0.23) + жрецы. v0.31: scienceRate() — единая точка (dub fix)
     state.science += scienceRate();
+    // v0.72: runSci — gross science за run (prestige-валюта, не тратится покупками)
+    state.runSci = (state.runSci || 0) + scienceRate();
 
     // Clamp назначений к доступным
     if (state.priests + state.woodWorkers > state.people) {

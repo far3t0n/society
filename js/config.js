@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v0.70',
+    VERSION: 'v0.72',
 
     // Еда
     FOOD_SURPLUS_CAP: 0.50,      // v0.21: 50% (было 30% — потолок p = cap/0.7 = 1.43×cap, village oscillates at ceiling, kills woodworkers)
@@ -12,7 +12,7 @@ const CONFIG = {
     // Рост (v0.16: рост ТОЛЬКО от surplus еды; без surplus — 0)
     // v0.17: growth = surplus × rate (было p × rate × (surplus/p) — двойное
     // умножение: 30 surplus при p=100 давал floor(1)=0 — люди не росли при cap)
-    GROWTH_RATE: 0.05,           // +5% от surplus (было 2% с двойным множителем)
+    GROWTH_RATE: 0.08,           // v0.72: +8% от surplus (было 5% — floor-потолок +1/тик убивал ощущение prestige: p300 одинаковое при M=3.25)
     GROWTH_SURPLUS_MULT: 0.05,   // +5% к growth за каждый 10% surplus (cap GROWTH_SURPLUS_CAP)
     GROWTH_SURPLUS_CAP: 1.5,     // потолок: ×1.5
 

@@ -35,6 +35,9 @@ function renderCore(food) {
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
     const elEl = document.getElementById('elders');
     if (elEl) elEl.textContent = elderCount() + ' (+' + Math.min(elderCount(), CONFIG.ELDER_SCI) + ' sci/тик)';
+    // v0.72: prestige — permanent multiplier (meta-loop)
+    const prEl = document.getElementById('prestige');
+    if (prEl) prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
     document.getElementById('tick').textContent = state.tick;
     // v0.66: версия из CONFIG.VERSION (единая точка, было hardcoded в HTML — stale)
     document.title = 'Society ' + CONFIG.VERSION;
@@ -100,6 +103,17 @@ function renderButtons(foodCap) {
             tBtn.disabled = state.science < cost;
             tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERRITORY_STEP) + ' мест'; // v0.37: +25 → CONFIG.TERRITORY_STEP
         }
+    }
+
+    // v0.72: prestige — кнопка активна при N>=1 (CC-style: прогноз, игрок решает сам)
+    const pBtn = document.getElementById('btn-prestige');
+    const pCost = document.getElementById('prestige-cost');
+    if (pBtn && pCost) {
+        const info = prestigeInfo();
+        pBtn.disabled = !info.canPrestige;
+        pCost.textContent = info.canPrestige
+            ? Math.floor(state.runSci) + ' за run → +' + info.n + ' (×' + info.currentMult.toFixed(2) + ' → ×' + info.nextMult.toFixed(2) + ' навсегда)'
+            : Math.floor(state.runSci) + '/' + PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
     }
 
     // Урожайность (v0.12)

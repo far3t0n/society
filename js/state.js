@@ -9,7 +9,9 @@ const DEFAULT_STATE = {
     priests: 0,
     woodWorkers: 0,
     sticks: 0,         // v0.10: сток палок
-    tick: 0
+    tick: 0,
+    runSci: 0,         // v0.72: science since last reset (prestige-валюта, gross)
+    prestige: 0        // v0.72: очки переродения (permanent, M = 1 + 0.25N)
 };
 
 let state = loadState();
@@ -43,6 +45,7 @@ function saveState() {
 // сохранён прогресс → «Ресет» НЕ удалял прогресс (confirm → тот же save → UI тот же).
 // Сброс = DEFAULT_STATE + saveState (чистый default запишется в localStorage).
 function resetGame() {
+    // v0.72: полный сброс (включая prestige) — «удалить всё»
     if (confirm('Ресет? Весь прогресс будет удалён.')) {
         state = { ...DEFAULT_STATE };
         log = [];
@@ -57,9 +60,10 @@ function resetGame() {
 // v0.62: + старейшины (passive sci-sink late-game, research: new-roles follow-up).
 // Total elder sci = min(elderCount, ELDER_SCI) — 1 sci/elder, потолок ELDER_SCI/тик.
 function scienceRate() {
-    return CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
+    // v0.72: ×prestigeMult() — meta-loop (без очков M=1, поведение 1:1)
+    return (CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
         + state.priests * CONFIG.SCIENCE_PRIEST_MULT
-        + Math.min(elderCount(), CONFIG.ELDER_SCI);
+        + Math.min(elderCount(), CONFIG.ELDER_SCI)) * prestigeMult();
 }
 
 // DERIVED (v0.49: getFoodWorkers убран — дубль getFree(), 0 вызовов. refactor-глобал: дублирование)
@@ -71,7 +75,8 @@ function elderCount() {
 }
 
 function getLaborEff(hasSticks = false) {
-    let eff = 1.0 + state.literacyLevel * 0.01;
+    // v0.72: literacy-eff ×prestigeMult() (stick-eff — run-механика, вне мультипликатора)
+    let eff = 1.0 + state.literacyLevel * 0.01 * prestigeMult();
     if (hasSticks) eff += CONFIG.STICK_EFF;
     return eff;
 }
