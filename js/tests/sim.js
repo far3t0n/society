@@ -161,7 +161,7 @@ console.log('\n--- checks ---');
 { fresh({ people: 500 });
   check('v0.62: elderCount(500) = 5', Math.floor(500 / 100) === 5);
   const rate = API.sciRate();
-  check('v0.62: scienceRate включает elder-sci (500 → +5)', rate >= 7 + 500*0.10 + 5 - 0.001); }
+  check('v0.62: scienceRate включает elder-sci (500 → +5, min(elders,50))', rate >= 500*0.01 + 5 - 0.001); }
 
 // v0.68: nextTarget — progress-видимость (research idle-design-v0.27.md).
 // Единая точка "ближайший science-sink" (renderHint + renderProgress).
@@ -217,7 +217,7 @@ console.log('\n--- checks ---');
             if (s.people < 0 || s.science < 0 || s.sticks < 0) ok = false;
             if (s.priests + s.woodWorkers > s.people) ok = false;
             if (cap < 100) ok = false;
-            if (API.sciRate() < 7 - 0.001) ok = false;
+            if (API.sciRate() < 0) ok = false;
         }
         check('S1: invariants 300 ticks (' + nm + ')', ok);
     }
@@ -239,9 +239,9 @@ console.log('\n--- checks ---');
     // S7: scienceRate exact
     {
         fresh({ people: 500, priests: 30 });
-        check('S7: scienceRate(500, pr30) = 92', Math.abs(API.sciRate() - 92) < 0.001);
+        check('S7: scienceRate(500, pr30) = 5+300+5=310', Math.abs(API.sciRate() - 310) < 0.001);
         fresh({ people: 70, priests: 0 });
-        check('S7: scienceRate(70, pr0) = 14', Math.abs(API.sciRate() - 14) < 0.001);
+        check('S7: scienceRate(70, pr0) = 0.7', Math.abs(API.sciRate() - 0.7) < 0.001);
     }
     // S8: literacy cost x25 exact
     {

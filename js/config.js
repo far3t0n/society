@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v0.72',
+    VERSION: 'v0.74',
 
     // Еда
     FOOD_SURPLUS_CAP: 0.50,      // v0.21: 50% (было 30% — потолок p = cap/0.7 = 1.43×cap, village oscillates at ceiling, kills woodworkers)
@@ -22,9 +22,9 @@ const CONFIG = {
     // Клики держат ритм 30-120 тиков весь 10-минутный цикл. Математика, не сущность.
     // v0.52: SCIENCE_BASE 3→5 (mid-game LAG: click-игрок 31 клик/600t с паузами 40-50 тиков;
     // eff1-игрок p>=cap: sci 14.8/тик → yld15 ~60 тиков; click-игрок: ~35 тиков. research: click-lag-v0.52.md)
-    SCIENCE_BASE: 7,             // v0.54: 5→7 (late LAG: click-игрок t650→t868 = пауза 218 тиков @sci 105/тик — cost ×1.7/×1.4 не тянет. research: late-click-lag-v0.54.md)
-    SCIENCE_PER_CAP: 0.10,       // v0.47: 0.08→0.10 (mid-game wall: p=150 eff1 net=0 → sci 18/тик, terr2 ~80 тиков)
-    SCIENCE_PRIEST_MULT: 1,      // v0.16: жрец = +1 наука/тик (был ×2 — snowball: 120 жрецов = 240/тик без sink)
+    SCIENCE_BASE: 0,             // v0.74 (B6): 7→0 — наука = 1%×люди + жрецы (rules.md: доход 1/тик); база убрана
+    SCIENCE_PER_CAP: 0.01,       // v0.74 (B6): 0.10→0.01 — 1% от населения (rules.md; было 10%)
+    SCIENCE_PRIEST_MULT: 10,     // v0.74 (B6): 1→10 — жрец = 10%×p: при sci = 1%×p (rules.md) жрецы не должны доминировать (было +1 — snowball-риск при ×10)
 
     // Литерность
     LITERACY_BASE_COST: 1,
@@ -53,7 +53,7 @@ const CONFIG = {
     // ELDER_SCI = max total sci/тик от всех старейшин (потолок, не per-elder).
     // p=100 -> 1 elder (cap 5), p=500 -> 5 elders (cap 5 — потолок).
     ELDER_PER: 100,              // 1 старейшина на 100 людей
-    ELDER_SCI: 5,                // max total sci/тик от старейшин (потолок)
+    ELDER_SCI: 50,               // v0.74 (B6): 5→50 — 1%×p late-game: p=500 → 5 sci/тик, elders cap 50 (5%×p) — потолок, не доминанта
 
     // UI: панель логов
     LOG_LIMIT: 10,               // последние N событий в логе
