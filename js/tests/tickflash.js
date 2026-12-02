@@ -10,9 +10,11 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.7'"));
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.8'"));
 check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
+check('v11.9: main.js parses without SyntaxError', (function() { try { new Function(main); return true; } catch(e) { console.log('  parse error:', e.message); return false; } })());
+check('v11.9: main.js — function tickFlash declared (not orphaned body)', /function tickFlash\s*\(/.test(main));
 check('v9.1: main.js tickFlash — все 5 Δ-целей в цикле (net/people/prod/cons/sci)', main.includes("for (const id of ['td-d-net', 'td-d-people', 'td-d-prod', 'td-d-cons', 'td-d-sci']"));
 // net-color in tick panel
 check('v5.7: CSS .td-net.pos + .td-row.pos (green)', html.includes('.tick-delta .td-row.td-net.pos, .tick-delta .td-row.pos { color: #4aff8a; }'));

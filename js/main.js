@@ -10,6 +10,7 @@ function pulse(el, cls) {
     void el.offsetWidth;
     el.classList.add(cls);
 }
+function tickFlash() {
     // v3.11 (B25): flash — на ОБЁРТКЕ #tick-panel (строки мигают, страница не дёргается)
     pulse(document.getElementById('tick-panel'), 'tick-flash');
     const el = document.getElementById('tick-delta');
