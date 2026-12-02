@@ -33,6 +33,8 @@ function updateUI() {
 
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
 function fmtTick(n) { return Math.abs(n % 1) > CONFIG.EPSILON ? n.toFixed(2) : String(Math.floor(n)); }
+// v11.30 (refactor-signedfmt-dup): signed format — одна формула (CODING_RULES 3): 4 дубля → 1.
+function fmtSigned(n) { return (n > 0 ? '+' : '') + fmtTick(n); }
 
 // v11.2 (refactor-balance-inline-pct): clamp-pct — одна формула (CODING_RULES 3): 6 мест (blScale ×2, tick-delta ×4)
 const pct = (v, max) => Math.max(0, Math.min(100, (v / max) * 100));
@@ -69,7 +71,7 @@ function blNums(food, max) {
     const net = food.netSurplus;
     const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
     return '<div class="bl-nums"><span>0</span><span class="bl-net ' + netCls + '">' +
-        (net > 0 ? '+' : '') + fmtTick(net) + '</span><span>' + fmtTick(max) + '</span></div>';
+        fmtSigned(net) + '</span><span>' + fmtTick(max) + '</span></div>';
 }
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
@@ -145,7 +147,7 @@ function tdDeltaCell(id, v, eps, posOnly) {
     const el = document.getElementById(id);
     if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
     const on = !noTickRender && Math.abs(v) > eps && (!posOnly || v > 0);
-    el.textContent = on ? (v > 0 ? '+' : '') + fmtTick(v) : '';
+    el.textContent = on ? fmtSigned(v) : '';
     el.className = 'td-delta ' + (on ? deltaCls(v) : '');
     return on;
 }
@@ -181,7 +183,7 @@ const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw 
 
 // v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).
 function tdDeltaTxt(noTick, d) {
-    return (!noTick && Math.abs(d) > CONFIG.EPSILON) ? (d > 0 ? '+' : '') + fmtTick(d) : '';
+    return (!noTick && Math.abs(d) > CONFIG.EPSILON) ? fmtSigned(d) : '';
 }
 
 // v11.16 (refactor-deltapd): Δ-класс — одна формула (CODING_RULES 3).
@@ -202,7 +204,7 @@ function renderTickDeltaFood(food, noTick) {
     set('td-v-consumption', fmtTick(food.consumption));
     set('td-d-cons', tdDeltaTxt(noTick, food.consumption - lastTick.consumption));
     const net = food.netSurplus;
-    set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
+    set('td-v-net', fmtSigned(net));
     set('td-d-net', tdDeltaTxt(noTick, net - lastTick.net));
     // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);

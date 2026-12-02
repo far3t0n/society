@@ -15,7 +15,7 @@ const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
-    + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
+    + 'fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
     + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
@@ -478,5 +478,10 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     document.getElementById = savedGet;
     check('v11.23 renderCoreVersion: throw на missing #version', threw);
 }
+
+    // v11.30 (refactor-signedfmt-dup): fmtSigned — одна формула (4 дубля → 1)
+    check('v11.30 fmtSigned: +1.5 → "+1.50"', API.fmtSigned(1.5) === '+1.50');
+    check('v11.30 fmtSigned: -2 → "-2" (знак только +, отрицательный через fmtTick)', API.fmtSigned(-2) === '-2');
+    check('v11.30 fmtSigned: 0 → "0"', API.fmtSigned(0) === '0');
 
 process.exit(failures === 0 ? 0 : 1);
