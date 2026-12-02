@@ -44,40 +44,32 @@ function fmtSciDelta(d) {
     return (d > 0 ? '+' : '') + v;
 }
 // v0.96: tdDeltaRows — «произошло» ПО СТРОКАМ (глобал-UI «ясно видеть что произошло»):
-// 1 величина = 1 строка. v1.1: поток еды за тик — ЗНАЧЕНИЯ (🌾 добыча / 🍽 потребление /
-// 🍞 net из computeFood, единая точка) + 🔬 наука (Δ за тик) + 👥 население (Δ за тик).
-// v2.1: КАЖДАЯ строка — ЗНАЧЕНИЕ + Дельта за тик (span.td-delta): сколько еды добыли,
-// сколько съели, сколько науки капнуло, выросло ли население — «что произошло» на виду.
+// 1 величина = 1 строка (🌾 добыча / 🍽 потребление / 🍞 net / 🔬 наука / 👥 население).
 // noTick-ветка (тика не было) — только значения (дельты не считаются). UI-only, математика 1:1.
+// v7.2 (refactor-deltarows): tdDeltaRow — общая строка (DOM-skeleton sync v3.24 B25: то же HTML,
+// что в index.html). tdDeltaRows = оркестратор (классы строк + вызовы tdDeltaRow).
+const tdDeltaRow = (rowCls, label, valueHtml, deltaId, deltaTxtHtml, extra = '') =>
+    '<div class="td-row ' + rowCls + '"><div class="td-row-l">' + label + '</div>'
+    + valueHtml
+    + '<span class="td-delta ' + deltaId.replace('td-d-', '') + '" id="' + deltaId + '">' + deltaTxtHtml + '</span>'
+    + extra + '</div>';
 function tdDeltaRows(food, d, hasTick) {
     const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
     const cls = (v) => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
+    const delta = (v) => !hasTick ? '' : (Math.abs(v) < CONFIG.EPSILON ? '' : sign(v));
     const net = food.netSurplus;
     // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
-    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
-    const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero');
-    const sciCls = d.sci > 0 ? 'sci' : '';
-    // v3.21: Δ — только дельты (🔬/👥); еда/потребление/net — чистые значения (Δ+0 = шум)
-    // v2.1: delta(v) — Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
-    const delta = (v) => !hasTick ? '' : (Math.abs(v) < 1e-9 ? '' : ' <span class="td-delta ' + cls(v) + '">' + sign(v) + '</span>');
-    // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
-    // v3.14 (глобал-UI): тик = что произошло (добыча/потребление/net/🔬 за тик/население);
-    // сток 🔬 + инструменты — на фоне (td-state, dim).
-    // v5.7 (global-UI): VS stroki = chto proishlo za tik (🌾 +X / 🍽 -X / 🍞 net / 🔬 +X (stok dim) / 👥 +Δ).
-    // noTick — potoch (znameniya tika, Δ net). UI-only, mat 1:1.
-    const prodCls = hasTick ? 'pos' : '';
-    const consCls = hasTick ? 'neg' : '';
-    // v6.6 (global-UI): td-d-* = DELTA za tik (chto proishlo, vpered); value/stock = fon (dim).
-    // DOM-skeleton sync (v3.24 B25): to zhe HTML, chto v index.html.
-    return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">#' + state.tick + '</div>' + delta(1) + '</div></div>'
-        + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">' + fmtTick(food.produced) + '</div><span class="td-delta td-d-prod" id="td-d-prod"></span><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>'
-        + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">' + fmtTick(food.consumption) + '</div><span class="td-delta td-d-cons" id="td-d-cons"></span><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>'
-        + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">' + Math.floor(state.science) + '</div><span class="td-delta td-d-sci" id="td-d-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '') + '</span><span class="td-v-dim sci-per-tick" id="td-sci-per-tick">' + (hasTick ? '' : '+' + fmtTick(scienceRate())) + '</span></div>'
-        + '<div class="td-row td-people ' + pCls + '" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">' + state.people + '</div><span class="td-delta" id="td-d-people">' + delta(d.people).replace(/<span class=\"td-delta[^>]*>/, '').replace(/<\/span>/, '').replace(/^\s*/, '') + '</span></div>'
-        // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
-        // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
-        // + '<div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div>...';
+    const netCls = 'td-net ' + (net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero'));
+    const pCls = 'td-people zero' + (d.people > 0 ? ' pos' : (d.people < 0 ? ' neg' : ''));
+    const sciCls = 'td-sci' + (d.sci > 0 ? ' sci' : '');
+    // v3.21: Δ — только дельты (🔬/👥); еда/потребление/net — чистые значения (Δ+0 = шум).
+    const bar = (fillId) => '<div class="td-' + fillId + '-bar"><div class="td-' + fillId + '-fill" id="td-' + fillId + '-fill"></div></div>';
+    return tdDeltaRow('td-head', '⏱ тик', '<div class="td-row-v" id="td-v-tick">#' + state.tick + '</div>', 'td-d-tick', delta(1))
+        + tdDeltaRow('td-prod' + (hasTick ? ' pos' : ''), '🌾 добыча', '<div class="td-row-v" id="td-v-produced">' + fmtTick(food.produced) + '</div>', 'td-d-prod', '', bar('prod'))
+        + tdDeltaRow('td-cons' + (hasTick ? ' neg' : ''), '🍽 потребление', '<div class="td-row-v" id="td-v-consumption">' + fmtTick(food.consumption) + '</div>', 'td-d-cons', '', bar('cons'))
+        + tdDeltaRow(netCls, '🍞 net', '<div class="td-row-v" id="td-v-net">' + sign(net) + '</div>', 'td-d-net', '', bar('net'))
+        + tdDeltaRow(sciCls, '🔬 наука', '<div class="td-row-v td-v-dim" id="td-v-sci">' + Math.floor(state.science) + '</div>', 'td-d-sci', (hasTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '', '<span class="td-v-dim sci-per-tick" id="td-sci-per-tick">' + (hasTick ? '' : '+' + fmtTick(scienceRate())) + '</span>')
+        + tdDeltaRow(pCls, '👥 население', '<div class="td-row-v" id="td-v-people">' + state.people + '</div>', 'td-d-people', delta(d.people));
 }
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).

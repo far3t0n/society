@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v6.6->v7.1 (history): CONFIG VERSION v5.6->...->v6.8 (B22) -> v6.9 (tickdelta) -> v7.0 (core) -> v7.1 (buttons)', cfg.includes("VERSION: 'v7.1'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v7.1'));
-check('v6.9->v7.1 (history): title v6.9->v7.1 (renderCore -> buttons)', html.includes('<title>Society v7.1</title>'))
+check('v6.6->v7.2 (history): CONFIG VERSION v5.6->...->v7.0 (core) -> v7.1 (buttons) -> v7.2 (deltarows)', cfg.includes("VERSION: 'v7.2'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v7.2'));
+check('v6.9->v7.2 (history): title v6.9->v7.2 (renderCore -> buttons -> deltarows)', html.includes('<title>Society v7.2</title>'))
 check('v6.3: main.js tickFlash — pulse td-d-people (D naseleniya v moment tika)', main.includes("const pd2 = el.querySelector('#td-d-people');"));
 check('v6.6: main.js tickFlash — pulse td-d-prod/td-d-cons/td-d-sci (D za tik v moment tika)', main.includes("const pdd = el.querySelector('#td-d-prod');") && main.includes("const cd = el.querySelector('#td-d-cons');") && main.includes("const sd = el.querySelector('#td-d-sci');"));
 // net-color in tick panel
@@ -26,7 +26,7 @@ check('v2.8: main.js tickFlash → tick-bar pulse', main.includes("const b = doc
 check('v2.8: main.js adds tick-pulse to bar', main.includes('b.classList.add(\'tick-pulse\');'));
 // tdDeltaRows: net row carries pos/neg class (existing behavior, regression)
 const ui = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
-check('v3.18: tdDeltaRows net-row class pos/neg/zero (regression)', ui.includes('<div class="td-row td-net \' + netCls + \'">'));
+check('v7.2: tdDeltaRows net-row class pos/neg/zero (regression)', ui.includes("td-net ' + (net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero'))"));
 // v3.11: B25 — flash на обёртке #tick-panel (страница не дёргается) + net 24px/glow
 check('v3.11: CSS #tick-panel.tick-flash', html.includes('#tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }'));
 check('v3.11: main.js tickFlash → #tick-panel flash', main.includes("const panel = document.getElementById('tick-panel');") && main.includes('panel.classList.add(\'tick-flash\');'));
