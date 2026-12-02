@@ -1,9 +1,12 @@
-// UI
+// UI (v0.22)
+// v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
+// v0.22: подсказка — при science >= min(cost) и нет роста → подсвечивать.
 function updateUI() {
     const laborEff = getLaborEff(state.sticks > 0);
     const free = getFree();
-    const foodCap = foodCapSlots();
-    const consumption = state.people;
+    const food = computeFood(state.sticks > 0);
+    const foodCap = food.cap;
+    const consumption = food.consumption;
     const toolConsumption = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
 
     document.getElementById('people').textContent = state.people;
@@ -16,11 +19,9 @@ function updateUI() {
     document.getElementById('woodworkers').textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
     document.getElementById('tick').textContent = state.tick;
-    // v0.17: surplus = min(raw, cap) - min(base, cap) (синхронно с game.js)
-    const rawL = state.people * laborEff;
-    const effSur = Math.min(Math.max(0, rawL - Math.min(foodCap, state.people)), state.people * CONFIG.FOOD_SURPLUS_CAP); // v0.21: синхронно с game.js (uncapped rawLabor)
+    // v0.22: surplus — синхронно с game.js (computeFood, gross surplus)
     const sEl = document.getElementById('surplus');
-    if (sEl) sEl.textContent = Math.floor(effSur);
+    if (sEl) sEl.textContent = Math.floor(food.surplus);
 
     // v0.13: панель логов (последние события)
     const logEl = document.getElementById('event-log');
@@ -71,5 +72,32 @@ function updateUI() {
             yBtn.disabled = state.science < cost;
             yCost.textContent = cost + ' наука → +' + (2) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')';
         }
+    }
+
+    // v0.22: подсказка — science копится, но игрок не покупает.
+    // Показываем что можно купить (самый дешёвый доступный апгрейд).
+    // V0.21: growth = NET surplus (prod - cons). Нет роста = netSurplus <= 0.
+    const hintEl = document.getElementById('hint');
+    if (hintEl) {
+        let hint = '';
+        if (food.netSurplus <= 0 && state.science > 0) {
+            // Нет роста — science копится впустую. Подсказка: потрать.
+            const options = [];
+            if (!litMaxed && state.science >= state.literacyCost) options.push({ name: '📚 грамотность', cost: state.literacyCost });
+            if (state.yieldLevel < CONFIG.YIELD_MAX_LEVEL) {
+                const yc = yieldCost(state.yieldLevel);
+                if (state.science >= yc) options.push({ name: '🌾 урожайность', cost: yc });
+            }
+            if (state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
+                const tc = territoryCost(state.territoryLevel);
+                if (state.science >= tc) options.push({ name: '🌍 территория', cost: tc });
+            }
+            if (options.length > 0) {
+                options.sort((a, b) => a.cost - b.cost);
+                hint = '💡 ' + options[0].name + ' готова к покупке';
+            }
+        }
+        hintEl.textContent = hint;
+        hintEl.style.display = hint ? 'block' : 'none';
     }
 }

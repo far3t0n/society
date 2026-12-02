@@ -65,3 +65,31 @@ function getLaborEff(hasSticks = false) {
 function getFree() {
     return Math.max(0, state.people - state.priests - state.woodWorkers);
 }
+
+// v0.22: единая точка расчёта еды (было дублирование в game.js + ui.js —
+// refactor-глобал: дублирование). hasSticks = есть ли палки в стоке.
+// Возвращает { produced, consumption, surplus, netSurplus, cap, eff }.
+// V0.21 BUG FIX: growth = NET surplus (prod - cons), не gross (surplus от eff).
+// V0.21: growth = (foodProduced - consumption) × rate. V0.22-баг: growth = surplus × rate.
+// surplus > prod - cons → growth завышен → дровосеки дохнут на p>200 (B3-регрессия).
+function computeFood(hasSticks) {
+    const eff = getLaborEff(hasSticks);
+    const cap = foodCapSlots();
+    const rawLabor = state.people * eff;
+    const base = Math.min(cap, state.people);
+    // v0.21: surplus = uncapped rawLabor - base (cap 50% p). Было min(raw,cap) —
+    // при p>=cap surplus всегда 0: рост останавливался вечно на cap (B1-регрессия).
+    const surplus = Math.min(Math.max(0, rawLabor - base), state.people * CONFIG.FOOD_SURPLUS_CAP);
+    const produced = base + surplus;
+    const consumption = state.people * CONFIG.CONSUMPTION_PER;
+    // V0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
+    const netSurplus = produced - consumption;
+    return {
+        produced,
+        consumption,
+        surplus,
+        netSurplus,
+        cap,
+        eff
+    };
+}
