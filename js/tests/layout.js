@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.20: CONFIG.VERSION = v3.20', cfg.includes("VERSION: 'v3.20'"));
-check('v3.20: title v3.20', html.includes('<title>Society v3.20</title>'));
+check('v3.21: CONFIG.VERSION = v3.21', cfg.includes("VERSION: 'v3.21'"));
+check('v3.21: title v3.21', html.includes('<title>Society v3.21</title>'));
 // media query 720px — 2-col desktop
 check('v3.0: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
@@ -43,7 +43,6 @@ check('v3.8: CSS .sl-btn:disabled', html.includes('.sl-btn:disabled'));
 check('v3.18: CSS .td-net.zero (net=0 серый)', html.includes('.tick-delta .td-row.td-net.zero { color: #666; }'));
 check('v3.18: CSS .td-row.zero (Δ=0 dimmer)', html.includes('.tick-delta .td-row.zero { opacity: 0.6; }'));
 check('v3.18: ui.js netCls (zero class)', require('fs').readFileSync('js/ui.js','utf8').includes("netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero')"));
-process.exit(failures ? 1 : 0);
 
 // v3.20 (global-UI): core-статы добыча/потребление/net/инструменты — закомментированы в HTML
 // (дубль тик-панели: ставки ед./тик, мут еда+палки). Тик-панель = что произошло (сердце);
@@ -59,3 +58,20 @@ check('v3.20: ui.js guards produced/consumption/tools (null-safe)',
     ui20.includes('const prodEl = document.getElementById(\'produced\');') &&
     ui20.includes('if (prodEl) prodEl.textContent') &&
     ui20.includes('const toolsEl = document.getElementById(\'tools\');'));
+
+// v3.21 (global-UI): Δ — только дельты (🔬/👥) в тик-панели; еда/потребление/net — чистые
+// значения (Δ+0 = дубль, шум). renderNet — мёртвый (net только в тик-панели).
+const ui21 = require('fs').readFileSync('js/ui.js', 'utf8');
+check('v3.21: tdDeltaRows — добыча/потребление/net БЕЗ delta() (чистые значения)',
+    !ui21.includes('fmtTick(food.produced) + delta(') &&
+    !ui21.includes('fmtTick(food.consumption) + delta(') &&
+    !ui21.includes('fmtTick(net) + delta('));
+check('v3.21: tdDeltaRows — Δ остаётся у населения (d.people)',
+    ui21.includes('state.people + delta(d.people)'));
+check('v3.21: d — только sci/people (нет produced/consumption/net дельт)',
+    !ui21.includes('produced: food.produced - lastTick.produced') &&
+    !ui21.includes('net: food.netSurplus - lastTick.net'));
+check('v3.21: renderNet закомментирован (id=net только в тик-панели)',
+    ui21.includes('// function renderNet(food) {'));
+
+process.exit(failures ? 1 : 0);

@@ -22,7 +22,7 @@
 function updateUI() {
     const food = computeFood(state.sticks > 0);
     renderCore(food);
-    renderNet(food);
+    // v3.21: renderNet — мёртвый (net только в тик-панели, id="net" закомментирован)
     renderLog();
     renderTickDelta(food);
     renderDonut(food.cap);
@@ -56,15 +56,16 @@ function tdDeltaRows(food, d, hasTick) {
     const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
     const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero');
     const sciCls = d.sci > 0 ? 'sci' : '';
+    // v3.21: Δ — только дельты (🔬/👥); еда/потребление/net — чистые значения (Δ+0 = шум)
     // v2.1: delta(v) — Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
     const delta = (v) => !hasTick ? '' : (Math.abs(v) < 1e-9 ? '' : ' <span class="td-delta ' + cls(v) + '">' + sign(v) + '</span>');
     // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
     // v3.14 (глобал-UI): тик = что произошло (добыча/потребление/net/🔬 за тик/население);
     // сток 🔬 + инструменты — на фоне (td-state, dim).
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">' + state.tick + '</div></div>'
-        + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + delta(d.produced) + '</div></div>'
-        + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + delta(d.consumption) + '</div></div>'
-        + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
+        + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
+        + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
+        + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
         + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 за тик</div><div class="td-row-v">' + (hasTick ? fmtSciDelta(d.sci) : fmtSciDelta(scienceRate())) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div><div class="td-row-v">' + Math.floor(state.science) + '</div></div>'
@@ -130,16 +131,15 @@ function renderCore(food) {
     if (verEl) verEl.textContent = 'Society ' + CONFIG.VERSION;
 }
 
-// v0.33: net = prod - cons (сколько еды реально идёт на рост, 0 = break-even).
-// Gross surplus (от eff) выше — не равен росту; net<0 = голод/потери.
-function renderNet(food) {
-    const netEl = document.getElementById('net');
-    if (!netEl) return;
-    // v0.89: net — дробный (0.7/тик не читался в floor: было 0)
-    const net = food.netSurplus;
-    netEl.textContent = (net > 0 ? '+' : '') + fmtTick(net);
-    netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
-}
+// v3.21 (global-UI): renderNet — мёртвый (id=net закомментирован в index.html v3.20).
+// net = сердце тика — только в тик-панели (tdDeltaRows, td-net). Единая точка computeFood.
+// function renderNet(food) {
+//     const netEl = document.getElementById('net');
+//     if (!netEl) return;
+//     const net = food.netSurplus;
+//     netEl.textContent = (net > 0 ? '+' : '') + fmtTick(net);
+//     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
+// }
 
 // v0.85: lastTick init — people из state (было 70 — первый тик после loadState показывал фейковую дельту при p!=70).
 // v0.84: tick-delta — 2 строки (визуализация тика: чувствовать тик, ясно видеть
@@ -160,12 +160,10 @@ function renderTickDelta(food) {
     // ПОСЛЕДСТВИЯ, не сигнал; апгрейд меняет produced без тика → БЕЗ дельты).
     // snapshot(food) теперь держит полные значения — дельты считаются от полных snapshot.
     const noTick = state.tick === lastTick.tick;
+    // v3.21: дельты — только sci/people (еда/потребление/net — чистые значения, Δ+0 = шум)
     const d = {
         sci: state.science - lastTick.science,
-        people: state.people - lastTick.people,
-        produced: food.produced - lastTick.produced,
-        consumption: food.consumption - lastTick.consumption,
-        net: food.netSurplus - lastTick.net
+        people: state.people - lastTick.people
     };
     // v2.7 (global-UI): «🔬 за тик» (stat-row) убрано — дубль строки 🔬 в тик-панели (tdDeltaRows).
     // spt — guard (элемент закомментирован в index.html; getElementById → null, ветка мёртвая).
