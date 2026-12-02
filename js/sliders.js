@@ -37,11 +37,15 @@ function setSlider(which, value) {
         // v3.7 (B27b): уменьшение другого = ТОЛЬКО при росте (value > mine).
         // value ≤ mine — свой ползунок просто двигается, другой НЕ меняется
         // (B19/T7: wood 10→5 не двигает sci; food pinned берёт остаток сам).
+        // v3.9 (B29/B27): increase mine by delta -> decrease other by delta
+        // (было: rest = min(labor-value, other) — при labor-value > other,
+        // other НЕ уменьшался: sci 0->30, wood 50 -> wood 50, pr 30, sum 80.
+        // Правильно: other -= delta, clamp 0; mine = min(value, labor - other)).
         if (value > state[mine]) {
-            const rest = Math.min(labor - value, state[other]);
-            state[other] = rest;
+            const delta = value - state[mine];
+            state[other] = Math.max(0, state[other] - delta);
         }
-        state[mine] = Math.min(value, labor - state[other]); // ≤ labor - rest
+        state[mine] = Math.min(value, labor - state[other]); // ≤ labor - other
     }
     // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются. clampLabor: sum ≤ labor, при голоде ≤ people.
     clampLabor();
@@ -92,7 +96,8 @@ function renderSliders() {
     const cap = foodCapSlots();
     const foodUsed = Math.min(labor, cap);
     const pinned = state.woodWorkers === 0 && state.priests === 0;
-    const foodVal = pinned ? Math.round(labor) : Math.round(foodUsed);
+    // v3.9 (B29): pin -> food = min(labor, cap) (было Math.round(labor) — >cap при eff>1)
+    const foodVal = pinned ? Math.round(Math.min(labor, cap)) : Math.round(foodUsed);
     const woodVal = state.woodWorkers;
     const sciVal = state.priests;
     // v2.6 (B21): init — строки + listeners ОДИН РАЗ (input-ы не пересоздаются,
@@ -141,11 +146,15 @@ function renderSliders() {
     const sf = document.getElementById('sl-food');
     sf.value = foodVal; sf.max = Math.max(1, Math.round(cap));
     document.getElementById('sl-food-v').textContent = foodVal;
+    // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=min(labor,cap);
+    // no-pin: food=0, wood+sci = labor). (было: max = labor - other — не учитывал cap)
+    const foodReserve = pinned ? Math.min(labor, cap) : 0;
+    const maxOther = Math.max(0, labor - foodReserve);
     const sw = document.getElementById('sl-wood');
-    sw.value = woodVal; sw.max = Math.max(1, Math.round(labor - sciVal)); // v3.5 (B21): max = labor - sci (sum ≤ labor)
+    sw.value = woodVal; sw.max = Math.max(1, Math.round(maxOther - sciVal));
     document.getElementById('sl-wood-v').textContent = woodVal;
     const ss = document.getElementById('sl-sci');
-    ss.value = sciVal; ss.max = Math.max(1, Math.round(labor - woodVal)); // v3.5 (B21): max = labor - wood
+    ss.value = sciVal; ss.max = Math.max(1, Math.round(maxOther - woodVal));
     document.getElementById('sl-sci-v').textContent = sciVal;
     // v3.8 (B28): кнопки +1/−1 — disabled при 0/max (B28: min 0 / max).
     const setBtn = (id, v, mx) => {

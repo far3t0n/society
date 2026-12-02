@@ -33,13 +33,20 @@ function gameTick() {
     if (typeof tickFlash === 'function') tickFlash(); // v0.87: пульс + flash В МОМЕНТ тика (main.js; guard — sim не грузит main.js)
 }
 
-// v2.2: clampRoles — единая точка clamp priests+ww ≤ people (было дублирование:
+// v2.2: clampRoles — единая точка clamp priests+ww (было дублирование:
 // game.js gameTick + sliders.js clampLabor — 1:1 код, 2 места правки).
+// v3.9 (B30/B29): фикс — было: priests -= (overflow - state.woodWorkers), где
+// state.woodWorkers уже МУТИРОВАН в строке выше -> (overflow - newWw) =
+// overflow + oldWw - newWw... при overflow < oldWw: priests += (oldWw - overflow)
+// (ww 60/pr 61.2/overflow 1.2 -> ww 58.8/pr 120, sum 178.8). При overflow > oldWw:
+// priests = 0, ww = 0 (double-subtract). Правильно: scale down proportionally
+// к people (при голоде) — sum = people, не 0, не people+overflow.
 function clampRoles() {
     if (state.priests + state.woodWorkers > state.people) {
-        const overflow = state.priests + state.woodWorkers - state.people;
-        state.woodWorkers = Math.max(0, state.woodWorkers - overflow);
-        state.priests = Math.max(0, state.priests - (overflow - state.woodWorkers));
+        const total = state.priests + state.woodWorkers;
+        const scale = state.people / total;
+        state.woodWorkers = Math.floor(state.woodWorkers * scale);
+        state.priests = Math.max(0, state.people - state.woodWorkers);
     }
 }
 
