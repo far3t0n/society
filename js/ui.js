@@ -60,7 +60,7 @@ function tdDeltaRows(food, d, hasTick) {
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">' + state.tick + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + delta(d.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + delta(d.consumption) + '</div></div>'
-        + '<div class="td-row ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
+        + '<div class="td-row td-net ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
         + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + Math.floor(state.science) + delta(d.sci) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';

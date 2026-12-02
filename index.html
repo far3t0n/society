@@ -277,6 +277,10 @@
         /* v1.5: тик-панель крупнее (чувствовать тик) */
         .tick-delta .td-row { font-size: 16px; }
         .tick-delta .td-row-v { font-weight: 800; }
+        /* v2.4: td-net — net-строка крупнее (изначальная схема: net = сердце тика;
+           +N = зелёная, 0 = серая, -N = красная — цвет + размер = чувствовать тик) */
+        .tick-delta .td-row.td-net { font-size: 20px; }
+        .tick-delta .td-row.td-net .td-row-v { font-weight: 900; }
         /* v2.3: td-head — header row (tick number), dimmer + smaller */
         .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
         .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }
