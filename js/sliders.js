@@ -67,44 +67,45 @@ function destroySliders() {
 }
 
 let slidersInit = false;
-// v9.2 (refactor-sliders): renderSliders (88) → 3 функции + оркестратор.
-// UI-only, математика 1:1 со старой inline-логикой.
-function initSliders(el) {
-    const mk = (id) =>
-        '<input type="range" id="' + id + '" min="0" max="1" step="1">';
-    const btns = (w) =>
-        '<button class="sl-btn" id="sl-' + w + '-m">−</button>' +
+
+function sliderRowHtml(w, label, pinHtml) {
+    const inp = '<input type="range" id="sl-' + w + '" min="0" max="1" step="1">';
+    const btns = '<button class="sl-btn" id="sl-' + w + '-m">\u2212</button>' +
         '<button class="sl-btn" id="sl-' + w + '-p">+</button>';
-    el.innerHTML =
-        '<div class="sl-title">Trud: raspredelenie (summa = p × eff)</div>' +
-        '<div class="sl-row"><span class="sl-l">🌾 еда</span>' +
-        '<button class="sl-pin" id="sl-pin" title="📌 еда = весь труд">📌</button>' +
-        btns('food') + mk('sl-food') +
-        '<span class="sl-v" id="sl-food-v"></span></div>' +
-        '<div class="sl-row"><span class="sl-l">🌲 дерево</span><span class="sl-pin"></span>' +
-        btns('wood') + mk('sl-wood') + '<span class="sl-v" id="sl-wood-v"></span></div>' +
-        '<div class="sl-row"><span class="sl-l">🔬 наука</span><span class="sl-pin"></span>' +
-        btns('sci') + mk('sl-sci') + '<span class="sl-v" id="sl-sci-v"></span></div>';
+    return '<div class="sl-row"><span class="sl-l">' + label + '</span>' +
+        pinHtml + btns + inp +
+        '<span class="sl-v" id="sl-' + w + '-v"></span></div>';
+}
+
+function bindSliderListeners() {
     document.getElementById('sl-pin').addEventListener('click', () => {
         const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
         if (pinnedNow) unpinFood(); else pinFood();
     });
-    document.getElementById('sl-food').addEventListener('input', e => setSlider('food', e.target.value));
-    document.getElementById('sl-wood').addEventListener('input', e => setSlider('wood', e.target.value));
-    document.getElementById('sl-sci').addEventListener('input', e => setSlider('sci', e.target.value));
-    // v3.5 (B21): +1/−1 = ТОЛЬКО к max ползунка (было valueAsNumber + 1: при p=100 lit1
-    // food slider max=120 (cap), но +1 в 121 (valueAsNumber+1 > max) → input clamps к 120
-    // → + не двигает ползунок (B21). Сейчас: value + 1 ≤ max.
     for (const w of ['food','wood','sci']) {
         const inp = document.getElementById('sl-' + w);
+        inp.addEventListener('input', e => setSlider(w, e.target.value));
+        // v3.5 (B21): +1/\u22121 = \u0422\u041e\u041b\u042c\u041a\u041e \u043a max \u043f\u043e\u043b\u0437\u0443\u043d\u043a\u0430
         document.getElementById('sl-' + w + '-p').addEventListener('click', () => {
-            const max = parseInt(inp.max, 10);
-            setSlider(w, Math.min(max, (inp.valueAsNumber || 0) + 1));
+            setSlider(w, Math.min(parseInt(inp.max, 10), (inp.valueAsNumber || 0) + 1));
         });
         document.getElementById('sl-' + w + '-m').addEventListener('click', () => {
             setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
         });
     }
+}
+
+// v10.8 (refactor-initsliders): initSliders 40 \u2192 sliderRowHtml + bindSliderListeners.
+function initSliders(el) {
+    const pin = w => w === 'food' ?
+        '<button class="sl-pin" id="sl-pin" title="\📌 \u0435\u0434\u0430 = \u0432\u0435\u0441\u044c \u0442\u0440\u0443\u0434">\📌</button>' :
+        '<span class="sl-pin"></span>';
+    el.innerHTML =
+        '<div class="sl-title">Trud: raspredelenie (summa = p \u00d7 eff)</div>' +
+        sliderRowHtml('food', '\🌾 \u0435\u0434\u0430', pin('food')) +
+        sliderRowHtml('wood', '\🌲 \u0434\u0435\u0440\u0435\u0432\u043e', pin('wood')) +
+        sliderRowHtml('sci', '\🔬 \u043d\u0430\u0443\u043a\u0430', pin('sci'));
+    bindSliderListeners();
     slidersInit = true;
 }
 
