@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.3: CONFIG VERSION', cfg.includes("VERSION: 'v4.3'"));
-check('v4.3: title v4.3', html.includes('<title>Society v4.3</title>'));
+check('v4.4: CONFIG VERSION', cfg.includes("VERSION: 'v4.4'"));
+check('v4.4: title v4.4', html.includes('<title>Society v4.4</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -95,6 +95,12 @@ check('v3.21: d — только sci/people (нет produced/consumption/net д�
     !ui21.includes('net: food.netSurplus - lastTick.net'));
 check('v3.21: renderNet закомментирован (id=net только в тик-панели)',
     ui21.includes('// function renderNet(food) {'));
+
+// v4.4 (global-UI): тик-панель — центр (сердце): net 22px + glow, sci фиолетовая, строки плотные
+check('v4.4: CSS mobile .td-net 22px (сердце тика)', html.includes('.tick-delta .td-row.td-net { font-size: 22px; }'));
+check('v4.4: CSS mobile td-net.pos glow', html.includes('.tick-delta .td-row.td-net.pos { text-shadow: 0 0 12px #4aff8a88; }'));
+check('v4.4: CSS mobile .td-sci .td-row-v color', html.includes('.tick-delta .td-row.td-sci .td-row-v { color: #b09aff; }'));
+check('v4.4: CSS mobile .tick-delta gap 2px (строки плотнее)', html.includes('.tick-delta { gap: 2px; }'));
 
 process.exit(failures ? 1 : 0);
 
