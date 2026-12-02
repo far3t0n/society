@@ -6,8 +6,6 @@
 // v0.99: «произошло» — каждая строка div.td-row (pulse мигает строкой). v0.99: темп — 🛠 СВОЯ строка.
 // UI-only, математика 1:1.
 // v0.55: cost-текст кнопки дерева — из CONFIG.STICK_EFF (был hardcoded в HTML)
-// v0.90: «🔬 за тик» — отдельная стат-строка (дельта науки за тик, fmtSciDelta):
-// tick-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
 // v0.89: «за тик» — строки дробные (p/4: 17.50) + Δnet-дельта (было floor: 17 и 0 —
 // изначальная схема медленная: net 0.7/тик не читался в целых). UI-only, математика 1:1.
 // v0.50: updateUI() разбит на render*() (глобал-рефакторинг: 1 функция = 139 строк).
@@ -36,12 +34,6 @@ function updateUI() {
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
 function fmtTick(n) { return Math.abs(n % 1) > 1e-9 ? n.toFixed(2) : String(Math.floor(n)); }
 
-// v0.90: fmtSciDelta — дельта науки за тик (⊕-значок, дробная: +0.70, +2).
-// Единый формат для строки «🔬 за тик» и tick-delta row1.
-function fmtSciDelta(d) {
-    const v = Math.abs(d % 1) > 1e-9 ? d.toFixed(2) : String(Math.floor(d));
-    return (d > 0 ? '+' : '') + v;
-}
 // v0.96: tdDeltaRows — «произошло» ПО СТРОКАМ (глобал-UI «ясно видеть что произошло»):
 // 1 величина = 1 строка (🌾 добыча / 🍽 потребление / 🍞 net / 🔬 наука / 👥 население).
 // noTick-ветка (тика не было) — только значения (дельты не считаются). UI-only, математика 1:1.
@@ -199,14 +191,8 @@ function growthPerTick(net) {
     return Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net));
 }
 
-// v6.9: prod/cons/net Δ за тик — чистые функции (тестируемы, без DOM).
-const prodDelta = (food) => food.produced - lastTick.produced;
-const consDelta = (food) => food.consumption - lastTick.consumption;
-const netDelta = (net) => net - lastTick.net;
 
-// v6.9: set — textContent в узел статичного скелета (v3.22: DOM не пересоздаётся)
 const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
-const setBar = (id, pct) => { const b = document.getElementById(id); if (b) b.style.width = Math.max(0, Math.min(100, pct)) + '%'; };
 
 // v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
 function renderTickDeltaFood(food, noTick) {
