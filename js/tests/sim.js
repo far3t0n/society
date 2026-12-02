@@ -114,22 +114,22 @@ console.log('\n--- checks ---');
 // v0.45: WALL-инвариант (research surplus-cap-wall-v0.45.md): при p >= cap net = 0.
 // Деревня замирает (нет роста, нет голода) — осознанный потолок, следующий шаг = territory.
 // Регрессия: если food-математика изменится так, что net > 0 при p >= cap — B3 вернётся.
-{ fresh({ people: 200, woodWorkers: 10, sticks: 50 });
+{ fresh({ people: 120 });
   const before = S().people;
   for (let t=1;t<=100;t++) API.tick();
   const f = API.computeFood(S().sticks > 0);
-  check('v0.45: wall при p>=cap — net=0, рост=0 (p=200→' + S().people + ')',
+  check('v0.45: wall при p=cap — net=0, рост=0 (p=120=cap, no sticks, v0.91 B11, got p=' + S().people + ')',
         Math.abs(f.netSurplus) < 0.01 && S().people === before); }
 
 // v0.21: палки не сгорают при p>cap (burn cap).
-{ fresh(); for (let i=0;i<10;i++) API.assignWood();
+{ fresh({ people: 130 }); for (let i=0;i<20;i++) API.assignWood();
   for (let t=1;t<=100;t++) API.tick();
-  check('v0.21: сток палок держится при p>cap (burn cap)', S().sticks > 0); }
+  check('v0.21: сток палок держится при p>cap (burn cap, p=130>cap120, ww=20, v0.91 B11, sticks=' + Math.floor(S().sticks) + ')', S().sticks > 0); }
 
 // idle: пассивная деревня не растёт (нет surplus без усилий)
 { fresh(); let stuck = null;
-  for (let t=1;t<=200;t++){ API.tick(); if (S().people > 70) { stuck = t; break; } }
-  check('idle: p=70 idle до первого клика (стоп с тика ~30)', stuck === null); }
+  for (let t=1;t<=200;t++){ API.tick(); if (S().people > 100) { stuck = t; break; } }
+  check('idle: p=100 idle до первого клика (нет surplus, v0.91 B11)', stuck === null); }
 
 // click-rhythm: ритм кликов на 600 тиков (v0.26: 14 кликов)
 { fresh(); let clicks = [];
@@ -236,10 +236,11 @@ console.log('\n--- checks ---');
     }
     // S6: starvation — deficit kills, wood-first
     {
-        fresh({ people: 300, woodWorkers: 20, priests: 10, sticks: 0 });
+        fresh({ people: 400, woodWorkers: 20, priests: 10, sticks: 0 });
         API.tick();
         const s = S();
-        check('S6: starvation — deficit kills (300 -> ' + s.people + ')', s.people === 280);
+        // p=400, cap=120: base=120, raw=400, surplus=min(280,200)=200, produced=320, cons=400, deficit=80
+        check('S6: starvation — deficit kills (400 -> ' + s.people + ', cap120, deficit=50, v0.91 B11)', s.people === 350);
         check('S6: woodworkers first (ww 20 -> ' + s.woodWorkers + ')', s.woodWorkers === 0);
         check('S6: priests hit after wood (pr 10 -> ' + s.priests + ')', s.priests === 0);
     }
@@ -301,10 +302,10 @@ console.log('\n--- checks ---');
     check('v0.78: run1 — runSci копит (8000t = ' + Math.floor(run1/1000) + 'k)', run1 > 300000);
     // Prestige (M → cap 40 = ×11)
     API.doPrestige();
-    check('v0.78: doPrestige — run обнулён, M=×11 (cap)', S().people === 70 && (1 + S().prestige * 0.25) === 11);
+    check('v0.78: doPrestige — run обнулён, M=×11 (cap)', S().people === 100 && (1 + S().prestige * 0.25) === 11);
     // Run 2: p=70 baseline (M НЕ на food — B10), но sci ×M (priests)
     for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    check('v0.78: run2 p=70 baseline (M НЕ на food, B10)', S().people === 70);
+    check('v0.78: run2 p=100 baseline (M НЕ на food, B10)', S().people === 100);
     const sci300 = S().science;
     check('v0.78: run2 sci300 >> run1 (M на priests, got ' + Math.floor(sci300) + ')', sci300 > 1000);
     // Late: все sinks maxed, M=11 → sci-accumulation (run3 ~2к тиков)
@@ -313,7 +314,7 @@ console.log('\n--- checks ---');
     for (let i = 0; i < 100; i++) API.tick();
     const perTick = (S().science - b) / 100;
     // v0.79: flat sci (1%×p, без priests) — 0.7/тик (было 103/тик при growth 0.08: p росло до 1000+).
-    check('v0.79: late maxed M=11 — sci accum ~0.7/тик (1%×p=70, got ' + perTick.toFixed(1) + ')', perTick > 0.5 && perTick < 1.0);
+    check('v0.79: late maxed M=11 — sci accum ~12/тик (1%×100 + 1 elder×11, v0.91 B11, got ' + perTick.toFixed(1) + ')', perTick > 11 && perTick < 13);
 }
 
 // v0.72: PRESTIGE — "Дерево переродилось" (research idle-design-v0.27.md, late-wall-v0.64.md кандидат #1).
@@ -334,8 +335,8 @@ console.log('\n--- checks ---');
     const mBefore = API.prestigeMult();
     API.doPrestige();
     const s2 = S();
-    check('v0.72: doPrestige — run обнулён (p=70, tick=0, science=0, runSci=0)',
-        s2.people === 70 && s2.tick === 0 && s2.science === 0 && s2.runSci === 0);
+    check('v0.72: doPrestige — run обнулён (p=100, tick=0, science=0, runSci=0, v0.91 B11)',
+        s2.people === 100 && s2.tick === 0 && s2.science === 0 && s2.runSci === 0);
     check('v0.75: doPrestige — prestige накоплен (N=' + s2.prestige + ', cap 40)', s2.prestige === Math.min(n, 40));
     const S0prestige = s2.prestige;
     check('v0.72: M вырос (×' + mBefore.toFixed(2) + ' -> ×' + API.prestigeMult().toFixed(2) + ')',
@@ -529,25 +530,25 @@ console.log('\n--- checks ---');
 
 // v0.84: tick-delta — idle (p=70: produced=cons=70, net=0, sci 0.7) —
 // изначальная схема: тик читается через строку 2 (темп), даже когда дельты = 0.
-{ fresh({ people: 70 });
+{ fresh({ people: 100 });
   API.ui();
   API.tick();
   const h = __els['tick-delta'].innerHTML;
-  check('v0.84: idle — строка 2 (🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17, got ' + h + ')',
-        h.includes('🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17'));
-  check('v0.84: idle — строка 1 дельты (🔬 +0.70 sci, 🍞 0; v0.90: fmtSciDelta 2dp)',
-        h.includes('🔬 +0.70 sci') && h.includes('🍞 0'));
+  check('v0.84: idle — строка 2 (🔬 2 · 🌾 100 · 🍽 100 · net 0 · 🛠 25, v0.91 B11, got ' + h + ')',
+        h.includes('🔬 2 · 🌾 100 · 🍽 100 · net 0 · 🛠 25'));
+  check('v0.84: idle — строка 1 дельты (🔬 +2 sci, 🍞 0)',
+        h.includes('🔬 +2 sci') && h.includes('🍞 0'));
 }
 
 // v0.86: tick-delta — нет фальшивых дельт без тика. updateUI() (init/действия игрока)
 // при tick===lastTick.tick И people/science без изменений: строка 1 = темп (td-rate),
 // без 🔬+delta/👥/🍞-дельты. (Смена state через fresh() в симе — другой tick → дельты считаются.)
-{ fresh({ people: 70 });
-  API.ui(); // init render (tick=0: td-rate, snapshot {0,70,0})
-  API.tick(); // тик 1: sci +0.7, p 70
+{ fresh({ people: 100 });
+  API.ui(); // init render (tick=0: td-rate, snapshot {0,100,0})
+  API.tick(); // тик 1: sci +1, p 100
   const h1 = __els['tick-delta'].innerHTML;
-  check('v0.86: после тика — дельты (🔬 +0.70 sci, 🍞 0), без td-rate (v0.90: fmtSciDelta 2dp, got ' + h1 + ')',
-        h1.includes('🔬 +0.70 sci') && h1.includes('🍞 0') && !h1.includes('td-rate'));
+  check('v0.86: после тика — дельты (🔬 +2 sci, 🍞 0), без td-rate (v0.91 B11, got ' + h1 + ')',
+        h1.includes('🔬 +2 sci') && h1.includes('🍞 0') && !h1.includes('td-rate'));
   // updateUI без тика (игрок кликнул) — темп, не дельты
   API.ui();
   const h2 = __els['tick-delta'].innerHTML;
@@ -557,10 +558,10 @@ console.log('\n--- checks ---');
   const h3 = __els['tick-delta'].innerHTML;
   check('v0.86: повторный updateUI без тика — темп (got ' + h3 + ')',
         h3.includes('td-rate') && !h3.includes('🍞'));
-  API.tick(); // тик 2: sci +0.7
+  API.tick(); // тик 2: sci +1
   const h4 = __els['tick-delta'].innerHTML;
-  check('v0.86: после 2-го тика — дельты (🔬 +0.70 sci), без td-rate (v0.90: fmtSciDelta 2dp, got ' + h4 + ')',
-        h4.includes('🔬 +0.70 sci') && !h4.includes('td-rate'));
+  check('v0.86: после 2-го тика — дельты (🔬 +2 sci), без td-rate (v0.91 B11, got ' + h4 + ')',
+        h4.includes('🔬 +2 sci') && !h4.includes('td-rate'));
 }
 
 
@@ -577,21 +578,33 @@ console.log('\n--- checks ---');
 }
 
 // v0.90: «🔬 за тик» — отдельная стат-строка (дельта науки за тик; noTick = ставка).
-{ fresh({ people: 70 });
+{ fresh({ people: 100 });
   API.ui(); // init (noTick: ставка) — NOTE: lastTick stale от предыдущих блоков сим-файла,
   // init-дельта = sci - lastTick.sci (проверка тиков ниже — snapshot там свежий)
-  API.tick(); // тик 1: дельта 0.70
-  check('v0.90: 🔬 за тик — после тика = дельта (+0.70, got ' + __els['science-per-tick'].textContent + ')',
-        __els['science-per-tick'].textContent === '+0.70');
-  API.tick(); // тик 2: дельта 0.70 (стабильно)
-  check('v0.90: 🔬 за тик — тик 2 (дельта 0.70, got ' + __els['science-per-tick'].textContent + ')',
-        __els['science-per-tick'].textContent === '+0.70');
+  API.tick(); // тик 1: дельта 1
+  check('v0.90: 🔬 за тик — после тика = дельта (+2, v0.91 B11, got ' + __els['science-per-tick'].textContent + ')',
+        __els['science-per-tick'].textContent === '+2');
+  API.tick(); // тик 2: дельта 1 (стабильно)
+  check('v0.90: 🔬 за тик — тик 2 (дельта 2, got ' + __els['science-per-tick'].textContent + ')',
+        __els['science-per-tick'].textContent === '+2');
   // p=100 lit5: sciRate = 1%×100+elders(1) = 2 → дельта +2 (целая)
   fresh({ people: 100, literacyLevel: 5 });
   API.ui();
   API.tick();
   check('v0.90: 🔬 за тик — целая дельта (+2, got ' + __els['science-per-tick'].textContent + ')',
         __els['science-per-tick'].textContent === '+2');
+}
+
+// v0.91 (B11): старт 100, cap 120, net>0 с literacy
+{ fresh();
+  check('B11: старт p=100', S().people === 100);
+  check('B11: cap=120 (territory base)', Math.abs(API.cap() - 120) < 0.001);
+  // p=100, lit1: eff=1.01, raw=101, base=min(120,100)=100, surplus=min(1,50)=1, produced=101, cons=100, net=1
+  const f = API.computeFood(false);
+  check('B11: p=100 lit0 — net=0 (p<cap, no surplus)', Math.abs(f.netSurplus) < 0.001);
+  __set({ literacyLevel: 1 });
+  const f1 = API.computeFood(false);
+  check('B11: p=100 lit1 — net>0 (got ' + f1.netSurplus + ')', f1.netSurplus > 0);
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

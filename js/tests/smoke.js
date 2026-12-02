@@ -49,7 +49,7 @@ function check(name, cond) {
   api2.reset();
   const r = api2.state();
   check('v0.56: resetGame — прогресс удалён (p/tick/level = default)',
-        r.people === 70 && r.tick === 0 && r.literacyLevel === 0 && r.science === 0); }
+        r.people === 100 && r.tick === 0 && r.literacyLevel === 0 && r.science === 0); }
 
 // v0.77: B9 (tasks/bug-sticks-reset.md) — resetGame() → sticks = 0, save перезаписан.
 // Блок выше уже проверяет people/tick/level; здесь — сток палок + localStorage.
