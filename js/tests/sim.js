@@ -677,10 +677,10 @@ console.log('\n--- checks ---');
   // init-дельта = sci - lastTick.sci (проверка тиков ниже — snapshot там свежий)
   API.tick(); // тик 1: дельта 1 (v1.4 B17: 1%×100 = 1, без elders)
   check('v6.7: 🔬 наука — после тика value = stok (1), D = +1 (td-d-sci), rate = ""',
-        __els['td-v-sci'].textContent === '1' && __els['td-d-sci'].textContent === '+1' && __els['td-sci-per-tick'].textContent === '');
+        __els['td-v-sci'].textContent === '1' && __els['td-d-sci'].textContent === '+1');
   API.tick(); // тик 2: дельта 1 (стабильно)
   check('v6.7: 🔬 наука — тик 2 (value = stok 2, D = +1, rate = "")',
-        __els['td-v-sci'].textContent === '2' && __els['td-d-sci'].textContent === '+1' && __els['td-sci-per-tick'].textContent === '');
+        __els['td-v-sci'].textContent === '2' && __els['td-d-sci'].textContent === '+1');
   // p=100→101: sciRate = 1%×100 = 1 (v1.4 B17: без elders) → дельта +1.01
   fresh({ people: 100, literacyLevel: 5 });
   API.ui();

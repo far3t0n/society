@@ -17,8 +17,7 @@ function tickFlash() {
         // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
         const rows = el.querySelectorAll('.td-row');
         rows.forEach(r => { r.classList.remove('tick-pulse'); void r.offsetWidth; r.classList.add('tick-pulse'); });
-        // v5.5 (global-UI): sci-value (Δ за тик) — вспышка отдельно (сколько капнуло мигает; сток dim не мигает)
-        const s = el.querySelector('#td-v-sci');
+        // v6.8 (B22): pulse na td-v-sci ubran (stok = fon; pulse = na td-d-sci niže)
         // v6.2 (global-UI): pulse na net-delta + people-delta v moment tika (chto proishlo)
         const nd = el.querySelector('#td-d-net');
         if (nd) { nd.classList.remove('tick-pulse'); void nd.offsetWidth; nd.classList.add('tick-pulse'); }
@@ -31,7 +30,6 @@ function tickFlash() {
         if (cd) { cd.classList.remove('tick-pulse'); void cd.offsetWidth; cd.classList.add('tick-pulse'); }
         const sd = el.querySelector('#td-d-sci');
         if (sd) { sd.classList.remove('tick-pulse'); void sd.offsetWidth; sd.classList.add('tick-pulse'); }
-        if (s) { s.classList.remove('tick-pulse'); void s.offsetWidth; s.classList.add('tick-pulse'); }
     }
     const t = document.getElementById('tick');
     if (t) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v6.7</title>
+    <title>Society v6.8</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -34,11 +34,12 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 4px;
-            margin-bottom: 10px;
+            margin-bottom: 6px; /* v6.8 (B22): 10->6 */
         }
+        /* v6.8 (B22): hex 50x58 -> 44x50 */
         .hex {
-            width: 50px;
-            height: 58px;
+            width: 44px;
+            height: 50px;
             background: #1a1a2e;
             clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
             display: flex;
@@ -53,8 +54,8 @@
         .stats {
             background: #1a1a2e;
             border-radius: 8px;
-            padding: 6px 14px;
-            margin-bottom: 10px;
+            padding: 4px 10px; /* v6.8 (B22): 6px 14px -> kompaktnee */
+            margin-bottom: 8px;
         }
         /* v0.90: stat-rows компактные (было margin 8px 0 — панель раздувала экран, тик-панель уезжала в скролл) */
         .stat-row {
@@ -78,11 +79,12 @@
         .donut-container {
             display: flex;
             justify-content: center;
-            margin-bottom: 8px;
+            margin-bottom: 4px; /* v6.8 (B22): 8->4 */
         }
+        /* v6.8 (B22): donut 104->84 (bez skrolla) */
         .donut {
-            width: 104px;
-            height: 104px;
+            width: 84px;
+            height: 84px;
             border-radius: 50%;
             background: conic-gradient(
                 #4aff8a 0% 50%,
@@ -94,8 +96,8 @@
             position: relative;
         }
         .donut-inner {
-            width: 70px;
-            height: 70px;
+            width: 56px;
+            height: 56px;
             background: #1a1a2e;
             border-radius: 50%;
             display: flex;
@@ -114,26 +116,7 @@
         }
         .donut-value.food { color: #4aff8a; }
         .donut-value.wood { color: #2a4a2a; }
-        .legend {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px 15px;
-            margin-bottom: 12px;
-            font-size: 12px;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .legend-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-        }
-        .legend-dot.food { background: #4aff8a; }
-        .legend-dot.wood { background: #2a4a2a; }
+/* v6.8 (B22): .legend* CSS ubran (HTML legend zakommentirovan v3.23 — CSS-only dubl) */
         .progress-section {
             margin-bottom: 8px;
         }
@@ -234,8 +217,8 @@
             .hex { width: 50px; height: 58px; font-size: 11px; }
             .stats { padding: 10px 12px; }
             .stat-row { font-size: 13px; }
-            .donut { width: 96px; height: 96px; }
-            .donut-inner { width: 64px; height: 64px; }
+            .donut { width: 84px; height: 84px; } /* v6.8: = desktop */
+            .donut-inner { width: 56px; height: 56px; } /* v6.8 */
             .donut-value { font-size: 12px; }
             .legend { font-size: 11px; gap: 6px 10px; }
             .btn { padding: 10px 12px; font-size: 13px; min-height: 44px; }
@@ -305,8 +288,8 @@
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
         .tick-delta {
             display: flex; flex-direction: column; gap: 3px; align-items: center;
-            font-size: 12px; color: #aaa; margin-top: 8px;
-            padding: 6px 8px; background: #12121a; border-radius: 8px;
+            font-size: 12px; color: #aaa; margin-top: 6px; /* v6.8 (B22): 8->6 */
+            padding: 5px 8px; /* v6.8 (B22) */ background: #12121a; border-radius: 8px;
             position: relative; overflow: hidden; /* v5.1: dlya tick-sweep ::after */
         }
         /* v1.2: строки «произошло» — 5 величин (🌾/🍽/🍞/🔬/👥), 1 величина = 1 строка */
@@ -342,12 +325,12 @@
         .tick-delta .td-delta.pos { color: #4aff8a; }
         .tick-delta .td-delta.neg { color: #ff4a4a; }
         .tick-delta .tick-pulse { animation-duration: 0.8s; }
-        /* v1.5: тик-панель крупнее (чувствовать тик) */
-        .tick-delta .td-row { font-size: 15px; }
+        /* v6.8 (B22): 15 -> 14 (kompaktnee, bez skrolla) */
+        .tick-delta .td-row { font-size: 14px; }
         .tick-delta .td-row-v { font-weight: 800; }
         /* v2.4: td-net — net-строка крупнее (изначальная схема: net = сердце тика;
            +N = зелёная, 0 = серая, -N = красная — цвет + размер = чувствовать тик) */
-        .tick-delta .td-row.td-net { font-size: 22px; }
+        .tick-delta .td-row.td-net { font-size: 19px; } /* v6.8 (B22): 22->19 */
         /* v3.11: net = сердце тика (surplus решает всё) — крупнее + glow */
         .tick-delta .td-row.td-net .td-row-v { font-weight: 900; text-shadow: 0 0 10px currentColor; }
         /* v2.8: net-color v tika-panele (bylo odnocvetnoe #eee: +N ne chitalos kak plus) */
@@ -370,14 +353,13 @@
         /* v3.18: население Δ=0 — не изменилось (dimmer, не шум) */
         .tick-delta .td-row.zero { opacity: 0.6; }
         /* v3.14 (global-UI): 🔬 наука — сток + Δ за тик (value+delta, как у 👥; v4.8). Вспышка — на Δ (в момент тика), не на строке. */
-        .tick-delta .td-row.td-sci { font-size: 15px; }
+        .tick-delta .td-row.td-sci { font-size: 14px; } /* v6.8 */
         /* v5.0 (global-UI): sci-stroka — "za tik" vpered (d=to, chto kapnulo) + stock na fone (dim). */
         .tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }
         /* v5.5 (global-UI): sci-stroka — value = Δ za tik (skolko kapnulo, vpered) + stok dim na fone (td-stock, pattern td-state) */
         .tick-delta .td-row.td-sci .td-row-v { color: #b09aff; }
         .tick-delta .td-row.td-sci .td-row-v.tick-pulse { animation: rowpulse 0.8s ease-out; }
-        .tick-delta .td-row.td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.75; color: #8888aa; margin-left: 8px; }
-        .tick-delta .td-row.td-sci .td-stock.pos { color: #b09aff; text-shadow: 0 0 8px #b09aff88; } /* v6.5: sci-stok flash (что капнуло) */
+/* v6.8 (B22): .td-stock CSS ubran (uzel td-v-sci-stock ubran v6.7 — stok = td-v-dim) */
         /* v6.0 (global-UI): sci-flow — polosya pod sci-chislom (D/tik dv rate: dolya nauki, kotoruyu daёт naselenie 1%%×p; zhretsy = nadbavka. Pattern net-flow v5.9). */
         .tick-delta .td-sci-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }
         .tick-delta .td-sci-fill { height: 100%; width: 0; background: #b09aff; border-radius: 2px; transition: width 0.4s ease; }
@@ -453,7 +435,6 @@
         .sliders {
             background: #1a1a2e; border-radius: 8px; padding: 6px 12px; margin-bottom: 10px;
         }
-        .sliders .sl-title { font-size: 11px; color: #888; margin-bottom: 6px; text-align: center; }
         .sliders .sl-row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
         .sliders .sl-l { width: 74px; font-size: 12px; color: #ccc; flex-shrink: 0; }
         .sliders .sl-v { width: 34px; text-align: right; font-size: 12px; font-weight: bold; color: #4a9eff; flex-shrink: 0; }
@@ -589,9 +570,6 @@
             <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
             <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><span class="td-v-dim sci-per-tick" id="td-sci-per-tick">+1</span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
             <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
-            <!-- v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: «Наука» / мут еда+палки).
-            <div class="td-row td-state"><div class="td-row-l">🔬 сток</div><div class="td-row-v" id="td-v-sci-stock">0</div></div>
-            <div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v" id="td-v-tools">0</div></div> -->
         </div></div>
         <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
         <div id="tick-progress"><div class="tick-bar"></div></div>
@@ -599,9 +577,7 @@
         <div id="balance"></div>
         
         <!-- v1.8 (B19): polzunki truda — eda/derevo/nauka (pin = eda beret vese trud) -->
-        <div class="sliders" id="sliders">
-            <div class="sl-title">Труд: распределение (сумма = p × eff)</div>
-        </div>
+        <div class="sliders" id="sliders"></div> <!-- v6.8 (B22): sl-title ubran (dubl: sliders.js init piset to zhe) -->
         </div>
         <!-- v2.9 (B22): pravaya kolonka (desktop): log + hint + progress + krovki -->
         <div class="col-r">

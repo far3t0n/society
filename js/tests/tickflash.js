@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v6.6->v6.7 (history): CONFIG VERSION v5.6->...->v6.4->v6.5->v6.6->v6.7 (sci-row: stok dim + D + rate)', cfg.includes("VERSION: 'v6.7'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v6.7'));
-check('v6.6->v6.7 (history): title v6.6->v6.7', html.includes('<title>Society v6.7</title>'));
+check('v6.6->v6.8 (history): CONFIG VERSION v5.6->...->v6.6->v6.7->v6.8 (UI kompaktnee, B22)', cfg.includes("VERSION: 'v6.8'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v6.8'));
+check('v6.6->v6.8 (history): title v6.6->v6.8', html.includes('<title>Society v6.8</title>'));
 check('v6.3: main.js tickFlash — pulse td-d-people (D naseleniya v moment tika)', main.includes("const pd2 = el.querySelector('#td-d-people');"));
 check('v6.6: main.js tickFlash — pulse td-d-prod/td-d-cons/td-d-sci (D za tik v moment tika)', main.includes("const pdd = el.querySelector('#td-d-prod');") && main.includes("const cd = el.querySelector('#td-d-cons');") && main.includes("const sd = el.querySelector('#td-d-sci');"));
 // net-color in tick panel
@@ -35,11 +35,11 @@ check('v3.24 (B22): CSS .td-net 22px + glow', html.includes('.tick-delta .td-row
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
+check('v6.8: CSS td-sci 14px (kompaktnee, B22)', html.includes('.tick-delta .td-row.td-sci { font-size: 14px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
 check('v6.7: HTML sci-stroka = nauka (td-v-sci stok dim + td-d-sci delta vpered + td-sci-per-tick stavka)', html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && html.includes('id="td-sci-per-tick"'));
 check('v6.7: sci-row = stok (td-v-dim) + td-d-sci + td-sci-per-tick (tickFlash находит)', html.includes('🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><span class="td-v-dim sci-per-tick" id="td-sci-per-tick">+1</span>'));
-check('v5.6: CSS .td-row.td-sci .td-stock (сток читаемее: opacity 0.75, #8888aa)', html.includes('.tick-delta .td-row.td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.75; color: #8888aa; margin-left: 8px; }'));
+check('v6.8: CSS .td-stock ubran (uzel td-v-sci-stock mertv, stok = td-v-dim)', !html.includes('.td-stock {'));
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)

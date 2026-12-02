@@ -215,12 +215,9 @@ function renderTickDelta(food) {
     // td-row-v td-v-dim (фон), sci-bar не роняется. UI-only, мат 1:1.
     set('td-v-sci', String(Math.floor(state.science)));
     set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
-    // v6.7: stavka (ed/lik) — vidna do pervogo tika (noTick: scienceRate), posle tika = D za tik
-    set('td-sci-per-tick', noTick ? '+' + fmtTick(scienceRate()) : '');
-    const sVal = document.getElementById('td-v-sci');
-    // className = 'td-row-v td-v-dim' (фон); sci-row держит base-классы td-sci,
-    // sci-bar живёт в строке (absolute bottom:1px) — не перезаписываем td-sci.
-    if (sVal) sVal.className = 'td-row-v td-v-dim';
+    // v6.8 (B22): td-sci-per-tick ubran (dubl sci-flow bar v6.0 + core-«Наука»; mertvyi uzел).
+    // v6.8 (B22): perewpisyv className ubran (klass zafiksen v skeleton —
+    // per-tick perewpisyv = shum; sci-bar zhiv v stroke, td-sci ne trogaem).
     // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
     // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel; bylo chistoe chislo — statichnoe)
     set('td-v-tick', '#' + state.tick);
