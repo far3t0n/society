@@ -2,7 +2,7 @@
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
     EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные) — магическое число из ui.js
-    VERSION: 'v11.67',  // v11.64: tickinterval
+    VERSION: 'v11.68',  // v11.64: tickinterval
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
