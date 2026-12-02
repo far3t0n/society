@@ -16,30 +16,9 @@ function gameTick() {
     const food = computeFood(hasSticks);
     const foodCap = food.cap;
 
-    // Смерть (v0.21): ТОЛЬКО голод — p > floor(еды). Порядок: дровосеки → жрецы → еда (B2, B3).
-    // V0.21: deficit считается ДО growth (на старом p).
-    const deficit = Math.max(0, food.consumption - Math.floor(food.produced));
-    if (deficit > 0) {
-        const kill = Math.min(Math.floor(deficit), state.people);
-        const killWood = Math.min(state.woodWorkers, kill);
-        state.woodWorkers -= killWood;
-        const remaining = kill - killWood;
-        const killPriests = Math.min(state.priests, remaining);
-        state.priests -= killPriests;
-        const killFood = remaining - killPriests;
-        state.people -= killFood;
-        logEvent(`💀 Голод/перенаселение: -${kill} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
-    }
-
-    // Рост: NET surplus > 0 (v0.21: growth = (prod - cons) × rate).
-    // V0.22-баг: growth = surplus × rate → surplus > prod - cons → growth завышен
-    // → дровосеки дохнут на p>200 (B3-регрессия). V0.21: growth = (prod - cons) × rate.
-    if (food.netSurplus > 0) {
-        const surplusRate = 1 + Math.min((food.netSurplus / state.people) * 10 * CONFIG.GROWTH_SURPLUS_MULT, (CONFIG.GROWTH_SURPLUS_CAP - 1));
-        const growth = Math.max(1, Math.floor(food.netSurplus * CONFIG.GROWTH_RATE * surplusRate));
-        state.people += growth;
-        logEvent(`👶 +${growth} (net surplus ${Math.floor(food.netSurplus)})`);
-    }
+    // v0.25: смерть и рост — вынесены в killDeficit()/applyGrowth() (architecture.md: порядок операций)
+    killDeficit(food);
+    applyGrowth(food);
 
     // Наука: база + люди (v0.23: масштаб sci-потока — research v0.21: LAG) + жрецы
     state.science += (CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP)
@@ -54,4 +33,33 @@ function gameTick() {
 
     saveState();
     updateUI();
+}
+
+// v0.25: смерть и рост вынесены из gameTick() (architecture.md: порядок операций,
+// каждый блок — отдельная функция). Поведение 1:1 с v0.24.
+// Смерть (v0.21): ТОЛЬКО голод — consumption > floor(еды). Порядок: дровосеки → жрецы → еда (B2, B3).
+// Deficit считается на старом p (ДО growth).
+function killDeficit(food) {
+    const deficit = Math.max(0, food.consumption - Math.floor(food.produced));
+    if (deficit <= 0) return;
+    const kill = Math.min(Math.floor(deficit), state.people);
+    const killWood = Math.min(state.woodWorkers, kill);
+    state.woodWorkers -= killWood;
+    const remaining = kill - killWood;
+    const killPriests = Math.min(state.priests, remaining);
+    state.priests -= killPriests;
+    const killFood = remaining - killPriests;
+    state.people -= killFood;
+    logMsg(`💀 Голод/перенаселение: -${kill} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
+}
+
+// Рост: NET surplus > 0 (v0.21: growth = (prod - cons) × rate).
+// V0.22-баг: growth = surplus × rate → surplus > prod - cons → growth завышен
+// → дровосеки дохнут на p>200 (B3-регрессия). V0.21: growth = (prod - cons) × rate.
+function applyGrowth(food) {
+    if (food.netSurplus <= 0) return;
+    const surplusRate = 1 + Math.min((food.netSurplus / state.people) * 10 * CONFIG.GROWTH_SURPLUS_MULT, (CONFIG.GROWTH_SURPLUS_CAP - 1));
+    const growth = Math.max(1, Math.floor(food.netSurplus * CONFIG.GROWTH_RATE * surplusRate));
+    state.people += growth;
+    logMsg(`👶 +${growth} (net surplus ${Math.floor(food.netSurplus)})`);
 }

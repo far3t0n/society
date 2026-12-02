@@ -17,7 +17,8 @@ let state = loadState();
 // v0.13: лог событий (не сейвится — только текущая сессия)
 let log = [];
 
-function logEvent(msg) {
+// v0.25: переименован logEvent → logMsg (refactor: state.js владеет log, game.js не трогает)
+function logMsg(msg) {
     log.unshift(`[${state.tick}] ${msg}`);
     if (log.length > CONFIG.LOG_LIMIT) log.pop();
 }
