@@ -1,6 +1,6 @@
-// UI (v0.22)
+// UI (v0.24)
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
-// v0.22: подсказка — при science >= min(cost) и нет роста → подсвечивать.
+// v0.22: подсказка — science >= min(cost) → подсвечивать (v0.24: всегда, не только при нет-росте).
 function updateUI() {
     const laborEff = getLaborEff(state.sticks > 0);
     const free = getFree();
@@ -80,7 +80,9 @@ function updateUI() {
     const hintEl = document.getElementById('hint');
     if (hintEl) {
         let hint = '';
-        if (food.netSurplus <= 0 && state.science > 0) {
+        // v0.24: idle-science — science копится, игрок не покупает.
+        // (было только при netSurplus <= 0: при росте hint молчал — LAG)
+        if (state.science > 0) {
             // Нет роста — science копится впустую. Подсказка: потрать.
             const options = [];
             if (!litMaxed && state.science >= state.literacyCost) options.push({ name: '📚 грамотность', cost: state.literacyCost });
