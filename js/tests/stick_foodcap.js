@@ -12,7 +12,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-    js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, '
+    js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, '
     + 'stickProduction, stickConsumption, stickBonusLabor, foodCapSlots, yieldCost, buyYield, getLaborEff };');
 const API = factory(localStorage, document);
 const S = () => API.state();
