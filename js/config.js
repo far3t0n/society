@@ -26,7 +26,7 @@ const CONFIG = {
     // Литерность
     LITERACY_BASE_COST: 1,
     LITERACY_COST_MULT: 25,      // ×25 за уровень
-    LITERACY_MAX_LEVEL: 250,     // v0.58: 150→250 (eff 2.50→3.50). Late sink: p=1680=2×cap тупик @t1200+, sci 2.1M без сиска (research late-wall-v0.58.md)
+    LITERACY_MAX_LEVEL: 400,     // v0.59: 250→400 (eff 3.50→4.50). v0.58: p=1680=2×cap тупик @t900+, sci 1M+ без сиска. research late-wall-v0.59.md
 
     // Территория (v0.11: ×2)
     TERRITORY_MAX_LEVEL: 10,      // v0.44: 7→10 (cap 380→500): late wall фикс (research late-wall-v0.44.md)
