@@ -9,7 +9,6 @@ const DEFAULT_STATE = {
     priests: 0,
     woodWorkers: 0,
     sticks: 0,         // v0.10: сток палок
-    stickTicks: 0,     // v0.8: таймер палок — устарел, см. stick.js
     tick: 0
 };
 
@@ -42,7 +41,7 @@ function saveState() {
 
 function resetGame() {
     if (confirm('Ресет? Весь прогресс будет удалён.')) {
-        state = { ...DEFAULT_STATE };
+        state = loadState(); // v0.34: loadState() — state-объявление let, сброс через привязку (было { ...DEFAULT_STATE } — stale binding)
         log = [];
         saveState();
         updateUI();
