@@ -89,9 +89,11 @@ function getLaborEff(hasSticks = false) {
 // v0.14: free = свободные руки = people - занятые (жрецы + дровосеки).
 // Было (v0.13): effectiveLabor - foodCap — обратная логика: кнопки мертвы на
 // старте (free=0 при p<cap) и живы при голоде (free>0 при p>cap).
-function getFree() {
-    return Math.max(0, state.people - state.priests - state.woodWorkers);
-}
+// v1.3 (B16): getFree() убран — «Свободные» удалены из UI, кнопки жрец/дровосек
+// заменят ползунки (B18). priests+ww — state-поля, рост через ползунки.
+// function getFree() {
+//     return Math.max(0, state.people - state.priests - state.woodWorkers);
+// }
 
 // v0.22: единая точка расчёта еды (было дублирование в game.js + ui.js —
 // refactor-глобал: дублирование). hasSticks = есть ли палки в стоке.

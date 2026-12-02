@@ -68,7 +68,6 @@ function renderCore(food) {
     document.getElementById('consumption').textContent = fmtTick(food.consumption) + ' еда/тик';
     document.getElementById('tools').textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + ' инструментов/тик';
     document.getElementById('science').textContent = Math.floor(state.science);
-    document.getElementById('free').textContent = getFree();
     document.getElementById('priests').textContent = state.priests;
     document.getElementById('woodworkers').textContent = state.woodWorkers;
     document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
@@ -171,10 +170,7 @@ function renderButtons(foodCap) {
     } else {
         document.getElementById('literacy-cost').textContent = `${Math.floor(state.literacyCost)} наука → +1% эффективности`; // v0.32: целая цена
     }
-    document.getElementById('btn-priest').disabled = getFree() < 1;
-    document.getElementById('btn-wood').disabled = getFree() < 1;
-    const wc = document.getElementById('wood-cost');
-    if (wc) wc.textContent = '1 свободный → 1 палка/тик (сток даёт +' + CONFIG.STICK_EFF.toFixed(1) + ' к еде)';
+// v1.3 (B16): btn-priest/btn-wood/wood-cost убраны (заменят ползунки B18)
 
     // Территория
     const tBtn = document.getElementById('btn-territory');
@@ -239,11 +235,8 @@ function renderHint(foodCap) {
             const sciRate = scienceRate();
             const rateStr = sciRate < 1 ? sciRate.toFixed(2) : Math.floor(sciRate);
             const eta = Math.ceil((next.cost - state.science) / sciRate);
-            const roleCue = getFree() > 0
-                ? (state.woodWorkers === 0 && state.sticks > 0
-                    ? ' · 🪵 дровосек (палки сгорают)'
-                    : ' · 🧙 жрец ускорит')
-                : '';
+            // v1.3 (B16): roleCue убран — кнопок назначения нет (ползунки B18)
+            const roleCue = '';
             hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') '
                 + rateStr + '/т' + roleCue;
         }

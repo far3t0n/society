@@ -18,18 +18,10 @@ function buyLiteracy() {
     });
 }
 
-function assignPriest() {
-    if (getFree() > 0) {
-        state.priests += 1;
-        saveState();
-        updateUI();
-    }
-}
-
-function assignWood() {
-    if (getFree() > 0) {
-        state.woodWorkers += 1;
-        saveState();
-        updateUI();
-    }
-}
+// v1.3 (B16): assignPriest/assignWood — кнопки убраны (заменят ползунки B18).
+// function assignPriest() {
+//     if (getFree() > 0) { state.priests += 1; saveState(); updateUI(); }
+// }
+// function assignWood() {
+//     if (getFree() > 0) { state.woodWorkers += 1; saveState(); updateUI(); }
+// }

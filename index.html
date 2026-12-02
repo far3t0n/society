@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v1.2</title>
+    <title>Society v1.3</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -327,10 +327,6 @@
                 <span class="stat-value orange" id="woodworkers">0</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Свободные</span>
-                <span class="stat-value green" id="free">0</span>
-            </div>
-            <div class="stat-row">
                 <span class="stat-label">Наука</span>
                 <span class="stat-value purple" id="science">0</span>
             </div>
@@ -377,14 +373,6 @@
                 📚 Грамотность
                 <div class="cost" id="literacy-cost">1 наука → +1% эффективности</div>
             </button>
-            <button class="btn" id="btn-priest" onclick="assignPriest()">
-                🧙 Жрец
-                <div class="cost">1 свободный → +1 наука/тик</div>
-            </button>
-            <button class="btn" id="btn-wood" onclick="assignWood()">
-                🌲 Дерево
-                <div class="cost" id="wood-cost">1 свободный → 1 палка/тик (сток даёт +0.5 к еде)</div>
-            </button>
             <button class="btn" id="btn-yield" onclick="buyYield()">
                 🌾 Урожайность
                 <div class="cost" id="yield-cost"></div>
@@ -402,7 +390,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v1.2</div>
+        <div class="version" id="version">Society v1.3</div>
     </div>
     
     <script src="js/config.js"></script>
