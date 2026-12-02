@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -400,6 +400,26 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     try { API.syncSlider('sl-food', 5, 10, '📌'); } catch (e) { threw = /syncSlider: нет #sl-pin/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 syncSlider: throw на missing #sl-pin', threw);
+}
+// --- v11.40 (refactor-bindsliders-throw): bindSliderListeners guard → throw ---
+{
+    // v11.40: слепой mock auto-создаёт узлы; перехват не работает (new Function scope) →
+    // временно заменяем bindSliderListeners на обёртку, которая удаляет sl-pin из __els
+    const origBind = API.bindSliderListeners;
+    API.bindSliderListeners = function() {
+        delete __els['sl-pin'];
+        // Временно заменяем document.getElementById так, чтобы он НЕ auto-создавал sl-pin
+        const origGet = document.getElementById;
+        document.getElementById = function(id) {
+            if (id === 'sl-pin') return null;
+            return origGet(id);
+        };
+        try { origBind(); } finally { document.getElementById = origGet; }
+    };
+    let threw = false;
+    try { API.bindSliderListeners(); } catch (e) { threw = /bindSliderListeners: нет #sl-pin/.test(e.message); }
+    API.bindSliderListeners = origBind;
+    check('v11.40 bindSliderListeners: throw на missing #sl-pin', threw);
 }
 // --- v11.6 (refactor-sliders-throw): renderSliders guard -> throw ---
 {

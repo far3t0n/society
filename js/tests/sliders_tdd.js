@@ -15,7 +15,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js','sliders.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, foodWorkers, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, foodWorkers, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -148,6 +148,16 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   check('RR3: setSlider(sci,80) labor=511.02 ww=387 → priests = round(min(80, 124.02)) = 80 (целое)', S().priests === 80, 'pr=' + S().priests + ' ww=' + S().woodWorkers + ' labor=' + API.laborTotal());
   check('RR4: оба целые', Number.isInteger(S().woodWorkers) && Number.isInteger(S().priests), 'ww=' + S().woodWorkers + ' pr=' + S().priests); }
 
+
+// v11.40 (refactor-bindsliders-throw): bindSliderListeners — throw на missing #sl-food
+{ fresh();
+  const savedGet = document.getElementById;
+  document.getElementById = (id) => (id === 'sl-food' ? null : savedGet(id));
+  let threw = false;
+  try { API.bindSliderListeners(); } catch (e) { threw = /bindSliderListeners: нет #sl-food/.test(e.message); }
+  document.getElementById = savedGet;
+  check('v11.40: bindSliderListeners throw на missing #sl-food', threw);
+}
 console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

@@ -80,19 +80,27 @@ function sliderRowHtml(w, label, pinHtml) {
         '<span class="sl-v" id="sl-' + w + '-v"></span></div>';
 }
 
+// v11.40: CODING_RULES 12 — каждый getElementById → явный throw (было: без guard, молча null)
 function bindSliderListeners() {
-    document.getElementById('sl-pin').addEventListener('click', () => {
+    const pin = document.getElementById('sl-pin');
+    if (!pin) throw new Error('bindSliderListeners: нет #sl-pin');
+    pin.addEventListener('click', () => {
         const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
         if (pinnedNow) unpinFood(); else pinFood();
     });
     for (const w of ['food','wood','sci']) {
         const inp = document.getElementById('sl-' + w);
+        if (!inp) throw new Error('bindSliderListeners: нет #sl-' + w);
         inp.addEventListener('input', e => setSlider(w, e.target.value));
-        // v3.5 (B21): +1/\u22121 = \u0422\u041e\u041b\u042c\u041a\u041e \u043a max \u043f\u043e\u043b\u0437\u0443\u043d\u043a\u0430
-        document.getElementById('sl-' + w + '-p').addEventListener('click', () => {
+        // v3.5 (B21): +1/−1 = ТОЛЬКО до max ползунка
+        const up = document.getElementById('sl-' + w + '-p');
+        if (!up) throw new Error('bindSliderListeners: нет #sl-' + w + '-p');
+        up.addEventListener('click', () => {
             setSlider(w, Math.min(parseInt(inp.max, 10), (inp.valueAsNumber || 0) + 1));
         });
-        document.getElementById('sl-' + w + '-m').addEventListener('click', () => {
+        const dn = document.getElementById('sl-' + w + '-m');
+        if (!dn) throw new Error('bindSliderListeners: нет #sl-' + w + '-m');
+        dn.addEventListener('click', () => {
             setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
         });
     }
