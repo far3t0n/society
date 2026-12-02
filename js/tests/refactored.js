@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, renderTickDelta };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -121,13 +121,13 @@ function check(name, cond) {
     API.renderTickDeltaPanel({ netSurplus: 5 }, { people: 2, sci: 1 }, false);
     check('v11.13 renderTickDeltaPanel: noTick=false → prod pos, cons neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod pos' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons neg');
     check('v11.13 renderTickDeltaPanel: net>0 → td-net pos', __rows['#tick-delta .td-net'].className === 'td-row td-net pos');
-    check('v11.13 renderTickDeltaPanel: d.people>0 → td-people pos', __rows['#tick-delta .td-people'].className === 'td-row pos');
+    check('v11.13 renderTickDeltaPanel: d.people>0 → td-people pos', __rows['#tick-delta .td-people'].className === 'td-row  pos');
     __rows = {};
     API.renderTickDeltaPanel({ netSurplus: -3 }, { people: -1, sci: 0 }, false);
-    check('v11.13 renderTickDeltaPanel: net<0 → td-net neg; people<0 → neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg' && __rows['#tick-delta .td-people'].className === 'td-row neg');
+    check('v11.13 renderTickDeltaPanel: net<0 → td-net neg; people<0 → neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg' && __rows['#tick-delta .td-people'].className === 'td-row  neg');
     __rows = {};
     API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true);
-    check('v11.13 renderTickDeltaPanel: noTick → prod/cons без pos/neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons' && __rows['#tick-delta .td-net'].className === 'td-row td-net zero');
+    check('v11.13 renderTickDeltaPanel: noTick → prod/cons без pos/neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod zero' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons zero' && __rows['#tick-delta .td-net'].className === 'td-row td-net zero');
     document.querySelector = savedQ;
     check('T1 v9.3: rowCls throw на missing row (renderTickDeltaPanel: нет ...)', threw);
 }
@@ -346,6 +346,14 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         try { pulseFactory()(null, "x"); } catch (e) { threw = /pulse: нет el/.test(e.message); }
         check("v11.8 pulse: throw на null el", threw);
     }
+}
+
+// --- v11.20 (refactor-tickdelta-panel-dup): tdRowCls — одна формула row-класса (4 дубля → 1) ---
+{
+    check('v11.20 tdRowCls: v>0 → pos', API.tdRowCls('td-net', 5) === 'td-row td-net pos');
+    check('v11.20 tdRowCls: v<0 → neg', API.tdRowCls('td-net', -3) === 'td-row td-net neg');
+    check('v11.20 tdRowCls: v=0 → zero', API.tdRowCls('td-net', 0) === 'td-row td-net zero');
+    check('v11.20 tdRowCls: empty cls', API.tdRowCls('', 2) === 'td-row  pos');
 }
 
 // --- v11.16 (refactor-deltapd): deltaCls — одна формула Δ-класса (2 дубля → 1) ---

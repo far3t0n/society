@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.19'"));
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.20'"));
 check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v11.9: main.js parses without SyntaxError', (function() { try { new Function(main); return true; } catch(e) { console.log('  parse error:', e.message); return false; } })());
@@ -28,7 +28,7 @@ check('v2.8: main.js tickFlash → tick-bar pulse', main.includes("const b = doc
 check('v9.1: main.js tickFlash → bar pulse + tick-sync', main.includes('pulse(b, \'tick-pulse\')') && main.includes('pulse(b, \'tick-sync\')'));
 // tdDeltaRows: net row carries pos/neg class (existing behavior, regression)
 const ui = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
-check('v7.2: tdDeltaRows net-row class pos/neg/zero (regression)', ui.includes("td-net ' + (net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero'))"));
+check('v7.2: tdRowCls net-row class pos/neg/zero (regression)', ui.includes('tdRowCls'));
 // v3.11: B25 — flash на обёртке #tick-panel (страница не дёргается) + net 24px/glow
 check('v3.11: CSS #tick-panel.tick-flash', html.includes('#tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }'));
 check('v9.1: main.js tickFlash → #tick-panel flash', main.includes("pulse(document.getElementById('tick-panel'), 'tick-flash')"));

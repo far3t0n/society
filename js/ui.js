@@ -190,6 +190,11 @@ function deltaCls(v) {
     return v > 0 ? 'pos' : (v < 0 ? 'neg' : '');
 }
 
+// v11.20 (refactor-tickdelta-panel-dup): row cls — одна формула (CODING_RULES 3): 4 дубля → 1.
+function tdRowCls(cls, v) {
+    return 'td-row ' + cls + ' ' + (v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero'));
+}
+
 // v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
 function renderTickDeltaFood(food, noTick) {
     set('td-v-produced', fmtTick(food.produced));
@@ -230,14 +235,13 @@ function renderTickDeltaScience(d, noTick) {
     sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.EPSILON)) + '%';
 }
 
-// v6.9: кассы строк (pos/neg/zero) + stall (тик прошёл, но движения нет).
+// v11.20 (refactor-tickdelta-panel-dup): кассы строк (pos/neg/zero) — tdRowCls (CODING_RULES 3).
 function renderTickDeltaPanel(food, d, noTick) {
     const rowCls = (sel, cls) => { const r = document.querySelector(sel); if (!r) throw new Error('renderTickDeltaPanel: нет ' + sel); r.className = cls; }; // v9.3: явный (CODING_RULES 12)
-    rowCls('#tick-delta .td-prod', 'td-row td-prod' + (!noTick ? ' pos' : ''));
-    rowCls('#tick-delta .td-cons', 'td-row td-cons' + (!noTick ? ' neg' : ''));
-    const net = food.netSurplus;
-    rowCls('#tick-delta .td-net', 'td-row td-net ' + (net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero')));
-    rowCls('#tick-delta .td-people', 'td-row ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero')));
+    rowCls('#tick-delta .td-prod', tdRowCls('td-prod', !noTick ? 1 : 0));
+    rowCls('#tick-delta .td-cons', tdRowCls('td-cons', !noTick ? -1 : 0));
+    rowCls('#tick-delta .td-net', tdRowCls('td-net', food.netSurplus));
+    rowCls('#tick-delta .td-people', tdRowCls('', d.people));
 }
 
 // v0.13: панель логов (последние события)
