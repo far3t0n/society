@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.5 (history): CONFIG VERSION (v4.5)', cfg.includes("VERSION: 'v4.7'"));
-check('v4.5 (history): title v4.5 -> v4.7', html.includes('<title>Society v4.7</title>'));
+check('v4.8 (history): CONFIG VERSION (v4.5->v4.8)', cfg.includes("VERSION: 'v4.8'"));
+check('v4.8 (history): title v4.5 -> v4.8', html.includes('<title>Society v4.8</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));

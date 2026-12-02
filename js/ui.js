@@ -66,7 +66,7 @@ function tdDeltaRows(food, d, hasTick) {
         + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 за тик</div><div class="td-row-v">' + (hasTick ? fmtSciDelta(d.sci) : fmtSciDelta(scienceRate())) + '</div></div>'
+        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + state.science + delta(d.sci) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
         // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
@@ -178,16 +178,17 @@ function renderTickDelta(food) {
     // v2.1: Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
     const deltaTxt = (v) => !noTick && Math.abs(v) > 1e-9 ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
     const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
-    // v3.22: «🔬 за тик» stat-row (закомментирован в HTML v2.7) — guard + textContent (headless sim)
-    const spt = document.getElementById('science-per-tick');
-    if (spt) spt.textContent = fmtSciDelta(noTick ? scienceRate() : d.sci);
+    // v4.8: sci-Δ (td-d-sci) — headless: span-обёртка в textContent (символы span в textContent —
+// browser: innerHTML парсит в узел; sim: текст читабелен). science-per-tick — мёртв (HTML v2.7).
+    const sEl = document.getElementById('td-d-sci');
+    if (sEl) sEl.textContent = noTick ? '' : ' <span class="td-delta ' + (d.sci < 0 ? 'neg' : 'pos') + '">' + (d.sci > 0 ? '+' : '') + fmtTick(d.sci) + '</span>';
     // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
     set('td-v-tick', String(state.tick));
     set('td-v-produced', fmtTick(food.produced));
     set('td-v-consumption', fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
-    set('td-v-sci', fmtSciDelta(noTick ? scienceRate() : d.sci));
-    set('td-d-sci', String(Math.floor(state.science)));
+    // v4.8 (global-UI): sci-строка = население-паттерн: value = сток (Δ — в td-d-sci выше)
+    set('td-v-sci', String(Math.floor(state.science)));
     // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете (index.html).
     // Было: set(people + deltaTxt(...)) — в реальном DOM в td-v-people влезал экранированный
     // <span>-текст, Δ населения не рендерилось. Теперь: value и delta — в свои узлы, textContent.
