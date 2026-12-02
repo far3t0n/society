@@ -2,7 +2,7 @@
 // инвариант починен в v3.7-v3.10, тесты permanent, 14 PASS). Имя fail → tdd: история.
 //   setSlider('wood')/setSlider('sci') ставят СВОЙ ползунок = value и НЕ трогают
 //   еду (pinned, = labor - wood - sci в UI) — но state не хранит food, и
-//   clampLabor() масштабирует wood+sci ≤ labor, НЕ обеспечивая sum = labor.
+//   clampRoles() масштабирует wood+sci ≤ people, НЕ обеспечивая sum = labor.
 // Pin: pinFood() обнуляет wood+sci (food = labor) — ОК; но unpinFood() делит
 // остаток ПОРОВНУ (не food = min(cap, labor)).
 // Тесты ниже ДОЛЖНЫ FAIL сейчас (критерий таски). После починки — PASS.
@@ -14,7 +14,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js','sliders.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -98,6 +98,17 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   fresh({ people: 200, woodWorkers: 30, priests: 30 });
   API.tick();
   check('T14: death → sum = labor', sumOk(), 'p=' + S().people + ' sum=' + (foodVal()+S().woodWorkers+S().priests) + ' labor=' + API.laborTotal()); }
+
+
+// v9.3 (refactor-clamplabor): РЕГРЕССИЯ — clampLabor (обёртка) убрана,
+// setSlider/unpinFood зовут clampRoles напрямую. После голода (sum > people)
+// clamp обязан восстановить sum ≤ people.
+{ fresh({ people: 50, woodWorkers: 30, priests: 30 }); // sum=60 > 50 (голод)
+  API.setSlider('wood', 20);
+  check('T15: setSlider after hunger → sum ≤ people', S().woodWorkers + S().priests <= 50, 'sum=' + (S().woodWorkers+S().priests) + ' p=50'); }
+{ fresh({ people: 50, woodWorkers: 30, priests: 30 });
+  API.unpinFood();
+  check('T16: unpinFood after hunger → sum ≤ people', S().woodWorkers + S().priests <= 50, 'sum=' + (S().woodWorkers+S().priests) + ' p=50'); }
 
 console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');

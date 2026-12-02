@@ -34,8 +34,9 @@ function tickScience() {
     state.runSci = (state.runSci || 0) + rate;
 }
 
-// v2.2: clampRoles — единая точка clamp priests+ww (было дублирование:
-// game.js gameTick + sliders.js clampLabor — 1:1 код, 2 места правки).
+// v2.2: clampRoles — ЕДИНАЯ точка clamp priests+ww (gameTick каждый тик +
+// setSlider/unpinFood из sliders.js напрямую — v9.3: обёртка clampLabor убрана,
+// было: 1:1 дубль в sliders.js, 2 места правки; v6.9: бой двух clamp при голоде).
 // v3.9 (B30/B29): фикс — было: priests -= (overflow - state.woodWorkers), где
 // state.woodWorkers уже МУТИРОВАН в строке выше -> (overflow - newWw) =
 // overflow + oldWw - newWw... при overflow < oldWw: priests += (oldWw - overflow)

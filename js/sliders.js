@@ -11,17 +11,6 @@ function laborTotal() {
     return state.people * getLaborEff();
 }
 
-// v6.9 (bug-clamplabor-dup): clampLabor — дубль clampRoles УБРАН.
-// Было: 2 clamp-функции с РАЗНОЙ семантикой (clampLabor: floor по отдельности,
-// clampRoles: proportional scale к people). gameTick зовёт clampRoles КАЖДЫЙ тик,
-// setSlider зовёт clampLabor — при голоде (people < labor) бой двух clamp:
-// setSlider ставит sum ≤ labor, next tick clampRoles перезаписывает sum = people.
-// setSlider уже делает labor-clamp на входе: state[mine] = min(value, labor - other).
-// clampRoles — единственная точка people-clamp (game.js, каждый тик).
-function clampLabor() {
-    clampRoles();
-}
-
 // v3.25 (T11b-регрессия): slider-value sync — document stub (headless-тесты) не
 // обновляет input.value, слушатель живёт с ПРОШЛЫМ input: renderSliders меняет
 // value DOM-но, handler setSlider(w, inp.valueAsNumber+1) — с stale input →
@@ -46,8 +35,8 @@ function setSlider(which, value) {
         // v3.5 (B21): свой ползунок = value (rest в другой — было: sci=101 → wood=0).
         state[mine] = Math.min(value, Math.max(0, labor - state[other]));
     }
-    // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampLabor: sum ≤ labor
-    clampLabor();
+    // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
+    clampRoles();
     saveState();
     syncSliderValues(); // v3.25 (T11b): input.value = state (headless stub + живые слушатели)
     updateUI();
@@ -67,7 +56,7 @@ function unpinFood() {
     const half = Math.floor(labor / 2);
     state.woodWorkers = half;
     state.priests = Math.max(0, labor - half);
-    clampLabor();
+    clampRoles(); // v9.3: был clampLabor (обёртка) → напрямую
     saveState();
     updateUI();
 }
