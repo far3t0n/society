@@ -782,15 +782,15 @@ console.log('\n--- checks ---');
     const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v[^>]*"[^>]*>([^<]*)/); return m ? m[1] : null; };
     const sciDelta = (h) => { const m = h.match(/<span class="td-delta td-d-sci">([^<]*)<\/span>/); return m ? m[1] : null; };
     check('v5.5: noTick — sci value = +0 (Δ нет), stok = 50 (td-stock)',
-          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '50' && h0.includes('id="td-sci-per-tick">+1<') && !h0.includes('td-delta pos">+'));
+          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '50' && !h0.includes('td-sci-per-tick') && !h0.includes('td-delta pos">+')); // v7.4: td-sci-per-tick ubran iz tdDeltaRows (mertvyi uzel v6.8, sinkhronno so skeletom)
     check('v4.2: td-state УБРАНЫ из панели (сток/инструменты — дубль core), got ' + h0.slice(-400) + ')',
           !h0.includes('td-state') && !h0.includes('🔬 сток') && !h0.includes('🛠 инструменты'));
     check('v3.14: нет дубля «⊕ за тик» (v3.13) — одна sci-строка',
           (h0.match(/td-sci(?!-)/g) || []).length === 1 && !h0.includes('⊕ за тик'));
     API.tick();
     const h1 = tdHtml();
-    check('v5.5/v6.6: после тика — sci value = +1 (Δ vpered), stok = 51 (td-v-dim td-stock), td-d-sci узел есть',
-          sciRow(h1) === '51' && h1.includes('id="td-d-sci"') && h1.includes('id="td-sci-per-tick"'));
+    check('v5.5/v6.6/v7.4: после тика — sci value = stok = 51 (td-v-dim), td-d-sci есть, без td-sci-per-tick',
+          sciRow(h1) === '51' && h1.includes('id="td-d-sci"') && !h1.includes('td-sci-per-tick'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

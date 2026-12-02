@@ -68,7 +68,9 @@ function tdDeltaRows(food, d, hasTick) {
         + tdDeltaRow('td-prod' + (hasTick ? ' pos' : ''), '🌾 добыча', '<div class="td-row-v" id="td-v-produced">' + fmtTick(food.produced) + '</div>', 'td-d-prod', '', bar('prod'))
         + tdDeltaRow('td-cons' + (hasTick ? ' neg' : ''), '🍽 потребление', '<div class="td-row-v" id="td-v-consumption">' + fmtTick(food.consumption) + '</div>', 'td-d-cons', '', bar('cons'))
         + tdDeltaRow(netCls, '🍞 net', '<div class="td-row-v" id="td-v-net">' + sign(net) + '</div>', 'td-d-net', '', bar('net'))
-        + tdDeltaRow(sciCls, '🔬 наука', '<div class="td-row-v td-v-dim" id="td-v-sci">' + Math.floor(state.science) + '</div>', 'td-d-sci', (hasTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '', '<span class="td-v-dim sci-per-tick" id="td-sci-per-tick">' + (hasTick ? '' : '+' + fmtTick(scienceRate())) + '</span>')
+        // v7.4: sci-row sinkhronna so skeletom index.html (stavka-uzel ubran, mertvyi v6.8;
+        // tdDeltaRows — tolko mirror dlya sim-testov)
+        + tdDeltaRow(sciCls, '🔬 наука', '<div class="td-row-v td-v-dim" id="td-v-sci">' + Math.floor(state.science) + '</div>', 'td-d-sci', (hasTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '', bar('sci'))
         + tdDeltaRow(pCls, '👥 население', '<div class="td-row-v" id="td-v-people">' + state.people + '</div>', 'td-d-people', delta(d.people));
 }
 
