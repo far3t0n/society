@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.5 (history): CONFIG VERSION v5.4->v5.5 (sci: value = Δ za tik, stok dim)', cfg.includes("VERSION: 'v5.5'"));
-check('v5.5 (history): title v5.4->v5.5', html.includes('<title>Society v5.5</title>'));
+check('v5.6 (history): CONFIG VERSION v5.5->v5.6 (core-Lyudi delta, sci stok)', cfg.includes("VERSION: 'v5.6'"));
+check('v5.6 (history): title v5.5->v5.6', html.includes('<title>Society v5.6</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -36,7 +36,7 @@ check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
 check('v5.5: HTML sci-строка = «🔬 наука» (value = Δ, td-v-sci; tickFlash его находит) + td-v-sci-stock', html.includes('🔬 наука</div><div class="td-row-v" id="td-v-sci">+0</div><span class="td-stock" id="td-v-sci-stock">0</span>'));
-check('v5.5: CSS .td-row.td-sci .td-stock (сток на фоне, dim)', html.includes('.tick-delta .td-row.td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.55; margin-left: 6px; }'));
+check('v5.6: CSS .td-row.td-sci .td-stock (сток читаемее: opacity 0.75, #8888aa)', html.includes('.tick-delta .td-row.td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.75; color: #8888aa; margin-left: 8px; }'));
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)

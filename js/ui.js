@@ -21,6 +21,7 @@
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
 function updateUI() {
     const food = computeFood();
+    noTickRender = state.tick === lastTick.tick; // v5.6: PRED renderCore (core-«Люди» Δ)
     renderCore(food);
     // v3.21: renderNet — мёртвый (net только в тик-панели, id="net" закомментирован)
     renderLog();
@@ -101,6 +102,13 @@ function renderBalance(food) {
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
 function renderCore(food) {
     document.getElementById('people').textContent = state.people;
+    // v5.6 (global-UI): core-«Люди» — Δ za tik poryadu (tick-panel = detali, core = chto proishlo)
+    const pdEl = document.getElementById('people-d');
+    if (pdEl) {
+        const pd = state.people - lastTick.people;
+        pdEl.textContent = (noTickRender || Math.abs(pd) < 1e-9) ? '' : (pd > 0 ? '+' : '') + pd;
+        pdEl.className = 'st-delta' + (pd > 0 ? ' pos' : (pd < 0 ? ' neg' : ''));
+    }
     // v1.7 (B18): труд = p x eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человеко-дни = p × eff (121.20).
     // Было смешано в одну строку (B21b).
@@ -159,6 +167,8 @@ function renderCore(food) {
 // updateUI() в КОНЦЕ gameTick — lastTick = snapshot предыдущего renderTickDelta,
 // delta = изменение за тик. UI-only, состояние не сейвится.
 let lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick };
+// v5.6 (global-UI): noTickRender — true vkul renderTickDelta bez tika (updateUI iz actions/init) —
+// core-«Люди» Δ ne pisem (delta eshcho ot proshlogo tika, ne ot tebya).
 // v2.1: snapshot() — единая точка snapshot (было дублирование в noTick/tick-ветках).
 // v3.0: snapshot(food) — полные значения (net/produced/consumption — не 0):
 // snapshot держит полные значения (дельты = изменение за тик); noTick = сигнал tick.
@@ -169,6 +179,7 @@ function renderTickDelta(food) {
     // Дёрганье страницы / невозможность выделить текст при тике — устранено:
     // DOM-узлы строк живут, пересоздание innerHTML убивало selection.
     const noTick = state.tick === lastTick.tick;
+    noTickRender = noTick; // v5.6: core-«Люди» Δ — tolko kogda tik proshel
     // v3.21: дельты — только sci/people (еда/потребление/net — чистые значения, Δ+0 = шум)
     const d = {
         sci: state.science - lastTick.science,

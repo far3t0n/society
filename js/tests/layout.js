@@ -10,8 +10,16 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v5.5: CONFIG VERSION = v5.5', cfg.includes("VERSION: 'v5.5'"));
-check('v5.5: title = v5.5', html.includes('<title>Society v5.5</title>'));
+check('v5.6: CONFIG VERSION = v5.6', cfg.includes("VERSION: 'v5.6'"));
+check('v5.6: title = v5.6', html.includes('<title>Society v5.6</title>'));
+// v5.6 (global-UI): core-«Люди» — Δ за тик рядом (что произошло: выросло/умерло/нет)
+check('v5.6: HTML core-people-d node', html.includes('<span class="st-delta" id="people-d"></span>'));
+check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { color: #4aff8a; }') && html.includes('.stat-row .st-delta.neg { color: #ff4a4a; }'));
+check('v5.6: CSS .st-delta.tick-pulse (flash в момент тика)', html.includes('.stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
+check('v5.6: ui.js renderCore — people-d = Δ (lastTick)', fs.readFileSync('js/ui.js','utf8').includes("pdEl.textContent = (noTickRender || Math.abs(pd) < 1e-9) ? '' : (pd > 0 ? '+' : '') + pd;"));
+check('v5.6: updateUI — noTickRender PRED renderCore', fs.readFileSync('js/ui.js','utf8').includes('noTickRender = state.tick === lastTick.tick; // v5.6'));
+check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync('js/main.js','utf8').includes("document.getElementById('people-d')"));
+check('v5.6: sci stok chitaemoe (opacity 0.75, #8888aa)', html.includes('.tick-delta .td-row.td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.75; color: #8888aa; margin-left: 8px; }'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -116,7 +124,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v5.5 (history): VERSION v5.4 -> v5.5 (sci: value = Δ za tik, stok dim)', cfg.includes("VERSION: 'v5.5'") && html.includes('<title>Society v5.5</title>'));
+check('v5.6 (history): VERSION v5.5 -> v5.6 (core-Lyudi delta, sci stok chitaemoe)', cfg.includes("VERSION: 'v5.6'") && html.includes('<title>Society v5.6</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));

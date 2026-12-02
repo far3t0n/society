@@ -34,6 +34,13 @@ function tickFlash() {
         void h.offsetWidth;
         h.classList.add('tick-pulse');
     }
+    // v5.6 (global-UI): core-«Люди» Δ — poryadu s panel'yu (chto proishlo: vyroslo/umeryo)
+    const pd = document.getElementById('people-d');
+    if (pd) {
+        pd.classList.remove('tick-pulse');
+        void pd.offsetWidth;
+        pd.classList.add('tick-pulse');
+    }
     // v4.7 (global-UI): balans — marker prod skaknul v moment tika (bl-flash)
     const bal = document.getElementById('balance');
     if (bal) {
