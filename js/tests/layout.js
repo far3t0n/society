@@ -9,8 +9,9 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.1 (history): CONFIG VERSION (v5.0->v5.1)', cfg.includes("VERSION: 'v5.1'"));
-check('v5.1 (history): title v5.0 -> v5.1', html.includes('<title>Society v5.1</title>'));
+// v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
+check('v5.2: CONFIG VERSION = v5.2', cfg.includes("VERSION: 'v5.2'"));
+check('v5.2: title = v5.2', html.includes('<title>Society v5.2</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -69,6 +70,7 @@ check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25
 // v3.24 (B25-регрессия): innerHTML mirror УБРАН из renderTickDelta (было: tdEl.innerHTML = tdDeltaRows каждый тик
 // — DOM пересоздавался, v3.22-обещание нарушено, selection убивалось). + td-d-people — свой узел (Δ населения не
 // влезало в td-v-people как экранированный <span>-текст).
+const uiSrc = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 const rtd = ui22.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0];
 check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
     !rtd.includes('.innerHTML ='));
@@ -105,11 +107,19 @@ check('v4.4: CSS mobile .tick-delta gap 2px (строки плотнее)', html
 check('v4.5: CSS .td-stall opacity 0.55 (палка — нет движения)', html.includes('.tick-delta.td-stall { opacity: 0.55; }'));
 check('v4.5: renderTickDelta — toggle td-stall (нет движения → панель гаснет)', rtd.includes("classList.toggle('td-stall', stalled);"));
 // v4.9 (global-UI): flash на СТРОКАХ тик-панели (было: animation на обёртке #tick-delta — строки не светились)
-check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));check('v5.1 (history): VERSION v5.0 -> v5.1 (line108)', cfg.includes("VERSION: 'v5.1'") && html.includes('<title>Society v5.1</title>'));
+check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
 // v5.1 (global-UI): tick-sweep — blik po paneli v moment tika (CSS-only, sync 0.5s c tickflash)
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
-check('v5.1 (history): VERSION v5.0 -> v5.1', cfg.includes("VERSION: 'v5.1'") && html.includes('<title>Society v5.1</title>'));
+// v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
+check('v5.2 (history): VERSION v5.1 -> v5.2', cfg.includes("VERSION: 'v5.2'") && html.includes('<title>Society v5.2</title>'));
+check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
+check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
+check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
+check('v5.2 (B24): renderCore eq = stickConsumption/people', uiSrc.includes('stickConsumption() / Math.max(1, state.people)'));
+check('v5.2 (B24): renderCore eq-fill width %', uiSrc.includes("eqFill.style.width = eqPct + '%';"));
+check('v5.2 (B24): label «🛠 оснащённость»', html.includes('🛠 оснащённость'));
+check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat-label">Палки</.test(html));
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 process.exit(failures ? 1 : 0);

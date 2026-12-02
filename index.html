@@ -383,6 +383,10 @@
             pointer-events: none;
         }
         @keyframes ticksweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        /* v5.2 (B24): eq-bar — оснащённость 0→100% (сколько людей с орудием труда).
+           fill = stickConsumption()/people; transition 0.4s (паттерн td-lab-used). UI-only. */
+        .eq-bar { height: 5px; width: 100%; background: #2a2a3a; border-radius: 3px; overflow: hidden; margin-top: 2px; }
+        .eq-bar .eq-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); border-radius: 3px; transition: width 0.4s ease; }
         /* v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
            Shkala 0 → 2×cons: centr = consumption, levoe = gologod (krasnoe dim),
            pravoje = surplus (zelyonoje, podsvечeno), marker = produced. UI-only. */
@@ -514,10 +518,12 @@
                 <span class="stat-label">🔬 за тик</span>
                 <span class="stat-value purple" id="science-per-tick">+0</span>
             </div> -->
+            <!-- v5.2 (B24): «Палки» → «Оснащённость» (палки ненакапливающиеся — % людей с орудием, eq-bar 0→100%) -->
             <div class="stat-row">
-                <span class="stat-label">Палки</span>
-                <span class="stat-value orange" id="stickTicks">0</span>
+                <span class="stat-label">🛠 оснащённость</span>
+                <span class="stat-value orange" id="stickTicks">0%</span>
             </div>
+            <div class="eq-bar"><div class="eq-fill" id="eq-fill"></div></div>
             <div class="stat-row">
                 <span class="stat-label">Перерождение</span>
                 <span class="stat-value purple" id="prestige">×1.00</span>

@@ -121,8 +121,14 @@ function renderCore(food) {
     if (prsEl) prsEl.textContent = state.priests;
     const wwEl = document.getElementById('woodworkers');
     if (wwEl) wwEl.textContent = state.woodWorkers;
-    // v4.0 (B33): палки — ненакапливающийся ресурс (production/consumption, стока нет)
-    document.getElementById('stickTicks').textContent = stickProduction() + '/' + stickConsumption();
+    // v5.2 (B24): оснащённость — сколько людей с орудием труда (0→100%).
+    // v4.0 (B33): палки ненакапливающиеся (production/consumption, стока нет) —
+    // строка «Палки» (prod/cons) → «Оснащённость»: eq = consumed/people, bar = eq-fill.
+    const eq = stickConsumption() / Math.max(1, state.people);
+    const eqPct = Math.min(100, Math.round(eq * 100));
+    document.getElementById('stickTicks').textContent = eqPct + '%';
+    const eqFill = document.getElementById('eq-fill');
+    if (eqFill) eqFill.style.width = eqPct + '%';
     // v0.72: prestige — permanent multiplier (meta-loop)
     const prEl = document.getElementById('prestige');
     if (prEl) prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
