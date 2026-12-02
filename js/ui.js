@@ -206,8 +206,14 @@ function renderTickDelta(food) {
     // v5.4: stok = value (1422 dominiruet, «+1.00» na fone ne chitalos). Pattern net: value = chto proishlo.
     set('td-v-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '+0');
     set('td-v-sci-stock', String(Math.floor(state.science)));
+    // v6.5: sci-stok — pos-класс на stoke (flash chto kapnulo); sci-row = base-классы (td-sci)
+    const sStock = document.getElementById('td-v-sci-stock');
+    if (sStock) sStock.className = 'td-stock' + (d.sci > 0 ? ' pos' : '');
     const sVal = document.getElementById('td-v-sci');
-    if (sVal) sVal.className = 'td-row-v ' + sCls;
+    // v6.5: className = ТОЛЬКО 'td-row-v' (сCls убран: sci-row держит base-классы td-sci,
+    // а sci-bar (td-sci-bar absolute bottom:1px) живёт В СТРОКЕ — перезапись className
+    // на td-v-sci роняла inherited position:sci-bar мёртв). UI-only, мат 1:1.
+    if (sVal) sVal.className = 'td-row-v';
     // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
     // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel; bylo chistoe chislo — statichnoe)
     set('td-v-tick', '#' + state.tick);

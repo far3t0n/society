@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v6.4 (history): CONFIG VERSION v5.6->...->v6.3->v6.4 (tdDeltaRows DOM sync)', cfg.includes("VERSION: 'v6.4'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v6.4'));
-check('v6.4 (history): title v6.3->v6.4', html.includes('<title>Society v6.4</title>'))
+check('v6.4->v6.5 (history): CONFIG VERSION v5.6->...->v6.4->v6.5 (sci-bar alive)', cfg.includes("VERSION: 'v6.5'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v6.5'));
+check('v6.4->v6.5 (history): title v6.4->v6.5', html.includes('<title>Society v6.5</title>'))
 check('v6.3: main.js tickFlash — pulse td-d-people (D naseleniya v moment tika)', main.includes("const pd2 = el.querySelector('#td-d-people');"));
 // net-color in tick panel
 check('v5.7: CSS .td-net.pos + .td-row.pos (green)', html.includes('.tick-delta .td-row.td-net.pos, .tick-delta .td-row.pos { color: #4aff8a; }'));
