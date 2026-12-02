@@ -50,19 +50,12 @@ function tdDeltaRows(food, dSci, dPeople) {
     const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
     const cls = (v) => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
     const net = food.netSurplus;
-    // v0.99: каждая строка = div.td-row (pulse мигает строкой). v1.0: 2 колонки.
     const pCls = dPeople > 0 ? 'pos' : (dPeople < 0 ? 'neg' : '');
-    // v1.5: 🔬 наука — класс sci (pulse не сбрасывает цвет); + 🛠 инструменты (изначальная схема: 1/4 чел/тик)
     const sciCls = dSci > 0 ? 'sci' : '';
-    // v1.7 (B18): 🧑‍🌾 труд = p x eff — полоса (зелёный = еда, серый = свободно) + подпись
-    const labor = state.people * food.eff;
-    const laborUsed = Math.min(labor, food.cap);
-    const laborFree = Math.max(0, labor - food.cap);
-    const lPct = Math.min(100, (laborUsed / Math.max(1, food.cap)) * 100);
-    const lW = '<div class="td-lab-w"><div class="td-lab-used" style="width:' + lPct.toFixed(1) + '%"></div></div>';
-    const lFree = laborFree > 0 ? ' · ' + fmtTick(laborFree) + ' свободно' : '';
-    const lRow = '<div class="td-row"><div class="td-row-l">' + '🧑‍🌾' + ' труд</div><div class="td-row-v">' + fmtTick(labor) + ' <span class="td-lab-dim">(' + state.people + ' × ' + food.eff.toFixed(2) + lFree + ')</span>' + lW + '</div></div>';
-    return lRow + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
+    // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
+    // trud-row + «(N × eff)» убраны — дубль: core-стат «Эффективность» (p × eff = N)
+    // + polzunki truda (B19) uzhe pokazivayut raspredelenie.
+    return '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
         + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + sign(dSci) + '</div></div>'

@@ -690,14 +690,15 @@ console.log('\n--- checks ---');
         h.includes('🛠 инструменты') && !h.includes('td-rate'));
 }
 
-{ // v1.7 (B18): polosa truda — row in panel + core stat
+{ // v2.0: trud-row iz paneli ubran (dub core-stata + polzunokov B19); panel = 6 chistyh strok po TZ
     fresh({ people: 100, literacyLevel: 2 });
     API.ui();
     API.tick();
     const h2 = __els['tick-delta'].innerHTML;
-    check('v1.7 B18: panel — row trud (101 × 1.02 = 103.02) + polosa (td-lab-w/td-lab-used), got ' + h2 + '',
-        h2.includes('td-lab-w') && h2.includes('td-lab-used') && h2.includes('(101 × 1.02)'));
-    check('v1.7 B18: core stat — trud = p × eff (101 × 1.02 = 103.02)', __els['labor'].textContent === '101 × 1.02 = 103.02');
+    check('v2.0: panel — 6 strok (dobycha/potreblenie/net/nauka/naselenie/instrum), bez trud-row, got ' + h2 + '',
+        h2.includes('🌾 добыча') && h2.includes('🍽 потребление') && h2.includes('🍞 net') && h2.includes('🔬 наука')
+        && h2.includes('👥 население') && h2.includes('🛠 инструменты') && !h2.includes('td-lab-w') && !h2.includes('trud'));
+    check('v2.0: core stat — trud = p × eff (101 × 1.02 = 103.02)', __els['labor'].textContent === '101 × 1.02 = 103.02');
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

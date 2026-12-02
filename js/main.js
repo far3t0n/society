@@ -17,6 +17,13 @@ function tickFlash() {
         void t.offsetWidth;
         t.classList.add('tick-pulse');
     }
+    // v2.0: hex 🏠 — migaet V MOMENT tika (dom = derevnya zhivyoet; global-UI «chuvstvovat tik»)
+    const h = document.getElementById('hex-home');
+    if (h) {
+        h.classList.remove('tick-pulse');
+        void h.offsetWidth;
+        h.classList.add('tick-pulse');
+    }
 }
 
 // INIT
