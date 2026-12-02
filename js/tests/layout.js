@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v5.3: CONFIG VERSION = v5.3', cfg.includes("VERSION: 'v5.3'"));
-check('v5.3: title = v5.3', html.includes('<title>Society v5.3</title>'));
+check('v5.4: CONFIG VERSION = v5.4', cfg.includes("VERSION: 'v5.4'"));
+check('v5.4: title = v5.4', html.includes('<title>Society v5.4</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -61,8 +61,8 @@ check('v3.22: HTML td-v-produced/td-v-consumption/td-v-net', html.includes('id="
 check('v3.22: HTML td-v-sci/td-v-people', html.includes('id="td-v-sci"') && html.includes('id="td-v-people"'));
 // v4.2: 🔬 сток / 🛠 инструменты — закомментированы в HTML (дубль core-статов: Наука / мут еда+палки)
 const activeHtml42 = html.replace(/<!--[\s\S]*?-->/g, '');
-check('v5.0: HTML td-v-tools закомментирован; td-v-sci-stock — active (sci-сток на фоне, v5.0)',
-    activeHtml42.includes('id="td-v-sci-stock"') && !activeHtml42.includes('id="td-v-tools"'));
+check('v5.4: HTML td-d-sci — d nauki za tik (value = stock; pattern td-d-people)',
+    activeHtml42.includes('id="td-d-sci"') && !activeHtml42.includes('id="td-v-tools"'));
 check('v3.22: HTML td-d-people (дельта населения)', html.includes('id="td-d-people"'));
 const ui22 = require('fs').readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25 — текст/selection не сбивается; только mirror для headless)',
@@ -71,6 +71,10 @@ check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25
 // — DOM пересоздавался, v3.22-обещание нарушено, selection убивалось). + td-d-people — свой узел (Δ населения не
 // влезало в td-v-people как экранированный <span>-текст).
 const uiSrc = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
+check('v5.4: renderTickDelta — set td-v-sci = stock + set td-d-sci = +d (ui.js)',
+    uiSrc.includes("set('td-v-sci', String(Math.floor(state.science)))") && uiSrc.includes("set('td-d-sci', !noTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '')"));
+check('v5.4: sci-stroka = label nauka (value = stock, d = uzel td-d-sci)',
+    html.includes('🔬 наука</div><div class="td-row-v" id="td-v-sci">0</div> <span class="td-delta" id="td-d-sci"></span>'));
 const rtd = ui22.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0];
 check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
     !rtd.includes('.innerHTML ='));
@@ -112,7 +116,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v5.3 (history): VERSION v5.2 -> v5.3', cfg.includes("VERSION: 'v5.3'") && html.includes('<title>Society v5.3</title>'));
+check('v5.4 (history): VERSION v5.3 -> v5.4 (sci: stock + td-d-sci)', cfg.includes("VERSION: 'v5.4'") && html.includes('<title>Society v5.4</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -137,4 +141,4 @@ check('v5.3: tdDeltaRows tick row "#N" + delta(1)', require('fs').readFileSync('
 check('v5.3: renderTickDelta set td-v-tick "#N"', require('fs').readFileSync('js/ui.js','utf8').includes("set('td-v-tick', '#' + state.tick)"));
 check('v5.3: renderTickDelta set td-d-tick +1', require('fs').readFileSync('js/ui.js','utf8').includes("set('td-d-tick', !noTick ? '+1' : '')"));
 check('v5.3: CSS .tick-delta gap 3px (strocki dyshat)', html.includes('.tick-delta { gap: 3px; }'));
-check('v5.3: VERSION v5.2 -> v5.3', cfg.includes("VERSION: 'v5.3'"));
+check('v5.4: VERSION v5.3 -> v5.4', cfg.includes("VERSION: 'v5.4'"));

@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.3 (history): CONFIG VERSION v5.2->v5.3 (tik-signal)', cfg.includes("VERSION: 'v5.3'"));
-check('v5.3 (history): title v5.2->v5.3', html.includes('<title>Society v5.3</title>'));
+check('v5.4 (history): CONFIG VERSION v5.3->v5.4 (sci: stock + td-d-sci)', cfg.includes("VERSION: 'v5.4'"));
+check('v5.4 (history): title v5.3->v5.4', html.includes('<title>Society v5.4</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -35,7 +35,7 @@ check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes r
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
-check('v5.0: HTML sci-строка = «🔬 наука за тик» (value = Δ за тик, сток — td-v-sci-stock)', html.includes('🔬 наука за тик</div><div class="td-row-v" id="td-v-sci">0</div><span class="td-stock" id="td-v-sci-stock"></span>'))
+check('v5.4: HTML sci-строка = «🔬 наука» (value = stock, Δ — узел td-d-sci; tickFlash его находит)', html.includes('🔬 наука</div><div class="td-row-v" id="td-v-sci">0</div> <span class="td-delta" id="td-d-sci"></span>'));
 check('v5.0: CSS .td-sci .td-stock (сток на фоне, dim)', html.includes('.tick-delta .td-sci .td-stock { font-size: 12px; font-weight: 600; opacity: 0.55; margin-left: 6px; }'))
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
