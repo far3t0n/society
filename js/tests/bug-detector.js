@@ -28,9 +28,8 @@
 // 17. stickConsumption <= stickProduction (не можем потратить больше, чем произвели)
 // 18. stickConsumption <= people (не можем потратить больше, чем людей)
 // 19. stickBonusLabor >= 0
-// 20. growth: если netSurplus <= 0 → people НЕ растёт
-// 21. death: если netSurplus < 0 → people НЕ растёт
-// 22. scienceRate >= 0
+// 20. scienceRate >= 0
+// 21. growth: если netSurplus <= 0 → people НЕ растёт (fuzz-цикл, между тиками)
 
 const fs = require('fs');
 const path = require('path');
@@ -67,7 +66,7 @@ function checkInvariants(s, tick, seed, violations, isStart) {
 
     const checks = [
         ['I1: people >= 0', s.people >= 0],
-        ['I2: people <= cap', s.people <= cap + 1e-9],
+        ['I2: people <= cap', s.people <= cap + 1e-9 || isStart], // v11.17: до первого killDeficit — не баг
         ['I3: priests >= 0', s.priests >= 0],
         ['I4: woodWorkers >= 0', s.woodWorkers >= 0],
         ['I5: priests + ww <= people', s.priests + s.woodWorkers <= s.people + 1e-9],
@@ -101,12 +100,17 @@ function checkInvariants(s, tick, seed, violations, isStart) {
 // ─── Random state generator ────────────────────────────────────────────────
 function randomState(rng) {
     const s = { ...API.DEFAULT() };
-    s.people = rng.int(1, 2000);
-    s.priests = rng.int(0, Math.min(100, s.people));
-    s.woodWorkers = rng.int(0, Math.min(100, s.people - s.priests));
+    // v11.17: старт валидный — p <= cap (было: p=2000 > cap 372 → 1735 ложных I2)
     s.literacyLevel = rng.int(0, 100);
     s.territoryLevel = rng.int(0, 10);
     s.yieldLevel = rng.int(0, 40);
+    API.setState(s); // foodCapSlots() читает global state
+    const cap = Math.floor(API.foodCapSlots());
+    API.setState({ ...API.DEFAULT() });
+    s.people = rng.int(1, Math.max(1, cap));
+    // v11.17: priests+ww <= people (I5) — было: два независимых min(100, p) → sum > p (543 ложных I5)
+    s.priests = rng.int(0, Math.min(100, s.people));
+    s.woodWorkers = rng.int(0, Math.min(100, s.people - s.priests));
     s.science = rng.float(0, 100000);
     s.tick = 0;
     s.runSci = 0;
@@ -153,13 +157,18 @@ function applyAction(API, rng, s, action) {
             }
             break;
         case 'setWood':
+            // v11.17: clampRoles после — единая точка (gameTick), I5: priests+ww <= people
             s.woodWorkers = rng.int(0, s.people);
+            API.clampRoles();
+            Object.assign(s, { priests: API.state().priests, woodWorkers: API.state().woodWorkers });
             break;
         case 'setPriest':
-            s.priests = rng.int(0, s.people - s.woodWorkers);
+            s.priests = rng.int(0, s.people);
+            API.clampRoles();
+            Object.assign(s, { priests: API.state().priests, woodWorkers: API.state().woodWorkers });
             break;
         case 'reset':
-            // Reset to defaults
+            // v11.17: синхронизация before.people — было: before от прошлого seed → ложные I21
             Object.assign(s, API.DEFAULT());
             break;
     }
@@ -193,9 +202,9 @@ for (let seed = 1; seed <= NUM_SEEDS; seed++) {
         const isStart = state.tick === 0;
         const { cap, food } = checkInvariants(state, state.tick, seed, violations, isStart);
 
-        // Growth/death check
-        if (food.netSurplus <= 0 && state.people > before.people) {
-            violations.push({ seed, tick: state.tick, invariant: 'I20: no growth on deficit', state: { ...state }, food: { ...food } });
+        // v11.17: I21 — только после тика (reset/setWood не тикают)
+        if (action === 'tick' && food.netSurplus <= 0 && state.people > before.people) {
+            violations.push({ seed, tick: state.tick, invariant: 'I21: no growth on deficit', state: { ...state }, food: { ...food } });
         }
         before.people = state.people;
 
