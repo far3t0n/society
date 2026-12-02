@@ -71,22 +71,31 @@ function tdDeltaRows(food, d, hasTick) {
 // levее = gologod (krasnaya zona), pravee = surplus (zelyonaya, podsvечена).
 // produced — marker (posle tika). Chislo: net (+N / -N / 0).
 // UI-only, mat 1:1 (net/produced/consumption — computeFood, edinaya tochka).
+// v9.8: renderBalance — оркестратор (CODING_RULES 1-2: 27→12, blScale+blNums)
 function renderBalance(food) {
     const el = document.getElementById('balance');
     if (!el) throw new Error('renderBalance: нет #balance'); // v9.3: явный (CODING_RULES 12)
-    const cons = food.consumption;
-    const max = Math.max(2 * cons, food.produced, 1);
+    const max = Math.max(2 * food.consumption, food.produced, 1);
+    el.innerHTML = blScale(food, max) + blNums(food, max);
+}
+
+// blScale — дуги: deficit/surplus/center/marker (pct от max)
+function blScale(food, max) {
     const pct = (v) => Math.max(0, Math.min(100, (v / max) * 100));
+    const c = pct(food.consumption);
+    return '<div class="bl-scale">' +
+        '<div class="bl-deficit" style="width:' + c + '%"></div>' +
+        '<div class="bl-surplus" style="left:' + c + '%;width:' + (100 - c) + '%"></div>' +
+        '<div class="bl-center" style="left:' + c + '%"></div>' +
+        '<div class="bl-marker" style="left:' + pct(food.produced) + '%"></div>' +
+        '</div>';
+}
+
+// blNums — цифры: 0 / net / max
+function blNums(food, max) {
     const net = food.netSurplus;
     const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
-    el.innerHTML =
-        '<div class="bl-scale">' +
-        '<div class="bl-deficit" style="width:' + pct(cons) + '%"></div>' +
-        '<div class="bl-surplus" style="left:' + pct(cons) + '%;width:' + (100 - pct(cons)) + '%"></div>' +
-        '<div class="bl-center" style="left:' + pct(cons) + '%"></div>' +
-        '<div class="bl-marker" style="left:' + pct(food.produced) + '%"></div>' +
-        '</div>' +
-        '<div class="bl-nums"><span>0</span><span class="bl-net ' + netCls + '">' +
+    return '<div class="bl-nums"><span>0</span><span class="bl-net ' + netCls + '">' +
         (net > 0 ? '+' : '') + fmtTick(net) + '</span><span>' + fmtTick(max) + '</span></div>';
 }
 

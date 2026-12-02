@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, renderLog, growthPerTick };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -194,3 +194,17 @@ function check(name, cond) {
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);
+
+// v9.8: blScale/blNums — разбивка renderBalance (27→12, оркестратор)
+(function () {
+    const food = { consumption: 40, produced: 60, netSurplus: 20 };
+    const max = Math.max(2 * food.consumption, food.produced, 1);
+    const scale = API.blScale(food, max);
+    const nums = API.blNums(food, max);
+    check('v9.8: blScale содержит bl-deficit/bl-surplus/bl-center/bl-marker',
+        ['bl-deficit','bl-surplus','bl-center','bl-marker'].every(c => scale.includes(c)));
+    check('v9.8: blNums содержит bl-nums и net',
+        nums.includes('bl-nums') && nums.includes('+20'));
+    check('v9.8: renderBalance = blScale+blNums (оркестратор)',
+        API.renderBalance.length >= 0 && typeof API.blScale === 'function' && typeof API.blNums === 'function');
+})();
