@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 let failures = 0;
@@ -109,6 +109,13 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('B31 T9: p=120 lit2 — wood=1 sci=1 (cap не душит labor)', S().woodWorkers === 1 && S().priests === 1);
   // sum(wood+sci) = выделенные; food pinned = labor - sum → ВСЕГДА labor (pinned).
   check('B31 T9: sum(wood+sci) = 2, food = labor - 2 (pinned)', sum === 2); }
+
+// v11.21 (refactor-slider-maxvals-dup): sliderMaxOther — одна формула
+{
+  check('v11.21: sliderMaxOther(maxOther=51, other=0) = 51', API.sliderMaxOther(51, 0) === 51);
+  check('v11.21: sliderMaxOther(maxOther=50, other=50) = 1 (floor)', API.sliderMaxOther(50, 50) === 1);
+  check('v11.21: sliderMaxOther(maxOther=100, other=50) = 50', API.sliderMaxOther(100, 50) === 50);
+}
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);

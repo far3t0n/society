@@ -341,14 +341,7 @@ function hintReady(next) {
     return '💡 ' + next.name + ' готова к покупке';
 }
 
-function hintEta(next) {
-    const sciRate = scienceRate();
-    const rateStr = sciRate < 1 ? sciRate.toFixed(2) : Math.floor(sciRate);
-    const eta = Math.ceil((next.cost - state.science) / sciRate);
-    return '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + Math.floor(next.cost) + ') ' + rateStr + '/т';
-}
-
-// v8.3: renderHint разбит (37→12): 4 ветки = 4 функции (hintCapReached/hintReady/hintEta/hintMaxedAll).
+// v11.20: renderHint 3 ветки = 3 функции (hintCapReached/hintReady/hintMaxedAll). hintEta удалена: мёртвая ветка (science>=cost всегда после тика).
 function renderHint(foodCap) {
     const hintEl = document.getElementById('hint');
     if (!hintEl) throw new Error('renderHint: нет #hint'); // v9.3: явный (CODING_RULES 12)
@@ -358,7 +351,7 @@ function renderHint(foodCap) {
         hint = state.people > foodCap && state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL
             ? hintCapReached(foodCap) : hintMaxedAll();
     } else {
-        hint = state.science >= next.cost ? hintReady(next) : hintEta(next);
+        hint = hintReady(next); // v11.20: hintEta мёртвая (science>=cost всегда)
     }
     hintEl.textContent = hint;
     hintEl.style.display = hint ? 'block' : 'none';

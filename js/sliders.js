@@ -111,6 +111,11 @@ function initSliders(el) {
 }
 
 // value/pin/max — каждый render (input-ы живые, не пересоздаются)
+// v11.21: sliderMaxOther — единая точка max для wood/sci (2 дубля Math.max(1, round(maxOther-X)) → 1)
+function sliderMaxOther(maxOther, other) {
+    return Math.max(1, Math.round(maxOther - other));
+}
+
 function syncSliderMaxVals() {
     const labor = laborTotal();
     const cap = foodCapSlots();
@@ -131,10 +136,10 @@ function syncSliderMaxVals() {
     const maxOther = Math.max(0, labor - foodReserve);
     const sw = document.getElementById('sl-wood');
     // v10.9 (bug-syncslidermaxvals-rounding): state целые (setSlider round) — round явный (defensive).
-    sw.value = Math.round(state.woodWorkers); sw.max = Math.max(1, Math.round(maxOther - state.priests));
+    sw.value = Math.round(state.woodWorkers); sw.max = sliderMaxOther(maxOther, state.priests); // v11.21: sliderMaxOther
     document.getElementById('sl-wood-v').textContent = sw.value;
     const ss = document.getElementById('sl-sci');
-    ss.value = Math.round(state.priests); ss.max = Math.max(1, Math.round(maxOther - state.woodWorkers));
+    ss.value = Math.round(state.priests); ss.max = sliderMaxOther(maxOther, state.woodWorkers); // v11.21: sliderMaxOther
     document.getElementById('sl-sci-v').textContent = ss.value;
 }
 

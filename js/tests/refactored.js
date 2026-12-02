@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -175,9 +175,10 @@ function check(name, cond) {
 // --- T5: hint — 4 ветки (v8.3 refactor-hint) ---
 {
     const base = API.DEFAULT();
+    // v11.20: hintEta удалена (мёртвая ветка) — sci=0 при живом state всё равно hintReady
     API.setState({ ...base, science: 0, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0, people: 10 });
     API.renderHint(200);
-    check('T5 hintEta: sci=0 — через ~N тиков', /через ~\d+ тиков/.test(__els['hint'].textContent));
+    check('T5 hintEta убрана: sci=0 → hintReady (нет ~N тиков)', /готова к покупке/.test(__els['hint'].textContent) && !/через ~\d+ тиков/.test(__els['hint'].textContent));
 
     API.setState({ ...base, science: 100000, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0, people: 10 });
     API.renderHint(200);
