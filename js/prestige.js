@@ -16,26 +16,19 @@
 // M = 1 + 0.25N при N=3231 = ×809 — избыточно: cap wall 2160 и LAG (sci копится
 // после maxed sinks) не зависят от M. Потолок: N_max=40 → M_max=11 (run2 p300
 // 578→2160, дальше cap wall). N>40 не даёт ничего нового (cap wall + LAG те же).
-const PRESTIGE_CAP = 40;
-
 // v0.75: clamp — очки не копятся бесконечно (M bounded).
 function clampPrestige(n) {
-    return Math.min(n, PRESTIGE_CAP);
+    return Math.min(n, CONFIG.PRESTIGE.CAP);
 }
-
-const PRESTIGE = {
-    SCIENCE_DIV: 5000,      // runSci / 5000 → 1 очко N
-    MULT_STEP: 0.25         // +25% на очко (M = 1 + 0.25N)
-};
 
 // Очки за run
 function prestigeN(runSci) {
-    return Math.floor((runSci || 0) / PRESTIGE.SCIENCE_DIV);
+    return Math.floor((runSci || 0) / CONFIG.PRESTIGE.SCIENCE_DIV);
 }
 
 // Permanent multiplier (1 при N=0 — идентично текущему поведению)
 function prestigeMult() {
-    return 1 + (state.prestige || 0) * PRESTIGE.MULT_STEP;
+    return 1 + (state.prestige || 0) * CONFIG.PRESTIGE.MULT_STEP;
 }
 
 // Реродиться: runSci → N очков (additive, cumulative), run обнуляется.
@@ -68,7 +61,7 @@ function prestigeInfo() {
         n,
         canPrestige: n >= 1,
         currentMult: prestigeMult(),
-        nextMult: 1 + clampPrestige(total) * PRESTIGE.MULT_STEP,
-        capped: total > PRESTIGE_CAP
+        nextMult: 1 + clampPrestige(total) * CONFIG.PRESTIGE.MULT_STEP,
+        capped: total > CONFIG.PRESTIGE.CAP
     };
 }

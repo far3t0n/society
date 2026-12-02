@@ -10,7 +10,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nObject.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });\nObject.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP };');
+  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nObject.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });\nObject.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, CONFIG };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 // v3.24: mirror innerHTML из renderTickDelta УБРАН (статичный скелет, textContent only).
@@ -449,7 +449,7 @@ console.log('\n--- checks ---');
 // M = 1 + 0.25N: без капа N=3231 -> x809 (избыточно, cap wall + LAG не зависят от M).
 // Кап: N_max=40 -> M_max=11. doPrestige clamp-ит cumulative prestige.
 { fresh({ science: 1000000, runSci: 1000000 });
-  check("v0.75: PRESTIGE_CAP = 40", API.PRESTIGE_CAP === 40);
+  check("v0.75: PRESTIGE_CAP = 40", API.CONFIG.PRESTIGE.CAP === 40);
   API.doPrestige();
   check("v0.75: doPrestige clamp (got " + S().prestige + ")", S().prestige === 40);
   check("v0.75: M bounded (x" + API.prestigeMult().toFixed(2) + ")", API.prestigeMult() <= 11.001);

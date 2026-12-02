@@ -307,7 +307,7 @@ function renderButtonsPrestige() {
     pBtn.disabled = !info.canPrestige;
     pCost.textContent = info.canPrestige
         ? Math.floor(state.runSci) + ' за run → +' + info.n + ' (×' + info.currentMult.toFixed(2) + ' → ×' + info.nextMult.toFixed(2) + (info.capped ? ' (макс)' : '') + ' навсегда)'
-        : Math.floor(state.runSci) + '/' + PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
+        : Math.floor(state.runSci) + '/' + CONFIG.PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
 }
 
 // Урожайность (v0.12)

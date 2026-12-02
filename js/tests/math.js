@@ -15,7 +15,7 @@ const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, '
-    + 'scienceRate, getLaborEff, computeFood, clampPrestige, prestigeN, prestigeMult, nextTarget, territoryCost, PRESTIGE_CAP };');
+    + 'scienceRate, getLaborEff, computeFood, clampPrestige, prestigeN, prestigeMult, nextTarget, territoryCost, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 const C = () => API.CONFIG();
@@ -73,7 +73,7 @@ function check(name, cond) {
 // --- clampPrestige: min(n, CAP) ---
 {
     check('clampPrestige: 10 < cap → 10', API.clampPrestige(10) === 10);
-    check('clampPrestige: 40 = cap → 40', API.clampPrestige(40) === API.PRESTIGE_CAP);
+    check('clampPrestige: 40 = cap → 40', API.clampPrestige(40) === API.CONFIG().PRESTIGE.CAP);
     check('clampPrestige: 100 > cap → 40', API.clampPrestige(100) === 40);
 }
 
