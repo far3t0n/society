@@ -95,26 +95,24 @@ function getFree() {
 
 // v0.22: единая точка расчёта еды (было дублирование в game.js + ui.js —
 // refactor-глобал: дублирование). hasSticks = есть ли палки в стоке.
-// Возвращает { produced, consumption, surplus, netSurplus, cap, eff }.
-// V0.21 BUG FIX: growth = NET surplus (prod - cons), не gross (surplus от eff).
-// V0.21: growth = (foodProduced - consumption) × rate. V0.22-баг: growth = surplus × rate.
-// surplus > prod - cons → growth завышен → дровосеки дохнут на p>200 (B3-регрессия).
+// Возвращает { produced, consumption, netSurplus, cap, eff }.
+// v0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
+// V0.98 (B15): produced = min(cap, rawLabor) — cap ограничивает ВЕСЬ harvest,
+// не только base (было base + surplus: eff 1.5 при p=100 → produced 150 > cap 120).
+// Surplus-механика убрана — cap делает свою работу (tasks/bug-cap-broken.md).
+// Wall: p >= cap → produced = cap, net = cap - p <= 0. При p < cap → eff-буст.
 function computeFood(hasSticks) {
     const eff = getLaborEff(hasSticks);
     const cap = foodCapSlots();
     const rawLabor = state.people * eff;
-    const base = Math.min(cap, state.people);
-    // v0.21: surplus = uncapped rawLabor - base (cap 50% p). Было min(raw,cap) —
-    // при p>=cap surplus всегда 0: рост останавливался вечно на cap (B1-регрессия).
-    const surplus = Math.min(Math.max(0, rawLabor - base), Math.max(state.people, base) * CONFIG.FOOD_SURPLUS_CAP);
-    const produced = base + surplus;
+    // v0.98 (B15): cap — потолок ВЕСЬ harvest (было base + surplus, surplus ушёл)
+    const produced = Math.min(cap, rawLabor);
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
-    // V0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
+    // v0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
     const netSurplus = produced - consumption;
     return {
         produced,
         consumption,
-        surplus,
         netSurplus,
         cap,
         eff
