@@ -24,6 +24,20 @@ function clampLabor() {
     clampRoles();
 }
 
+// v3.25 (T11b-регрессия): slider-value sync — document stub (headless-тесты) не
+// обновляет input.value, слушатель живёт с ПРОШЛЫМ input: renderSliders меняет
+// value DOM-но, handler setSlider(w, inp.valueAsNumber+1) — с stale input →
+// setSlider('sci', 5) двигает sci=5, но слушатель видит sci=0 → T11b sci=6/тик.
+// syncSliderValues() — input.value = state (единая точка, после каждого setSlider).
+function syncSliderValues() {
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+    const labor = laborTotal();
+    const cap = foodCapSlots();
+    set('sl-food', Math.round(state.woodWorkers === 0 && state.priests === 0 ? Math.round(labor - state.woodWorkers - state.priests) : Math.min(labor, cap)));
+    set('sl-wood', state.woodWorkers);
+    set('sl-sci', state.priests);
+}
+
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 function setSlider(which, value) {
     const labor = laborTotal();
@@ -58,6 +72,7 @@ function setSlider(which, value) {
     // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются. clampLabor: sum ≤ labor, при голоде ≤ people.
     clampLabor();
     saveState();
+    syncSliderValues(); // v3.25 (T11b): input.value = state (headless stub + живые слушатели)
     updateUI();
 }
 
