@@ -15,7 +15,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js','sliders.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, foodWorkers, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -111,6 +111,19 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   API.unpinFood();
   check('T16: unpinFood after hunger → sum ≤ people', S().woodWorkers + S().priests <= 50, 'sum=' + (S().woodWorkers+S().priests) + ' p=50'); }
 
+
+// v9.4 (bug-foodslider-dup): foodWorkers() — одна формула (CODING_RULES 3)
+{ API.setState({ ...API.DEFAULT() });
+  check('FW1: foodWorkers() = people - wood - priests (100-0-0=100)', API.foodWorkers() === 100, 'fw=' + API.foodWorkers()); }
+{ API.setState({ ...API.DEFAULT(), woodWorkers: 30, priests: 20 });
+  check('FW2: foodWorkers() = 100-30-20 = 50', API.foodWorkers() === 50, 'fw=' + API.foodWorkers()); }
+{ API.setState({ ...API.DEFAULT(), woodWorkers: 80, priests: 30 });
+  API.clampRoles();
+  check('FW3: после clampRoles foodWorkers ≥ 0', API.foodWorkers() >= 0, 'fw=' + API.foodWorkers()); }
+{ API.setState({ ...API.DEFAULT(), woodWorkers: 0, priests: 0 });
+  check('FW4: pin (0,0) → foodWorkers = people', API.foodWorkers() === 100, 'fw=' + API.foodWorkers()); }
+
 console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
+

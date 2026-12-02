@@ -18,9 +18,8 @@ function laborTotal() {
 // syncSliderValues() — input.value = state (единая точка, после каждого setSlider).
 function syncSliderValues() {
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
-    const labor = laborTotal();
     const cap = foodCapSlots();
-    set('sl-food', Math.round(state.woodWorkers === 0 && state.priests === 0 ? Math.round(labor - state.woodWorkers - state.priests) : Math.min(labor, cap)));
+    set('sl-food', Math.min(foodWorkers(), cap)); // v9.4: foodWorkers() = одна формула
     set('sl-wood', state.woodWorkers);
     set('sl-sci', state.priests);
 }
