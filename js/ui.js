@@ -41,11 +41,12 @@ function tdRateRows(food, sr, tools, dim) {
     const net = food.netSurplus;
     const cls = dim ? 'td-rate-dim' : 'td-rate';
     const netCls = net < 0 ? 'neg' : (net > 0 ? 'pos' : '');
-    return '<div class="' + cls + '">'
-        + '<div>🌾 добыча ' + fmtTick(food.produced) + '</div>'
-        + '<div>🍽 потребление ' + fmtTick(food.consumption) + '</div>'
-        + '<span class="' + netCls + '">🍞 net ' + (net > 0 ? '+' : '') + fmtTick(net) + '</span></div>'
-        + '<div class="' + cls + '">🔬 наука ' + fmtSciDelta(sr) + ' · 🛠 инструменты ' + fmtTick(tools) + '</div>';
+    // v0.97: каждый блок = один div (td-row) — pulse мигает строкой (было 2 блока:
+    // food-3 + sci/tools-1 — pulse шёл по блоку, не по строке).
+    return '<div class="' + cls + ' td-row">🌾 добыча ' + fmtTick(food.produced) + '</div>'
+        + '<div class="' + cls + ' td-row">🍽 потребление ' + fmtTick(food.consumption) + '</div>'
+        + '<div class="' + cls + ' td-row ' + netCls + '">🍞 net ' + (net > 0 ? '+' : '') + fmtTick(net) + '</div>'
+        + '<div class="' + cls + ' td-row">🔬 наука ' + fmtSciDelta(sr) + ' · 🛠 инструменты ' + fmtTick(tools) + '</div>';
 }
 
 // v0.96: tdDeltaRows — «произошло» ПО СТРОКАМ (глобал-UI «ясно видеть что произошло»):
@@ -64,8 +65,9 @@ function tdDeltaRows(food, dSci, dPeople, dNet, dProd, dCons) {
         + '<div>🔬 наука ' + sign(dSci) + '</div>'
         + '<div>' + people + '</div>'
         + '<div class="' + cls(dNet) + '">🍞 net ' + sign(dNet) + '</div>'
-        + '<div>🌾 добыча ' + sign(dProd) + '</div>'
-        + '<div>🍽 потребление ' + sign(dCons) + '</div></div>';
+        + '</div>';
+    // v0.97: Δдобыча/Δпотребление убраны — ставки видны в темпе ниже (дублирование;
+    // дельта стабильной деревни = 0 — шум). Произошло: наука/население/net.
 }
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик

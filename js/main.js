@@ -7,6 +7,9 @@ function tickFlash() {
         el.classList.remove('tick-flash');
         void el.offsetWidth; // reflow — перезапуск animation
         el.classList.add('tick-flash');
+        // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
+        const rows = el.querySelectorAll('.td-row');
+        rows.forEach(r => { r.classList.remove('tick-pulse'); void r.offsetWidth; r.classList.add('tick-pulse'); });
     }
     const t = document.getElementById('tick');
     if (t) {

@@ -244,6 +244,13 @@
         .tick-delta .td-rate-dim { opacity: 0.85; margin-top: 4px; }
         .tick-delta span.pos { color: #4aff8a; }
         .tick-delta span.neg { color: #ff4a4a; }
+        /* v0.97: pulse на строки (td-row) — строки мигают в момент тика (tickFlash, main.js) */
+        .tick-delta .td-row { transition: none; }
+        .tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }
+        @keyframes rowpulse {
+            0% { color: #ffcc55; text-shadow: 0 0 6px #ffcc55; transform: translateX(3px); }
+            100% { color: inherit; text-shadow: none; transform: none; }
+        }
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
         @keyframes tickflash {
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }

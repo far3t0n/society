@@ -587,8 +587,9 @@ console.log('\n--- checks ---');
         h2.includes('td-rate') && !h2.includes('td-delta') && !h2.includes('население'));
   API.ui(); // повторный — всё ещё темп
   const h3 = __els['tick-delta'].innerHTML;
+  // v0.97: темп — td-row (каждая строка pulse-ится); class td-rate теперь «td-rate td-row»
   check('v0.86: повторный updateUI без тика — темп (got ' + h3 + ')',
-        h3.includes('class="td-rate"') && !h3.includes('td-delta') && !h3.includes('население'));
+        h3.includes('td-rate') && h3.includes('td-row') && !h3.includes('td-delta') && !h3.includes('население'));
   API.tick(); // тик 2: sci +1
   const h4 = __els['tick-delta'].innerHTML;
   check('v0.86: после 2-го тика — дельты (🔬 наука +2), без noTick td-rate (v0.91 B11, got ' + h4 + ')',
@@ -646,15 +647,17 @@ console.log('\n--- checks ---');
 { fresh({ people: 100 });
   API.ui(); API.tick();
   const h1 = __els['tick-delta'].innerHTML;
-  check('v0.96: «произошло» по строкам (🔬 наука +2 / 👥 население 0 / 🍞 net 0 / 🌾 добыча 0 / 🍽 потребление 0, got ' + h1 + ')',
-        h1.includes('td-delta') && h1.includes('🔬 наука +2') && h1.includes('👥 население 0') && h1.includes('🍞 net 0') && h1.includes('🌾 добыча 0') && h1.includes('🍽 потребление 0'));
+  // v0.97: Δдобыча/Δпотребление убраны из «произошло» (ставки в темпе ниже, дельта 0 — шум)
+  check('v0.97: «произошло» по строкам (🔬 наука +2 / 👥 население 0 / 🍞 net 0, без Δдобычи, got ' + h1 + ')',
+        h1.includes('td-delta') && h1.includes('🔬 наука +2') && h1.includes('👥 население 0') && h1.includes('🍞 net 0') && !h1.includes('🌾 добыча 0'));
   // lit 0→1: eff 1.00→1.01, produced 100→101, net 0→1, p 100→101 (рост: min(1%×100, 1)=1)
   API.buyLiteracy();
   const h2 = __els['tick-delta'].innerHTML; // updateUI без тика — темп (td-rate), snapshot обновлён
   API.tick();
   const h3 = __els['tick-delta'].innerHTML;
-  check('v0.96: апгрейд lit — Δдобыча +1, Δnet +1, рост +1 (got ' + h3 + ')',
-        h3.includes('🌾 добыча +1') && h3.includes('🍞 net +1') && h3.includes('👥 население +1'));
+  // v0.97: апгрейд — видно в «произошло» (рост, Δnet) + в темпе (ставка добычи 102.01)
+  check('v0.97: апгрейд lit — рост +1, Δnet +0.01, темп добыча 102.01 (got ' + h3 + ')',
+        h3.includes('🍞 net +0.01') && h3.includes('👥 население +1') && h3.includes('🌾 добыча 102.01'));
 }
 
 // v0.91 (B11): старт 100, cap 120, net>0 с literacy
