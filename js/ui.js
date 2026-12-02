@@ -268,22 +268,30 @@ function renderButtons(foodCap) {
     renderButtonsYield(foodCap);
 }
 
+// v11.7 (refactor-buttons-maxed): maxed-ветка 3 кнопки → одна точка (было 3 дубля disabled+textContent)
+function markMaxed(btn, costEl, text) {
+    if (!btn) throw new Error('markMaxed: нет btn');
+    if (!costEl) throw new Error('markMaxed: нет costEl');
+    btn.disabled = true;
+    costEl.textContent = text;
+}
+
 function renderButtonsLiteracy() {
-    const litMaxed = state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL;
     const btn = document.getElementById('btn-literacy');
     const costEl = document.getElementById('literacy-cost');
-    btn.disabled = state.science < state.literacyCost || litMaxed;
-    costEl.textContent = litMaxed
-        ? 'максимальный уровень (+' + CONFIG.LITERACY_MAX_LEVEL + '% эффективности)'
-        : `${Math.floor(state.literacyCost)} наука → +1% эффективности`; // v0.32: целая цена
+    if (state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL) {
+        markMaxed(btn, costEl, 'максимальный уровень (+' + CONFIG.LITERACY_MAX_LEVEL + '% эффективности)');
+    } else {
+        btn.disabled = state.science < state.literacyCost;
+        costEl.textContent = `${Math.floor(state.literacyCost)} наука → +1% эффективности`; // v0.32: целая цена
+    }
 }
 
 function renderButtonsTerritory(foodCap) {
     const tBtn = document.getElementById('btn-territory');
     const tCost = document.getElementById('territory-cost');
     if (state.territoryLevel >= CONFIG.TERRITORY_MAX_LEVEL) {
-        tBtn.disabled = true;
-        tCost.textContent = 'максимальный уровень (' + (100 + CONFIG.TERRITORY_MAX_LEVEL * CONFIG.TERRITORY_STEP) + ' мест)';
+        markMaxed(tBtn, tCost, 'максимальный уровень (' + (100 + CONFIG.TERRITORY_MAX_LEVEL * CONFIG.TERRITORY_STEP) + ' мест)');
     } else {
         const cost = territoryCost(state.territoryLevel);
         tBtn.disabled = state.science < cost;
@@ -307,8 +315,7 @@ function renderButtonsYield(foodCap) {
     const yBtn = document.getElementById('btn-yield');
     const yCost = document.getElementById('yield-cost');
     if (state.yieldLevel >= CONFIG.YIELD_MAX_LEVEL) {
-        yBtn.disabled = true;
-        yCost.textContent = 'максимальный уровень (+' + Math.round(CONFIG.YIELD_MAX_LEVEL * CONFIG.YIELD_STEP * 100) + '% ёмкости)';
+        markMaxed(yBtn, yCost, 'максимальный уровень (+' + Math.round(CONFIG.YIELD_MAX_LEVEL * CONFIG.YIELD_STEP * 100) + '% ёмкости)');
     } else {
         const cost = yieldCost(state.yieldLevel);
         yBtn.disabled = state.science < cost;

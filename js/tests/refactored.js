@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -123,6 +123,12 @@ function check(name, cond) {
 
     API.renderButtonsYield(200);
     check('T3 renderButtonsYield: max — disabled', __els['btn-yield'].disabled === true);
+    // v11.7 (refactor-buttons-maxed): markMaxed — единая точка maxed-ветки
+    API.markMaxed(__els['btn-yield'], __els['yield-cost'], 'тест-max');
+    check('T3 v11.7 markMaxed: disabled + текст', __els['btn-yield'].disabled === true && __els['yield-cost'].textContent === 'тест-max');
+    let threw = false;
+    try { API.markMaxed(null, __els['yield-cost'], 'x'); } catch (e) { threw = /markMaxed: нет btn/.test(e.message); }
+    check('T3 v11.7 markMaxed: throw на missing btn', threw);
 }
 // --- T5: hint — 4 ветки (v8.3 refactor-hint) ---
 {
