@@ -107,22 +107,30 @@ function renderBalance(food) {
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
 function renderCore(food) {
+    renderCorePeople();
+    renderCoreResources(food);
+}
+
+// v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
+function renderCorePeople() {
     document.getElementById('people').textContent = state.people;
-    // v5.6 (global-UI): core-«Люди» — Δ za tik poryadu (tick-panel = detali, core = chto proishlo)
+    // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
     const pdEl = document.getElementById('people-d');
     if (pdEl) {
         const pd = state.people - lastTick.people;
         pdEl.textContent = (noTickRender || Math.abs(pd) < 1e-9) ? '' : (pd > 0 ? '+' : '') + pd;
         pdEl.className = 'st-delta' + (pd > 0 ? ' pos' : (pd < 0 ? ' neg' : ''));
     }
-    // v1.7 (B18): труд = p x eff (было: только eff)
-    // v2.6 (B21): Эффективность = множитель (1.01), Человеко-дни = p × eff (121.20).
-    // Было смешано в одну строку (B21b).
+    // v1.7 (B18): труд = p × eff (было: только eff)
+    // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     document.getElementById('labor').textContent = getLaborEff().toFixed(2);
     document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff());
-    // v3.20 (global-UI): core-статы добыча/потребление/net/инструменты закомментированы в HTML
-    // (дубль тик-панели, мут еда+палки) — guards (getElementById → null, как v2.7 science-per-tick).
-    // Единая точка computeFood(): тик-панель tdDeltaRows (сердце) + баланс-линия renderBalance.
+}
+
+// v7.0: renderCoreResources — еда/наука/оснащённость/роли/prestige/тик/версия
+function renderCoreResources(food) {
+    // v3.20 (global-UI): core-статы добыча/потребление/инструменты закомментированы в HTML
+    // (дубль тик-панели) — guards (getElementById → null, как v2.7 science-per-tick).
     const prodEl = document.getElementById('produced');
     if (prodEl) prodEl.textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
     const consEl = document.getElementById('consumption');
@@ -130,14 +138,13 @@ function renderCore(food) {
     const toolsEl = document.getElementById('tools');
     if (toolsEl) toolsEl.textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     document.getElementById('science').textContent = Math.floor(state.science);
-    // v1.8 (B19): stroki Zhretsy/Drovoseki commented out in HTML (polzunki) — guard
+    // v1.8 (B19): строки Жрецы/Дровосеки закомментированы в HTML (ползунки) — guard
     const prsEl = document.getElementById('priests');
     if (prsEl) prsEl.textContent = state.priests;
     const wwEl = document.getElementById('woodworkers');
     if (wwEl) wwEl.textContent = state.woodWorkers;
     // v5.2 (B24): оснащённость — сколько людей с орудием труда (0→100%).
-    // v4.0 (B33): палки ненакапливающиеся (production/consumption, стока нет) —
-    // строка «Палки» (prod/cons) → «Оснащённость»: eq = consumed/people, bar = eq-fill.
+    // v4.0 (B33): палки ненакапливающиеся (production/consumption, стока нет) — eq = consumed/people.
     const eq = stickConsumption() / Math.max(1, state.people);
     const eqPct = Math.min(100, Math.round(eq * 100));
     document.getElementById('stickTicks').textContent = eqPct + '%';
