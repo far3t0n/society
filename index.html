@@ -318,6 +318,13 @@
             color: #e0e0e0; font-size: 12px; width: 26px; height: 22px; cursor: pointer; flex-shrink: 0; padding: 0;
         }
         .sliders .sl-pin:active { background: #3a3a5a; }
+        /* v2.6 (B21): кнопки +1/−1 ползунков */
+        .sliders .sl-btn {
+            background: #2a2a4a; border: 1px solid #4a4a6a; border-radius: 5px;
+            color: #e0e0e0; font-size: 12px; font-weight: bold; width: 24px; height: 22px;
+            cursor: pointer; flex-shrink: 0; padding: 0;
+        }
+        .sliders .sl-btn:active { background: #3a3a5a; }
     </style>
 </head>
 <body>
@@ -360,6 +367,11 @@
             <div class="stat-row">
                 <span class="stat-label">Эффективность</span>
                 <span class="stat-value green" id="labor">1.00</span>
+            </div>
+            <!-- v2.6 (B21): Человеко-дни = p × eff (было смешано в строке Эффективность) -->
+            <div class="stat-row">
+                <span class="stat-label">Человеко-дни</span>
+                <span class="stat-value" id="labor-days">100</span>
             </div>
             <div class="stat-row">
                 <span class="stat-label">Добыча</span>

@@ -68,6 +68,12 @@ function unpinFood() {
 }
 
 // UI: ползунки (HTML в index.html, #sliders). renderSliders() — значения + пин.
+// v2.6 (B21): ползунки НЕ работали (ничего не происходило при перемещении):
+// updateUI() (тик/каждое действие) делал el.innerHTML = ... — input'ы
+// ПЕРЕСОЗДАВАЛИСЬ каждые 1000ms: drag не мог завершиться (input сбрасывался
+// между input-событиями). Фикс: строки СОЗДАЮТСЯ ОДИН РАЗ (init), renderSliders()
+// только обновляет value/pin-текст (input'ы не пересоздаются — drag работает).
+let slidersInit = false;
 function renderSliders() {
     const el = document.getElementById('sliders');
     if (!el) return;
@@ -78,20 +84,47 @@ function renderSliders() {
     const foodVal = pinned ? Math.round(labor) : Math.round(foodUsed);
     const woodVal = state.woodWorkers;
     const sciVal = state.priests;
-    const mk = (id, val, max, extra) =>
-        '<input type="range" id="' + id + '" min="0" max="' + Math.max(1, Math.round(max)) +
-        '" value="' + val + '" step="1"' + (extra || '') + '>';
-    el.innerHTML =
-        '<div class="sl-row"><span class="sl-l">🌾 еда</span>' +
-        '<button class="sl-pin" id="sl-pin" title="📌 еда = весь труд">' + (pinned ? '📌' : '📍') + '</button>' +
-        mk('sl-food', pinned ? Math.round(labor) : Math.round(foodUsed), cap) +
-        '<span class="sl-v">' + foodVal + '</span></div>' +
-        '<div class="sl-row"><span class="sl-l">🌲 дерево</span><span class="sl-pin"></span>' +
-        mk('sl-wood', woodVal, labor) + '<span class="sl-v">' + woodVal + '</span></div>' +
-        '<div class="sl-row"><span class="sl-l">🔬 наука</span><span class="sl-pin"></span>' +
-        mk('sl-sci', sciVal, labor) + '<span class="sl-v">' + sciVal + '</span></div>';
-    document.getElementById('sl-pin').addEventListener('click', () => (pinned ? unpinFood() : pinFood()));
-    document.getElementById('sl-food').addEventListener('input', e => setSlider('food', e.target.value));
-    document.getElementById('sl-wood').addEventListener('input', e => setSlider('wood', e.target.value));
-    document.getElementById('sl-sci').addEventListener('input', e => setSlider('sci', e.target.value));
+    // v2.6 (B21): init — строки + listeners ОДИН РАЗ (input-ы не пересоздаются,
+    // drag работает: renderSliders() ниже только value/pin/max).
+    if (!slidersInit) {
+        const mk = (id) =>
+            '<input type="range" id="' + id + '" min="0" max="1" step="1">';
+        const btns = (w) =>
+            '<button class="sl-btn" id="sl-' + w + '-m">−</button>' +
+            '<button class="sl-btn" id="sl-' + w + '-p">+</button>';
+        el.innerHTML =
+            '<div class="sl-title">Trud: raspredelenie (summa = p × eff)</div>' +
+            '<div class="sl-row"><span class="sl-l">🌾 еда</span>' +
+            '<button class="sl-pin" id="sl-pin" title="📌 еда = весь труд">📌</button>' +
+            btns('food') + mk('sl-food') +
+            '<span class="sl-v" id="sl-food-v"></span></div>' +
+            '<div class="sl-row"><span class="sl-l">🌲 дерево</span><span class="sl-pin"></span>' +
+            btns('wood') + mk('sl-wood') + '<span class="sl-v" id="sl-wood-v"></span></div>' +
+            '<div class="sl-row"><span class="sl-l">🔬 наука</span><span class="sl-pin"></span>' +
+            btns('sci') + mk('sl-sci') + '<span class="sl-v" id="sl-sci-v"></span></div>';
+        document.getElementById('sl-pin').addEventListener('click', () => {
+            const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
+            if (pinnedNow) unpinFood(); else pinFood();
+        });
+        document.getElementById('sl-food').addEventListener('input', e => setSlider('food', e.target.value));
+        document.getElementById('sl-wood').addEventListener('input', e => setSlider('wood', e.target.value));
+        document.getElementById('sl-sci').addEventListener('input', e => setSlider('sci', e.target.value));
+        // v2.6 (B21): кнопки +1/−1 (слева/справа ползунка)
+        for (const w of ['food','wood','sci']) {
+            document.getElementById('sl-' + w + '-p').addEventListener('click', () => setSlider(w, document.getElementById('sl-' + w).valueAsNumber + 1));
+            document.getElementById('sl-' + w + '-m').addEventListener('click', () => setSlider(w, document.getElementById('sl-' + w).valueAsNumber - 1));
+        }
+        slidersInit = true;
+    }
+    // value/pin/max — каждый render (input-ы живые, не пересоздаются)
+    document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
+    const sf = document.getElementById('sl-food');
+    sf.value = foodVal; sf.max = Math.max(1, Math.round(cap));
+    document.getElementById('sl-food-v').textContent = foodVal;
+    const sw = document.getElementById('sl-wood');
+    sw.value = woodVal; sw.max = Math.max(1, Math.round(labor));
+    document.getElementById('sl-wood-v').textContent = woodVal;
+    const ss = document.getElementById('sl-sci');
+    ss.value = sciVal; ss.max = Math.max(1, Math.round(labor));
+    document.getElementById('sl-sci-v').textContent = sciVal;
 }

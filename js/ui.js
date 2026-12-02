@@ -27,8 +27,7 @@ function updateUI() {
     renderTickDelta(food);
     renderDonut(food.cap);
     renderButtons(food.cap);
-    renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka)
-    renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka)
+    renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka). v2.6 (B21): dubl ubran (2-vyzyv)
     renderHint(food.cap);
     renderProgress();
 }
@@ -70,7 +69,10 @@ function tdDeltaRows(food, d, hasTick) {
 function renderCore(food) {
     document.getElementById('people').textContent = state.people;
     // v1.7 (B18): труд = p x eff (было: только eff)
-    document.getElementById('labor').textContent = state.people + ' × ' + getLaborEff(state.sticks > 0).toFixed(2) + ' = ' + fmtTick(state.people * getLaborEff(state.sticks > 0));
+    // v2.6 (B21): Эффективность = множитель (1.01), Человеко-дни = p × eff (121.20).
+    // Было смешано в одну строку (B21b).
+    document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
+    document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff(state.sticks > 0)) + ' (' + state.people + ' × ' + getLaborEff(state.sticks > 0).toFixed(2) + ')';
     // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
     // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
     document.getElementById('produced').textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
