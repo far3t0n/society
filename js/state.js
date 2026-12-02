@@ -39,9 +39,12 @@ function saveState() {
     localStorage.setItem('society_save_v11', JSON.stringify(state));
 }
 
+// v0.56: фикс — было state = loadState(): loadState читает localStorage, где уже
+// сохранён прогресс → «Ресет» НЕ удалял прогресс (confirm → тот же save → UI тот же).
+// Сброс = DEFAULT_STATE + saveState (чистый default запишется в localStorage).
 function resetGame() {
     if (confirm('Ресет? Весь прогресс будет удалён.')) {
-        state = loadState(); // v0.34: loadState() — state-объявление let, сброс через привязку (было { ...DEFAULT_STATE } — stale binding)
+        state = { ...DEFAULT_STATE };
         log = [];
         saveState();
         updateUI();

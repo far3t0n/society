@@ -39,5 +39,17 @@ function check(name, cond) {
   check('smoke: people целое >= 0', Number.isInteger(S().people) && S().people >= 0);
 }
 
+// v0.56: resetGame() реально сбрасывает прогресс (было loadState() — тот же save,
+// «Ресет» не удалял прогресс). Проверяем: после апгрейдов reset → DEFAULT.
+{ API.setState({ ...API.DEFAULT(), people: 300, science: 5000, literacyLevel: 5, tick: 999 });
+  localStorage.setItem('society_save_v11', JSON.stringify({ people: 300, science: 5000, literacyLevel: 5, tick: 999 }));
+  const api2 = (new Function('localStorage','document','updateUI',
+    fs.readFileSync(path.join(dir,'state.js'),'utf8')
+    + 'return { state: () => state, reset: resetGame, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document, () => {});
+  api2.reset();
+  const r = api2.state();
+  check('v0.56: resetGame — прогресс удалён (p/tick/level = default)',
+        r.people === 70 && r.tick === 0 && r.literacyLevel === 0 && r.science === 0); }
+
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
