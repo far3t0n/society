@@ -57,8 +57,9 @@ function renderNet(food) {
 }
 
 // v0.80: tick-delta — «последний тик» (визуализация тика: читаемая строка событий).
-// v0.79 был 3 числа в ряд (+sci ±people net-delta) — дельта net по определению = 0
-// (net = f(state) — не меняется без покупок), sci <1 отрисовывался 0.0 — мусор.
+// v0.81: + «за тик» (наука/ед на тик) — при изначальной схеме (sci 1%, рост floor(net×0.01))
+// дельта 1-го тика = 0/0 — тик не читался. «За тик» = scienceRate() (единая точка
+// с game.js/hint) + netSurplus (food) — статика, честна при медленной схеме.
 // updateUI() вызывается в КОНЦЕ gameTick — lastTick = snapshot предыдущего updateUI,
 // delta = изменение за последний тик. UI-only, состояние не сейвится.
 let lastTick = { science: 0, people: 70 };
@@ -75,6 +76,11 @@ function renderTickDelta(food) {
     // Net за тик (статика: сколько еды уходит на рост в этот тик)
     const net = Math.floor(food.netSurplus);
     parts.push({ cls: net > 0 ? 'pos' : (net < 0 ? 'neg' : ''), txt: '🍞 net ' + (net > 0 ? '+' : '') + net });
+    // v0.81: «за тик» — наука и еда на тик (изначальная схема: медленно, дельта 1-го
+    // тика = 0/0 — тик не «виделся»). Единая точка: scienceRate() (game.js + hint),
+    // netSurplus (food) — статика, честна при медленной схеме. UI-only.
+    const sr = scienceRate();
+    parts.push({ cls: '', txt: '⏱ за тик: 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr)) + ' · 🍞 net ' + (net > 0 ? '+' : '') + net });
     const el = document.getElementById('tick-delta');
     if (el) {
         el.innerHTML = parts.map(p => '<span class="' + p.cls + '">' + p.txt + '</span>').join('<span class="td-sep">·</span>');

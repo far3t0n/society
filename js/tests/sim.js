@@ -478,5 +478,24 @@ console.log('\n--- checks ---');
   check('v0.80: tick-delta — net (🍞 net +150)', h2.includes('🍞 net +150'));
 }
 
+// v0.81: tick-delta — «за тик» (наука/ед на тик, единая точка scienceRate/food).
+// Изначальная схема: sci 1%×p — дельта 1-го тика = 0 — тик не читался; «за тик»
+// даёт ставку (статика, честна при медленной схеме). UI-only assert.
+{ fresh({ people: 100, literacyLevel: 5 });
+  API.ui(); // snapshot
+  API.tick();
+  const h1 = __els['tick-delta'].innerHTML;
+  // sciRate: 1%×100 + elders(1)×M1 = 2 → «⏱ за тик: 🔬 2 · 🍞 net +5»
+  check('v0.81: tick-delta — за тик (sci=2, net=5, got ' + h1 + ')',
+        h1.includes('за тик: 🔬 2 · 🍞 net +5'));
+  fresh({ people: 10, literacyLevel: 0 });
+  API.ui();
+  API.tick();
+  const h2 = __els['tick-delta'].innerHTML;
+  // sciRate: 1%×10 + 0 = 0.1 → 2dp; net = (1.0-1)×10 = 0
+  check('v0.81: tick-delta — за тик small (sci=0.10, net=0, got ' + h2 + ')',
+        h2.includes('за тик: 🔬 0.10 · 🍞 net 0'));
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);
