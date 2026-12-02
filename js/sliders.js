@@ -121,31 +121,30 @@ function foodUsed(labor, cap) {
     return Math.min(labor, cap);
 }
 
+// v11.27 (refactor-syncsliderval): syncSlider — одна точка value/max/label для слайдера (3 слайдера → 1 helper).
+// v10.9: state целые (setSlider round) — round явный (defensive). CODING_RULES 12: guard → throw.
+function syncSlider(id, val, max, pinnedMark) {
+    const el = document.getElementById(id);
+    if (!el) throw new Error('syncSlider: нет #' + id);
+    el.value = val; el.max = max;
+    document.getElementById(id + '-v').textContent = val;
+    if (pinnedMark) document.getElementById('sl-pin').textContent = pinnedMark;
+}
+
 function syncSliderMaxVals() {
     const labor = laborTotal();
     const cap = foodCapSlots();
     const foodUsedAmt = foodUsed(labor, cap);
     const pinned = state.woodWorkers === 0 && state.priests === 0;
-    // v3.10 (B31 T9): pinned food = labor - used (остаток после wood/sci; cap = предел
-    // добычи в computeFood, не предел назначения; eff>1 → labor>cap → sum = labor).
-    // v3.26 (B34): food max = min(labor, cap) — cap = предел мест (120).
+    // v3.10 (B31 T9): pinned food = остаток после wood/sci (cap = предел добычи, не назначения;
+    // eff>1 → labor>cap → sum = labor). v3.26 (B34): food max = min(labor, cap).
     const foodMax = Math.max(1, Math.round(foodUsedAmt));
     const foodVal = pinned ? Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax) : Math.min(Math.round(foodUsedAmt), foodMax);
-    const sf = document.getElementById('sl-food');
-    sf.value = foodVal; sf.max = foodMax;
-    document.getElementById('sl-food-v').textContent = foodVal;
-    document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
-    // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=min(labor,cap);
-    // no-pin: food=0, wood+sci = labor). (было: max = labor - other — не учитывал cap)
-    const foodReserve = pinned ? foodUsed(labor, cap) : 0; // v11.25: foodUsed — одна точка
-    const maxOther = Math.max(0, labor - foodReserve);
-    const sw = document.getElementById('sl-wood');
-    // v10.9 (bug-syncslidermaxvals-rounding): state целые (setSlider round) — round явный (defensive).
-    sw.value = Math.round(state.woodWorkers); sw.max = sliderMaxOther(maxOther, state.priests); // v11.21: sliderMaxOther
-    document.getElementById('sl-wood-v').textContent = sw.value;
-    const ss = document.getElementById('sl-sci');
-    ss.value = Math.round(state.priests); ss.max = sliderMaxOther(maxOther, state.woodWorkers); // v11.21: sliderMaxOther
-    document.getElementById('sl-sci-v').textContent = ss.value;
+    // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=used; no-pin: food=0).
+    const maxOther = Math.max(0, labor - (pinned ? foodUsedAmt : 0));
+    syncSlider('sl-food', foodVal, foodMax, pinned ? '📌' : '📍');
+    syncSlider('sl-wood', Math.round(state.woodWorkers), sliderMaxOther(maxOther, state.priests));
+    syncSlider('sl-sci', Math.round(state.priests), sliderMaxOther(maxOther, state.woodWorkers));
 }
 
 // v3.8 (B28): кнопки +1/−1 — disabled при 0/max. setBtn — единственная точка.
