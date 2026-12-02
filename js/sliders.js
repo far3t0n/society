@@ -1,4 +1,4 @@
-// SLIDERS (v1.8, B19) — 3 ползунка труда: еда/дерево/наука (tasks/feature-sliders.md)
+// SLIDERS (v3.7, B19/B27) — 3 ползунка труда: еда/дерево/наука (tasks/feature-sliders.md)
 // Распределение труда (не новые сущности — мутация: роля = доля труда):
 //   labor = p × eff (единая точка computeFood)
 //   еда: pinned (📌) — весь труд до cap (start); 0 → cap
@@ -30,11 +30,18 @@ function setSlider(which, value) {
     value = Math.max(0, Math.min(labor, Math.round(value)));
     if (which === 'wood' || which === 'sci') {
         const mine = which === 'wood' ? 'woodWorkers' : 'priests';
-        // v3.5 (B21): wood+sci ≤ labor (еда = остаток, pinned). Было: "rest" = labor-value
-        // ставилось в ДРУГОЙ ползунок (sci=101 → wood=0: rest=0, mine=min(101,0)=0 —
-        // +1/−1 «делают хуйню»). Сейчас: свой ползунок = value, другой не трогаем,
-        // sum > labor → clampLabor пропорционально. food (pinned) = labor - wood - sci.
-        state[mine] = value;
+        const other = which === 'wood' ? 'priests' : 'woodWorkers';
+        // v3.5 (B21): свой ползунок = value (rest в другой — было: sci=101 → wood=0).
+        // v3.7 (B27b/d): увеличение одного → уменьшение ДРУГОГО (правило user:
+        // sum = total_labor ВСЕГДА, выделенные человеко-дни не пропадают).
+        // v3.7 (B27b): уменьшение другого = ТОЛЬКО при росте (value > mine).
+        // value ≤ mine — свой ползунок просто двигается, другой НЕ меняется
+        // (B19/T7: wood 10→5 не двигает sci; food pinned берёт остаток сам).
+        if (value > state[mine]) {
+            const rest = Math.min(labor - value, state[other]);
+            state[other] = rest;
+        }
+        state[mine] = Math.min(value, labor - state[other]); // ≤ labor - rest
     }
     // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются. clampLabor: sum ≤ labor, при голоде ≤ people.
     clampLabor();
