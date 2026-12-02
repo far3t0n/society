@@ -99,8 +99,11 @@ function computeFood(hasSticks) {
     const eff = getLaborEff(hasSticks);
     const cap = foodCapSlots();
     const rawLabor = state.people * eff;
-    // v0.98 (B15): cap — потолок ВЕСЬ harvest (было base + surplus, surplus ушёл)
-    const produced = Math.min(cap, rawLabor);
+    // v2.6 (B20): cap — ТОЛЬКО base. Eff-буст идёт ПОВЕРХ cap:
+    // produced = min(cap × eff, rawLabor). Базовый harvest (eff=1) ограничен cap;
+    // literacy/палки дают net > 0 даже при p = cap (p=120, eff=1.02 → 122.4,
+    // net +2.4 → рост). tasks/bug-growth-cap.md, вариант 1.
+    const produced = Math.min(cap * eff, rawLabor);
     const consumption = state.people * CONFIG.CONSUMPTION_PER;
     // v0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
     const netSurplus = produced - consumption;
