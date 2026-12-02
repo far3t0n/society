@@ -17,8 +17,12 @@ function updateUI() {
 
     document.getElementById('people').textContent = state.people;
     document.getElementById('labor').textContent = laborEff.toFixed(2);
-    document.getElementById('consumption').textContent = consumption;
-    document.getElementById('tools').textContent = toolConsumption;
+    // v0.48: плашка потребления наглядная (глобал-UI): единицы + суммарная строка.
+    // Было: голые числа без единиц (игрок не видел, что еда+инструменты — разные ресурсы).
+    document.getElementById('consumption').textContent = consumption + ' еда/тик';
+    document.getElementById('tools').textContent = toolConsumption + ' инструментов/тик';
+    const totalEl = document.getElementById('total-consumption');
+    if (totalEl) totalEl.textContent = (consumption + toolConsumption) + ' ед./тик';
     document.getElementById('science').textContent = Math.floor(state.science);
     document.getElementById('free').textContent = free;
     document.getElementById('priests').textContent = state.priests;
