@@ -32,10 +32,10 @@ const CONFIG = {
     TERRITORY_COST_MULT: 2.5,       // v0.29: x3.5 (было x5 — late LAG). v0.35: x3.5→x2.5 (проблемы: LAG v0.34: t1200 terr=0, sci копится 43k без sink, p=232 потолок; x2.5: t1200 terr4, p=464, цепочка тянется до t2400 terr6)
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
-    YIELD_MAX_LEVEL: 15,
+    YIELD_MAX_LEVEL: 20,          // v0.39: 15→20 (cap 471→522 @yld20). Sim: greedy t2400 p=816 cap=471 — wall; click t6000 p=903 cap=471 net=0 — wall. Следующий кандидат из PLAN Late-steps (growth-wall-v0.37.md).
     YIELD_STEP: 0.02,            // +2% ёмкости еды за уровень
     YIELD_BASE_COST: 100,
-    YIELD_COST_MULT: 2,          // v0.16: ×2 (было ×4 — chain обрывался после 2 уровней)
+    YIELD_COST_MULT: 1.5,       // v0.39: ×2→×1.5 (late wall: yld12 cap 471, p=943 net=0 — chain обрывался; ×1.5: chain тянется до yld17+) + YIELD_MAX_LEVEL 15→20
 
     // Палки (v0.10: сток)
     STICK_CAP_MULT: 0.5,         // кап стока = people × 0.5
