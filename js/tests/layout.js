@@ -1,0 +1,33 @@
+// v2.9 (B22): 2-col desktop layout — CSS asserts (headless, UI-only)
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', '..');
+let failures = 0;
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+    if (!cond) failures++;
+}
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
+
+check('v2.9: CONFIG.VERSION = v2.9', cfg.includes("VERSION: 'v2.9'"));
+check('v2.9: title v2.9', html.includes('<title>Society v2.9</title>'));
+// media query 720px — 2-col desktop
+check('v2.9: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
+check('v2.9: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
+check('v2.9: CSS .col-l', html.includes('.col-l { flex: 1 1 0;'));
+check('v2.9: CSS .col-r', html.includes('.col-r { flex: 0 0 240px; }'));
+// structure: main-grid wraps col-l + col-r
+const body = html.slice(html.indexOf('<body>'));
+const mg = body.indexOf('main-grid');
+const cl = body.indexOf('col-l');
+const cr = body.indexOf('col-r');
+check('v2.9: body order main-grid < col-l < col-r', mg < cl && cl < cr);
+// div balance
+const opens = (html.match(/<div\b/g) || []).length;
+const closes = (html.match(/<\/div>/g) || []).length;
+check('v2.9: div balance ' + opens + '/' + closes, opens === closes);
+// all key elements present
+for (const id of ['hex-grid','donut','stats','tick-delta','tick-progress','sliders','event-log','progress-section','buttons','version']) {
+    check('v2.9: element #' + id, html.includes('id="' + id + '"') || html.includes('class="' + id + '"'));
+}
+process.exit(failures ? 1 : 0);

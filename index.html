@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v2.8</title>
+    <title>Society v2.9</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -13,9 +13,19 @@
             min-height: 100vh;
             padding: 16px;
         }
+        /* v2.9 (B22): 2 kolonki na kome (desktop, bez skrolla; mobile — 1 kolonka kak bylo).
+           Bez JS, bez novyh sushhnostej — tolko CSS-perestanovka. */
+        .col-l, .col-r { min-width: 0; }
         .container {
             max-width: 420px;
             margin: 0 auto;
+        }
+        @media (min-width: 720px) {
+            body { padding: 12px; }
+            .container { max-width: 760px; }
+            .main-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+            .col-l { flex: 1 1 0; min-width: 0; }
+            .col-r { flex: 0 0 240px; }
         }
         .hex-grid {
             display: flex;
@@ -337,6 +347,8 @@
 </head>
 <body>
     <div class="container">
+        <div class="main-grid">
+        <div class="col-l">
         <div class="hex-grid">
             <div class="hex">🌲</div>
             <div class="hex">🌲</div>
@@ -440,6 +452,9 @@
         <div class="sliders" id="sliders">
             <div class="sl-title">Trud: raspredelenie (summa = p × eff)</div>
         </div>
+        </div>
+        <!-- v2.9 (B22): pravaya kolonka (desktop): log + hint + progress + krovki -->
+        <div class="col-r">
         <div class="event-log" id="event-log"></div>
         <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>
         
@@ -472,7 +487,9 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v2.8</div>
+        <div class="version" id="version">Society v2.9</div>
+        </div>
+        </div>
     </div>
     
     <script src="js/config.js"></script>
