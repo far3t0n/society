@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v5.9: CONFIG VERSION = v5.9', cfg.includes("VERSION: 'v5.9'"));
-check('v5.9: title = v5.9', html.includes('<title>Society v5.9</title>'));
+check('v6.0: CONFIG VERSION = v6.0', cfg.includes("VERSION: 'v6.0'"));
+check('v6.0: title = v6.0', html.includes('<title>Society v6.0</title>'));
 // v5.9 (global-UI): net-flow — полоса под net-числом (|net| / max(prod,cons): flow тика видно глазом)
 check('v5.9: HTML net-row td-net-bar + td-net-fill', html.includes('<div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div>'));
 check('v5.9: CSS .td-net-bar (3px, bottom, overflow hidden)', html.includes('.tick-delta .td-net-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
@@ -90,6 +90,11 @@ check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25
 // — DOM пересоздавался, v3.22-обещание нарушено, selection убивалось). + td-d-people — свой узел (Δ населения не
 // влезало в td-v-people как экранированный <span>-текст).
 const uiSrc = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
+
+check('v6.0: HTML sci-row td-sci-bar + td-sci-fill', html.includes('<div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div>'));
+check('v6.0: CSS .td-sci-bar (3px, bottom, overflow hidden)', html.includes('.tick-delta .td-sci-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
+check('v6.0: CSS .td-sci-fill (purple, transition 0.4s)', html.includes('.tick-delta .td-sci-fill { height: 100%; width: 0; background: #b09aff; border-radius: 2px; transition: width 0.4s ease; }'));
+check('v6.0: ui.js renderTickDelta sci-bar width = |d.sci|/scienceRate()', uiSrc.includes("sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';"));
 check('v5.9: ui.js renderTickDelta net-bar width = |net|/max(prod,cons)', uiSrc.includes("netBar.style.width = Math.max(0, Math.min(100, (Math.abs(net) / share) * 100)) + '%';"));
 check('v5.9: tdDeltaRows sci-row с id td-v-sci + td-v-sci-stock (синхронно с DOM)', uiSrc.includes('<div class="td-row-v" id="td-v-sci">') && uiSrc.includes('<span class="td-stock" id="td-v-sci-stock">'));
 check('v5.5: renderTickDelta — set td-v-sci = +Δ za tik + set td-v-sci-stock = stock (ui.js)',
@@ -137,7 +142,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v5.9 (history): VERSION v5.6 -> v5.8 -> v5.9 (net-flow bar, tdDeltaRows sci-ids)', cfg.includes("VERSION: 'v5.9'") && html.includes('<title>Society v5.9</title>'));
+check('v6.0 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 (sci-flow bar)', cfg.includes("VERSION: 'v6.0'") && html.includes('<title>Society v6.0</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));

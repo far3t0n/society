@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v5.9',  // v5.9 (global-UI): net-flow bar (|net|/max(prod,cons) pod net-chislom; tdDeltaRows sci-id uzly). v5.8: tick-bar sync. v5.7: tik-panel = chto proishlo
+    VERSION: 'v6.0',  // v6.0 (global-UI): sci-flow bar (d/tik ÷ rate, dolya nauki ot naseleniya; pattern net-flow). v5.9: net-flow bar (|net|/max(prod,cons) pod net-chislom; tdDeltaRows sci-id uzly). v5.8: tick-bar sync. v5.7: tik-panel = chto proishlo
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик

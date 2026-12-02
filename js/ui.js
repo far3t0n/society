@@ -225,6 +225,13 @@ function renderTickDelta(food) {
         const share = Math.max(food.produced, food.consumption, 1);
         netBar.style.width = Math.max(0, Math.min(100, (Math.abs(net) / share) * 100)) + '%';
     }
+    // v6.0 (global-UI): sci-flow — polosya = (D sci/lik) / scienceRate() (dolya nauki ot naseleniya;
+    // zhretsy = nadbavka verkh rate — polosa ~100% pri p=100. Pattern net-flow v5.9. UI-only, mat 1:1.)
+    const sciBar = document.getElementById('td-sci-fill');
+    if (sciBar) {
+        const rate = scienceRate();
+        sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';
+    }
     // v5.7: kassy strok dobycha/potreblenie (pos/neg) — chto proishlo vidno tsvetom
     const prodRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-prod') : null;
     if (prodRow) prodRow.className = 'td-row td-prod' + (!noTick ? ' pos' : '');
