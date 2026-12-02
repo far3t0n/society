@@ -81,8 +81,10 @@ function renderTickDelta(food) {
     // netSurplus (food) — статика, честна при медленной схеме. UI-only.
     // v0.82: + добыча/потребление (food.produced/food.consumption — та же data, что в
     // строках Добыча/Потребление выше; единая точка computeFood). Глобал-UI: видеть всю еду за тик.
+    // v0.83: + 🛠 инструменты (p×0.25 — та же ставка, что в строке «Инструменты»; единая точка CONFIG)
     const sr = scienceRate();
-    parts.push({ cls: '', txt: '⏱ за тик: 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr)) + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption) + ' · net ' + (net > 0 ? '+' : '') + net });
+    const tools = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
+    parts.push({ cls: '', txt: '⏱ за тик: 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr)) + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption) + ' · 🛠 ' + tools + ' · net ' + (net > 0 ? '+' : '') + net });
     const el = document.getElementById('tick-delta');
     if (el) {
         el.innerHTML = parts.map(p => '<span class="' + p.cls + '">' + p.txt + '</span>').join('<span class="td-sep">·</span>');

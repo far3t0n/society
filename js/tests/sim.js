@@ -487,14 +487,14 @@ console.log('\n--- checks ---');
   const h1 = __els['tick-delta'].innerHTML;
   // sciRate: 1%×100 + elders(1)×M1 = 2 → «⏱ за тик: 🔬 2 · 🍞 net +5»
   check('v0.81: tick-delta — за тик (sci=2, net=5, got ' + h1 + ')',
-        h1.includes('за тик: 🔬 2 · 🌾 105 · 🍽 100 · net +5'));
+        h1.includes('за тик: 🔬 2 · 🌾 105 · 🍽 100 · 🛠 25 · net +5'));
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   // sciRate: 1%×10 + 0 = 0.1 → 2dp; net = (1.0-1)×10 = 0
   check('v0.81: tick-delta — за тик small (sci=0.10, net=0, got ' + h2 + ')',
-        h2.includes('за тик: 🔬 0.10 · 🌾 10 · 🍽 10 · net 0'));
+        h2.includes('за тик: 🔬 0.10 · 🌾 10 · 🍽 10 · 🛠 2 · net 0'));
 }
 
 // v0.82: tick-delta «за тик» — добыча/потребление (food.produced/food.consumption,
@@ -505,15 +505,33 @@ console.log('\n--- checks ---');
   API.tick();
   // eff=1.05, base=min(100,100)=100, raw=105, surplus=min(5,50)=5 → produced=105, cons=100, net=5
   const h1 = __els['tick-delta'].innerHTML;
-  check('v0.82: tick-delta — добыча/потребление (🌾 105 · 🍽 100 · net +5, got ' + h1 + ')',
-        h1.includes('🌾 105 · 🍽 100 · net +5'));
+  check('v0.82: tick-delta — добыча/потребление (🌾 105 · 🍽 100 · 🛠 25 · net +5, got ' + h1 + ')',
+        h1.includes('🌾 105 · 🍽 100 · 🛠 25 · net +5'));
   fresh({ people: 70 });
   API.ui();
   API.tick();
   const h2 = __els['tick-delta'].innerHTML;
   // eff=1.0, base=70, raw=70, surplus=0 → produced=70, cons=70, net=0
-  check('v0.82: tick-delta — idle (🌾 70 · 🍽 70 · net 0, got ' + h2 + ')',
-        h2.includes('🌾 70 · 🍽 70 · net 0'));
+  check('v0.82: tick-delta — idle (🌾 70 · 🍽 70 · 🛠 17 · net 0, got ' + h2 + ')',
+        h2.includes('🌾 70 · 🍽 70 · 🛠 17 · net 0'));
+}
+
+// v0.83: tick-delta «за тик» — 🛠 инструменты (p×0.25, единая точка CONFIG.TOOL_CONSUMPTION_PER).
+// + tick-pulse: CSS class теперь добавляется (v0.79 был мёртвый код). UI-only assert.
+{ fresh({ people: 100, literacyLevel: 5 });
+  API.ui();
+  API.tick();
+  const h1 = __els['tick-delta'].innerHTML;
+  // tools = floor(100×0.25) = 25
+  check('v0.83: tick-delta — инструменты (🛠 25, got ' + h1 + ')',
+        h1.includes('🛠 25'));
+  fresh({ people: 10 });
+  API.ui();
+  API.tick();
+  const h2 = __els['tick-delta'].innerHTML;
+  // tools = floor(10×0.25) = 2
+  check('v0.83: tick-delta — инструменты small (🛠 2, got ' + h2 + ')',
+        h2.includes('🛠 2'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
