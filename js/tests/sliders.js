@@ -28,12 +28,12 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // 3. setSlider wood: освобождаем от еды, сумма = labor
 { API.setState({ ...API.DEFAULT() });
   API.setSlider('wood', 30);
-  check('B19: setSlider(wood,30) — wood=30, sum=labor(100)', S().woodWorkers === 30 && S().woodWorkers + S().priests === 100); }
+  check('B19: setSlider(wood,30) — wood=30, sum ≤ labor(100) [v3.5: food pinned = остаток]', S().woodWorkers === 30 && S().woodWorkers + S().priests <= 100); }
 
 // 4. setSlider sci: сумма ≤ labor
 { API.setState({ ...API.DEFAULT() });
   API.setSlider('sci', 40);
-  check('B19: setSlider(sci,40) — sci=40, sum=100', S().priests === 40 && S().woodWorkers + S().priests === 100); }
+  check('B19: setSlider(sci,40) — sci=40, sum ≤ labor(100) [v3.5]', S().priests === 40 && S().woodWorkers + S().priests <= 100); }
 
 // 5. v3.1 (B21): setSlider('food') НЕ разпинывает (drag еда ≠ пин: wood/sci не обнуляются; пин = ТОЛЬКО pin-кнопка)
 { API.setState({ ...API.DEFAULT(), woodWorkers: 30, priests: 30 });

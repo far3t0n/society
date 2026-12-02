@@ -29,16 +29,14 @@ function setSlider(which, value) {
     const labor = laborTotal();
     value = Math.max(0, Math.min(labor, Math.round(value)));
     if (which === 'wood' || which === 'sci') {
-        const other = which === 'wood' ? 'priests' : 'woodWorkers';
         const mine = which === 'wood' ? 'woodWorkers' : 'priests';
-        let rest = labor - value;
-        if (rest < 0) rest = 0;
-        if (rest > state[other]) {
-            state[other] = rest;           // освобождаем поровну (единственный другой)
-        }
-        state[mine] = Math.min(value, rest);
+        // v3.5 (B21): wood+sci ≤ labor (еда = остаток, pinned). Было: "rest" = labor-value
+        // ставилось в ДРУГОЙ ползунок (sci=101 → wood=0: rest=0, mine=min(101,0)=0 —
+        // +1/−1 «делают хуйню»). Сейчас: свой ползунок = value, другой не трогаем,
+        // sum > labor → clampLabor пропорционально. food (pinned) = labor - wood - sci.
+        state[mine] = value;
     }
-    // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются (после — clampLabor: sum ≤ labor, при голоде ≤ people). Пин/разпин = ТОЛЬКО pin-кнопка pinFood/unpinFood. Было: setSlider(food) → wood=0, sci=0 — drag еда сбрасывал другие ползунки (B21a).
+    // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются. clampLabor: sum ≤ labor, при голоде ≤ people.
     clampLabor();
     saveState();
     updateUI();
@@ -105,10 +103,19 @@ function renderSliders() {
         document.getElementById('sl-food').addEventListener('input', e => setSlider('food', e.target.value));
         document.getElementById('sl-wood').addEventListener('input', e => setSlider('wood', e.target.value));
         document.getElementById('sl-sci').addEventListener('input', e => setSlider('sci', e.target.value));
-        // v2.6 (B21): кнопки +1/−1 (слева/справа ползунка)
+        // v2.6 (B21): кнопки +1/−1 (слева/справа ползунка).
+        // v3.5 (B21): +1/−1 = ТОЛЬКО к max ползунка (было valueAsNumber + 1: при p=100 lit1
+        // food slider max=120 (cap), но +1 в 121 (valueAsNumber+1 > max) → input clamps к 120
+        // → + не двигает ползунок (B21: «+1/-1 кнопки делают хуйню»). Сейчас: value + 1 ≤ max.
         for (const w of ['food','wood','sci']) {
-            document.getElementById('sl-' + w + '-p').addEventListener('click', () => setSlider(w, document.getElementById('sl-' + w).valueAsNumber + 1));
-            document.getElementById('sl-' + w + '-m').addEventListener('click', () => setSlider(w, document.getElementById('sl-' + w).valueAsNumber - 1));
+            const inp = document.getElementById('sl-' + w);
+            document.getElementById('sl-' + w + '-p').addEventListener('click', () => {
+                const max = parseInt(inp.max, 10);
+                setSlider(w, Math.min(max, (inp.valueAsNumber || 0) + 1));
+            });
+            document.getElementById('sl-' + w + '-m').addEventListener('click', () => {
+                setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
+            });
         }
         slidersInit = true;
     }
@@ -118,9 +125,9 @@ function renderSliders() {
     sf.value = foodVal; sf.max = Math.max(1, Math.round(cap));
     document.getElementById('sl-food-v').textContent = foodVal;
     const sw = document.getElementById('sl-wood');
-    sw.value = woodVal; sw.max = Math.max(1, Math.round(labor));
+    sw.value = woodVal; sw.max = Math.max(1, Math.round(labor - sciVal)); // v3.5 (B21): max = labor - sci (sum ≤ labor)
     document.getElementById('sl-wood-v').textContent = woodVal;
     const ss = document.getElementById('sl-sci');
-    ss.value = sciVal; ss.max = Math.max(1, Math.round(labor));
+    ss.value = sciVal; ss.max = Math.max(1, Math.round(labor - woodVal)); // v3.5 (B21): max = labor - wood
     document.getElementById('sl-sci-v').textContent = sciVal;
 }
