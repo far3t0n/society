@@ -245,6 +245,9 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         nums.includes('bl-nums') && nums.includes('+20'));
     check('v9.8: renderBalance = blScale+blNums (оркестратор)',
         API.renderBalance.length >= 0 && typeof API.blScale === 'function' && typeof API.blNums === 'function');
+    // v11.22 (bug-balance-marker-nan): marker = pct(prod, max) — NaN нет (было pct(prod) без max)
+    const over = API.blScale({ consumption: 10, produced: 999, netSurplus: 989 }, 21);
+    check('v11.22: blScale без NaN (marker clamped, max учтён)', !over.includes('NaN') && over.includes('left:100%'));
 })();
 
 // --- T7: renderDonut (таска test-renderdonut) ---

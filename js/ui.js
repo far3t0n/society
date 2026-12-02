@@ -60,7 +60,7 @@ function blScale(food, max) {
         '<div class="bl-deficit" style="width:' + c + '%"></div>' +
         '<div class="bl-surplus" style="left:' + c + '%;width:' + (100 - c) + '%"></div>' +
         '<div class="bl-center" style="left:' + c + '%"></div>' +
-        '<div class="bl-marker" style="left:' + pct(food.produced) + '%"></div>' +
+        '<div class="bl-marker" style="left:' + pct(food.produced, max) + '%"></div>' +
         '</div>';
 }
 
