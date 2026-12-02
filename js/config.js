@@ -26,11 +26,11 @@ const CONFIG = {
     // Литерность
     LITERACY_BASE_COST: 1,
     LITERACY_COST_MULT: 25,      // ×25 за уровень
-    LITERACY_MAX_LEVEL: 150,     // v0.51: 100→150 (eff 2.00→2.50). Late sink: greedy t2000+ sci копится 270k без сиска (yld20/terr10 maxed) — lit цепочка тянется (research late-wall-v0.51.md)
+    LITERACY_MAX_LEVEL: 250,     // v0.58: 150→250 (eff 2.50→3.50). Late sink: p=1680=2×cap тупик @t1200+, sci 2.1M без сиска (research late-wall-v0.58.md)
 
     // Территория (v0.11: ×2)
     TERRITORY_MAX_LEVEL: 10,      // v0.44: 7→10 (cap 380→500): late wall фикс (research late-wall-v0.44.md)
-    TERRITORY_STEP: 40,
+    TERRITORY_STEP: 50,          // v0.58: 40→50 (cap 500→600 @terr10). Late wall: p=1400 тупик @t1200+, sci 1.7M без сиска (research late-wall-v0.58.md)
     TERRITORY_BASE_COST: 500,
     TERRITORY_COST_MULT: 1.5,       // v0.29: x3.5. v0.35: →x2.5. v0.44: →x2.0. v0.57: →x1.5 (late click-LAG: maxGap 440→147, sci 45k→16.7k)
 
