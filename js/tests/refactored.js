@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, renderLog };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, renderLog, growthPerTick };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -180,6 +180,16 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 100, science: 5, woodWorkers: 5, priests: 5 });
     API.tick();
     check('T6 gameTick: и еда, и наука за тик', S().science > 5 && S().people >= 100);
+}
+
+// --- T7: growthPerTick — единая точка growth (v9.7, refactor-growth-single) ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100 });
+    check('T7 growthPerTick: net=50, p=100 → min(1, 50) = 1', API.growthPerTick(50) === 1);
+    check('T7 growthPerTick: net=0.5, p=100 → min(1, 0.5) = 0.5', Math.abs(API.growthPerTick(0.5) - 0.5) < 1e-9);
+    check('T7 growthPerTick: net=-5 → 0 (clamp)', API.growthPerTick(-5) === 0);
+    API.setState({ ...API.DEFAULT(), people: 200 });
+    check('T7 growthPerTick: net=50, p=200 → min(2, 50) = 2', API.growthPerTick(50) === 2);
 }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');

@@ -79,13 +79,17 @@ function killDeficit(food) {
 // Рост: NET surplus > 0 (v0.21: growth = (prod - cons) × rate).
 // V0.22-баг: growth = surplus × rate → surplus > prod - cons → growth завышен
 // → дровосеки дохнут на p>200 (B3-регрессия). V0.21: growth = (prod - cons) × rate.
+// v9.7 (refactor-growth-single): growthPerTick — ЕДИНАЯ точка growth (CODING_RULES 3).
+// min(1%×p, net) — было: 3 места (applyGrowth, ui.js growthPerTick, ui.js net-bar inline).
+function growthPerTick(net) {
+    return Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net));
+}
+
 function applyGrowth(food) {
     if (food.netSurplus <= 0) return;
     // v0.76 (B10): Math.max(1,...) убран — был +1/тик вечно при net>0 (B5: "растут вечно").
-    // v0.79: flat 1% от net. v0.92 (B12): min(1%×p, net) — floor(net×0.01) убивал малые net
-    // (net=1-2 → floor(0.01-0.02)=0: рост не работал при surplus, tasks/bug-growth-surge.md).
-    // Net >= 1 и 1%×p >= 1 (p>=100) → +1/тик. Net < 1 → +0. p<100 → +0 (1%×p < 1, потеряно).
-    const growth = Math.min(state.people * CONFIG.GROWTH_RATE, food.netSurplus);
+    // v0.92 (B12): min(1%×p, net) — floor(net×0.01) убивал малые net (tasks/bug-growth-surge.md).
+    const growth = growthPerTick(food.netSurplus);
     if (growth < 1) return;
     const n = Math.floor(growth);
     state.people += n;

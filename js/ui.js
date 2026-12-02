@@ -193,12 +193,6 @@ function renderTickDelta(food) {
     lastTick = snapshot(food); // snapshot для следующего тика
 }
 
-// v6.9: growthPerTick — единая точка growth (applyGrowth game.js: min(1%*p, net)) —
-// дубль формулы в UI-баре убран (CODING_RULES: одна формула = одно место).
-function growthPerTick(net) {
-    return Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net));
-}
-
 
 const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw new Error('set: нет #' + id); e.textContent = txt; }; // v9.3: явный (CODING_RULES 12)
 
@@ -222,11 +216,11 @@ function renderTickDeltaFood(food, noTick) {
     const consBar = document.getElementById('td-cons-fill');
     if (!consBar) throw new Error('renderTickDeltaFood: нет #td-cons-fill');
     consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
-    // v6.2: net-flow = GROWTH bar — growth = growthPerTick (v6.9: единая точка = applyGrowth)
-    const share = Math.max(state.people * CONFIG.GROWTH_RATE, 1e-9);
+    // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
+    const share = Math.max(growthPerTick(Infinity), CONFIG.EPSILON);
     const netBar = document.getElementById('td-net-fill');
     if (!netBar) throw new Error('renderTickDeltaFood: нет #td-net-fill'); // v9.3: явный (CODING_RULES 12)
-    netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';
+    netBar.style.width = Math.max(0, Math.min(100, (growthPerTick(net) / share) * 100)) + '%';
 }
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
