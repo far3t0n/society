@@ -11,20 +11,6 @@ function laborTotal() {
     return state.people * getLaborEff();
 }
 
-// v3.25 (T11b-регрессия): slider-value sync — document stub (headless-тесты) не
-// обновляет input.value, слушатель живёт с ПРОШЛЫМ input: renderSliders меняет
-// value DOM-но, handler setSlider(w, inp.valueAsNumber+1) — с stale input →
-// setSlider('sci', 5) двигает sci=5, но слушатель видит sci=0 → T11b sci=6/тик.
-// v9.6 (refactor-syncslider-values): две формулы — две функции (CODING_RULES 1/3).
-// foodSliderValue = foodWorkers() (bug-foodslider-dup, v9.4) — одна формула.
-function foodSliderValue() {
-    return Math.min(foodWorkers(), foodCapSlots());
-}
-// capSliderValue = min(labor, cap) — предел мест (B34).
-function capSliderValue() {
-    return Math.min(laborTotal(), foodCapSlots());
-}
-
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 function setSlider(which, value) {
     const labor = laborTotal();

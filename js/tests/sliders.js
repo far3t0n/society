@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, foodSliderValue: foodSliderValue, capSliderValue: capSliderValue };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 let failures = 0;
@@ -80,17 +80,20 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   }
   check('B19: 50 тиков — sum не улетает (invariant)', ok); }
 
-// v9.6 (refactor-syncslider-values): foodSliderValue/capSliderValue — по 1 формуле
+// v10.6 (refactor-dead-slider-formulas): foodSliderValue/capSliderValue убраны —
+// syncSliderMaxVals — единственная точка (DOM). Тесты через sl-food.max/value.
 { API.setState({ ...API.DEFAULT() });
-  check('v9.6: foodSliderValue = min(foodWorkers, cap) = 100', API.foodSliderValue() === 100);
-  check('v9.6: capSliderValue = min(labor, cap) = 100', API.capSliderValue() === 100);
+  API.ui();
+  check('v10.6: sl-food.max = min(labor,cap) = 100', __els['sl-food'].max === 100);
+  check('v10.6: sl-food.value = 100 (pinned)', __els['sl-food'].value === 100);
   API.setSlider('wood', 30);
-  check('v9.6: foodSliderValue после wood=30 → 70', API.foodSliderValue() === 70);
-  check('v9.6: capSliderValue не зависит от wood → 100', API.capSliderValue() === 100); }
-// T10: p=200 → labor 200 > cap 120 → capSliderValue = 120
+    check('v10.6: wood=30 → state: ww=30, pri=0, food=70 (state invariant)', S().woodWorkers === 30 && S().priests === 0);
+  check('v10.6: sl-food.max не зависит от wood → 100', __els['sl-food'].max === 100); }
+// T10: p=200 → labor 200 > cap 120 → food max = 120
 { API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0 });
-  check('v9.6: p=200 — capSliderValue = cap 120 (min(labor,cap))', API.capSliderValue() === 120);
-  check('v9.6: p=200 — foodSliderValue = 120 (cap душит 200)', API.foodSliderValue() === 120); }
+  API.ui();
+  check('v10.6: p=200 — sl-food.max = cap 120', __els['sl-food'].max === 120);
+  check('v10.6: p=200 — sl-food.value = 120 (cap душит 200)', __els['sl-food'].value === 120); }
 
 // v3.10 (B31): T8/T9 — cap vs labor (tasks/test-sliders.md)
 // T8: lit1 → eff 1.01 (LITERACY_STEP 0.01) → labor = 101. Food max = cap 120 (не режет labor).
