@@ -33,12 +33,17 @@ check('v3.11: CSS .td-net 24px + glow', html.includes('.tick-delta .td-row.td-ne
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v3.16: CONFIG.VERSION', cfg.includes("VERSION: 'v3.16'"));
-check('v3.16: title', html.includes('<title>Society v3.16</title>'));
+check('v3.17: CONFIG.VERSION', cfg.includes("VERSION: 'v3.17'"));
+check('v3.17: title', html.includes('<title>Society v3.17</title>'));
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)
 check('v3.15: main.js updateUI() before setInterval (чистая панель на старте, не placeholder)',
     main.includes('updateUI();') && main.indexOf('updateUI();') < main.indexOf('setInterval(gameTick, 1000);'));
+
+// v3.17 (global-UI): placeholder убран из index.html — панель чистая до первого renderTickDelta
+const html17 = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+check('v3.17: index.html без placeholder (td-row1/+0 sci)', !html17.includes('td-row1') && !html17.includes('+0 sci'));
+
 process.exit(failures ? 1 : 0);
