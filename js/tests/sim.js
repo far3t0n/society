@@ -310,50 +310,42 @@ console.log('\n--- checks ---');
         S().people > pRun1);
 }
 
-console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
-process.exit(failures === 0 ? 0 : 1);
-
-
-console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
-process.exit(failures === 0 ? 0 : 1);
-
-
-
-
-console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
-process.exit(failures === 0 ? 0 : 1);
-
-// v0.72: PRESTIGE — "Дерево переродилось" (research idle-design-v0.27.md, late-wall-v0.64.md кандидат #1).
-// N = floor(runSci/5000), M = 1 + 0.25N. Без очков M=1 — поведение 1:1 (regression выше).
+// v0.73: B5/B7 — adequacy-тесты (tasks/bug-infinite-growth.md, bug-sim-adequacy.md).
+// A1-A4: рост ограничен (не экспоненциальный). B5-кейсы: p=cap с/без literacy.
+// Формула роста: eff = 1 + lit×0.01 → net = (eff−1)×p = 0.01×lit×p → growth ≈ p×GROWTH_RATE (lit1).
 {
-    check('v0.72: prestigeN(0)=0, 5000=1, 9999=1, 15000=3',
-        API.prestigeN(0)===0 && API.prestigeN(5000)===1 && API.prestigeN(9999)===1 && API.prestigeN(15000)===3);
-    fresh();
-    check('v0.72: M=1 без очков (поведение 1:1)', Math.abs(API.prestigeMult() - 1) < 0.001);
-    for (let t = 1; t <= 600; t++) { realPlayer(t); API.tick(); }
-    const runSci = S().runSci;
-    const n = API.prestigeN(runSci);
-    check('v0.72: runSci копит (600t = ' + Math.floor(runSci) + ')', runSci > 10000);
-    check('v0.72: N>=1 к t600 (N=' + n + ')', n >= 1);
-    const info = API.prestigeInfo();
-    check('v0.72: prestigeInfo — canPrestige, nextMult > currentMult',
-        info.canPrestige && info.nextMult > info.currentMult);
-    const mBefore = API.prestigeMult();
-    API.doPrestige();
-    const s2 = S();
-    check('v0.72: doPrestige — run обнулён (p=70, tick=0, science=0, runSci=0)',
-        s2.people === 70 && s2.tick === 0 && s2.science === 0 && s2.runSci === 0);
-    check('v0.72: doPrestige — prestige накоплен (N=' + s2.prestige + ')', s2.prestige === n);
-    const S0prestige = s2.prestige;
-    check('v0.72: M вырос (×' + mBefore.toFixed(2) + ' -> ×' + API.prestigeMult().toFixed(2) + ')',
-        API.prestigeMult() > mBefore + 0.01);
-    // run2 быстрее: p(300t) с ×M > baseline p(300t) — prestige сохранён после doPrestige
-    let pRun1 = 0;
-    fresh();
-    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    pRun1 = S().people;
-    fresh({ prestige: S0prestige });
-    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    check('v0.72: run2 (×' + API.prestigeMult().toFixed(2) + ') быстрее: p300 ' + S().people + ' > ' + pRun1,
-        S().people > pRun1);
+    // A1: p=100, no literacy, 100t → p = 100 (wall при p>=cap без усилий)
+    fresh({ people: 100 });
+    for (let t=1;t<=100;t++) API.tick();
+    check('A1: p=100 bare 100t — p=100 (wall)', S().people === 100);
+
+    // A3: p=100, lit=1, 100t → p <= 250 (ограниченный рост: net = 0.01×lit×p,
+    // при p→200 net→2 → growth ускоряется, но линейно (не экспонента): 200 за 100t).
+    fresh({ people: 100, literacyLevel: 1 });
+    for (let t=1;t<=100;t++) API.tick();
+    check('A3: p=100 lit1 100t — p<=250 (ограниченный рост, got ' + S().people + ')', S().people <= 250);
+
+    // B5: p=100, lit=1, 1000t → p <= 300 (growth ≈ +1/тик, 10x запас на формулу)
+    fresh({ people: 100, literacyLevel: 1 });
+    for (let t=1;t<=1000;t++) API.tick();
+    check('B5: p=100 lit1 1000t — p<=300 (экспоненты нет, got ' + S().people + ')', S().people <= 300);
+
+    // A4: p=200 (2×cap), 100t → p = 200 (wall над cap без literacy/sticks)
+    fresh({ people: 200 });
+    for (let t=1;t<=100;t++) API.tick();
+    check('A4: p=200 cap100 100t — p=200 (wall)', S().people === 200);
+
+    // B5b: p=100 + sticks (ww=10, сток +0.5 eff) — рост ограничен cap-механикой
+    fresh({ people: 100, woodWorkers: 10 });
+    for (let t=1;t<=1000;t++) API.tick();
+    check('B5b: p=100 ww10 1000t — p<=250 (sticks не дают вечный рост, got ' + S().people + ')', S().people <= 250);
+
+    // B5c: maxed upgrades (lit400 eff5, yld40, terr10 → cap 1080), 2000t — bounded
+    fresh({ people: 100, literacyLevel: 400, science: 1e9, yieldLevel: 40, territoryLevel: 10 });
+    let mx = 100;
+    for (let t=1;t<=2000;t++){ API.tick(); if (S().people > mx) mx = S().people; }
+    check('B5c: maxed 2000t — p<=3×cap (bounded, got ' + mx + ' cap 1080)', mx <= 3240);
 }
+
+console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
+process.exit(failures === 0 ? 0 : 1);
