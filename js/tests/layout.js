@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v8.4: VERSION bump ok', cfg.includes("VERSION: 'v9.2'"));
-check('v8.4: title bump ok', html.includes('<title>Society v9.2</title>'));
+check('v9.3: VERSION bump ok', cfg.includes("VERSION: 'v9.3'"));
+check('v9.3: title bump ok', html.includes('<title>Society v9.3</title>'));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 // (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
 // Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
@@ -21,8 +21,8 @@ check('v6.1: CSS .td-prod-fill (green, transition 0.4s)', html.includes('.tick-d
 check('v6.1: CSS .td-cons-fill (orange, transition 0.4s)', html.includes('.tick-delta .td-cons-fill { height: 100%; width: 0; background: #ffaa4a; border-radius: 2px; transition: width 0.4s ease; }'));
 check('v6.1: CSS .td-prod-bar/.td-cons-bar (3px bottom)', html.includes('.tick-delta .td-prod-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }') && html.includes('.tick-delta .td-cons-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
 check('v6.1: ui.js renderTickDelta flowShare = max(prod,cons,1)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const flowShare = Math.max(food.produced, food.consumption, 1);'));
-check('v6.1: ui.js prod-bar width = prod/flowShare', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("if (prodBar) prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';"));
-check('v6.1: ui.js cons-bar width = cons/flowShare', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("if (consBar) consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';"));
+check('v6.1: ui.js prod-bar width = prod/flowShare', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';"));
+check('v6.1: ui.js cons-bar width = cons/flowShare', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';"));
 check('v7.2: tdDeltaRow bar-id = td-prod-bar (toje HTML chto v DOM, v3.24)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("bar('prod')"));
 check('v7.2: tdDeltaRow bar-id = td-cons-bar (toje HTML chto v DOM, v3.24)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("bar('cons')"));
 ;
@@ -163,7 +163,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v8.4: VERSION = v8.1 (changelog → git log)', cfg.includes("VERSION: 'v9.2'") && html.includes('<title>Society v9.2</title>'));
+check('v8.4: VERSION = v8.1 (changelog → git log)', cfg.includes("VERSION: 'v9.3'") && html.includes('<title>Society v9.3</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -174,8 +174,8 @@ check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
-check('v8.4: CONFIG VERSION = v8.1', cfg.includes("VERSION: 'v9.2'"));
-check('v8.4: title = v9.1', html.includes('<title>Society v9.2</title>'));
+check('v8.4: CONFIG VERSION = v8.1', cfg.includes("VERSION: 'v9.3'"));
+check('v8.4: title = v9.1', html.includes('<title>Society v9.3</title>'));
 check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
 check('v6.3: HTML td-d-people node (D naseleniya)', html.includes('id="td-d-people"'));
@@ -228,7 +228,7 @@ check('v5.3 (dead-tdDeltaRows, v6.9): tdDeltaRows tick row "#N" + delta(1)', fs.
 check('v5.3: renderTickDelta set td-v-tick "#N"', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-v-tick', '#' + state.tick)"));
 check('v5.3: renderTickDelta set td-d-tick +1', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes("set('td-d-tick', !noTick ? '+1' : '')"));
 check('v5.3: CSS .tick-delta gap 3px (strocki dyshat)', html.includes('.tick-delta { gap: 3px; }'));
-check('v8.4: VERSION number (history → git log)', cfg.includes("VERSION: 'v9.2'"));
+check('v8.4: VERSION number (history → git log)', cfg.includes("VERSION: 'v9.3'"));
 
 // v6.9: renderTickDelta split — 4 функции + growthPerTick (таска refactor-tickdelta)
 const ui69 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
@@ -269,3 +269,17 @@ check('v9.2: sliders.js syncSliderMaxVals на месте', slidersJs.includes('
 check('v9.2: sliders.js syncSliderBtns на месте', slidersJs.includes('function syncSliderBtns()'));
 check('v9.2: renderSliders = оркестратор (init → maxVals → btns)', slidersJs.includes('if (!slidersInit) initSliders(el);') && slidersJs.includes('syncSliderMaxVals();') && slidersJs.includes('syncSliderBtns();'));
 check('v9.2: destroySliders жив (re-init, T9)', slidersJs.includes('function destroySliders()'));
+// v9.3 (refactor-ui-throw): ui.js guards — явные throw (CODING_RULES 12)
+const ui93 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
+check('v9.3: renderBalance throw на missing #balance', ui93.includes("throw new Error('renderBalance: нет #balance')"));
+check('v9.3: renderCorePeople throw на missing #people-d', ui93.includes("throw new Error('renderCorePeople: нет #people-d')"));
+check('v9.3: renderCoreEquipment throw на missing #eq-fill', ui93.includes("throw new Error('renderCoreEquipment: нет #eq-fill')"));
+check('v9.3: renderCoreMeta throw ×3 (prestige/tick/version)', ui93.includes("throw new Error('renderCoreMeta: нет #prestige')") && ui93.includes("throw new Error('renderCoreMeta: нет #tick')") && ui93.includes("throw new Error('renderCoreMeta: нет #version')"));
+check('v9.3: renderTickDelta throw (td-d-people/tick-panel)', ui93.includes("throw new Error('renderTickDelta: нет #td-d-people')") && ui93.includes("throw new Error('renderTickDelta: нет #tick-panel')"));
+check('v9.3: set() throw на missing id', ui93.includes("throw new Error('set: нет #' + id)"));
+check('v9.3: renderTickDeltaFood throw ×3 (bars)', ui93.includes("throw new Error('renderTickDeltaFood: нет #td-prod-fill')") && ui93.includes("throw new Error('renderTickDeltaFood: нет #td-cons-fill')") && ui93.includes("throw new Error('renderTickDeltaFood: нет #td-net-fill')"));
+check('v9.3: renderTickDeltaScience throw ×2 (td-d-tick/td-sci-fill)', ui93.includes("throw new Error('renderTickDeltaScience: нет #td-d-tick')") && ui93.includes("throw new Error('renderTickDeltaScience: нет #td-sci-fill')"));
+check('v9.3: rowCls throw на missing row', ui93.includes("throw new Error('renderTickDeltaPanel: нет ' + sel)"));
+check('v9.3: renderLog throw на missing #event-log', ui93.includes("throw new Error('renderLog: нет #event-log')"));
+check('v9.3: renderHint throw на missing #hint', ui93.includes("throw new Error('renderHint: нет #hint')"));
+check('v9.3: renderCoreRoles — guards осознаны (comment + строки commented in HTML)', ui93.includes('Guards ОСОЗНАНЫ (v9.3)') && html.includes('<span class="stat-value purple" id="priests">0</span>') && html.includes('<!-- v1.8 (B19)'));

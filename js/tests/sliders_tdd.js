@@ -8,7 +8,8 @@
 // Тесты ниже ДОЛЖНЫ FAIL сейчас (критерий таски). После починки — PASS.
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const document = { getElementById(){ return { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, querySelectorAll(){return []}, classList:{add(){},remove(){}} }; } };
+const __rows = {};
+const document = { getElementById(){ return { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, querySelectorAll(){return []}, className:'', classList:{add(){},remove(){},toggle(){}} }; }, querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } }; // v9.3: toggle/td-rows для renderTickDelta
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js','sliders.js'];

@@ -2,9 +2,10 @@
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const __els = {};
+const __rows = {};
 const document = {
-    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, value:0, max:1 }; return __els[id]; },
-    querySelector(){ return null; }
+    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, value:0, max:1, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; }, // v9.3: toggle/td-rows
+    querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; }
 };
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');

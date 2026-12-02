@@ -4,9 +4,10 @@
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const __els = {};
+let __rows = {};
 const document = {
-    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
-    querySelector(){ return null; }
+    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
+    querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } // v9.3: td-rows есть в скелете — rowCls throw только для не-существующих
 };
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');
@@ -16,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nvar noTickRender = false;\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, renderLog };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -60,6 +61,28 @@ function check(name, cond) {
     check('T2 renderCoreResources: #tick = 9', String(__els['tick'].textContent) === '9');
     check('T2 renderCoreResources: #stickTicks — % оснащённости', /%$/.test(__els['stickTicks'].textContent));
     function food0(){ return API.computeFood(); }
+    // v9.3 (refactor-ui-throw): render* — throw на missing-узлы (CODING_RULES 12)
+    const savedGet = document.getElementById;
+    document.getElementById = (id) => (id === 'people-d' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #people-d/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v9.3: renderCorePeople throw на missing #people-d', threw);
+    document.getElementById = (id) => (id === 'balance' ? null : savedGet(id));
+    threw = false;
+    try { API.renderBalance(food0()); } catch (e) { threw = /renderBalance: нет #balance/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v9.3: renderBalance throw на missing #balance', threw);
+    document.getElementById = (id) => (id === 'event-log' ? null : savedGet(id));
+    threw = false;
+    try { API.renderLog(); } catch (e) { threw = /renderLog: нет #event-log/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v9.3: renderLog throw на missing #event-log', threw);
+    document.getElementById = (id) => (id === 'hint' ? null : savedGet(id));
+    threw = false;
+    try { API.renderHint(200); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v9.3: renderHint throw на missing #hint', threw);
 }
 
 // --- T1: renderTickDeltaFood / Science / Panel ---
@@ -76,7 +99,17 @@ function check(name, cond) {
     check('T1 renderTickDeltaScience: td-v-tick = #tick', __els['td-v-tick'].textContent === '#6');
     check('T1 renderTickDeltaScience: td-d-sci = +Δ', __els['td-d-sci'].textContent === '+' + API.fmtTick(1));
     API.renderTickDeltaPanel(food, { sci: 1, people: 0 }, false);
-    check('T1 renderTickDeltaPanel: не падает (querySelector null-safe)', true);
+    check('T1 renderTickDeltaPanel: не падает (td-rows в mock)', true);
+    let threw = false;
+    try { API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true); } catch (e) { threw = /нет/.test(e.message); }
+    check('T1 renderTickDeltaPanel: работает на валидных selectors', !threw);
+    // v9.3 (refactor-ui-throw): rowCls — явный throw на не-существующую строку (CODING_RULES 12)
+    const savedQ = document.querySelector;
+    document.querySelector = (sel) => (sel === '#tick-delta .td-prod' ? null : (sel in __rows ? __rows[sel] : (__rows[sel] = { className:'' })));
+    threw = false;
+    try { API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true); } catch (e) { threw = /нет #tick-delta \.td-prod/.test(e.message); }
+    document.querySelector = savedQ;
+    check('T1 v9.3: rowCls throw на missing row (renderTickDeltaPanel: нет ...)', threw);
 }
 
 // --- T3: renderButtons* ---

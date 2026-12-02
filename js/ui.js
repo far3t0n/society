@@ -73,7 +73,7 @@ function tdDeltaRows(food, d, hasTick) {
 // UI-only, mat 1:1 (net/produced/consumption — computeFood, edinaya tochka).
 function renderBalance(food) {
     const el = document.getElementById('balance');
-    if (!el) return;
+    if (!el) throw new Error('renderBalance: нет #balance'); // v9.3: явный (CODING_RULES 12)
     const cons = food.consumption;
     const max = Math.max(2 * cons, food.produced, 1);
     const pct = (v) => Math.max(0, Math.min(100, (v / max) * 100));
@@ -101,11 +101,10 @@ function renderCorePeople() {
     document.getElementById('people').textContent = state.people;
     // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
     const pdEl = document.getElementById('people-d');
-    if (pdEl) {
-        const pd = state.people - lastTick.people;
-        pdEl.textContent = (noTickRender || Math.abs(pd) < 1e-9) ? '' : (pd > 0 ? '+' : '') + pd;
-        pdEl.className = 'st-delta' + (pd > 0 ? ' pos' : (pd < 0 ? ' neg' : ''));
-    }
+    if (!pdEl) throw new Error('renderCorePeople: нет #people-d'); // v9.3: явный (CODING_RULES 12)
+    const pd = state.people - lastTick.people;
+    pdEl.textContent = (noTickRender || Math.abs(pd) < 1e-9) ? '' : (pd > 0 ? '+' : '') + pd;
+    pdEl.className = 'st-delta' + (pd > 0 ? ' pos' : (pd < 0 ? ' neg' : ''));
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     document.getElementById('labor').textContent = getLaborEff().toFixed(2);
@@ -123,7 +122,9 @@ function renderCoreResources(food) {
 function renderCoreScience() {
     document.getElementById('science').textContent = Math.floor(state.science);
 }
-// v8.2: renderCoreRoles — жрецы/дровосеки (guards: строки закомментированы в HTML, ползунки)
+// v8.2: renderCoreRoles — жрецы/дровосеки. Guards ОСОЗНАНЫ (v9.3): строки priests/woodworkers
+// закомментированы в index.html (v1.8 B19: роли = доля труда в ползунках) — throw здесь бы
+// ломал init на валидном HTML. Рендер только когда строки вернутся в скелет.
 function renderCoreRoles() {
     const prsEl = document.getElementById('priests');
     if (prsEl) prsEl.textContent = state.priests;
@@ -136,16 +137,21 @@ function renderCoreEquipment() {
     const eqPct = Math.min(100, Math.round(eq * 100));
     document.getElementById('stickTicks').textContent = eqPct + '%';
     const eqFill = document.getElementById('eq-fill');
-    if (eqFill) eqFill.style.width = eqPct + '%';
+    if (!eqFill) throw new Error('renderCoreEquipment: нет #eq-fill'); // v9.3: явный (CODING_RULES 12)
+    eqFill.style.width = eqPct + '%';
 }
 // v8.2: renderCoreMeta — prestige/тик/версия (v0.66: версия из CONFIG.VERSION)
 function renderCoreMeta() {
     const prEl = document.getElementById('prestige');
-    if (prEl) prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
-    document.getElementById('tick').textContent = state.tick;
+    if (!prEl) throw new Error('renderCoreMeta: нет #prestige'); // v9.3: явный (CODING_RULES 12)
+    prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
+    const tickEl = document.getElementById('tick');
+    if (!tickEl) throw new Error('renderCoreMeta: нет #tick');
+    tickEl.textContent = state.tick;
     document.title = 'Society ' + CONFIG.VERSION;
     const verEl = document.getElementById('version');
-    if (verEl) verEl.textContent = 'Society ' + CONFIG.VERSION;
+    if (!verEl) throw new Error('renderCoreMeta: нет #version');
+    verEl.textContent = 'Society ' + CONFIG.VERSION;
 }
 // v0.85: lastTick init — people из state (было 70 — первый тик после loadState показывал фейковую дельту при p!=70).
 // v0.84: tick-delta — 2 строки (визуализация тика: чувствовать тик, ясно видеть
@@ -176,10 +182,12 @@ function renderTickDelta(food) {
     set('td-v-people', String(state.people));
     set('td-d-people', deltaTxt(d.people).replace(/^\s*/, ''));
     const dEl = document.getElementById('td-d-people');
-    if (dEl) dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
+    if (!dEl) throw new Error('renderTickDelta: нет #td-d-people'); // v9.3: явный (CODING_RULES 12)
+    dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
     const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0; // v4.7: tik proshel, no dvizheniya net
     const panelEl = document.getElementById('tick-panel');
-    if (panelEl && panelEl.classList && panelEl.classList.toggle) panelEl.classList.toggle('td-stall', stalled);
+    if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
+    panelEl.classList.toggle('td-stall', stalled);
     // v6.9: кассы строк (pos/neg/zero) — в renderTickDeltaPanel
     renderTickDeltaPanel(net, d, noTick);
     lastTick = snapshot(food); // snapshot для следующего тика
@@ -192,7 +200,7 @@ function growthPerTick(net) {
 }
 
 
-const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw new Error('set: нет #' + id); e.textContent = txt; }; // v9.3: явный (CODING_RULES 12)
 
 // v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
 function renderTickDeltaFood(food, noTick) {
@@ -209,13 +217,16 @@ function renderTickDeltaFood(food, noTick) {
     // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);
     const prodBar = document.getElementById('td-prod-fill');
-    if (prodBar) prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';
+    if (!prodBar) throw new Error('renderTickDeltaFood: нет #td-prod-fill'); // v9.3: явный (CODING_RULES 12)
+    prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';
     const consBar = document.getElementById('td-cons-fill');
-    if (consBar) consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
+    if (!consBar) throw new Error('renderTickDeltaFood: нет #td-cons-fill');
+    consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
     // v6.2: net-flow = GROWTH bar — growth = growthPerTick (v6.9: единая точка = applyGrowth)
     const share = Math.max(state.people * CONFIG.GROWTH_RATE, 1e-9);
     const netBar = document.getElementById('td-net-fill');
-    if (netBar) netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';
+    if (!netBar) throw new Error('renderTickDeltaFood: нет #td-net-fill'); // v9.3: явный (CODING_RULES 12)
+    netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';
 }
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
@@ -225,10 +236,12 @@ function renderTickDeltaScience(d, noTick) {
     set('td-v-tick', '#' + state.tick);
     set('td-d-tick', !noTick ? '+1' : '');
     const tickD = document.getElementById('td-d-tick');
-    if (tickD) tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
+    if (!tickD) throw new Error('renderTickDeltaScience: нет #td-d-tick'); // v9.3: явный (CODING_RULES 12)
+    tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
     const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');
-    if (sciBar) sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';
+    if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
+    sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';
 }
 
 // v2.1: Δ за тик (только когда тик прошёл; 0 = пусто, не шум)
@@ -236,7 +249,7 @@ const deltaTxt = (v) => !noTickRender && Math.abs(v) > 1e-9 ? ' <span class="td-
 
 // v6.9: кассы строк (pos/neg/zero) + stall (тик прошёл, но движения нет).
 function renderTickDeltaPanel(food, d, noTick) {
-    const rowCls = (sel, cls) => { const r = (typeof document.querySelector === 'function') ? document.querySelector(sel) : null; if (r) r.className = cls; };
+    const rowCls = (sel, cls) => { const r = document.querySelector(sel); if (!r) throw new Error('renderTickDeltaPanel: нет ' + sel); r.className = cls; }; // v9.3: явный (CODING_RULES 12)
     rowCls('#tick-delta .td-prod', 'td-row td-prod' + (!noTick ? ' pos' : ''));
     rowCls('#tick-delta .td-cons', 'td-row td-cons' + (!noTick ? ' neg' : ''));
     const net = food.netSurplus;
@@ -247,7 +260,8 @@ function renderTickDeltaPanel(food, d, noTick) {
 // v0.13: панель логов (последние события)
 function renderLog() {
     const logEl = document.getElementById('event-log');
-    if (logEl) logEl.innerHTML = log.map(m => `<div>${m}</div>`).join('');
+    if (!logEl) throw new Error('renderLog: нет #event-log'); // v9.3: явный (CODING_RULES 12)
+    logEl.innerHTML = log.map(m => `<div>${m}</div>`).join('');
 }
 
 // Donut: еда/палки (доля ёмкости).
@@ -343,7 +357,7 @@ function hintEta(next) {
 // v8.3: renderHint разбит (37→12): 4 ветки = 4 функции (hintCapReached/hintReady/hintEta/hintMaxedAll).
 function renderHint(foodCap) {
     const hintEl = document.getElementById('hint');
-    if (!hintEl) return;
+    if (!hintEl) throw new Error('renderHint: нет #hint'); // v9.3: явный (CODING_RULES 12)
     let hint = '';
     const next = nextTarget();
     if (next === null) {
