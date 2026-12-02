@@ -184,6 +184,7 @@ function renderTickDelta(food) {
     set('td-v-consumption', fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
     set('td-v-sci', fmtSciDelta(noTick ? scienceRate() : d.sci));
+    set('td-d-sci', String(Math.floor(state.science)));
     // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете (index.html).
     // Было: set(people + deltaTxt(...)) — в реальном DOM в td-v-people влезал экранированный
     // <span>-текст, Δ населения не рендерилось. Теперь: value и delta — в свои узлы, textContent.
