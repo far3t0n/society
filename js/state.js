@@ -11,7 +11,7 @@ const DEFAULT_STATE = {
     // v4.0 (B33): sticks (сток) УБРАН — ненакапливающийся ресурс (derived: production/consumption каждый тик)
     tick: 0,
     runSci: 0,         // v0.72: science since last reset (prestige-валюта, gross)
-    prestige: 0        // v0.72: очки переродения (permanent, M = 1 + 0.25N)
+    prestige: 0        // v0.72: очки переродения (permanent, M = 1 + N×CONFIG.PRESTIGE.MULT_STEP)
 };
 
 let state = loadState();

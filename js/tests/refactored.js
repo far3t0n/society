@@ -654,4 +654,18 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     API.renderCoreEquipment();
     check('v11.48 renderCoreEquipment: eq% — число с %', /\d+%/.test(__els['stickTicks'].textContent));
 }
+// --- v11.49 (test-progress-render): renderProgress — значения (label/макс/90%/color) ---
+{
+    API.setState({ ...API.DEFAULT(), science: 45, literacyCost: 100, literacyLevel: 0 });
+    API.renderProgress();
+    check('v11.49 renderProgress: label = nextTarget (грамотность)', __els['progress-label'].textContent === 'До 📚 грамотность');
+    check('v11.49 renderProgress: <90% → color #888', __els['progress-pct'].style.color === '#888');
+    API.setState({ ...API.DEFAULT(), science: 90, literacyCost: 100, literacyLevel: 0 });
+    API.renderProgress();
+    check('v11.49 renderProgress: ровно 90% → ⚡ + #ffaa4a', __els['progress-pct'].textContent === '⚡ 90%' && __els['progress-pct'].style.color === '#ffaa4a');
+    API.setState({ ...API.DEFAULT(), science: 50, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
+    API.renderProgress();
+    check('v11.49 renderProgress: все maxed → label Апгрейды, bar 0%, текст макс',
+        __els['progress-label'].textContent === 'Апгрейды' && __els['progress-bar'].style.width === '0%' && __els['progress-pct'].textContent === 'макс');
+}
 process.exit(failures === 0 ? 0 : 1);

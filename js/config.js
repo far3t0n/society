@@ -1,9 +1,8 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
-// v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
     EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные) — магическое число из ui.js
-    VERSION: 'v11.48',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
+    VERSION: 'v11.49',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
