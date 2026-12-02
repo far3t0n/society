@@ -24,13 +24,6 @@ function foodSliderValue() {
 function capSliderValue() {
     return Math.min(laborTotal(), foodCapSlots());
 }
-// syncSliderValues() — input.value = state (единая точка, после каждого setSlider).
-function syncSliderValues() {
-    const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
-    set('sl-food', foodSliderValue());
-    set('sl-wood', state.woodWorkers);
-    set('sl-sci', state.priests);
-}
 
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 function setSlider(which, value) {
@@ -45,7 +38,6 @@ function setSlider(which, value) {
     // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
     clampRoles();
     saveState();
-    syncSliderValues(); // v3.25 (T11b): input.value = state (headless stub + живые слушатели)
     updateUI();
 }
 

@@ -1,5 +1,5 @@
 // v7.6 (refactor-tests T6): тесты на подфункции из T1-T4 (headless, eval js/*.js).
-// tdDeltaRow (T4), tdDeltaRows mirror (T4), renderCorePeople/Resources (T2),
+// renderCorePeople/Resources (T2),
 // renderTickDeltaFood/Science/Panel (T1), renderButtons* (T3).
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
@@ -15,7 +15,7 @@ const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
-    + 'tdDeltaRow, tdDeltaRows, fmtTick, ui: updateUI, '
+    + 'fmtTick, ui: updateUI, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, '
     + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption };');
 const API = factory(localStorage, document);
@@ -25,29 +25,6 @@ let failures = 0;
 function check(name, cond) {
     console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
-}
-
-// --- T4: tdDeltaRow — чистая функция, HTML одной строки ---
-{
-    const html = API.tdDeltaRow('td-prod', '🌾 добыча', '<div id="td-v-produced">100</div>', 'td-d-prod', '+5', '');
-    check('T4 tdDeltaRow: row-class td-prod', html.includes('class="td-row td-prod"'));
-    check('T4 tdDeltaRow: label', html.includes('<div class="td-row-l">🌾 добыча</div>'));
-    check('T4 tdDeltaRow: valueHtml дословно', html.includes('<div id="td-v-produced">100</div>'));
-    check('T4 tdDeltaRow: delta span id + class', html.includes('class="td-delta prod" id="td-d-prod"') && html.includes('>+5</span>'));
-    check('T4 tdDeltaRow: extra до </div>', html.includes('<div class="x"></div></div>') === false && API.tdDeltaRow('c','l','v','td-d-a','d','EXTRA').endsWith('EXTRA</div>'));
-}
-
-// --- T4: tdDeltaRows — mirror (6 строк, id-узлы как в скелете index.html) ---
-{
-    API.setState({ ...API.DEFAULT(), people: 100, science: 50, tick: 3 });
-    const food = API.computeFood();
-    const html = API.tdDeltaRows(food, { sci: 2, people: 1 }, true);
-    for (const id of ['td-v-tick','td-v-produced','td-v-consumption','td-v-net','td-v-sci','td-v-people'])
-        check('T4 tdDeltaRows: узел ' + id, html.includes('id="' + id + '"'));
-    check('T4 tdDeltaRows: 6 строк', (html.match(/td-row /g) || []).length === 6);
-    check('T4 tdDeltaRows: net-класс zero при net=0 (hasTick)', /td-net (zero|pos|neg)/.test(html));
-    const noTick = API.tdDeltaRows(food, { sci: 2, people: 1 }, false);
-    check('T4 tdDeltaRows: noTick — без дельт тика (td-d-tick пусто)', /<span class="td-delta tick" id="td-d-tick"><\/span>/.test(noTick));
 }
 
 // --- T2: renderCorePeople / renderCoreResources ---

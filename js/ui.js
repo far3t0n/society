@@ -34,35 +34,7 @@ function updateUI() {
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
 function fmtTick(n) { return Math.abs(n % 1) > 1e-9 ? n.toFixed(2) : String(Math.floor(n)); }
 
-// v0.96: tdDeltaRows — «произошло» ПО СТРОКАМ (глобал-UI «ясно видеть что произошло»):
-// 1 величина = 1 строка (🌾 добыча / 🍽 потребление / 🍞 net / 🔬 наука / 👥 население).
-// noTick-ветка (тика не было) — только значения (дельты не считаются). UI-only, математика 1:1.
-// v7.2 (refactor-deltarows): tdDeltaRow — общая строка (DOM-skeleton sync v3.24 B25: то же HTML,
-// что в index.html). tdDeltaRows = оркестратор (классы строк + вызовы tdDeltaRow).
-const tdDeltaRow = (rowCls, label, valueHtml, deltaId, deltaTxtHtml, extra = '') =>
-    '<div class="td-row ' + rowCls + '"><div class="td-row-l">' + label + '</div>'
-    + valueHtml
-    + '<span class="td-delta ' + deltaId.replace('td-d-', '') + '" id="' + deltaId + '">' + deltaTxtHtml + '</span>'
-    + extra + '</div>';
-function tdDeltaRows(food, d, hasTick) {
-    const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
-    const delta = (v) => !hasTick ? '' : (Math.abs(v) < CONFIG.EPSILON ? '' : sign(v));
-    const net = food.netSurplus;
-    // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
-    const netCls = 'td-net ' + (net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero'));
-    const pCls = 'td-people zero' + (d.people > 0 ? ' pos' : (d.people < 0 ? ' neg' : ''));
-    const sciCls = 'td-sci' + (d.sci > 0 ? ' sci' : '');
-    // v3.21: Δ — только дельты (🔬/👥); еда/потребление/net — чистые значения (Δ+0 = шум).
-    const bar = (fillId) => '<div class="td-' + fillId + '-bar"><div class="td-' + fillId + '-fill" id="td-' + fillId + '-fill"></div></div>';
-    return tdDeltaRow('td-head', '⏱ тик', '<div class="td-row-v" id="td-v-tick">#' + state.tick + '</div>', 'td-d-tick', delta(1))
-        + tdDeltaRow('td-prod' + (hasTick ? ' pos' : ''), '🌾 добыча', '<div class="td-row-v" id="td-v-produced">' + fmtTick(food.produced) + '</div>', 'td-d-prod', '', bar('prod'))
-        + tdDeltaRow('td-cons' + (hasTick ? ' neg' : ''), '🍽 потребление', '<div class="td-row-v" id="td-v-consumption">' + fmtTick(food.consumption) + '</div>', 'td-d-cons', '', bar('cons'))
-        + tdDeltaRow(netCls, '🍞 net', '<div class="td-row-v" id="td-v-net">' + sign(net) + '</div>', 'td-d-net', '', bar('net'))
-        // v7.4: sci-row sinkhronna so skeletom index.html (stavka-uzel ubran, mertvyi v6.8;
-        // tdDeltaRows — tolko mirror dlya sim-testov)
-        + tdDeltaRow(sciCls, '🔬 наука', '<div class="td-row-v td-v-dim" id="td-v-sci">' + Math.floor(state.science) + '</div>', 'td-d-sci', (hasTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '', bar('sci'))
-        + tdDeltaRow(pCls, '👥 население', '<div class="td-row-v" id="td-v-people">' + state.people + '</div>', 'td-d-people', delta(d.people));
-}
+
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
 // Variant: ot consumption (centr = p = potreblenie) — bez sklada, ot proshlogo
