@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.0: CONFIG VERSION = v3.24', cfg.includes("VERSION: 'v4.0'"));
-check('v3.24: title v3.24', html.includes('<title>Society v3.24</title>'));
+check('v4.2: CONFIG VERSION', cfg.includes("VERSION: 'v4.2'"));
+check('v4.2: title v4.2', html.includes('<title>Society v4.2</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -57,7 +57,11 @@ check('v3.20: HTML core-статы инструменты закомментир
 // v3.22 (B25): тик-панель — СТАТИЧНЫЙ скелет (нет innerHTML перестройки каждый тик)
 check('v3.22: HTML td-v-tick (статичный скелет)', html.includes('id="td-v-tick"'));
 check('v3.22: HTML td-v-produced/td-v-consumption/td-v-net', html.includes('id="td-v-produced"') && html.includes('id="td-v-consumption"') && html.includes('id="td-v-net"'));
-check('v3.22: HTML td-v-sci/td-v-people/td-v-sci-stock/td-v-tools', html.includes('id="td-v-sci"') && html.includes('id="td-v-people"') && html.includes('id="td-v-sci-stock"') && html.includes('id="td-v-tools"'));
+check('v3.22: HTML td-v-sci/td-v-people', html.includes('id="td-v-sci"') && html.includes('id="td-v-people"'));
+// v4.2: 🔬 сток / 🛠 инструменты — закомментированы в HTML (дубль core-статов: Наука / мут еда+палки)
+const activeHtml42 = html.replace(/<!--[\s\S]*?-->/g, '');
+check('v4.2: HTML td-v-sci-stock/td-v-tools закомментированы (нет active id)',
+    !activeHtml42.includes('id="td-v-sci-stock"') && !activeHtml42.includes('id="td-v-tools"'));
 check('v3.22: HTML td-d-people (дельта населения)', html.includes('id="td-d-people"'));
 const ui22 = require('fs').readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25 — текст/selection не сбивается; только mirror для headless)',

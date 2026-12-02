@@ -68,8 +68,9 @@ function tdDeltaRows(food, d, hasTick) {
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
         + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 за тик</div><div class="td-row-v">' + (hasTick ? fmtSciDelta(d.sci) : fmtSciDelta(scienceRate())) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
-        + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div><div class="td-row-v">' + Math.floor(state.science) + '</div></div>'
-        + '<div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';
+        // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
+        // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
+        // + '<div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div>...';
 }
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
@@ -190,8 +191,12 @@ function renderTickDelta(food) {
     set('td-d-people', deltaTxt(d.people).replace(/^\s*/, ''));
     const dEl = document.getElementById('td-d-people');
     if (dEl) dEl.className = 'td-delta ' + (d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : ''));
-    set('td-v-sci-stock', String(Math.floor(state.science)));
-    set('td-v-tools', fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER));
+    // v4.2: 🔬 сток / 🛠 инструменты — узлы закомментированы в HTML (дубль core) — guard
+    // v4.2: 🔬 сток / 🛠 инструменты — узлы закомментированы в HTML (дубль core) — не рендерим
+    // const sciStock = document.getElementById('td-v-sci-stock');
+    // if (sciStock) sciStock.textContent = String(Math.floor(state.science));
+    // const toolsTd = document.getElementById('td-v-tools');
+    // if (toolsTd) toolsTd.textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     // классы строк (pos/neg/zero) — без пересоздания узлов
     // v3.22: querySelector — guard (headless sim document без querySelector)
     const netRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-net') : null;
