@@ -97,8 +97,7 @@ function updateUI() {
                 hint = '💡 ' + next.name + ' готова к покупке';
             } else {
                 // v0.28: ETA — сколько тиков до ближайшей покупки (science-поток сейчас)
-                const sciRate = CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
-                    + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+                const sciRate = scienceRate();
                 const eta = Math.ceil((next.cost - state.science) / sciRate);
                 if (free > 0) {
                     hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + next.cost + ')'

@@ -8,7 +8,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -41,8 +41,8 @@ const greedy = (t) => {
     if (t % 10 === 0) { const target = Math.floor(S().people*0.15); while (S().woodWorkers < target && S().people - S().priests - S().woodWorkers > 0) API.assignWood(); }
     const s2 = S();
     while (s2.literacyLevel < 10 && s2.science >= s2.literacyCost) API.buyLiteracy();
-    while (S().yieldLevel < 15 && S().science >= 100*Math.pow(2,S().yieldLevel)) API.buyYield();
-    while (S().territoryLevel < 7 && S().science >= 500*Math.pow(5,S().territoryLevel)) API.expand();
+    while (S().yieldLevel < 15 && S().science >= API.yCost(S().yieldLevel)) API.buyYield();
+    while (S().territoryLevel < 7 && S().science >= API.tCost(S().territoryLevel)) API.expand();
 };
 const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); } };
 
@@ -52,8 +52,8 @@ const click = (t) => {
     const s = S();
     const opts = [];
     if (s.literacyLevel < 100) opts.push([s.literacyCost, () => API.buyLiteracy()]);
-    if (s.yieldLevel < 15) opts.push([100*Math.pow(2, s.yieldLevel), () => API.buyYield()]);
-    if (s.territoryLevel < 7) opts.push([500*Math.pow(5, s.territoryLevel), () => API.expand()]);
+    if (s.yieldLevel < 15) opts.push([API.yCost(s.yieldLevel), () => API.buyYield()]);
+    if (s.territoryLevel < 7) opts.push([API.tCost(s.territoryLevel), () => API.expand()]);
     opts.sort((a,b) => a[0]-b[0]);
     for (const [c, fn] of opts) { if (S().science >= c) { fn(); return true; } }
     return false;

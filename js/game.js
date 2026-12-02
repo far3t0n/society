@@ -20,9 +20,8 @@ function gameTick() {
     killDeficit(food);
     applyGrowth(food);
 
-    // Наука: база + люди (v0.23: масштаб sci-потока — research v0.21: LAG) + жрецы
-    state.science += (CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP)
-        + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+    // Наука: база + люди (v0.23) + жрецы. v0.31: scienceRate() — единая точка (dub fix)
+    state.science += scienceRate();
 
     // Clamp назначений к доступным
     if (state.priests + state.woodWorkers > state.people) {

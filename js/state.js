@@ -49,6 +49,14 @@ function resetGame() {
     }
 }
 
+
+// v0.31: единая точка sci-потока (было дублирование в game.js + ui.js —
+// refactor-глобал: дублирование). game и UI синхронны по построению.
+function scienceRate() {
+    return CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
+        + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+}
+
 // DERIVED
 function getFoodWorkers() {
     return state.people - state.priests - state.woodWorkers;
