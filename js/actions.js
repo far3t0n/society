@@ -1,13 +1,21 @@
 // ACTIONS
+// v0.49: payScience — общая точка science-покупок (refactor-глобал: дублирование).
+// Было: max-check + cost + deduct + save/UI повторялись в buyLiteracy/buyYield/expandTerritory.
+// apply — мутация state после оплаты (bump уровня, cost и т.п.).
+function payScience(cost, maxed, apply) {
+    if (maxed || state.science < cost) return;
+    state.science -= cost;
+    apply();
+    saveState();
+    updateUI();
+}
+
 function buyLiteracy() {
     if (state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL) return; // v0.17: потолок
-    if (state.science >= state.literacyCost) {
-        state.science -= state.literacyCost;
+    payScience(state.literacyCost, false, () => {
         state.literacyLevel += 1;
         state.literacyCost *= CONFIG.LITERACY_COST_MULT;
-        saveState();
-        updateUI();
-    }
+    });
 }
 
 function assignPriest() {

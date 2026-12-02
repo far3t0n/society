@@ -7,12 +7,7 @@ function territoryCost(level) {
     return CONFIG.TERRITORY_BASE_COST * Math.pow(CONFIG.TERRITORY_COST_MULT, level);
 }
 
-function expandTerritory() {
+function expandTerritory() { // v0.49: payScience (общая точка science-покупок)
     if (state.territoryLevel >= CONFIG.TERRITORY_MAX_LEVEL) return;
-    const cost = territoryCost(state.territoryLevel);
-    if (state.science < cost) return;
-    state.science -= cost;
-    state.territoryLevel += 1;
-    saveState();
-    updateUI();
+    payScience(territoryCost(state.territoryLevel), false, () => { state.territoryLevel += 1; });
 }

@@ -56,10 +56,7 @@ function scienceRate() {
         + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
 }
 
-// DERIVED
-function getFoodWorkers() {
-    return state.people - state.priests - state.woodWorkers;
-}
+// DERIVED (v0.49: getFoodWorkers убран — дубль getFree(), 0 вызовов. refactor-глобал: дублирование)
 
 function getLaborEff(hasSticks = false) {
     let eff = 1.0 + state.literacyLevel * 0.01;

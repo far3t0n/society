@@ -12,12 +12,7 @@ function foodCapSlots() {
     return territorySlots * (1 + state.yieldLevel * CONFIG.YIELD_STEP);
 }
 
-function buyYield() {
+function buyYield() { // v0.49: payScience (общая точка science-покупок)
     if (state.yieldLevel >= CONFIG.YIELD_MAX_LEVEL) return;
-    const cost = yieldCost(state.yieldLevel);
-    if (state.science < cost) return;
-    state.science -= cost;
-    state.yieldLevel += 1;
-    saveState();
-    updateUI();
+    payScience(yieldCost(state.yieldLevel), false, () => { state.yieldLevel += 1; });
 }
