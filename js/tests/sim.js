@@ -676,17 +676,17 @@ console.log('\n--- checks ---');
   API.ui(); // init (noTick: ставка) — NOTE: lastTick stale от предыдущих блоков сим-файла,
   // init-дельта = sci - lastTick.sci (проверка тиков ниже — snapshot там свежий)
   API.tick(); // тик 1: дельта 1 (v1.4 B17: 1%×100 = 1, без elders)
-  check('v5.4: 🔬 наука — после тика value = stock, Δ = +1 (td-d-sci)',
-        __els['td-v-sci'].textContent === '1' && __els['td-d-sci'].textContent === '+1');
+  check('v5.5: 🔬 наука — после тика value = +1 (Δ), stok = 1 (td-v-sci-stock)',
+        __els['td-v-sci'].textContent === '+1' && __els['td-v-sci-stock'].textContent === '1');
   API.tick(); // тик 2: дельта 1 (стабильно)
-  check('v5.4: 🔬 наука — тик 2 (value = stock 2, Δ +1)',
-        __els['td-v-sci'].textContent === '2' && __els['td-d-sci'].textContent === '+1');
+  check('v5.5: 🔬 наука — тик 2 (value = +1, stok = 2)',
+        __els['td-v-sci'].textContent === '+1' && __els['td-v-sci-stock'].textContent === '2');
   // p=100→101: sciRate = 1%×100 = 1 (v1.4 B17: без elders) → дельта +1.01
   fresh({ people: 100, literacyLevel: 5 });
   API.ui();
   API.tick();
-  check('v5.4: 🔬 наука — Δ +1.01 (p 100→101, eff 1.05) (got ' + __els['td-v-sci'].textContent + '/' + __els['td-d-sci'].textContent + ')',
-        __els['td-v-sci'].textContent === '1' && __els['td-d-sci'].textContent === '+1.01');
+  check('v5.5: 🔬 наука — value = +1.01 (p 100→101, eff 1.05) (got ' + __els['td-v-sci'].textContent + '/' + __els['td-v-sci-stock'].textContent + ')',
+        __els['td-v-sci'].textContent === '+1.01' && __els['td-v-sci-stock'].textContent === '1');
 }
 
 // v2.7 (global-UI): «🔬 за тик» stat-row — ДУБЛЬ строки 🔬 в тик-панели (tdDeltaRows:
@@ -781,16 +781,16 @@ console.log('\n--- checks ---');
     const h0 = tdHtml();
     const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v">([^<]*)/); return m ? m[1] : null; };
     const sciDelta = (h) => { const m = h.match(/<span class="td-delta pos">([^<]*)<\/span><\/div><div class="td-row [^>]*"><div class="td-row-l">👥/); return m ? m[1] : null; };
-    check('v5.4: noTick — sci value = stock 50, Δ нет (noTick: td-delta пусто)',
-          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '50' && !h0.includes('td-delta pos">+'));
+    check('v5.5: noTick — sci value = +0 (Δ нет), stok = 50 (td-stock)',
+          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '+0' && h0.includes('<span class="td-stock">50</span>') && !h0.includes('td-delta pos">+'));
     check('v4.2: td-state УБРАНЫ из панели (сток/инструменты — дубль core), got ' + h0.slice(-400) + ')',
           !h0.includes('td-state') && !h0.includes('🔬 сток') && !h0.includes('🛠 инструменты'));
     check('v3.14: нет дубля «⊕ за тик» (v3.13) — одна sci-строка',
           (h0.match(/td-sci/g) || []).length === 1 && !h0.includes('⊕ за тик'));
     API.tick();
     const h1 = tdHtml();
-    check('v5.4: после тика — sci value = stock 51, Δ = +1 (value=stock, delta=что капнуло)',
-          sciRow(h1) === '51' && sciDelta(h1) === '+1');
+    check('v5.5: после тика — sci value = +1 (Δ), stok = 51 (td-stock)',
+          sciRow(h1) === '+1' && (h1.match(/<span class="td-stock">([^<]*)<\/span>/) || [,''])[1] === '51');
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));

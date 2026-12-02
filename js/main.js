@@ -17,8 +17,8 @@ function tickFlash() {
         // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
         const rows = el.querySelectorAll('.td-row');
         rows.forEach(r => { r.classList.remove('tick-pulse'); void r.offsetWidth; r.classList.add('tick-pulse'); });
-        // v4.8 (global-UI): sci-Δ — вспышка отдельно (stock-число не мигает, читается; Δ = что произошло)
-        const s = el.querySelector('#td-d-sci');
+        // v5.5 (global-UI): sci-value (Δ за тик) — вспышка отдельно (сколько капнуло мигает; сток dim не мигает)
+        const s = el.querySelector('#td-v-sci');
         if (s) { s.classList.remove('tick-pulse'); void s.offsetWidth; s.classList.add('tick-pulse'); }
     }
     const t = document.getElementById('tick');

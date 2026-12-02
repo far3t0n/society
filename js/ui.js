@@ -66,7 +66,7 @@ function tdDeltaRows(food, d, hasTick) {
         + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + Math.floor(state.science) + '</div>' + (hasTick && d.sci > 0 ? ' <span class="td-delta pos">+' + fmtTick(d.sci) + '</span>' : '') + '</div>'
+        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock">' + Math.floor(state.science) + '</span></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
         // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
@@ -187,10 +187,10 @@ function renderTickDelta(food) {
     // v5.0 (global-UI): sci-строка = «за тик» ВПЕРЁД (value = d.sci — сколько капнуло),
 // сток — dim (td-v-sci-stock, паттерн td-state). science-per-tick — мёртв (HTML v2.7).
     const sCls = d.sci > 0 ? 'pos' : (d.sci < 0 ? 'neg' : '');
-    // v5.4 (global-UI): sci = stock (value) + delta za tik (td-d-sci) — pattern td-d-people.
-    // v4.8 obeshchal td-d-sci uzhel, no ego ne bylo — tickFlash iskal myortvyi id (vspyshka ne rabotala).
-    set('td-v-sci', String(Math.floor(state.science)));
-    set('td-d-sci', !noTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '');
+    // v5.5 (global-UI): sci-stroka — value = Δ za tik (skolko kapnulo, vpered) + stok dim (td-v-sci-stock).
+    // v5.4: stok = value (1422 dominiruet, «+1.00» na fone ne chitalos). Pattern net: value = chto proishlo.
+    set('td-v-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '+0');
+    set('td-v-sci-stock', String(Math.floor(state.science)));
     const sVal = document.getElementById('td-v-sci');
     if (sVal) sVal.className = 'td-row-v ' + sCls;
     // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
