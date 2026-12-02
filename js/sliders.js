@@ -65,11 +65,14 @@ function destroySliders() {
     // v11.32 (bug-sliders-destroy-guard): guard-silence -> yavny throw (CODING_RULES 12)
     slidersInit = false;
     const el = document.getElementById('sliders');
-    if (!el) throw new Error('destroySliders: net #sliders');
+    if (!el) throw new Error('destroySliders: нет #sliders');
     el.innerHTML = '';
 }
 
 let slidersInit = false;
+
+// v11.57 (refactor-sliders-dup): WORKERS — единая точка id (было: литералы x3 места)
+const WORKERS = ["food","wood","sci"];
 
 function sliderRowHtml(w, label, pinHtml) {
     const inp = '<input type="range" id="sl-' + w + '" min="0" max="1" step="1">';
@@ -88,7 +91,7 @@ function bindSliderListeners() {
         const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
         if (pinnedNow) unpinFood(); else pinFood();
     });
-    for (const w of ['food','wood','sci']) {
+    for (const w of WORKERS) {
         const inp = document.getElementById('sl-' + w);
         if (!inp) throw new Error('bindSliderListeners: нет #sl-' + w);
         inp.addEventListener('input', e => setSlider(w, e.target.value));
@@ -171,21 +174,20 @@ function syncSliderBtns() {
         if (!b) throw new Error('syncSliderBtns: нет #' + id);
         b.disabled = (v <= 0) || (v >= mx);
     };
-    const f = document.getElementById('sl-food');
-    const w = document.getElementById('sl-wood');
-    const s = document.getElementById('sl-sci');
-    setBtn('sl-food-m', parseInt(f.value, 10), parseInt(f.max, 10));
-    setBtn('sl-food-p', parseInt(f.value, 10), parseInt(f.max, 10));
-    setBtn('sl-wood-m', parseInt(w.value, 10), parseInt(w.max, 10));
-    setBtn('sl-wood-p', parseInt(w.value, 10), parseInt(w.max, 10));
-    setBtn('sl-sci-m', parseInt(s.value, 10), parseInt(s.max, 10));
-    setBtn('sl-sci-p', parseInt(s.value, 10), parseInt(s.max, 10));
+    // v11.57 (refactor-sliders-dup): 6 setBtn hardcode -> loop over WORKERS (id from constant)
+    for (const w of WORKERS) {
+        const inp = document.getElementById('sl-' + w);
+        if (!inp) throw new Error('syncSliderBtns: net #sl-' + w);
+        const v = parseInt(inp.value, 10), mx = parseInt(inp.max, 10);
+        setBtn('sl-' + w + '-m', v, mx);
+        setBtn('sl-' + w + '-p', v, mx);
+    }
 }
 
 function renderSliders() {
     const el = document.getElementById('sliders');
     // v11.6 (refactor-sliders-throw): guard-silence -> yaunyi throw (CODING_RULES 12)
-    if (!el) throw new Error('renderSliders: net #sliders');
+    if (!el) throw new Error('renderSliders: нет #sliders');
     if (!slidersInit) initSliders(el);
     syncSliderMaxVals();
     syncSliderBtns();

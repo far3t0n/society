@@ -435,7 +435,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     const savedGet = document.getElementById;
     document.getElementById = (id) => (id === 'sliders' ? null : savedGet(id));
     let threw = false;
-    try { API.renderSliders(); } catch (e) { threw = /renderSliders: net #sliders/.test(e.message); }
+    try { API.renderSliders(); } catch (e) { threw = /renderSliders: нет #sliders/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.6 renderSliders: throw na missing #sliders', threw);
 }
@@ -444,7 +444,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     const savedGet = document.getElementById;
     document.getElementById = (id) => (id === 'sliders' ? null : savedGet(id));
     let threw = false;
-    try { API.destroySliders(); } catch (e) { threw = /destroySliders: net #sliders/.test(e.message); }
+    try { API.destroySliders(); } catch (e) { threw = /destroySliders: нет #sliders/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.32 destroySliders: throw na missing #sliders', threw);
 }

@@ -71,7 +71,13 @@ function threw(fn, msgPart) {
   document.querySelector = () => null;
   check('throw: flashTickBar нет .tick-bar → throw', threw(() => API.flashTickBar(), 'нет #tick-progress .tick-bar'));
   document.querySelector = realQS;
-  check('throw: pulse null el → throw', threw(() => API.pulse(null, 'x'), 'нет el')); }
+  check('throw: pulse null el → throw', threw(() => API.pulse(null, 'x'), 'нет el'));
+  // v11.57 (test-main-flash-externals): audit flashExternals 4 throw-paths (bylo pokryto 1/4 — #tick)
+  for (const missing of ['hex-home','people-d','balance']) {
+    document.getElementById = (i) => (i === missing ? null : realGE(i));
+    check('throw: flashExternals нет #' + missing + ' → throw', threw(() => API.flashExternals(), 'нет #' + missing));
+  }
+  document.getElementById = realGE; }
 
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }

@@ -90,11 +90,11 @@ check('throw: bindSliderListeners нет #sl-food-m', (function() { const r = do
 
 // renderSliders: missing #sliders → throw
 check('throw: renderSliders нет #sliders', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sliders' ? null : r(i);
-  const ok = threw(() => API.renderSliders(), 'net #sliders'); document.getElementById = r; return ok; })());
+  const ok = threw(() => API.renderSliders(), 'нет #sliders'); document.getElementById = r; return ok; })());
 
 // destroySliders: missing #sliders → throw
 check('throw: destroySliders нет #sliders', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sliders' ? null : r(i);
-  const ok = threw(() => API.destroySliders(), 'net #sliders'); document.getElementById = r; return ok; })());
+  const ok = threw(() => API.destroySliders(), 'нет #sliders'); document.getElementById = r; return ok; })());
 
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
