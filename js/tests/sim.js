@@ -282,6 +282,32 @@ console.log('\n--- checks ---');
 }
 
 
+// v0.78: LATE PRESTIGE — meta-loop: run2 быстрее run1 (M на priests+elders),
+// late sci-accumulation (все sinks maxed) — run3 prestige ~2к тиков.
+// Факт (scratch p3.js): run1 t8000 p=70 runSci=564k N=112; prestige → M=11 (cap 40);
+// run2 t8000 p=70 clicks=55 maxGap=507 (vs run1 51/1002); late p=70 maxed M=11: 103 sci/тик.
+{
+    // Run 1: realPlayer 8000 тиков (без prestige)
+    fresh();
+    for (let t = 1; t <= 8000; t++) realPlayer(t), API.tick();
+    const run1 = S().runSci;
+    check('v0.78: run1 — runSci копит (8000t = ' + Math.floor(run1/1000) + 'k)', run1 > 300000);
+    // Prestige (M → cap 40 = ×11)
+    API.doPrestige();
+    check('v0.78: doPrestige — run обнулён, M=×11 (cap)', S().people === 70 && (1 + S().prestige * 0.25) === 11);
+    // Run 2: p=70 baseline (M НЕ на food — B10), но sci ×M (priests)
+    for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
+    check('v0.78: run2 p=70 baseline (M НЕ на food, B10)', S().people === 70);
+    const sci300 = S().science;
+    check('v0.78: run2 sci300 >> run1 (M на priests, got ' + Math.floor(sci300) + ')', sci300 > 1000);
+    // Late: все sinks maxed, M=11 → sci-accumulation (run3 ~2к тиков)
+    fresh({ prestige: 40, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
+    const b = S().science;
+    for (let i = 0; i < 100; i++) API.tick();
+    const perTick = (S().science - b) / 100;
+    check('v0.78: late maxed M=11 — sci accum ~103/тик (got ' + perTick.toFixed(1) + ')', perTick > 80 && perTick < 130);
+}
+
 // v0.72: PRESTIGE — "Дерево переродилось" (research idle-design-v0.27.md, late-wall-v0.64.md кандидат #1).
 // N = floor(runSci/5000), M = 1 + 0.25N. Без очков M=1 — поведение 1:1 (regression выше).
 {
