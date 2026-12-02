@@ -646,6 +646,21 @@ console.log('\n--- checks ---');
         __els['science-per-tick'].textContent === '+1.01');
 }
 
+// v2.7 (global-UI): «🔬 за тик» stat-row — ДУБЛЬ строки 🔬 в тик-панели (tdDeltaRows:
+// наука + Δ за тик). Убрана из index.html (закомментирована): «сколько капнуло» уже на виду
+// в панели. UI-only, математика 1:1. Assert: index.html без id=science-per-tick (в коде),
+// tick-panel строка 🔬 наука на месте.
+{ fresh({ people: 100 });
+  API.ui();
+  const html = fs.readFileSync(path.join(dir, '..', 'index.html'), 'utf8');
+  const activeHtml = html.replace(/<!--[\s\S]*?-->/g, ''); // без комментариев (закоммент. строка)
+  check('v2.7: index.html — «🔬 за тик» (science-per-tick) закомментировано (нет активного id)',
+        !activeHtml.includes('science-per-tick'));
+  const h = __els['tick-delta'].innerHTML;
+  check('v2.7: tick-panel — строка 🔬 наука на месте (видеть, сколько капнуло)',
+        h.includes('🔬 наука'));
+}
+
 // v0.96: tdDeltaRows — «произошло» по строкам: 1 величина = 1 строка с Δ
 // (глобал-UI «ясно видеть что произошло»). Апгрейд literacy → Δдобыча/Δпотребление/Δnet видимы.
 { fresh({ people: 100 });

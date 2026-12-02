@@ -132,6 +132,8 @@ function renderTickDelta(food) {
         consumption: food.consumption - lastTick.consumption,
         net: food.netSurplus - lastTick.net
     };
+    // v2.7 (global-UI): «🔬 за тик» (stat-row) убрано — дубль строки 🔬 в тик-панели (tdDeltaRows).
+    // spt — guard (элемент закомментирован в index.html; getElementById → null, ветка мёртвая).
     const spt = document.getElementById('science-per-tick');
     if (noTick) {
         // tика не было — «🔬 за тик» = ставка (scienceRate), дельты не показываем
