@@ -1,4 +1,6 @@
 // CONFIG (v0.20) — все константы баланса в одном месте
+// v0.47: SCIENCE_PER_CAP 0.08 → 0.10 (mid-game wall: eff1 при p=150+ net=0 → sci 7.7/тик,
+// terr2 = 1455 тиков = 24 мин до следующей стены. research: wall-soften-v0.46.md, late-wall-v0.44.md)
 const CONFIG = {
     // Еда
     FOOD_SURPLUS_CAP: 0.50,      // v0.21: 50% (было 30% — потолок p = cap/0.7 = 1.43×cap, village oscillates at ceiling, kills woodworkers)
@@ -17,7 +19,7 @@ const CONFIG = {
     // SCIENCE_BASE + PEOPLE × SCIENCE_PER_CAP: p=70 → 6.5/тик, p=300 → 19.5/тик.
     // Клики держат ритм 30-120 тиков весь 10-минутный цикл. Математика, не сущность.
     SCIENCE_BASE: 3,             // v0.20: база (было 2 — терпеливо: 500 sci = 8+ мин)
-    SCIENCE_PER_CAP: 0.08,       // v0.23: +0.05 науки/тик на человека (масштаб sci-потока)
+    SCIENCE_PER_CAP: 0.10,       // v0.47: 0.08→0.10 (mid-game wall: p=150 eff1 net=0 → sci 18/тик, terr2 ~80 тиков)
     SCIENCE_PRIEST_MULT: 1,      // v0.16: жрец = +1 наука/тик (был ×2 — snowball: 120 жрецов = 240/тик без sink)
 
     // Литерность
