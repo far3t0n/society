@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v4.8</title>
+    <title>Society v4.9</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -350,6 +350,9 @@
         /* v3.14 (global-UI): 🔬 наука — сток + Δ за тик (value+delta, как у 👥; v4.8). Вспышка — на Δ (в момент тика), не на строке. */
         .tick-delta .td-row.td-sci { font-size: 15px; }
         .tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }
+        /* v4.9 (global-UI): flash na strochkah tik-paneli (v4.4 glow ne rabotal: animation na obvyortke #tick-delta,
+           inherit ne sushchestvuet — stoiki stali "glushimi" v moment tika). 0.6s = sync c tickbar. */
+        .tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }
         /* v3.14 (global-UI): td-state — состояние (сток/инструменты) на фоне: тик = что произошло */
         .tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }
         /* v2.3: td-head — header row (tick number), dimmer + smaller */
