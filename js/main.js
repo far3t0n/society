@@ -1,9 +1,7 @@
-// INIT
-updateUI();
-setInterval(gameTick, 1000);
-// v0.80: tick-flash (визуализация тика: «последний тик» мигает — чувствование тика, UI-only)
-setInterval(function(){
-    // v0.83: + tick-pulse на счётчике тиков (v0.79 добавил CSS, но class никто не добавлял — мёртвый код)
+// v0.87: tick-flash/tick-pulse — из gameTick (UI-only, в конце, после updateUI).
+// Было отдельный второй 1000ms-таймер — дрейфовал от таймера gameTick:
+// flash/pulse сдвигались от реального тика (чувствование тика = мигание В МОМЕНТ тика).
+function tickFlash() {
     const el = document.getElementById('tick-delta');
     if (el) {
         el.classList.remove('tick-flash');
@@ -16,4 +14,8 @@ setInterval(function(){
         void t.offsetWidth;
         t.classList.add('tick-pulse');
     }
-}, 1000);
+}
+
+// INIT
+updateUI();
+setInterval(gameTick, 1000);

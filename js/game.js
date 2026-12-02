@@ -34,6 +34,7 @@ function gameTick() {
 
     saveState();
     updateUI();
+    if (typeof tickFlash === 'function') tickFlash(); // v0.87: пульс + flash В МОМЕНТ тика (main.js; guard — sim не грузит main.js)
 }
 
 // v0.25: смерть и рост вынесены из gameTick() (architecture.md: порядок операций,
