@@ -4,13 +4,12 @@
 // v9.1 (refactor-tickflash): pulse — единая точка remove→reflow→add (было 9 дублей в tickFlash).
 // reflow (void offsetWidth) перезапускает CSS-анимацию: без него pulse не мигает повторно.
 function pulse(el, cls) {
-    if (!el) return;
+    // v11.8: guard-silence → throw (CODING_RULES 12) — все вызовы с конкретными id, есть в index.html
+    if (!el) throw new Error('pulse: нет el');
     el.classList.remove(cls);
     void el.offsetWidth;
     el.classList.add(cls);
 }
-
-function tickFlash() {
     // v3.11 (B25): flash — на ОБЁРТКЕ #tick-panel (строки мигают, страница не дёргается)
     pulse(document.getElementById('tick-panel'), 'tick-flash');
     const el = document.getElementById('tick-delta');

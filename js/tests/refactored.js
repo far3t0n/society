@@ -253,4 +253,18 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     document.getElementById = savedGet;
     check('v11.6 renderSliders: throw na missing #sliders', threw);
 }
+// --- v11.8 (refactor-pulse-throw): pulse guard-silence → throw ---
+{
+    // Извлекаем только pulse() из main.js (остальное — init, не нужен)
+    const mainJs = fs.readFileSync(path.join(dir, "main.js"), "utf8");
+    const pulseSrc = mainJs.match(/function pulse\(el, cls\) \{[^}]+\}/);
+    if (!pulseSrc) { check("v11.8 pulse: функция найдена в main.js", false); }
+    else {
+        const pulseFactory = new Function(pulseSrc[0] + "\nreturn pulse;");
+        let threw = false;
+        try { pulseFactory()(null, "x"); } catch (e) { threw = /pulse: нет el/.test(e.message); }
+        check("v11.8 pulse: throw на null el", threw);
+    }
+}
+
 process.exit(failures === 0 ? 0 : 1);
