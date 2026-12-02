@@ -29,7 +29,7 @@ const CONFIG = {
     TERRITORY_MAX_LEVEL: 7,      // v0.27: 5→7 (cap 200→300): endgame sink после lit 100
     TERRITORY_STEP: 25,
     TERRITORY_BASE_COST: 500,
-    TERRITORY_COST_MULT: 3.5,       // v0.29: x3.5 (было x5 — late LAG: t600 sciRate~20 vs terr4=12.5k → ETA 10+ мин; x3.5: 125k→38k втягивается ~t1500, цепочка тянется до 2-й сессии)
+    TERRITORY_COST_MULT: 2.5,       // v0.29: x3.5 (было x5 — late LAG). v0.35: x3.5→x2.5 (проблемы: LAG v0.34: t1200 terr=0, sci копится 43k без sink, p=232 потолок; x2.5: t1200 terr4, p=464, цепочка тянется до t2400 terr6)
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
     YIELD_MAX_LEVEL: 15,
