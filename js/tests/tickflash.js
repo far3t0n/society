@@ -10,8 +10,9 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v6.2 (history): CONFIG VERSION v5.6->v5.8->v5.9->v6.0->v6.1->v6.2 (growth bar + net-delta)', cfg.includes("VERSION: 'v6.2'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v6.2'));
-check('v6.2 (history): title v6.1->v6.2', html.includes('<title>Society v6.2</title>'));
+check('v6.3 (history): CONFIG VERSION v5.6->...->v6.2->v6.3 (td-d-people)', cfg.includes("VERSION: 'v6.3'") && fs.readFileSync('/home/u/society/index.html','utf8').includes('Society v6.3'));
+check('v6.3 (history): title v6.2->v6.3', html.includes('<title>Society v6.3</title>'))
+check('v6.3: main.js tickFlash — pulse td-d-people (D naseleniya v moment tika)', main.includes("const pd2 = el.querySelector('#td-d-people');"));
 // net-color in tick panel
 check('v5.7: CSS .td-net.pos + .td-row.pos (green)', html.includes('.tick-delta .td-row.td-net.pos, .tick-delta .td-row.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
