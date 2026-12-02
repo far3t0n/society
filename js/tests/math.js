@@ -122,6 +122,12 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 1, territoryLevel: 0, literacyCost: 1 });
     const n5 = API.nextTarget();
     check('nextTarget: yld1 cost=120 vs terr 500 → yld', n5 && n5.cost === 120);
+    // v11.15 (test-progress): buy-fn + сортировка на втором уровне yield
+    check('nextTarget: buy = buyYield (fn)', typeof n5.buy === 'function');
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 2, territoryLevel: 0, literacyCost: 1 });
+    const n6 = API.nextTarget();
+    const y2 = API.CONFIG().YIELD_BASE_COST * Math.pow(API.CONFIG().YIELD_COST_MULT, 2);
+    check('nextTarget: yld2 cost=144 vs terr 500 → yld', n6 && n6.cost === y2 && typeof n6.buy === 'function');
 }
 
 console.log(failures ? (failures + ' FAIL') : 'ALL PASS');
