@@ -79,8 +79,10 @@ function renderTickDelta(food) {
     // v0.81: «за тик» — наука и еда на тик (изначальная схема: медленно, дельта 1-го
     // тика = 0/0 — тик не «виделся»). Единая точка: scienceRate() (game.js + hint),
     // netSurplus (food) — статика, честна при медленной схеме. UI-only.
+    // v0.82: + добыча/потребление (food.produced/food.consumption — та же data, что в
+    // строках Добыча/Потребление выше; единая точка computeFood). Глобал-UI: видеть всю еду за тик.
     const sr = scienceRate();
-    parts.push({ cls: '', txt: '⏱ за тик: 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr)) + ' · 🍞 net ' + (net > 0 ? '+' : '') + net });
+    parts.push({ cls: '', txt: '⏱ за тик: 🔬 ' + (sr < 1 ? sr.toFixed(2) : Math.floor(sr)) + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption) + ' · net ' + (net > 0 ? '+' : '') + net });
     const el = document.getElementById('tick-delta');
     if (el) {
         el.innerHTML = parts.map(p => '<span class="' + p.cls + '">' + p.txt + '</span>').join('<span class="td-sep">·</span>');
