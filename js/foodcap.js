@@ -1,5 +1,5 @@
 // FOOD CAP (v0.12) — ёмкость еды = territory × yield
-// Yield = science sink mid-game: каждый уровень +2% foodSlots (до 10 уровней)
+// Yield = science sink mid-game: каждый уровень +1% foodSlots (B14) (до 10 уровней)
 // Не новая сущность: механика на существующей науке (как territory).
 // getFoodSlots() — итоговая ёмкость (territory + yield bonus).
 

@@ -39,7 +39,7 @@ const CONFIG = {
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
     YIELD_MAX_LEVEL: 40,          // v0.61: 30→40 (cap 960→1080 @terr10/yld40). v0.60: p=1920=2×cap @t1200+, sci копится (832k @t4000) — последний бамп yield-цепочки. research late-wall-v0.61.md
-    YIELD_STEP: 0.02,            // +2% ёмкости еды за уровень
+    YIELD_STEP: 0.01,            // +1% ёмкости еды за уровень (B14)
     YIELD_BASE_COST: 100,
     YIELD_COST_MULT: 1.2,       // v0.39: ×2→×1.5 (late wall). v0.44: →×1.4 (yld17 cap 456, p=912 net=0 — chain обрывался; ×1.4: chain тянется до yld20 maxed)
 

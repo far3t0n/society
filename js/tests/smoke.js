@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cfg: CONFIG };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -63,15 +63,11 @@ function check(name, cond) {
   check('v0.77 B9: resetGame — sticks = 0 в state и в save (было 42)',
         api3.state().sticks === 0 && saved.sticks === 0); }
 
-console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
-process.exit(failures === 0 ? 0 : 1);
-// v0.93 B13: cost грамотности = 1, 10, 100, 1000 (×10, было ×25).
-{ let cost = 1, seq = [1];
-  for (let i = 0; i < 3; i++) { cost *= CONFIG.LITERACY_COST_MULT; seq.push(cost); }
-  check('v0.93 B13: literacy cost = 1, 10, 100, 1000',
-        JSON.stringify(seq) === JSON.stringify([1, 10, 100, 1000])
-        && CONFIG.LITERACY_COST_MULT === 10);
-}
 
+// v0.94 B14 (tasks/bug-yield-step.md): YIELD_STEP = 0.01 — +1% ёмкости за уровень.
+{ const cap0 = 120; // territoryLevel 0, base 120 (v0.91)
+  const c1 = cap0 * (1 + 1 * API.cfg.YIELD_STEP);
+  const c2 = cap0 * (1 + 2 * API.cfg.YIELD_STEP);
+  check('v0.94 B14: YIELD_STEP = 0.01 — cap 120 -> 121.2 -> 122.4 (+1%/lvl)', API.cfg.YIELD_STEP === 0.01 && c1 === 121.2 && c2 === 122.4, 'y1=' + c1 + ' y2=' + c2); }
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
