@@ -25,7 +25,7 @@ const CONFIG = {
     // Литерность
     LITERACY_BASE_COST: 1,
     LITERACY_COST_MULT: 25,      // ×25 за уровень
-    LITERACY_MAX_LEVEL: 100,     // v0.27: 50→100 (eff 1.50→2.00). Late sink: click-gaps после yld max — цепочка обрывалась (PLAN next steps)
+    LITERACY_MAX_LEVEL: 150,     // v0.51: 100→150 (eff 2.00→2.50). Late sink: greedy t2000+ sci копится 270k без сиска (yld20/terr10 maxed) — lit цепочка тянется (research late-wall-v0.51.md)
 
     // Территория (v0.11: ×2)
     TERRITORY_MAX_LEVEL: 10,      // v0.44: 7→10 (cap 380→500): late wall фикс (research late-wall-v0.44.md)
