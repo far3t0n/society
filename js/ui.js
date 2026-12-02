@@ -16,6 +16,7 @@ function updateUI() {
     renderDonut(food.cap);
     renderButtons(food.cap);
     renderHint(food.cap);
+    renderProgress();
 }
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
@@ -124,25 +125,15 @@ function renderHint(foodCap) {
     const hintEl = document.getElementById('hint');
     if (!hintEl) return;
     let hint = '';
-    // Ближайшие цели: science-sinks (купить) + роль жреца (ускорить науку)
-    const options = [];
-    const litMaxed = state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL;
-    if (!litMaxed) options.push({ name: '📚 грамотность', cost: state.literacyCost });
-    if (state.yieldLevel < CONFIG.YIELD_MAX_LEVEL) {
-        options.push({ name: '🌾 урожайность', cost: yieldCost(state.yieldLevel) });
-    }
-    if (state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
-        options.push({ name: '🌍 территория', cost: territoryCost(state.territoryLevel) });
-    }
-    options.sort((a, b) => a.cost - b.cost);
-    if (options.length === 0) {
+    // v0.68: nextTarget() — единая точка (было дублирование в renderHint).
+    const next = nextTarget();
+    if (next === null) {
         if (state.people > foodCap && state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
             hint = '🧱 Деревня у упора: ' + Math.floor(state.people) + '/' + Math.floor(foodCap) + ' — расширь территорию ↑';
         } else {
             hint = '✅ Все апгрейды максимальны — деревня живёт сама';
         }
     } else {
-        const next = options[0];
         if (state.science >= next.cost) {
             hint = '💡 ' + next.name + ' готова к покупке';
         } else {

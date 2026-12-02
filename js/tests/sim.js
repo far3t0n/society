@@ -6,10 +6,10 @@ const __els = {};
 const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'' }; return __els[id]; } };
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','ui.js'];
+const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','progress.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -162,6 +162,26 @@ console.log('\n--- checks ---');
   check('v0.62: elderCount(500) = 5', Math.floor(500 / 100) === 5);
   const rate = API.sciRate();
   check('v0.62: scienceRate включает elder-sci (500 → +5)', rate >= 7 + 500*0.10 + 5 - 0.001); }
+
+// v0.68: nextTarget — progress-видимость (research idle-design-v0.27.md).
+// Единая точка "ближайший science-sink" (renderHint + renderProgress).
+{ fresh();
+  const nt = API.nextTarget();
+  check('v0.68: nextTarget — старт (lit cost 1)', nt && nt.cost === 1 && nt.name.includes('грамотность'));
+  // После lit1: lit2 (cost 25) — дешевле yld (100)
+  fresh({ science: 100 });
+  API.buyLiteracy();
+  const nt2 = API.nextTarget();
+  check('v0.68: nextTarget — после lit1 (lit2 cost 25)', nt2 && nt2.cost === 25 && nt2.name.includes('грамотность'));
+  // После lit5 (cost 390625): yld (100) — дешевле
+  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 9765625 });
+  const nt2b = API.nextTarget();
+  check('v0.68: nextTarget — после lit5 (yld cost 100)', nt2b && nt2b.cost === 100 && nt2b.name.includes('урожайность'));
+  // Все maxed → null
+  fresh({ literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
+  const nt3 = API.nextTarget();
+  check('v0.68: nextTarget — все maxed → null', nt3 === null);
+}
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);

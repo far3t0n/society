@@ -116,6 +116,35 @@
         }
         .legend-dot.food { background: #4aff8a; }
         .legend-dot.wood { background: #2a4a2a; }
+        .progress-section {
+            margin-bottom: 12px;
+        }
+        .progress-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #1a1a2e;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #4a9eff;
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 4px;
+        }
+        .progress-pct {
+            font-size: 11px;
+            color: #888;
+            text-align: right;
+            margin-top: 2px;
+        }
         .buttons {
             display: flex;
             flex-direction: column;
@@ -286,6 +315,13 @@
         <div class="event-log" id="event-log"></div>
         <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>
         
+        <div class="progress-section">
+            <div class="progress-label">До следующего апгрейда</div>
+            <div class="progress-track">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="progress-pct" id="progress-pct">0%</div>
+        </div>
         <div class="buttons">
             <button class="btn" id="btn-literacy" onclick="buyLiteracy()">
                 📚 Грамотность
@@ -322,6 +358,7 @@
     <script src="js/territory.js"></script>
     <script src="js/stick.js"></script>
     <script src="js/game.js"></script>
+    <script src="js/progress.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
 </body>
