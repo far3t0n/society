@@ -103,3 +103,11 @@ function computeFood() {
         eff
     };
 }
+
+// v10.3 (refactor-snapshot-lastsync): lastTick + snapshot — СОСТОЯНИЕ рендера
+// (snapshot предыдущего тика), перенесены из ui.js: ui.js = рендер, state.js = state.
+// v0.85: init people из state (было 70 — фейковая дельта при p!=70).
+// v2.1: snapshot() — единая точка (было дублирование в noTick/tick-ветках).
+// v3.0: snapshot(food) — полные значения (дельты = изменение за тик).
+let lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick };
+const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });

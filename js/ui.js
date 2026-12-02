@@ -161,22 +161,6 @@ function renderCoreMeta() {
     if (!verEl) throw new Error('renderCoreMeta: нет #version');
     verEl.textContent = 'Society ' + CONFIG.VERSION;
 }
-// v0.85: lastTick init — people из state (было 70 — первый тик после loadState показывал фейковую дельту при p!=70).
-// v0.84: tick-delta — 2 строки (визуализация тика: чувствовать тик, ясно видеть
-// что произошло). Строка 1 «произошло» — ДЕЛЬТЫ за последний тик (sci/люди/net):
-// при медленной изначальной схеме дельта sci = 0.7, net = 0 — тик не читался
-// (v0.80-0.83: каша из 6+ фрагментов, net дублировался, «за тик» = ставка).
-// Строка 2 «темп» — СТАВКА (единые точки scienceRate/computeFood): сколько
-// капает/тратится каждый тик: 🔬 sci · 🌾 добыча · 🍽 потребление · net · 🛠.
-// updateUI() в КОНЦЕ gameTick — lastTick = snapshot предыдущего renderTickDelta,
-// delta = изменение за тик. UI-only, состояние не сейвится.
-let lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick };
-// v5.6 (global-UI): noTickRender — true vkul renderTickDelta bez tika (updateUI iz actions/init) —
-// core-«Люди» Δ ne pisem (delta eshcho ot proshlogo tika, ne ot tebya).
-// v2.1: snapshot() — единая точка snapshot (было дублирование в noTick/tick-ветках).
-// v3.0: snapshot(food) — полные значения (net/produced/consumption — не 0):
-// snapshot держит полные значения (дельты = изменение за тик); noTick = сигнал tick.
-const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });
 function renderTickDelta(food) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
