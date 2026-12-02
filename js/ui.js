@@ -23,7 +23,6 @@ function updateUI() {
     const food = computeFood();
     noTickRender = state.tick === lastTick.tick; // v5.6: PRED renderCore (core-«Люди» Δ)
     renderCore(food);
-    // v3.21: renderNet — мёртвый (net только в тик-панели, id="net" закомментирован)
     renderLog();
     renderTickDelta(food);
     renderDonut(food.cap);
@@ -145,17 +144,6 @@ function renderCoreResources(food) {
     const verEl = document.getElementById('version');
     if (verEl) verEl.textContent = 'Society ' + CONFIG.VERSION;
 }
-
-// v3.21 (global-UI): renderNet — мёртвый (id=net закомментирован в index.html v3.20).
-// net = сердце тика — только в тик-панели (tdDeltaRows, td-net). Единая точка computeFood.
-// function renderNet(food) {
-//     const netEl = document.getElementById('net');
-//     if (!netEl) return;
-//     const net = food.netSurplus;
-//     netEl.textContent = (net > 0 ? '+' : '') + fmtTick(net);
-//     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
-// }
-
 // v0.85: lastTick init — people из state (было 70 — первый тик после loadState показывал фейковую дельту при p!=70).
 // v0.84: tick-delta — 2 строки (визуализация тика: чувствовать тик, ясно видеть
 // что произошло). Строка 1 «произошло» — ДЕЛЬТЫ за последний тик (sci/люди/net):
