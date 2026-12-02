@@ -291,7 +291,9 @@ function markMaxed(btn, costEl, text) {
 
 function renderButtonsLiteracy() {
     const btn = document.getElementById('btn-literacy');
+    if (!btn) throw new Error('renderButtonsLiteracy: нет #btn-literacy'); // v11.24: guard (CODING_RULES 12)
     const costEl = document.getElementById('literacy-cost');
+    if (!costEl) throw new Error('renderButtonsLiteracy: нет #literacy-cost');
     if (state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL) {
         markMaxed(btn, costEl, 'максимальный уровень (+' + CONFIG.LITERACY_MAX_LEVEL + '% эффективности)');
     } else {
@@ -302,7 +304,9 @@ function renderButtonsLiteracy() {
 
 function renderButtonsTerritory(foodCap) {
     const tBtn = document.getElementById('btn-territory');
+    if (!tBtn) throw new Error('renderButtonsTerritory: нет #btn-territory'); // v11.24: guard (CODING_RULES 12)
     const tCost = document.getElementById('territory-cost');
+    if (!tCost) throw new Error('renderButtonsTerritory: нет #territory-cost');
     if (state.territoryLevel >= CONFIG.TERRITORY_MAX_LEVEL) {
         markMaxed(tBtn, tCost, 'максимальный уровень (' + (100 + CONFIG.TERRITORY_MAX_LEVEL * CONFIG.TERRITORY_STEP) + ' мест)');
     } else {
@@ -315,7 +319,9 @@ function renderButtonsTerritory(foodCap) {
 // v0.72: prestige — кнопка активна при N>=1 (CC-style: прогноз, игрок решает сам)
 function renderButtonsPrestige() {
     const pBtn = document.getElementById('btn-prestige');
+    if (!pBtn) throw new Error('renderButtonsPrestige: нет #btn-prestige'); // v11.24: guard (CODING_RULES 12)
     const pCost = document.getElementById('prestige-cost');
+    if (!pCost) throw new Error('renderButtonsPrestige: нет #prestige-cost');
     const info = prestigeInfo();
     pBtn.disabled = !info.canPrestige;
     pCost.textContent = info.canPrestige
@@ -326,7 +332,9 @@ function renderButtonsPrestige() {
 // Урожайность (v0.12)
 function renderButtonsYield(foodCap) {
     const yBtn = document.getElementById('btn-yield');
+    if (!yBtn) throw new Error('renderButtonsYield: нет #btn-yield'); // v11.24: guard (CODING_RULES 12)
     const yCost = document.getElementById('yield-cost');
+    if (!yCost) throw new Error('renderButtonsYield: нет #yield-cost');
     if (state.yieldLevel >= CONFIG.YIELD_MAX_LEVEL) {
         markMaxed(yBtn, yCost, 'максимальный уровень (+' + Math.round(CONFIG.YIELD_MAX_LEVEL * CONFIG.YIELD_STEP * 100) + '% ёмкости)');
     } else {

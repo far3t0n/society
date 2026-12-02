@@ -105,6 +105,17 @@ function check(name, cond) {
     try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-wood/.test(e.message); }
     document.getElementById = savedGet;
     check('T2 v11.23: renderDonut throw на missing #donut-wood', threw);
+    // v11.24 (bug-log-buttons-noguard): renderButtons* 8 узлов → throw (CODING_RULES 12)
+    const btnIds = ['btn-literacy', 'literacy-cost', 'btn-territory', 'territory-cost', 'btn-prestige', 'prestige-cost', 'btn-yield', 'yield-cost'];
+    const btnFns = { 'btn-literacy': ['renderButtonsLiteracy', 'btn-literacy'], 'literacy-cost': ['renderButtonsLiteracy', 'literacy-cost'], 'btn-territory': ['renderButtonsTerritory', 'btn-territory'], 'territory-cost': ['renderButtonsTerritory', 'territory-cost'], 'btn-prestige': ['renderButtonsPrestige', 'btn-prestige'], 'prestige-cost': ['renderButtonsPrestige', 'prestige-cost'], 'btn-yield': ['renderButtonsYield', 'btn-yield'], 'yield-cost': ['renderButtonsYield', 'yield-cost'] };
+    for (const id of btnIds) {
+        document.getElementById = (i) => (i === id ? null : savedGet(i));
+        threw = false;
+        const fnName = btnFns[id][0];
+        try { API[fnName](200); } catch (e) { threw = e.message.includes('нет #' + id) && e.message.includes(fnName); }
+        document.getElementById = savedGet;
+        check('T2 v11.24: ' + fnName + ' throw на missing #' + id, threw);
+    }
 }
 
 // --- T1: renderTickDeltaFood / Science / Panel ---
