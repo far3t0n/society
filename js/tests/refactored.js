@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -588,5 +588,32 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.30 fmtSigned: +1.5 → "+1.50"', API.fmtSigned(1.5) === '+1.50');
     check('v11.30 fmtSigned: -2 → "-2" (знак только +, отрицательный через fmtTick)', API.fmtSigned(-2) === '-2');
     check('v11.30 fmtSigned: 0 → "0"', API.fmtSigned(0) === '0');
+
+// --- v11.41 (test-cores-throw): renderCorePeople — values + DOM (labor/labor-days/science/stickTicks) ---
+{
+    // labor = eff.toFixed(2) (literacy 3 → 1.03), labor-days = p × eff = 123.60
+    API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 3 });
+    API.renderCorePeople();
+    check('v11.41 renderCorePeople: #labor = 1.03 (eff lit3)', String(__els['labor'].textContent) === '1.03');
+    check('v11.41 renderCorePeople: #labor-days = 123.60 (120 × 1.03)', String(__els['labor-days'].textContent) === '123.60');
+    // v11.41 (test-cores-throw): 4 unit-теста — people/labor (above) + science/stickTicks через renderCore (цепочка updateUI)
+    API.setState({ ...API.DEFAULT(), science: 84.9 });
+    API.renderCore(API.computeFood());
+    check('v11.41 renderCore: #science = floor(84.9) = 84', String(__els['science'].textContent) === '84');
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 20, territoryLevel: 0, yieldLevel: 0 });
+    API.renderCore(API.computeFood());
+    check('v11.41 renderCore: #stickTicks = 40% (80/200)', __els['stickTicks'].textContent === '40%');
+}
+
+// --- v11.42 (test-sliders-sync): syncSlider — 3 unit-теста (value/max/label) ---
+{
+    API.syncSlider('sl-wood', 7, 12);
+    check('v11.42 syncSlider: value пишется (7)', __els['sl-wood'].value === 7);
+    check('v11.42 syncSlider: max выставляется (12)', __els['sl-wood'].max === 12);
+    check('v11.42 syncSlider: label синхронен (7)', __els['sl-wood-v'].textContent === 7);
+    // pinnedMark — label pin (#sl-pin), без mark — pin не трогается
+    API.syncSlider('sl-food', 3, 10, '📌');
+    check('v11.42 syncSlider: pinnedMark пишется в #sl-pin', __els['sl-pin'].textContent === '📌');
+}
 
 process.exit(failures === 0 ? 0 : 1);
