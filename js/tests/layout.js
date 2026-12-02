@@ -246,6 +246,12 @@ check('v7.0: ui.js renderCore <= 15 строк (было 46)', (ui70.split('func
 check('v7.0: ui.js renderCorePeople — население + delta + trud', ui70.includes('function renderCorePeople()') && ui70.includes("document.getElementById('people-d')"));
 check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.includes('function renderCoreResources(food)') && ui70.includes("document.getElementById('stickTicks')"));
 check('v7.0: renderCore vyzyvayet obe podfunktsii', ui70.includes('renderCorePeople();') && ui70.includes('renderCoreResources(food);'));
+// v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
+check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('Math.floor(state.science)'));
+check('v8.2: renderCoreRoles — priests/woodworkers guards', ui70.includes('function renderCoreRoles()') && ui70.includes("getElementById('priests')"));
+check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
+check('v8.2: renderCoreMeta — prestige/tick/version', ui70.includes('function renderCoreMeta()') && ui70.includes('document.title'));
+check('v8.2: renderCoreResources = оркестратор (<=8 строк)', (ui70.split('function renderCoreResources(food) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 8);
 // v7.1 (refactor-buttons): renderButtons (53 строки) → 4 функции
 { const ui = fs.readFileSync(path.join(root, 'js/ui.js'),'utf8');
 check('v7.1: renderButtons <= 12 строк (оркестратор)',

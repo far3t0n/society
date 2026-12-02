@@ -120,26 +120,37 @@ function renderCorePeople() {
     document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff());
 }
 
-// v7.0: renderCoreResources — еда/наука/оснащённость/роли/prestige/тик/версия
+// v8.2: renderCoreResources — оркестратор (v7.0: 39 строк → 4 подфункции)
 function renderCoreResources(food) {
+    renderCoreScience();
+    renderCoreRoles();
+    renderCoreEquipment();
+    renderCoreMeta();
+}
+// v8.2: renderCoreScience — наука (floor — дробная наука не читается)
+function renderCoreScience() {
     document.getElementById('science').textContent = Math.floor(state.science);
-    // v1.8 (B19): строки Жрецы/Дровосеки закомментированы в HTML (ползунки) — guard
+}
+// v8.2: renderCoreRoles — жрецы/дровосеки (guards: строки закомментированы в HTML, ползунки)
+function renderCoreRoles() {
     const prsEl = document.getElementById('priests');
     if (prsEl) prsEl.textContent = state.priests;
     const wwEl = document.getElementById('woodworkers');
     if (wwEl) wwEl.textContent = state.woodWorkers;
-    // v5.2 (B24): оснащённость — сколько людей с орудием труда (0→100%).
-    // v4.0 (B33): палки ненакапливающиеся (production/consumption, стока нет) — eq = consumed/people.
+}
+// v8.2: renderCoreEquipment — оснащённость (v5.2 B24: eq = consumed/people, 0→100%)
+function renderCoreEquipment() {
     const eq = stickConsumption() / Math.max(1, state.people);
     const eqPct = Math.min(100, Math.round(eq * 100));
     document.getElementById('stickTicks').textContent = eqPct + '%';
     const eqFill = document.getElementById('eq-fill');
     if (eqFill) eqFill.style.width = eqPct + '%';
-    // v0.72: prestige — permanent multiplier (meta-loop)
+}
+// v8.2: renderCoreMeta — prestige/тик/версия (v0.66: версия из CONFIG.VERSION)
+function renderCoreMeta() {
     const prEl = document.getElementById('prestige');
     if (prEl) prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
     document.getElementById('tick').textContent = state.tick;
-    // v0.66: версия из CONFIG.VERSION (единая точка, было hardcoded в HTML — stale)
     document.title = 'Society ' + CONFIG.VERSION;
     const verEl = document.getElementById('version');
     if (verEl) verEl.textContent = 'Society ' + CONFIG.VERSION;
