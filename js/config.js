@@ -26,16 +26,16 @@ const CONFIG = {
     LITERACY_MAX_LEVEL: 100,     // v0.27: 50→100 (eff 1.50→2.00). Late sink: click-gaps после yld max — цепочка обрывалась (PLAN next steps)
 
     // Территория (v0.11: ×2)
-    TERRITORY_MAX_LEVEL: 7,      // v0.27: 5→7 (cap 200→300): endgame sink после lit 100
+    TERRITORY_MAX_LEVEL: 10,      // v0.44: 7→10 (cap 380→500): late wall фикс (research late-wall-v0.44.md)
     TERRITORY_STEP: 40,
     TERRITORY_BASE_COST: 500,
-    TERRITORY_COST_MULT: 2.5,       // v0.29: x3.5 (было x5 — late LAG). v0.35: x3.5→x2.5 (проблемы: LAG v0.34: t1200 terr=0, sci копится 43k без sink, p=232 потолок; x2.5: t1200 terr4, p=464, цепочка тянется до t2400 terr6)
+    TERRITORY_COST_MULT: 2.0,       // v0.29: x3.5. v0.35: →x2.5. v0.44: →x2.0 (late wall: t4000+ p≈950 cap 462 net=0, sci копится 40-95k; x2.0: terr цепочка тянется до t6000+)
 
     // Урожайность (v0.12, mid-game science sink: science → +2% foodSlots/уровень)
     YIELD_MAX_LEVEL: 20,          // v0.39: 15→20 (cap 471→522 @yld20). Sim: greedy t2400 p=816 cap=471 — wall; click t6000 p=903 cap=471 net=0 — wall. Следующий кандидат из PLAN Late-steps (growth-wall-v0.37.md).
     YIELD_STEP: 0.02,            // +2% ёмкости еды за уровень
     YIELD_BASE_COST: 100,
-    YIELD_COST_MULT: 1.5,       // v0.39: ×2→×1.5 (late wall: yld12 cap 471, p=943 net=0 — chain обрывался; ×1.5: chain тянется до yld17+) + YIELD_MAX_LEVEL 15→20
+    YIELD_COST_MULT: 1.4,       // v0.39: ×2→×1.5 (late wall). v0.44: →×1.4 (yld17 cap 456, p=912 net=0 — chain обрывался; ×1.4: chain тянется до yld20 maxed)
 
     // Палки (v0.10: сток)
     STICK_CAP_MULT: 0.5,         // кап стока = people × 0.5

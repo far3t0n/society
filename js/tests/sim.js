@@ -43,7 +43,7 @@ const greedy = (t) => {
     const s2 = S();
     while (s2.literacyLevel < 10 && s2.science >= s2.literacyCost) API.buyLiteracy();
     while (S().yieldLevel < 20 && S().science >= API.yCost(S().yieldLevel)) API.buyYield();
-    while (S().territoryLevel < 7 && S().science >= API.tCost(S().territoryLevel)) API.expand();
+    while (S().territoryLevel < 10 && S().science >= API.tCost(S().territoryLevel)) API.expand();
 };
 const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); } };
 
@@ -54,7 +54,7 @@ const click = (t) => {
     const opts = [];
     if (s.literacyLevel < 100) opts.push([s.literacyCost, () => API.buyLiteracy()]);
     if (s.yieldLevel < 20) opts.push([API.yCost(s.yieldLevel), () => API.buyYield()]);
-    if (s.territoryLevel < 7) opts.push([API.tCost(s.territoryLevel), () => API.expand()]);
+    if (s.territoryLevel < 10) opts.push([API.tCost(s.territoryLevel), () => API.expand()]);
     opts.sort((a,b) => a[0]-b[0]);
     for (const [c, fn] of opts) { if (S().science >= c) { fn(); return true; } }
     return false;
