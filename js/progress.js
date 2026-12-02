@@ -1,4 +1,4 @@
-// PROGRESS (v0.68) — progress-видимость (research idle-design-v0.27.md, кандидат #2).
+// PROGRESS (v0.69) — progress-видимость (research idle-design-v0.27.md, кандидат #2).
 // CC-style: Legacy-бар "до следующего апгрейда". Дешёвая доработка (ui.js),
 // не ломает баланс. Кнопки уже показывают цену; сейчас добавляем PROGRESS:
 //   - progress-бар (width % science/cost) + % под каждым science-кнопкой
@@ -25,9 +25,12 @@ function nextTarget() {
     return options[0];
 }
 
-// Progress-бар: width % + % текст. "почти готово" при >=90%.
+// Progress-бар: label (nextTarget, единая точка) + width % + % текст. "почти готово" при >=90%.
+// v0.69: label — из nextTarget() (было hardcoded "До следующего апгрейда" — не называл цель).
 function renderProgress() {
     const next = nextTarget();
+    const labelEl = document.getElementById('progress-label');
+    if (labelEl) labelEl.textContent = next ? 'До ' + next.name : 'Апгрейды';
     if (!next) {
         // Все maxed — бар пуст (деревня живёт сама).
         document.getElementById('progress-bar').style.width = '0%';

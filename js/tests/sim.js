@@ -183,5 +183,21 @@ console.log('\n--- checks ---');
   check('v0.68: nextTarget — все maxed → null', nt3 === null);
 }
 
+// v0.69: progress-label — из nextTarget() (единая точка, не hardcoded).
+{ fresh();
+  API.ui();
+  check('v0.69: progress-label — старт (грамотность)', __els['progress-label'].textContent.includes('грамотность'));
+  fresh({ science: 100 });
+  API.buyLiteracy();
+  API.ui();
+  check('v0.69: progress-label — после lit1 (литерность, cost 25 < yld 100)', __els['progress-label'].textContent.includes('грамотность'));
+  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 9765625 });
+  API.ui();
+  check('v0.69: progress-label — lit5 (yld дешевле lit)', __els['progress-label'].textContent.includes('урожайность'));
+  fresh({ literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
+  API.ui();
+  check('v0.69: progress-label — все maxed (\'Апгрейды\')', __els['progress-label'].textContent === 'Апгрейды');
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);
