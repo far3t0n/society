@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v4.5: CONFIG VERSION', cfg.includes("VERSION: 'v4.5'"));
-check('v4.5: title v4.5', html.includes('<title>Society v4.5</title>'));
+check('v4.5 (history): CONFIG VERSION (v4.5)', cfg.includes("VERSION: 'v4.7'"));
+check('v4.5 (history): title v4.5 -> v4.7', html.includes('<title>Society v4.7</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -104,7 +104,7 @@ check('v4.4: CSS mobile .tick-delta gap 2px (строки плотнее)', html
 // v4.5 (global-UI): палка — тик прошёл без движения → панель гаснет (td-stall, opacity 0.55)
 check('v4.5: CSS .td-stall opacity 0.55 (палка — нет движения)', html.includes('.tick-delta.td-stall { opacity: 0.55; }'));
 check('v4.5: renderTickDelta — toggle td-stall (нет движения → панель гаснет)', rtd.includes("classList.toggle('td-stall', stalled);"));
-check('v4.5: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0;'));
+check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 process.exit(failures ? 1 : 0);
 

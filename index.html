@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v4.5</title>
+    <title>Society v4.7</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -368,7 +368,10 @@
         /* v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
            Shkala 0 → 2×cons: centr = consumption, levoe = gologod (krasnoe dim),
            pravoje = surplus (zelyonoje, podsvечeno), marker = produced. UI-only. */
+        /* v4.7 (global-UI): balans — svoa vspyshka v moment tika (tickFlash, main.js) */
         #balance { margin-top: 6px; padding: 6px 10px; background: #12121a; border-radius: 8px; }
+        #balance.bl-flash { animation: balanceflash 0.5s ease-out; }
+        @keyframes balanceflash { 0% { box-shadow: 0 0 14px #ffcc55, 0 0 4px #ffcc5588; } 100% { box-shadow: none; } }
         #balance .bl-scale {
             position: relative; height: 14px; border-radius: 4px; overflow: visible;
             background: #1a1a2e; box-shadow: inset 0 0 4px #000;

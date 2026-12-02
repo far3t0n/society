@@ -172,6 +172,9 @@ function renderTickDelta(food) {
     // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
     const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : 'zero');
     const pCls = d.people > 0 ? 'pos' : (d.people < 0 ? 'neg' : 'zero');
+    // v4.7 (global-UI): stall — palka: tik proshel, no dvizheniya net (net<=0, lyudi ne vyrosli, sci ne kapnulo).
+    // Bylo: net<=0 && d.people<=0 (sci vsegda kapet -> stall tolko pri smerti).
+    const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;
     // v2.1: Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
     const deltaTxt = (v) => !noTick && Math.abs(v) > 1e-9 ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
     const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
@@ -200,7 +203,6 @@ function renderTickDelta(food) {
     // v4.5 (global-UI): палка — тик прошёл, но движения нет (net<=0, люди не выросли) →
     // панель гаснет (.td-stall, opacity 0.55). Флеш/пульс работают как есть: тик
     // ЧУВСТВУЕТСЯ (вспышка), но видно, что движения нет. Класс уходит, когда тик дал движение.
-    const stalled = !noTick && net <= 0 && d.people <= 0;
     const panelEl = document.getElementById('tick-panel');
     if (panelEl && panelEl.classList && panelEl.classList.toggle) panelEl.classList.toggle('td-stall', stalled);
 

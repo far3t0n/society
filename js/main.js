@@ -31,6 +31,13 @@ function tickFlash() {
         void h.offsetWidth;
         h.classList.add('tick-pulse');
     }
+    // v4.7 (global-UI): balans — marker prod skaknul v moment tika (bl-flash)
+    const bal = document.getElementById('balance');
+    if (bal) {
+        bal.classList.remove('bl-flash');
+        void bal.offsetWidth;
+        bal.classList.add('bl-flash');
+    }
     // v2.8: tick-bar — vspyshka V MOMENT tika (bar = chuvstvo, kak prokhodit tik;
     // progressiya sama po CSS, sykhronizaciya = moment zaversheniya)
     const b = document.querySelector('#tick-progress .tick-bar');
