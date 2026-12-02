@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v1.0</title>
+    <title>Society v1.2</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -237,11 +237,8 @@
             font-size: 12px; color: #aaa; margin-top: 8px;
             padding: 8px 6px; background: #12121a; border-radius: 8px;
         }
-        /* v0.96: «произошло» — по строкам (1 величина = 1 строка с Δ; было v0.95 td-row1 — каша через ·) */
-        .tick-delta .td-delta { display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 600; color: #eee; }
-        /* v0.95: темп — по строкам (было td-row2 одной строкой) */
-        .tick-delta .td-rate { font-size: 11px; color: #777; display: flex; flex-direction: column; gap: 2px; }
-        .tick-delta .td-rate-dim { opacity: 0.85; margin-top: 4px; }
+        /* v1.2: строки «произошло» — 5 величин (🌾/🍽/🍞/🔬/👥), 1 величина = 1 строка */
+        #tick-delta { font-size: 14px; font-weight: 600; color: #eee; }
         .tick-delta span.pos { color: #4aff8a; }
         .tick-delta span.neg { color: #ff4a4a; }
         /* v1.0: строка = 2 колонки (метка слева / значение справа, space-between) */
@@ -288,7 +285,7 @@
         <div class="legend">
             <div class="legend-item">
                 <div class="legend-dot food"></div>
-                <span>Еда (100 мест)</span>
+                <span>Еда (ёмкость)</span>
             </div>
             <div class="legend-item">
                 <div class="legend-dot wood"></div>
@@ -405,7 +402,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v0.77</div>
+        <div class="version" id="version">Society v1.2</div>
     </div>
     
     <script src="js/config.js"></script>
