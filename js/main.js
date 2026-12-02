@@ -10,11 +10,11 @@ function pulse(el, cls) {
     void el.offsetWidth;
     el.classList.add(cls);
 }
-function tickFlash() {
-    // v3.11 (B25): flash — на ОБЁРТКЕ #tick-panel (строки мигают, страница не дёргается)
-    pulse(document.getElementById('tick-panel'), 'tick-flash');
+function flashTickPanel() {
+    // v3.11 (B25): flash на обёртке #tick-panel (строки мигают, страница не дёргается)
     const el = document.getElementById('tick-delta');
-    if (!el) return;
+    // v11.9: if(!el) return → throw (CODING_RULES 12) — узел статичен в index.html
+    if (!el) throw new Error('flashTickPanel: нет #tick-delta');
     pulse(el, 'tick-flash');
     // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
     el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'));
@@ -22,6 +22,8 @@ function tickFlash() {
     for (const id of ['td-d-net', 'td-d-people', 'td-d-prod', 'td-d-cons', 'td-d-sci']) {
         pulse(el.querySelector('#' + id), 'tick-pulse');
     }
+}
+function flashExternals() {
     // v2.0: hex 🏠 — мигает в момент тика (дом = деревня живёт)
     pulse(document.getElementById('tick'), 'tick-pulse');
     pulse(document.getElementById('hex-home'), 'tick-pulse');
@@ -29,12 +31,21 @@ function tickFlash() {
     pulse(document.getElementById('people-d'), 'tick-pulse');
     // v4.7 (global-UI): баланс — marker prod скакнул в момент тика (bl-flash)
     pulse(document.getElementById('balance'), 'bl-flash');
+}
+function flashTickBar() {
     // v2.8: tick-bar — вспышка в момент тика (bar = чувство, как проходит тик)
     // v5.8 (global-UI): tick-sync — CSS-анимация (1s infinite) и setInterval (1000ms) дрейфуют:
     // полоса заканчивается ДО/ПОСЛЕ фактического тика. Fix: reflow-restart —
     // анимация ВСЕГДА начинается с тика, заканчивается на следующем. UI-only, математика 1:1.
     const b = document.querySelector('#tick-progress .tick-bar');
     if (b) { pulse(b, 'tick-pulse'); pulse(b, 'tick-sync'); }
+}
+// v11.11: tickFlash 28→оркестратор 3 подфункции (flashTickPanel/flashExternals/flashTickBar)
+function tickFlash() {
+    pulse(document.getElementById('tick-panel'), 'tick-flash');
+    flashTickPanel();
+    flashExternals();
+    flashTickBar();
 }
 
 // INIT

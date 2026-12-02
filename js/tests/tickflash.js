@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.10'"));
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.11'"));
 check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v11.9: main.js parses without SyntaxError', (function() { try { new Function(main); return true; } catch(e) { console.log('  parse error:', e.message); return false; } })());
@@ -43,6 +43,15 @@ check('v11.4: HTML sci-stroka = nauka (td-v-sci stok dim + td-d-sci delta; td-sc
 check('v11.4: sci-row = stok (td-v-dim) + td-d-sci (bez mёртвого td-sci-per-tick)', html.includes('🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span>'));
 check('v6.8: CSS .td-stock ubran (uzel td-v-sci-stock mertv, stok = td-v-dim)', !html.includes('.td-stock {'));
 check('v11.4: CSS td-lab-*/td-state/td-d-tools/.td-row.sci убраны (мёртвы: узлов нет в скелете)', !html.includes('td-lab-w') && !html.includes('td-row.td-state') && !html.includes('td-d-tools') && !html.includes('td-row.sci'));
+
+
+// v11.11: tickFlash → 3 подфункции (flashTickPanel/flashExternals/flashTickBar)
+check('v11.11: main.js — flashTickPanel declared', /function flashTickPanel\s*\(/.test(main));
+check('v11.11: main.js — flashExternals declared', /function flashExternals\s*\(/.test(main));
+check('v11.11: main.js — flashTickBar declared', /function flashTickBar\s*\(/.test(main));
+check('v11.11: tickFlash — оркестратор вызывает 3 подфункции', main.includes('flashTickPanel();') && main.includes('flashExternals();') && main.includes('flashTickBar();'));
+check('v11.11: flashTickPanel — #tick-delta guard → throw', main.includes("throw new Error('flashTickPanel: нет #tick-delta')"));
+check('v11.11: flashTickBar — bar pulse + tick-sync', main.includes("pulse(b, 'tick-pulse'); pulse(b, 'tick-sync');"));
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)
 check('v3.15: main.js updateUI() before setInterval (чистая панель на старте, не placeholder)',
