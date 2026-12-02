@@ -28,6 +28,7 @@ function updateUI() {
     renderDonut(food.cap);
     renderButtons(food.cap);
     renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka). v2.6 (B21): dubl ubran (2-vyzyv)
+    renderBalance(food);
     renderHint(food.cap);
     renderProgress();
 }
@@ -63,6 +64,31 @@ function tdDeltaRows(food, d, hasTick) {
         + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + Math.floor(state.science) + delta(d.sci) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';
+}
+
+// v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
+// Variant: ot consumption (centr = p = potreblenie) — bez sklada, ot proshlogo
+// tika net, cap = wall (ne balans). Shkala 0 → 2×cons: centr = consumption,
+// levее = gologod (krasnaya zona), pravee = surplus (zelyonaya, podsvечена).
+// produced — marker (posle tika). Chislo: net (+N / -N / 0).
+// UI-only, mat 1:1 (net/produced/consumption — computeFood, edinaya tochka).
+function renderBalance(food) {
+    const el = document.getElementById('balance');
+    if (!el) return;
+    const cons = food.consumption;
+    const max = Math.max(2 * cons, food.produced, 1);
+    const pct = (v) => Math.max(0, Math.min(100, (v / max) * 100));
+    const net = food.netSurplus;
+    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+    el.innerHTML =
+        '<div class="bl-scale">' +
+        '<div class="bl-deficit" style="width:' + pct(cons) + '%"></div>' +
+        '<div class="bl-surplus" style="left:' + pct(cons) + '%;width:' + (100 - pct(cons)) + '%"></div>' +
+        '<div class="bl-center" style="left:' + pct(cons) + '%"></div>' +
+        '<div class="bl-marker" style="left:' + pct(food.produced) + '%"></div>' +
+        '</div>' +
+        '<div class="bl-nums"><span>0</span><span class="bl-net ' + netCls + '">' +
+        (net > 0 ? '+' : '') + fmtTick(net) + '</span><span>' + fmtTick(max) + '</span></div>';
 }
 
 // Ядро: люди, eff, потребление, роли, наука, палки, тик

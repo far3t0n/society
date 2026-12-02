@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.5: CONFIG.VERSION = v3.5', cfg.includes("VERSION: 'v3.5'"));
-check('v3.5: title v3.5', html.includes('<title>Society v3.5</title>'));
+check('v3.6: CONFIG.VERSION = v3.6', cfg.includes("VERSION: 'v3.6'"));
+check('v3.6: title v3.6', html.includes('<title>Society v3.6</title>'));
 // media query 720px — 2-col desktop
 check('v3.0: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
@@ -30,4 +30,11 @@ check('v3.0: div balance ' + opens + '/' + closes, opens === closes);
 for (const id of ['hex-grid','donut','stats','tick-delta','tick-progress','sliders','event-log','progress-section','buttons','version']) {
     check('v3.0: element #' + id, html.includes('id="' + id + '"') || html.includes('class="' + id + '"'));
 }
+// v3.6 (B23): balans — gorizontalnaya liniya
+check('v3.6: element #balance', html.includes('id=alance'));
+check('v3.6: CSS #balance .bl-scale', html.includes('#balance .bl-scale'));
+check('v3.6: CSS #balance .bl-marker', html.includes('#balance .bl-marker'));
+check('v3.6: CSS #balance .bl-deficit', html.includes('#balance .bl-deficit'));
+check('v3.6: CSS #balance .bl-surplus', html.includes('#balance .bl-surplus'));
+check('v3.6: CSS #balance .bl-center', html.includes('#balance .bl-center'));
 process.exit(failures ? 1 : 0);
