@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -100,6 +100,16 @@ console.log('\n--- checks ---');
   fresh({ people: 100, priests: 60, woodWorkers: 50 });
   API.tick();
   check('B2: overflow clamp убивает дровосеков (pr+ww > p)', S().woodWorkers < 50); }
+
+// v0.45: WALL-инвариант (research surplus-cap-wall-v0.45.md): при p >= cap net = 0.
+// Деревня замирает (нет роста, нет голода) — осознанный потолок, следующий шаг = territory.
+// Регрессия: если food-математика изменится так, что net > 0 при p >= cap — B3 вернётся.
+{ fresh({ people: 200, woodWorkers: 10, sticks: 50 });
+  const before = S().people;
+  for (let t=1;t<=100;t++) API.tick();
+  const f = API.computeFood(S().sticks > 0);
+  check('v0.45: wall при p>=cap — net=0, рост=0 (p=200→' + S().people + ')',
+        Math.abs(f.netSurplus) < 0.01 && S().people === before); }
 
 // v0.21: палки не сгорают при p>cap (burn cap).
 { fresh(); for (let i=0;i<10;i++) API.assignWood();
