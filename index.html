@@ -243,9 +243,14 @@
         .tick-delta span.neg { color: #ff4a4a; }
         /* v1.0: строка = 2 колонки (метка слева / значение справа, space-between) */
         .tick-delta .td-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; transition: none; }
+        .tick-delta .td-row-v { display: flex; align-items: center; gap: 6px; }
         .tick-delta .td-row-l { color: inherit; opacity: 0.85; }
         .tick-delta .td-row-v { font-weight: 800; color: inherit; }
-        .tick-delta .td-row.sci .td-row-v { color: #b09aff; } /* v1.5: наука — фиолетовая (как 🔬 в core) */
+        .tick-delta .td-row.sci .td-row-v { color: #b09aff; }
+        /* v1.7 (B18): polosa truda (zelyony = eda, seriy = svobodno) */
+        .tick-delta .td-lab-w { flex: 1; height: 6px; background: #3a3a4a; border-radius: 3px; overflow: hidden; min-width: 60px; }
+        .tick-delta .td-lab-used { height: 100%; background: #4aff8a; border-radius: 3px; transition: width 0.4s ease; }
+        .tick-delta .td-lab-dim { font-weight: 400; font-size: 12px; opacity: 0.7; } /* v1.5: наука — фиолетовая (как 🔬 в core) */
         /* v0.97: pulse на строки (td-row) — строки мигают в момент тика (tickFlash, main.js).
            v1.0: .td-row — flex-контейнер (2 колонки); метка/значение наследуют animation (animation inherit). */
         .tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }

@@ -53,7 +53,15 @@ function tdDeltaRows(food, dSci, dPeople) {
     const pCls = dPeople > 0 ? 'pos' : (dPeople < 0 ? 'neg' : '');
     // v1.5: 🔬 наука — класс sci (pulse не сбрасывает цвет); + 🛠 инструменты (изначальная схема: 1/4 чел/тик)
     const sciCls = dSci > 0 ? 'sci' : '';
-    return '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
+    // v1.7 (B18): 🧑‍🌾 труд = p x eff — полоса (зелёный = еда, серый = свободно) + подпись
+    const labor = state.people * food.eff;
+    const laborUsed = Math.min(labor, food.cap);
+    const laborFree = Math.max(0, labor - food.cap);
+    const lPct = Math.min(100, (laborUsed / Math.max(1, food.cap)) * 100);
+    const lW = '<div class="td-lab-w"><div class="td-lab-used" style="width:' + lPct.toFixed(1) + '%"></div></div>';
+    const lFree = laborFree > 0 ? ' · ' + fmtTick(laborFree) + ' свободно' : '';
+    const lRow = '<div class="td-row"><div class="td-row-l">' + '🧑‍🌾' + ' труд</div><div class="td-row-v">' + fmtTick(labor) + ' <span class="td-lab-dim">(' + state.people + ' × ' + food.eff.toFixed(2) + lFree + ')</span>' + lW + '</div></div>';
+    return lRow + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
         + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + sign(dSci) + '</div></div>'
@@ -64,7 +72,8 @@ function tdDeltaRows(food, dSci, dPeople) {
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
 function renderCore(food) {
     document.getElementById('people').textContent = state.people;
-    document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
+    // v1.7 (B18): труд = p x eff (было: только eff)
+    document.getElementById('labor').textContent = state.people + ' × ' + getLaborEff(state.sticks > 0).toFixed(2) + ' = ' + fmtTick(state.people * getLaborEff(state.sticks > 0));
     // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
     // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
     document.getElementById('produced').textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);

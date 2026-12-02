@@ -22,7 +22,8 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); }
 
 let failures = 0;
 function check(name, cond) {
-    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
+
+console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
 
@@ -687,6 +688,16 @@ console.log('\n--- checks ---');
         h.includes('td-row-l">🔬 наука') && h.includes('>+1.01<') && h.includes('td-row-l">👥 население') && h.includes('>+1<'));
   check('v1.5: панель — 🛠 инструменты в «прошло» (изначальная схема: 1/4 чел/тик), без td-rate (got ' + h + ')',
         h.includes('🛠 инструменты') && !h.includes('td-rate'));
+}
+
+{ // v1.7 (B18): polosa truda — row in panel + core stat
+    fresh({ people: 100, literacyLevel: 2 });
+    API.ui();
+    API.tick();
+    const h2 = __els['tick-delta'].innerHTML;
+    check('v1.7 B18: panel — row trud (101 × 1.02 = 103.02) + polosa (td-lab-w/td-lab-used), got ' + h2 + '',
+        h2.includes('td-lab-w') && h2.includes('td-lab-used') && h2.includes('(101 × 1.02)'));
+    check('v1.7 B18: core stat — trud = p × eff (101 × 1.02 = 103.02)', __els['labor'].textContent === '101 × 1.02 = 103.02');
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
