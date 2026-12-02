@@ -57,14 +57,16 @@ function tdDeltaRows(food, d, hasTick) {
     // v2.1: delta(v) — Δ за тик в скобках (только когда тик прошёл; 0 = пусто, не шум)
     const delta = (v) => !hasTick ? '' : (Math.abs(v) < 1e-9 ? '' : ' <span class="td-delta ' + cls(v) + '">' + sign(v) + '</span>');
     // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
+    // v3.14 (глобал-UI): тик = что произошло (добыча/потребление/net/🔬 за тик/население);
+    // сток 🔬 + инструменты — на фоне (td-state, dim).
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">' + state.tick + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + delta(d.produced) + '</div></div>'
         + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + delta(d.consumption) + '</div></div>'
         + '<div class="td-row td-net ' + cls(net) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + delta(d.net) + '</div></div>'
-        + '<div class="td-row ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + Math.floor(state.science) + delta(d.sci) + '</div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">⊕ за тик</div><div class="td-row-v">' + (hasTick ? fmtSciDelta(d.sci) : fmtSciDelta(scienceRate())) + '</div></div>'
+        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 за тик</div><div class="td-row-v">' + (hasTick ? fmtSciDelta(d.sci) : fmtSciDelta(scienceRate())) + '</div></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
-        + '<div class="td-row"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';
+        + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div><div class="td-row-v">' + Math.floor(state.science) + '</div></div>'
+        + '<div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + '</div></div>';
 }
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
