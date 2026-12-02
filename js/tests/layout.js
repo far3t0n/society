@@ -125,11 +125,14 @@ check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичн�
 check('v3.24: renderTickDelta — td-d-people свой узел (set td-d-people)', rtd.includes("set('td-d-people'"));
 check('v3.24: renderTickDelta — td-v-people = чистое число (без deltaTxt в value)',
     rtd.includes("set('td-v-people', String(state.people));"));
+// v7.5 (core-dead-stats): guards produced/consumption/tools + TOOL_CONSUMPTION_PER — УБРАНЫ (узлы удалены из HTML)
 const ui20 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
-check('v3.20: ui.js guards produced/consumption/tools (null-safe)',
-    ui20.includes('const prodEl = document.getElementById(\'produced\');') &&
-    ui20.includes('if (prodEl) prodEl.textContent') &&
-    ui20.includes('const toolsEl = document.getElementById(\'tools\');'));
+const cfg20 = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
+check('v7.5: ui.js renderCoreResources БЕЗ мёртвых guards (produced/consumption/tools)',
+    !ui20.includes("getElementById('produced')") && !ui20.includes("getElementById('consumption')") && !ui20.includes("getElementById('tools')"));
+check('v7.5: HTML без узлов tools/produced/consumption/net (v3.20-блок удалён целиком)',
+    !html.includes('id="tools"') && !html.includes('id="produced"') && !html.includes('id="consumption"') && !html.includes('id="net"'));
+check('v7.5: CONFIG без TOOL_CONSUMPTION_PER (мёртвая константа)', !cfg20.includes('TOOL_CONSUMPTION_PER'));
 
 // v3.21 (global-UI): Δ — только дельты (🔬/👥) в тик-панели; еда/потребление/net — чистые
 // значения (Δ+0 = дубль, шум). renderNet — мёртвый (net только в тик-панели).

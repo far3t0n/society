@@ -123,14 +123,6 @@ function renderCorePeople() {
 
 // v7.0: renderCoreResources — еда/наука/оснащённость/роли/prestige/тик/версия
 function renderCoreResources(food) {
-    // v3.20 (global-UI): core-статы добыча/потребление/инструменты закомментированы в HTML
-    // (дубль тик-панели) — guards (getElementById → null, как v2.7 science-per-tick).
-    const prodEl = document.getElementById('produced');
-    if (prodEl) prodEl.textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
-    const consEl = document.getElementById('consumption');
-    if (consEl) consEl.textContent = fmtTick(food.consumption);
-    const toolsEl = document.getElementById('tools');
-    if (toolsEl) toolsEl.textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     document.getElementById('science').textContent = Math.floor(state.science);
     // v1.8 (B19): строки Жрецы/Дровосеки закомментированы в HTML (ползунки) — guard
     const prsEl = document.getElementById('priests');
