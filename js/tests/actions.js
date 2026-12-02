@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, payScience, buyLiteracy, buyYield, expandTerritory, yieldCost, territoryCost, foodCapSlots, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, payScience, buyLiteracy, buyYield, expandTerritory, yieldCost, territoryCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -111,6 +111,11 @@ function check(name, cond) {
   API.setState({ ...API.DEFAULT(), territoryLevel: 2, yieldLevel: 0 });
   check('foodCapSlots: terr2/yld0 = 220', API.foodCapSlots() === 220);
   API.setState({ ...API.DEFAULT(), territoryLevel: 0, yieldLevel: 10 });
-  check('foodCapSlots: terr0/yld10 = 132 (120×1.10)', Math.abs(API.foodCapSlots() - 132) < 1e-9); }
+  check('foodCapSlots: terr0/yld10 = 132 (120×1.10)', Math.abs(API.foodCapSlots() - 132) < 1e-9);
+  // v11.63: territoryCapSlots — единая точка (120 + 50×L)
+  check('territoryCapSlots(0) = 120', API.territoryCapSlots(0) === 120);
+  check('territoryCapSlots(10) = 620 (max)', API.territoryCapSlots(10) === 620);
+  API.setState({ ...API.DEFAULT(), territoryLevel: 1, yieldLevel: 5 });
+  check('foodCapSlots = territoryCapSlots × yield: terr1/yld5 = 178.5 (125×1.05)', Math.abs(API.foodCapSlots() - 170 * 1.05) < 1e-9); }
 
 process.exit(failures ? 1 : 0);

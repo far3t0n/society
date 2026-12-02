@@ -36,7 +36,7 @@ function renderButtonsTerritory(foodCap) {
     const tCost = document.getElementById('territory-cost');
     if (!tCost) throw new Error('renderButtonsTerritory: нет #territory-cost');
     if (state.territoryLevel >= CONFIG.TERRITORY_MAX_LEVEL) {
-        markMaxed(tBtn, tCost, 'максимальный уровень (' + (100 + CONFIG.TERRITORY_MAX_LEVEL * CONFIG.TERRITORY_STEP) + ' мест)');
+        markMaxed(tBtn, tCost, 'максимальный уровень (' + territoryCapSlots(CONFIG.TERRITORY_MAX_LEVEL) + ' мест)');
     } else {
         const cost = territoryCost(state.territoryLevel);
         tBtn.disabled = state.science < cost;

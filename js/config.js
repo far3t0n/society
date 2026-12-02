@@ -2,7 +2,7 @@
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
     EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные) — магическое число из ui.js
-    VERSION: 'v11.62',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
+    VERSION: 'v11.63',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
@@ -53,6 +53,13 @@ const CONFIG = {
         CAP: 40,               // v0.75: потолок очков (research late-prestige-loop-v0.75.md; M_max=11)
         SCIENCE_DIV: 5000,     // runSci / 5000 → 1 очко N
         MULT_STEP: 0.25        // +25% на очко (M = 1 + 0.25N)
+    },
+
+    // UI: progress-бар (v11.63: refactor-progress-almost)
+    UI: {
+        ALMOST_PCT: 90,            // «почти готово» ≥ 90%
+        COLOR_ACCENT: '#ffaa4a',   // accent (почти готово)
+        COLOR_DIM: '#888',         // dim (обычный)
     },
 
     LOG_LIMIT: 10,               // последние N событий в логе

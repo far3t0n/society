@@ -7,9 +7,14 @@ function yieldCost(level) {
     return CONFIG.YIELD_BASE_COST * Math.pow(CONFIG.YIELD_COST_MULT, level);
 }
 
+// v11.63 (bug-territory-max-cap-dup): territoryCapSlots — ЕДИНАЯ точка territory-cap
+// (было: дубль в foodCapSlots + 100+... в buttons.js renderButtonsTerritory — 100 ≠ TERRITORY_BASE 120)
+function territoryCapSlots(level) {
+    return CONFIG.TERRITORY_BASE + level * CONFIG.TERRITORY_STEP;
+}
+
 function foodCapSlots() {
-    const territorySlots = CONFIG.TERRITORY_BASE + state.territoryLevel * CONFIG.TERRITORY_STEP; // v0.91 (B11): base 120 (refactor: CONFIG.TERRITORY_BASE)
-    return territorySlots * (1 + state.yieldLevel * CONFIG.YIELD_STEP);
+    return territoryCapSlots(state.territoryLevel) * (1 + state.yieldLevel * CONFIG.YIELD_STEP);
 }
 
 function buyYield() { // v0.49: payScience (общая точка science-покупок)
