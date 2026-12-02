@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.66'"));
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.67'"));
 check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v11.9: main.js parses without SyntaxError', (function() { try { new Function(main); return true; } catch(e) { console.log('  parse error:', e.message); return false; } })());
@@ -55,7 +55,7 @@ check('v11.11: flashTickBar — bar pulse + tick-sync', main.includes("pulse(b, 
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)
 check('v3.15: main.js updateUI() before setInterval (чистая панель на старте, не placeholder)',
-    main.includes('updateUI();') && main.indexOf('updateUI();') < main.indexOf('setInterval(gameTick, 1000);'));
+    main.includes('updateUI();') && main.indexOf('updateUI();') < main.indexOf('setInterval(gameTick, CONFIG.TICK_MS);'));
 
 // v3.17 (global-UI): placeholder убран из index.html — панель чистая до первого renderTickDelta
 const html17 = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
