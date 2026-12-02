@@ -1,4 +1,5 @@
-// UI (v0.24)
+// UI (v0.28)
+// v0.28: hint — два состояния: готова к покупке / ETA до покупки (research idle-design: progress-видимость, CC-style bar).
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
 // v0.22: подсказка — science >= min(cost) → подсвечивать (v0.24: всегда, не только при нет-росте).
 function updateUI() {
@@ -75,28 +76,36 @@ function updateUI() {
     }
 
     // v0.22: подсказка — science копится, но игрок не покупает.
-    // Показываем что можно купить (самый дешёвый доступный апгрейд).
-    // V0.21: growth = NET surplus (prod - cons). Нет роста = netSurplus <= 0.
+    // v0.28: три состояния: готова к покупке / ETA до покупки / пусто.
+    // (v0.24: hint молчал, когда наука копится до ближайшей цены — "ждать 8 минут")
     const hintEl = document.getElementById('hint');
     if (hintEl) {
         let hint = '';
-        // v0.24: idle-science — science копится, игрок не покупает.
-        // (было только при netSurplus <= 0: при росте hint молчал — LAG)
-        if (state.science > 0) {
-            // Нет роста — science копится впустую. Подсказка: потрать.
-            const options = [];
-            if (!litMaxed && state.science >= state.literacyCost) options.push({ name: '📚 грамотность', cost: state.literacyCost });
-            if (state.yieldLevel < CONFIG.YIELD_MAX_LEVEL) {
-                const yc = yieldCost(state.yieldLevel);
-                if (state.science >= yc) options.push({ name: '🌾 урожайность', cost: yc });
-            }
-            if (state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
-                const tc = territoryCost(state.territoryLevel);
-                if (state.science >= tc) options.push({ name: '🌍 территория', cost: tc });
-            }
-            if (options.length > 0) {
-                options.sort((a, b) => a.cost - b.cost);
-                hint = '💡 ' + options[0].name + ' готова к покупке';
+        // Ближайшие цели: science-sinks (купить) + роль жреца (ускорить науку)
+        const options = [];
+        if (!litMaxed) options.push({ name: '📚 грамотность', cost: state.literacyCost });
+        if (state.yieldLevel < CONFIG.YIELD_MAX_LEVEL) {
+            options.push({ name: '🌾 урожайность', cost: yieldCost(state.yieldLevel) });
+        }
+        if (state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
+            options.push({ name: '🌍 территория', cost: territoryCost(state.territoryLevel) });
+        }
+        options.sort((a, b) => a.cost - b.cost);
+        if (options.length > 0) {
+            const next = options[0];
+            if (state.science >= next.cost) {
+                hint = '💡 ' + next.name + ' готова к покупке';
+            } else {
+                // v0.28: ETA — сколько тиков до ближайшей покупки (science-поток сейчас)
+                const sciRate = CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP
+                    + state.priests * CONFIG.SCIENCE_PRIEST_MULT;
+                const eta = Math.ceil((next.cost - state.science) / sciRate);
+                if (free > 0) {
+                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + next.cost + ')'
+                        + ' · 🧙 жрец ускорит науку';
+                } else {
+                    hint = '🔬 ' + next.name + ' через ~' + eta + ' тиков (' + Math.floor(state.science) + '/' + next.cost + ')';
+                }
             }
         }
         hintEl.textContent = hint;
