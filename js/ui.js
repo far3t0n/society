@@ -207,11 +207,11 @@ function renderButtons(foodCap) {
     if (yBtn && yCost) {
         if (state.yieldLevel >= CONFIG.YIELD_MAX_LEVEL) {
             yBtn.disabled = true;
-            yCost.textContent = 'максимальный уровень (+' + (CONFIG.YIELD_MAX_LEVEL * 2) + '% ёмкости)';
+            yCost.textContent = 'максимальный уровень (+' + Math.round(CONFIG.YIELD_MAX_LEVEL * CONFIG.YIELD_STEP * 100) + '% ёмкости)';
         } else {
             const cost = yieldCost(state.yieldLevel);
             yBtn.disabled = state.science < cost;
-            yCost.textContent = Math.floor(cost) + ' наука → +' + (2) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')'; // v0.32: целая цена
+            yCost.textContent = Math.floor(cost) + ' наука → +' + Math.round(CONFIG.YIELD_STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')'; // v0.32: целая цена; v2.2: +1% из CONFIG.YIELD_STEP
         }
     }
 }

@@ -26,7 +26,7 @@ function logMsg(msg) {
 
 function loadState() {
     try {
-        const saved = localStorage.getItem('society_save_v11');
+        const saved = localStorage.getItem(CONFIG.SAVE_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
             return { ...DEFAULT_STATE, ...parsed };
@@ -38,7 +38,7 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem('society_save_v11', JSON.stringify(state));
+    localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(state));
 }
 
 // v0.56: фикс — было state = loadState(): loadState читает localStorage, где уже
@@ -73,7 +73,7 @@ function getLaborEff(hasSticks = false) {
     // v0.72: literacy-eff ×prestigeMult() (stick-eff — run-механика, вне мультипликатора)
     // v0.76 (B10): M НЕ на literacy-eff — food-математика не меняется от prestige.
     // Prestige-scaling только через sci (priests), не через food production.
-    let eff = 1.0 + state.literacyLevel * 0.01;
+    let eff = 1.0 + state.literacyLevel * CONFIG.LITERACY_STEP;
     if (hasSticks) eff += CONFIG.STICK_EFF;
     return eff;
 }

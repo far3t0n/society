@@ -44,7 +44,7 @@ function check(name, cond) {
 { API.setState({ ...API.DEFAULT(), people: 300, science: 5000, literacyLevel: 5, tick: 999 });
   localStorage.setItem('society_save_v11', JSON.stringify({ people: 300, science: 5000, literacyLevel: 5, tick: 999 }));
   const api2 = (new Function('localStorage','document','updateUI',
-    fs.readFileSync(path.join(dir,'state.js'),'utf8')
+    fs.readFileSync(path.join(dir,'config.js'),'utf8') + fs.readFileSync(path.join(dir,'state.js'),'utf8')
     + 'return { state: () => state, reset: resetGame, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document, () => {});
   api2.reset();
   const r = api2.state();
@@ -56,7 +56,7 @@ function check(name, cond) {
 { API.setState({ ...API.DEFAULT(), sticks: 42, woodWorkers: 3 });
   localStorage.setItem('society_save_v11', JSON.stringify({ people: 300, sticks: 42, tick: 999 }));
   const api3 = (new Function('localStorage','document','updateUI',
-    fs.readFileSync(path.join(dir,'state.js'),'utf8')
+    fs.readFileSync(path.join(dir,'config.js'),'utf8') + fs.readFileSync(path.join(dir,'state.js'),'utf8')
     + 'return { state: () => state, reset: resetGame, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document, () => {});
   api3.reset();
   const saved = JSON.parse(localStorage.getItem('society_save_v11'));

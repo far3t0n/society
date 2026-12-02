@@ -25,16 +25,22 @@ function gameTick() {
     // v0.72: runSci — gross science за run (prestige-валюта, не тратится покупками)
     state.runSci = (state.runSci || 0) + scienceRate();
 
-    // Clamp назначений к доступным
+    // Clamp назначений к доступным (v2.2: clampRoles — единая точка, дубль был в sliders.js)
+    clampRoles();
+
+    saveState();
+    updateUI();
+    if (typeof tickFlash === 'function') tickFlash(); // v0.87: пульс + flash В МОМЕНТ тика (main.js; guard — sim не грузит main.js)
+}
+
+// v2.2: clampRoles — единая точка clamp priests+ww ≤ people (было дублирование:
+// game.js gameTick + sliders.js clampLabor — 1:1 код, 2 места правки).
+function clampRoles() {
     if (state.priests + state.woodWorkers > state.people) {
         const overflow = state.priests + state.woodWorkers - state.people;
         state.woodWorkers = Math.max(0, state.woodWorkers - overflow);
         state.priests = Math.max(0, state.priests - (overflow - state.woodWorkers));
     }
-
-    saveState();
-    updateUI();
-    if (typeof tickFlash === 'function') tickFlash(); // v0.87: пульс + flash В МОМЕНТ тика (main.js; guard — sim не грузит main.js)
 }
 
 // v0.25: смерть и рост вынесены из gameTick() (architecture.md: порядок операций,

@@ -8,7 +8,7 @@ function yieldCost(level) {
 }
 
 function foodCapSlots() {
-    const territorySlots = 120 + state.territoryLevel * CONFIG.TERRITORY_STEP; // v0.91 (B11): base 120 (было 100)
+    const territorySlots = CONFIG.TERRITORY_BASE + state.territoryLevel * CONFIG.TERRITORY_STEP; // v0.91 (B11): base 120 (refactor: CONFIG.TERRITORY_BASE)
     return territorySlots * (1 + state.yieldLevel * CONFIG.YIELD_STEP);
 }
 

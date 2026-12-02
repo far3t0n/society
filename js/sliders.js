@@ -20,12 +20,8 @@ function clampLabor() {
         state.priests = Math.floor(state.priests * scale);
         state.woodWorkers = Math.floor(state.woodWorkers * scale);
     }
-    // люди не уменьшились — clamp к people (при голоде)
-    if (state.priests + state.woodWorkers > state.people) {
-        const overflow = state.priests + state.woodWorkers - state.people;
-        state.woodWorkers = Math.max(0, state.woodWorkers - overflow);
-        state.priests = Math.max(0, state.priests - (overflow - state.woodWorkers));
-    }
+    // люди не уменьшились — clamp к people (при голоде) (v2.2: единая точка clampRoles)
+    clampRoles();
 }
 
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
