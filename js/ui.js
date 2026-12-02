@@ -67,9 +67,9 @@ function renderCore(food) {
     document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
     // v0.77: B8 — еда наглядно (глобал-UI): добыча / потребление / net — 3 строки,
     // единая точка computeFood(). «Всего» (ед./тик) убрано — это был мут еда+инструменты.
-    document.getElementById('produced').textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap) + ' еда/тик (cap)';
-    document.getElementById('consumption').textContent = fmtTick(food.consumption) + ' еда/тик';
-    document.getElementById('tools').textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER) + ' инструментов/тик';
+    document.getElementById('produced').textContent = fmtTick(food.produced) + '/' + Math.floor(food.cap);
+    document.getElementById('consumption').textContent = fmtTick(food.consumption);
+    document.getElementById('tools').textContent = fmtTick(state.people * CONFIG.TOOL_CONSUMPTION_PER);
     document.getElementById('science').textContent = Math.floor(state.science);
     document.getElementById('priests').textContent = state.priests;
     document.getElementById('woodworkers').textContent = state.woodWorkers;
