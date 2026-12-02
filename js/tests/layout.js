@@ -10,8 +10,22 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v6.0: CONFIG VERSION = v6.0', cfg.includes("VERSION: 'v6.0'"));
-check('v6.0: title = v6.0', html.includes('<title>Society v6.0</title>'));
+check('v6.1: CONFIG VERSION = v6.1', cfg.includes("VERSION: 'v6.1'"));
+check('v6.1: title = v6.1', html.includes('<title>Society v6.1</title>'));
+// v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
+// (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
+// Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
+check('v6.1: HTML prod-row td-prod-bar + td-prod-fill', html.includes('<div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div>'));
+check('v6.1: HTML cons-row td-cons-bar + td-cons-fill', html.includes('<div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div>'));
+check('v6.1: CSS .td-prod-fill (green, transition 0.4s)', html.includes('.tick-delta .td-prod-fill { height: 100%; width: 0; background: #4aff8a; border-radius: 2px; transition: width 0.4s ease; }'));
+check('v6.1: CSS .td-cons-fill (orange, transition 0.4s)', html.includes('.tick-delta .td-cons-fill { height: 100%; width: 0; background: #ffaa4a; border-radius: 2px; transition: width 0.4s ease; }'));
+check('v6.1: CSS .td-prod-bar/.td-cons-bar (3px bottom)', html.includes('.tick-delta .td-prod-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }') && html.includes('.tick-delta .td-cons-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
+check('v6.1: ui.js renderTickDelta flowShare = max(prod,cons,1)', fs.readFileSync('js/ui.js','utf8').includes('const flowShare = Math.max(food.produced, food.consumption, 1);'));
+check('v6.1: ui.js prod-bar width = prod/flowShare', fs.readFileSync('js/ui.js','utf8').includes("if (prodBar) prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';"));
+check('v6.1: ui.js cons-bar width = cons/flowShare', fs.readFileSync('js/ui.js','utf8').includes("if (consBar) consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';"));
+check('v6.1: tdDeltaRows prod-row = td-prod-bar (toje HTML chto v DOM, v3.24)', fs.readFileSync('js/ui.js','utf8').includes('td-prod-bar'));
+check('v6.1: tdDeltaRows cons-row = td-cons-bar (toje HTML chto v DOM, v3.24)', fs.readFileSync('js/ui.js','utf8').includes('td-cons-bar'));
+;
 // v5.9 (global-UI): net-flow — полоса под net-числом (|net| / max(prod,cons): flow тика видно глазом)
 check('v5.9: HTML net-row td-net-bar + td-net-fill', html.includes('<div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div>'));
 check('v5.9: CSS .td-net-bar (3px, bottom, overflow hidden)', html.includes('.tick-delta .td-net-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
@@ -142,7 +156,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v6.0 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 (sci-flow bar)', cfg.includes("VERSION: 'v6.0'") && html.includes('<title>Society v6.0</title>'));
+check('v6.1 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 -> v6.1 (flow bars prod/cons)', cfg.includes("VERSION: 'v6.1'") && html.includes('<title>Society v6.1</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));

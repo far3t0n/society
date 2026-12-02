@@ -68,8 +68,8 @@ function tdDeltaRows(food, d, hasTick) {
     const prodCls = hasTick ? 'pos' : '';
     const consCls = hasTick ? 'neg' : '';
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">#' + state.tick + '</div>' + delta(1) + '</div></div>'
-        + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + (hasTick ? '+' : '') + fmtTick(food.produced) + '</div></div>'
-        + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + (hasTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption) + '</div></div>'
+        + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + (hasTick ? '+' : '') + fmtTick(food.produced) + '</div><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>'
+        + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + (hasTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption) + '</div><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
         + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock" id="td-v-sci-stock">' + Math.floor(state.science) + '</span></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
@@ -218,6 +218,14 @@ function renderTickDelta(food) {
     set('td-v-produced', (!noTick ? '+' : '') + fmtTick(food.produced));
     set('td-v-consumption', (!noTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
+    // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
+    // (dvizhenie tika vidno glazom: kol'sko polnyh polos = kto bol'shij, otrel = chto
+    // oshtalos' na rast). Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
+    const flowShare = Math.max(food.produced, food.consumption, 1);
+    const prodBar = document.getElementById('td-prod-fill');
+    if (prodBar) prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';
+    const consBar = document.getElementById('td-cons-fill');
+    if (consBar) consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
     // v5.9 (global-UI): net-flow — полоса = |net| / max(prod,cons) (насколько добыча
     // покрывает потребление — flow за тик видно глазом). UI-only, мат 1:1.
     const netBar = document.getElementById('td-net-fill');
@@ -225,6 +233,7 @@ function renderTickDelta(food) {
         const share = Math.max(food.produced, food.consumption, 1);
         netBar.style.width = Math.max(0, Math.min(100, (Math.abs(net) / share) * 100)) + '%';
     }
+
     // v6.0 (global-UI): sci-flow — polosya = (D sci/lik) / scienceRate() (dolya nauki ot naseleniya;
     // zhretsy = nadbavka verkh rate — polosa ~100% pri p=100. Pattern net-flow v5.9. UI-only, mat 1:1.)
     const sciBar = document.getElementById('td-sci-fill');

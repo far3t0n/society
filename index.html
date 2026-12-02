@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v6.0</title>
+    <title>Society v6.1</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -379,6 +379,14 @@
         .tick-delta .td-sci-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }
         .tick-delta .td-sci-fill { height: 100%; width: 0; background: #b09aff; border-radius: 2px; transition: width 0.4s ease; }
         .tick-delta .td-row.td-sci { position: relative; }
+        /* v6.1 (global-UI): flow-polozy dorycha/potreblenie (pattern net-flow v5.9 / sci-flow v6.0).
+           shirina = value / max(prod,cons): dvizhenie tika vidno glazom, ne chitaya tsifry. */
+        .tick-delta .td-prod-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }
+        .tick-delta .td-prod-fill { height: 100%; width: 0; background: #4aff8a; border-radius: 2px; transition: width 0.4s ease; }
+        .tick-delta .td-row.td-prod { position: relative; }
+        .tick-delta .td-cons-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }
+        .tick-delta .td-cons-fill { height: 100%; width: 0; background: #ffaa4a; border-radius: 2px; transition: width 0.4s ease; }
+        .tick-delta .td-row.td-cons { position: relative; }
         /* v4.9 (global-UI): flash na strochkah tik-paneli (v4.4 glow ne rabotal: animation na obvyortke #tick-delta,
            inherit ne sushchestvuet — stoiki stali "glushimi" v moment tika). 0.6s = sync c tickbar. */
         .tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }
@@ -566,8 +574,8 @@
                  убивала text-selection (версия/строки не выделялись) и дёргала страницу.
                  Теперь renderTickDelta пишет ТОЛЬКО textContent в td-v-*/td-d-* узлы. -->
             <div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">0</div> <span class="td-delta" id="td-d-tick"></span></div>
-            <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div></div>
-            <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div></div>
+            <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>
+            <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>
             <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
             <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">+0</div><span class="td-stock" id="td-v-sci-stock">0</span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
             <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
@@ -619,7 +627,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v6.0</div>
+        <div class="version" id="version">Society v6.1</div>
         </div>
         </div>
     </div>
