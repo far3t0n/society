@@ -132,6 +132,22 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   check('SRL3: splitRestLabor(0) = {wood:0, priests:0}', r.wood === 0 && r.priests === 0, JSON.stringify(r)); }
 
 
+// v10.9 (bug-syncslidermaxvals-rounding): labor дробный (lit2 p=120 → 122.4) — state целые, DOM step=1.
+// Ключевой путь: value > labor - other → min возвращает ДРОБНОЕ (labor - other) → round ПОСЛЕ min.
+// До фикса: sci = min(80, 122.4-50) = 72.4 (дробное). После: round(72.4) = 72.
+// p=200 lit2: labor=204 — без clampRoles (sum ≤ p), чистый round-путь.
+{ fresh({ people: 200, literacyLevel: 2, woodWorkers: 50 }); // labor=204, priests=0
+  API.setSlider('sci', 80);
+  check('RR1: setSlider(sci,80) labor=204 ww=50 → priests = round(min(80,154)) = 80 (целое)', S().priests === 80, 'pr=' + S().priests + ' ww=' + S().woodWorkers + ' labor=' + API.laborTotal());
+  check('RR2: wood целое', Number.isInteger(S().woodWorkers), 'ww=' + S().woodWorkers); }
+// Ключевой путь: min возвращает дробное (labor - other) → round ПОСЛЕ min.
+// p=500 lit2: labor=510, ww=387 → 510-387=123. До фикса: priests=123 (integer).
+// Fractional: lit2 p=501: labor=511.02, ww=387 → 511.02-387=124.02 → round=124.
+{ fresh({ people: 501, literacyLevel: 2, woodWorkers: 387 }); // labor=511.02
+  API.setSlider('sci', 80);
+  check('RR3: setSlider(sci,80) labor=511.02 ww=387 → priests = round(min(80, 124.02)) = 80 (целое)', S().priests === 80, 'pr=' + S().priests + ' ww=' + S().woodWorkers + ' labor=' + API.laborTotal());
+  check('RR4: оба целые', Number.isInteger(S().woodWorkers) && Number.isInteger(S().priests), 'ww=' + S().woodWorkers + ' pr=' + S().priests); }
+
 console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

@@ -19,7 +19,8 @@ function setSlider(which, value) {
         const mine = which === 'wood' ? 'woodWorkers' : 'priests';
         const other = which === 'wood' ? 'priests' : 'woodWorkers';
         // v3.5 (B21): свой ползунок = value (rest в другой — было: sci=101 → wood=0).
-        state[mine] = Math.min(value, Math.max(0, labor - state[other]));
+        // v10.9 (bug-syncslidermaxvals-rounding): round ПОСЛЕ min — labor дробный (lit2 p=120: 122.4), state целые, DOM step=1.
+        state[mine] = Math.round(Math.min(value, Math.max(0, labor - state[other])));
     }
     // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
     clampRoles();
@@ -129,11 +130,12 @@ function syncSliderMaxVals() {
     const foodReserve = pinned ? Math.min(labor, cap) : 0;
     const maxOther = Math.max(0, labor - foodReserve);
     const sw = document.getElementById('sl-wood');
-    sw.value = state.woodWorkers; sw.max = Math.max(1, Math.round(maxOther - state.priests));
-    document.getElementById('sl-wood-v').textContent = state.woodWorkers;
+    // v10.9 (bug-syncslidermaxvals-rounding): state целые (setSlider round) — round явный (defensive).
+    sw.value = Math.round(state.woodWorkers); sw.max = Math.max(1, Math.round(maxOther - state.priests));
+    document.getElementById('sl-wood-v').textContent = sw.value;
     const ss = document.getElementById('sl-sci');
-    ss.value = state.priests; ss.max = Math.max(1, Math.round(maxOther - state.woodWorkers));
-    document.getElementById('sl-sci-v').textContent = state.priests;
+    ss.value = Math.round(state.priests); ss.max = Math.max(1, Math.round(maxOther - state.woodWorkers));
+    document.getElementById('sl-sci-v').textContent = ss.value;
 }
 
 // v3.8 (B28): кнопки +1/−1 — disabled при 0/max. setBtn — единственная точка.
