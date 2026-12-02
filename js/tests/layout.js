@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.13: CONFIG.VERSION = v3.13', cfg.includes("VERSION: 'v3.13'"));
-check('v3.13: title v3.13', html.includes('<title>Society v3.13</title>'));
+check('v3.14: CONFIG.VERSION = v3.14', cfg.includes("VERSION: 'v3.14'"));
+check('v3.14: title v3.14', html.includes('<title>Society v3.14</title>'));
 // media query 720px — 2-col desktop
 check('v3.0: CSS @media (min-width: 720px)', html.includes('@media (min-width: 720px)'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
