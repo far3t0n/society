@@ -35,6 +35,10 @@ function renderCore(food) {
     const elEl = document.getElementById('elders');
     if (elEl) elEl.textContent = elderCount() + ' (+' + Math.min(elderCount(), CONFIG.ELDER_SCI) + ' sci/тик)';
     document.getElementById('tick').textContent = state.tick;
+    // v0.66: версия из CONFIG.VERSION (единая точка, было hardcoded в HTML — stale)
+    document.title = 'Society ' + CONFIG.VERSION;
+    const verEl = document.getElementById('version');
+    if (verEl) verEl.textContent = 'Society ' + CONFIG.VERSION;
     // v0.22: surplus — синхронно с game.js (computeFood, gross surplus)
     const sEl = document.getElementById('surplus');
     if (sEl) sEl.textContent = Math.floor(food.surplus);
