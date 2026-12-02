@@ -98,6 +98,11 @@ function check(name, cond) {
     API.setState({ ...S(), science: 1e9 });
     API.renderButtonsLiteracy();
     check('T3 renderButtonsLiteracy: enabled при sci >= cost', __els['btn-literacy'].disabled === false);
+    // v11.0 (bug-literacy-max-btn): max-ветка (literacyLevel >= LITERACY_MAX_LEVEL) — coverage
+    API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: 400 });
+    API.renderButtonsLiteracy();
+    check('T3 v11.0 renderButtonsLiteracy: max — disabled', __els['btn-literacy'].disabled === true);
+    check('T3 v11.0 renderButtonsLiteracy: max — текст "максимальный"', __els['literacy-cost'].textContent.includes('максимальный') && __els['literacy-cost'].textContent.includes('400%'));
 
     API.setState({ ...API.DEFAULT(), science: 50, territoryLevel: 0 });
     API.renderButtonsTerritory(200);
