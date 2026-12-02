@@ -79,5 +79,20 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   }
   check('B19: 50 тиков — sum не улетает (invariant)', ok); }
 
+// v3.10 (B31): T8/T9 — cap vs labor (tasks/test-sliders.md)
+// T8: lit1 → eff 1.01 (LITERACY_STEP 0.01) → labor = 101. Food max = cap 120 (не режет labor).
+{ API.setState({ ...API.DEFAULT(), literacyLevel: 1, literacyCost: 1000 });
+  check('B31 T8: lit1 → labor = 101 (100 × 1.01)', Math.abs(API.laborTotal() - 101) < 1e-9);
+  check('B31 T8: cap = 120 (TERRITORY_BASE)', API.computeFood(false).cap === 120); }
+// T9: p=120 lit2 (eff 1.02, labor=122.4): wood/sci = 1+1. sum = labor (cap 120 не душит).
+{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 2, literacyCost: 1000 });
+  API.setSlider('wood', 1);
+  API.setSlider('sci', 1);
+  const sum = S().woodWorkers + S().priests;
+  const labor = API.laborTotal();
+  check('B31 T9: p=120 lit2 — wood=1 sci=1 (cap не душит labor)', S().woodWorkers === 1 && S().priests === 1);
+  // sum(wood+sci) = выделенные; food pinned = labor - sum → ВСЕГДА labor (pinned).
+  check('B31 T9: sum(wood+sci) = 2, food = labor - 2 (pinned)', sum === 2); }
+
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);

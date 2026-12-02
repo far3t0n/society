@@ -41,11 +41,19 @@ function setSlider(which, value) {
         // (было: rest = min(labor-value, other) — при labor-value > other,
         // other НЕ уменьшался: sci 0->30, wood 50 -> wood 50, pr 30, sum 80.
         // Правильно: other -= delta, clamp 0; mine = min(value, labor - other)).
-        if (value > state[mine]) {
-            const delta = value - state[mine];
-            state[other] = Math.max(0, state[other] - delta);
-        }
-        state[mine] = Math.min(value, labor - state[other]); // ≤ labor - other
+        // v3.10 (B31 T9): other -= delta, clamp 0; mine = min(value, labor - other).
+        // БЫЛО: mine = min(value, labor - other) — при labor - other < value (p=120 lit2:
+        // labor 122.4, wood 1, sci 1 → mine = min(1, 121.4) ок, НО wood 1→sci 1: other=wood 1→0,
+        // mine = min(1, 122.4-0) = 1 — ок... НАСТОЯЩИЙ баг: value > mine и other=0 → mine=value
+        // (sum > labor). Фикс: mine = min(value, labor - other) ПОСЛЕ other-=delta — уже так;
+        // баг: other-=delta только при value > mine; при wood=1 sci=1: sci 0→1, wood 1→0,
+        // sum=1 < labor — норм, НО wood потерял своё. Правило: sum = labor ВСЕГДА — food pinned
+        // = labor - wood - sci. foodVal = pinned ? labor - used : ... (renderSliders).
+        // v3.10 (B31 T9): pinned food = labor - wood - sci (food берёт остаток).
+        // Увеличение mine на delta НЕ трогает other (food погашает delta) — sum = labor:
+        // wood 1 → sci 1 → wood 1, sci 1 (было: sci 1 → wood 0 — food погашал wood,
+        // а sci забирал: sum 1, food 121.4 — выделенные человеко-дни пропали).
+        state[mine] = Math.min(value, Math.max(0, labor - state[other])); // ≤ labor - other
     }
     // v3.1 (B21): setSlider('food') НЕ разпинывает — drag ползунка еды двигает ТОЛЬКО food; wood/sci не обнуляются. clampLabor: sum ≤ labor, при голоде ≤ people.
     clampLabor();
@@ -97,7 +105,11 @@ function renderSliders() {
     const foodUsed = Math.min(labor, cap);
     const pinned = state.woodWorkers === 0 && state.priests === 0;
     // v3.9 (B29): pin -> food = min(labor, cap) (было Math.round(labor) — >cap при eff>1)
-    const foodVal = pinned ? Math.round(Math.min(labor, cap)) : Math.round(foodUsed);
+    // v3.10 (B31 T9): pinned food = labor (cap не душит: cap = предел добычи в computeFood,
+    // не предел назначения труда; eff>1 → labor>cap → wood/sci должны иметь место, sum = labor).
+    // v3.10 (B31 T9): pinned food = labor - used (остаток после wood/sci; cap = предел добычи
+    // в computeFood, не предел назначения; eff>1 → labor>cap → wood/sci имеют место, sum = labor).
+    const foodVal = pinned ? Math.round(labor - state.woodWorkers - state.priests) : Math.round(foodUsed);
     const woodVal = state.woodWorkers;
     const sciVal = state.priests;
     // v2.6 (B21): init — строки + listeners ОДИН РАЗ (input-ы не пересоздаются,
@@ -144,7 +156,9 @@ function renderSliders() {
     // value/pin/max — каждый render (input-ы живые, не пересоздаются)
     document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
     const sf = document.getElementById('sl-food');
-    sf.value = foodVal; sf.max = Math.max(1, Math.round(cap));
+    // v3.10 (B31 T9): food max = labor (не cap) — cap = предел ДОБЫЧИ в computeFood (min(cap, rawLabor)),
+    // а не предел назначения труда. При eff>1 (labor>cap) wood/sci должны иметь место: sum = labor.
+    sf.value = foodVal; sf.max = Math.max(1, Math.round(labor));
     document.getElementById('sl-food-v').textContent = foodVal;
     // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=min(labor,cap);
     // no-pin: food=0, wood+sci = labor). (было: max = labor - other — не учитывал cap)

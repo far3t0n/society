@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.8: CONFIG.VERSION', cfg.includes("VERSION: 'v3.8'"));
+check('v3.8: CONFIG.VERSION', cfg.includes("VERSION: 'v3.10'"));
 check('v3.8: title', html.includes('<title>Society v3.8</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
