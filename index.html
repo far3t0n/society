@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.18</title>
+    <title>Society v3.19</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -264,7 +264,10 @@
         #tick-progress .tick-bar { height: 100%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); transform-origin: left; animation: tickbar 1s linear infinite; box-shadow: 0 0 6px #ffcc5588; }
         @keyframes tickbar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
         /* v2.8: moment tika — vspyshka bary (tickFlash, main.js) */
-        #tick-progress .tick-bar.tick-pulse { animation: tickbarflash 0.5s ease-out; }
+        /* v3.19 (B25): tickbarflash — DUBLE: tickbar 1s linear infinite + tickbarflash 0.5s.
+           v2.8 BUG: tickbarflash REPLACE the tickbar fill (CSS: last animation class wins) —
+           bar STOPPED filling 0.5s each tick (visible jitter, B25). Now: fill + flash together. */
+        #tick-progress .tick-bar.tick-pulse { animation: tickbar 1s linear infinite, tickbarflash 0.5s ease-out; }
         @keyframes tickbarflash { 0% { box-shadow: 0 0 14px #ffcc55, 0 0 4px #ffcc55; filter: brightness(1.6); } 100% { filter: none; } }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
