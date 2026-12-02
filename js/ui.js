@@ -70,7 +70,7 @@ function updateUI() {
         } else {
             const cost = territoryCost(state.territoryLevel);
             tBtn.disabled = state.science < cost;
-            tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + 25) + ' мест'; // v0.32: целая цена
+            tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERRITORY_STEP) + ' мест'; // v0.37: +25 → CONFIG.TERRITORY_STEP (было хардкод, v0.36: константы в конфиг) // v0.32: целая цена
         }
     }
 

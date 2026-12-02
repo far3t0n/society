@@ -27,7 +27,7 @@ const CONFIG = {
 
     // Территория (v0.11: ×2)
     TERRITORY_MAX_LEVEL: 7,      // v0.27: 5→7 (cap 200→300): endgame sink после lit 100
-    TERRITORY_STEP: 25,
+    TERRITORY_STEP: 40,
     TERRITORY_BASE_COST: 500,
     TERRITORY_COST_MULT: 2.5,       // v0.29: x3.5 (было x5 — late LAG). v0.35: x3.5→x2.5 (проблемы: LAG v0.34: t1200 terr=0, sci копится 43k без sink, p=232 потолок; x2.5: t1200 terr4, p=464, цепочка тянется до t2400 terr6)
 
