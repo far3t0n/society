@@ -42,8 +42,12 @@ function updateUI() {
     if (logEl) logEl.innerHTML = log.map(m => `<div>${m}</div>`).join('');
 
     // Donut: еда/палки (доля ёмкости)
-    const foodPercent = Math.min(100, (state.people / foodCap) * 50);
-    const woodPercent = Math.min(50 - foodPercent, (state.sticks / Math.max(1, stickCap())) * 50);
+    // v0.38: фикс (UI-глобал): clamp-ы ломали monotonic-инвариант conic-gradient —
+    // при p >= cap (p/cap >= 2) foodPercent = 50, woodPercent = min(50, 50-50)=0,
+    // и 2-й сегмент рисовался "100% → 50%" (обратная дуга, валиден только в FF).
+    // Сейчас: доля от 100% (не 50), сегменты монотонны всегда.
+    const foodPercent = Math.min(100, (state.people / foodCap) * 100);
+    const woodPercent = Math.min(100 - foodPercent, (state.sticks / Math.max(1, stickCap())) * 100);
     document.getElementById('donut').style.background =
         `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
     document.getElementById('donut-food').textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;

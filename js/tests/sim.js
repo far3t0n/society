@@ -2,13 +2,14 @@
 // Стратегии + assert-ы (regression B1-B3 + v0.21).
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const document = { getElementById(){ return { textContent:'', style:{}, disabled:false }; } };
+const __els = {};
+const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'' }; return __els[id]; } };
 global.setInterval = () => 0; global.confirm = () => true;
 const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -117,6 +118,21 @@ console.log('\n--- checks ---');
   console.log('click-rhythm: ' + clicks.map(t=>'t'+t).join(' ') + ' (n=' + clicks.length + ')');
   check('click: >=5 кликов за 600 тиков (ритм есть, LAG нет)', clicks.filter(t=>t<=600).length >= 5);
 }
+
+// v0.38: UI-regression - donut conic-gradient monoton (segment a<=b, 0..100).
+// Bug: foodPercent clamp 50% + woodPercent = min(50 - food, ...) -> at p >= cap
+// 2nd segment = "100% -> 50%" (reverse arc, valid only in FF, Chrome - garbage).
+{ fresh({ people: 250, territoryLevel: 2, sticks: 125 }); API.ui();
+  const bg = document.getElementById('donut').style.background;
+  const segs = bg.match(/conic-gradient\(([^)]+)\)/)[1].split(',').map(s => s.trim());
+  let mono = true, prev = 0;
+  for (const seg of segs) {
+      const m = seg.match(/(\d+(?:\.\d+)?)% (\d+(?:\.\d+)?)%/);
+      const a = parseFloat(m[1]), b = parseFloat(m[2]);
+      if (a > 100.01 || b > 100.01 || a < prev - 0.01 || b < a) mono = false;
+      prev = b;
+  }
+  check('v0.38: donut conic-gradient monoton at p > cap (UI)', mono); }
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
