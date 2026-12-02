@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v6.2->v6.3: VERSION bump ok', cfg.includes("VERSION: 'v6.3'"));
-check('v6.2->v6.3: title bump ok', html.includes('<title>Society v6.3</title>'));
+check('v6.3->v6.4: VERSION bump ok', cfg.includes("VERSION: 'v6.4'"));
+check('v6.3->v6.4: title bump ok', html.includes('<title>Society v6.4</title>'));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 // (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
 // Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
@@ -136,7 +136,7 @@ check('v3.21: tdDeltaRows — добыча/потребление/net БЕЗ del
     !ui21.includes('fmtTick(food.consumption) + delta(') &&
     !ui21.includes('fmtTick(net) + delta('));
 check('v3.21: tdDeltaRows — Δ остаётся у населения (d.people)',
-    ui21.includes('state.people + delta(d.people)'));
+    ui21.includes('delta(d.people)'));
 check('v3.21: d — только sci/people (нет produced/consumption/net дельт)',
     !ui21.includes('produced: food.produced - lastTick.produced') &&
     !ui21.includes('net: food.netSurplus - lastTick.net'));
@@ -157,7 +157,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v6.1->v6.3 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 -> v6.1 -> v6.2 -> v6.3 (td-d-people)', cfg.includes("VERSION: 'v6.3'") && html.includes('<title>Society v6.3</title>'));
+check('v6.1->v6.4 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 -> v6.1 -> v6.2 -> v6.3 -> v6.4 (tdDeltaRows DOM sync)', cfg.includes("VERSION: 'v6.4'") && html.includes('<title>Society v6.4</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -168,8 +168,8 @@ check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
-check('v6.3: CONFIG VERSION = v6.3', cfg.includes("VERSION: 'v6.3'"));
-check('v6.2->v6.3: title = v6.3', html.includes('<title>Society v6.3</title>'));
+check('v6.4: CONFIG VERSION = v6.4', cfg.includes("VERSION: 'v6.4'"));
+check('v6.3->v6.4: title = v6.4', html.includes('<title>Society v6.4</title>'));
 check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
 check('v6.3: HTML td-d-people node (D naseleniya)', html.includes('id="td-d-people"'));
@@ -181,6 +181,13 @@ check('v6.2: ui.js net-bar = growth share (people*GROWTH_RATE — applyGrowth-е
 check('v6.2: ui.js net-bar width = growth/share (min(1%*p, net))', fs.readFileSync('js/ui.js','utf8').includes('netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + \'%\';'));
 check('v6.2: main.js tickFlash — pulse td-d-net + td-d-people', fs.readFileSync('js/main.js','utf8').includes("const nd = el.querySelector('#td-d-net');") && fs.readFileSync('js/main.js','utf8').includes("const pd2 = el.querySelector('#td-d-people');"));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
+// v6.4 (global-UI): tdDeltaRows = DOM skeleton sync (v3.24 B25 regression fix)
+check('v6.4: CONFIG VERSION = v6.4', cfg.includes("VERSION: 'v6.4'"));
+check('v6.4: title = v6.4', html.includes('<title>Society v6.4</title>'));
+check('v6.4: tdDeltaRows tick-row has td-v-tick id (DOM sync)', uiSrc.includes('id=\"td-v-tick\"'));
+check('v6.4: tdDeltaRows net-row has td-v-net + td-d-net + td-net-bar (DOM sync)', uiSrc.includes('id=\"td-v-net\"') && uiSrc.includes('id=\"td-d-net\"') && uiSrc.includes('td-net-bar'));
+check('v6.4: tdDeltaRows people-row has td-people + td-v-people + td-d-people (DOM sync)', uiSrc.includes('td-people') && uiSrc.includes('id=\"td-v-people\"') && uiSrc.includes('id=\"td-d-people\"'));
+
 process.exit(failures ? 1 : 0);
 
 // v4.3 (mobile 375px): тач-цели + компактность

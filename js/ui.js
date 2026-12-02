@@ -67,12 +67,12 @@ function tdDeltaRows(food, d, hasTick) {
     // noTick — potoch (znameniya tika, Δ net). UI-only, mat 1:1.
     const prodCls = hasTick ? 'pos' : '';
     const consCls = hasTick ? 'neg' : '';
-    return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">#' + state.tick + '</div>' + delta(1) + '</div></div>'
+    return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">#' + state.tick + '</div>' + delta(1) + '</div></div>'
         + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + (hasTick ? '+' : '') + fmtTick(food.produced) + '</div><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>'
         + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + (hasTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption) + '</div><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>'
-        + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
+        + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>'
         + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock" id="td-v-sci-stock">' + Math.floor(state.science) + '</span></div>'
-        + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
+        + '<div class="td-row td-people ' + pCls + '" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">' + state.people + '</div><span class="td-delta" id="td-d-people">' + delta(d.people).replace(/<span class=\"td-delta[^>]*>/, '').replace(/<\/span>/, '').replace(/^\s*/, '') + '</span></div>'
         // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
         // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
         // + '<div class="td-row td-state"><div class="td-row-l">🛠 инструменты</div>...';

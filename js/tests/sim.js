@@ -422,7 +422,7 @@ console.log('\n--- checks ---');
   API.tick();
   const h = tdHtml();
   check('v0.92 B12: tick-delta — рост (👥 население +1, net=2, got ' + h + ')', h.includes('👥 население') && h.includes('>+1<'));
-  check('v1.2: tick-delta — net строкой (🍞 +2.02), v3.21 без Δ-дубля (got ' + h + ')', h.includes('td-row pos') && h.includes('>+2.02</div>'));
+  check('v1.2: tick-delta — net строкой (🍞 +2.02), v3.21 без Δ-дубля (got ' + h + ')', h.includes('td-row td-net pos') && h.includes('>+2.02</div>'));
   check('v2.4: net — акцент (td-row td-net, font-size 20px), got ' + h + ')', h.includes('td-row td-net pos'));
   check('v3.23 (B22): index.html — .td-net CSS (22px/900)', require('fs').readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8').includes('.tick-delta .td-row.td-net { font-size: 22px; }'));
 }
@@ -771,7 +771,7 @@ console.log('\n--- checks ---');
   API.ui();
   const h = tdHtml();
   check('v3.0: upgrade lit — BEZ fejkovogo delta (noTick: eda v sravnenii, got ' + h + ')',
-        !h.includes('td-delta'));
+        !h.includes('td-delta pos') && !h.includes('td-delta neg'));
   check('v3.0: upgrade lit — novye znacheniya (101/100/+1)', h.includes('>101'));
 }
 
