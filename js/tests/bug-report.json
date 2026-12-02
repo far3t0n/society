@@ -1,10 +1,9 @@
 {
-  "timestamp": "2026-12-02T17:30:43.643Z",
-  "total_violations": 12161,
+  "timestamp": "2026-12-02T20:10:32.390Z",
+  "total_violations": 2302,
   "by_invariant": {
-    "I2: people <= cap": 2087,
-    "I8: tick > 0": 9499,
-    "I5: priests + ww <= people": 551,
+    "I2: people <= cap": 1735,
+    "I5: priests + ww <= people": 543,
     "I20: no growth on deficit": 24
   },
   "details": [
@@ -136,332 +135,7 @@
     {
       "seed": 1,
       "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 33,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 33,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 33,
-        "woodWorkers": 10,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 113.33333333333333,
-        "consumption": 100,
-        "netSurplus": 13.333333333333329,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 58,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 58,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 93,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
       "invariant": "I5: priests + ww <= people",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 93,
-        "woodWorkers": 43,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
       "state": {
         "people": 100,
         "territoryLevel": 0,
@@ -495,56 +169,6 @@
         "literacyLevel": 0,
         "literacyCost": 1,
         "priests": 93,
-        "woodWorkers": 92,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 93,
-        "woodWorkers": 92,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 1,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 8,
         "woodWorkers": 92,
         "tick": 0,
         "runSci": 0,
@@ -636,31 +260,6 @@
     {
       "seed": 2,
       "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
       "invariant": "I20: no growth on deficit",
       "state": {
         "people": 100,
@@ -684,853 +283,78 @@
       }
     },
     {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 60,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 60,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 60,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 8,
-        "woodWorkers": 60,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 77,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 2,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
       "seed": 3,
-      "tick": 0,
+      "tick": 1,
       "invariant": "I2: people <= cap",
       "state": {
-        "people": 1084,
+        "people": 453,
         "territoryLevel": 4,
         "yieldLevel": 11,
-        "science": 41116.15362099946,
+        "science": 41120.68362099946,
         "literacyLevel": 82,
         "literacyCost": 1,
-        "priests": 21,
-        "woodWorkers": 80,
-        "tick": 0,
-        "runSci": 0,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 4.53,
         "prestige": 7
       },
       "food": {
         "produced": 355.20000000000005,
-        "consumption": 1084,
-        "netSurplus": -728.8,
+        "consumption": 453,
+        "netSurplus": -97.79999999999995,
         "cap": 355.20000000000005,
         "eff": 1.82
       }
     },
     {
       "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1084,
-        "territoryLevel": 4,
-        "yieldLevel": 11,
-        "science": 41116.15362099946,
-        "literacyLevel": 82,
-        "literacyCost": 1,
-        "priests": 21,
-        "woodWorkers": 80,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 7
-      },
-      "food": {
-        "produced": 355.20000000000005,
-        "consumption": 1084,
-        "netSurplus": -728.8,
-        "cap": 355.20000000000005,
-        "eff": 1.82
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
+      "tick": 1,
       "invariant": "I2: people <= cap",
       "state": {
-        "people": 1084,
+        "people": 453,
         "territoryLevel": 4,
         "yieldLevel": 11,
-        "science": 41116.15362099946,
+        "science": 41120.68362099946,
         "literacyLevel": 82,
         "literacyCost": 1,
-        "priests": 21,
-        "woodWorkers": 80,
-        "tick": 0,
-        "runSci": 0,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 4.53,
         "prestige": 7
       },
       "food": {
         "produced": 355.20000000000005,
-        "consumption": 1084,
-        "netSurplus": -728.8,
+        "consumption": 453,
+        "netSurplus": -97.79999999999995,
         "cap": 355.20000000000005,
         "eff": 1.82
       }
     },
     {
       "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1084,
-        "territoryLevel": 4,
-        "yieldLevel": 11,
-        "science": 41116.15362099946,
-        "literacyLevel": 82,
-        "literacyCost": 1,
-        "priests": 21,
-        "woodWorkers": 80,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 7
-      },
-      "food": {
-        "produced": 355.20000000000005,
-        "consumption": 1084,
-        "netSurplus": -728.8,
-        "cap": 355.20000000000005,
-        "eff": 1.82
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
+      "tick": 1,
       "invariant": "I2: people <= cap",
       "state": {
-        "people": 1084,
+        "people": 453,
         "territoryLevel": 4,
         "yieldLevel": 12,
-        "science": 40373.145250311456,
+        "science": 40377.675250311455,
         "literacyLevel": 82,
         "literacyCost": 1,
-        "priests": 21,
-        "woodWorkers": 80,
-        "tick": 0,
-        "runSci": 0,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 4.53,
         "prestige": 7
       },
       "food": {
         "produced": 358.40000000000003,
-        "consumption": 1084,
-        "netSurplus": -725.5999999999999,
+        "consumption": 453,
+        "netSurplus": -94.59999999999997,
         "cap": 358.40000000000003,
         "eff": 1.82
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1084,
-        "territoryLevel": 4,
-        "yieldLevel": 12,
-        "science": 40373.145250311456,
-        "literacyLevel": 82,
-        "literacyCost": 1,
-        "priests": 21,
-        "woodWorkers": 80,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 7
-      },
-      "food": {
-        "produced": 358.40000000000003,
-        "consumption": 1084,
-        "netSurplus": -725.5999999999999,
-        "cap": 358.40000000000003,
-        "eff": 1.82
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 24,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 24,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 24,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 24,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 24,
-        "woodWorkers": 60,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 24,
-        "woodWorkers": 23,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 10,
-        "woodWorkers": 23,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 47,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 1,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 101.33333333333333,
-        "consumption": 100,
-        "netSurplus": 1.3333333333333286,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 3,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 0,
-        "woodWorkers": 27,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 120,
-        "consumption": 100,
-        "netSurplus": 20,
-        "cap": 120,
-        "eff": 1
       }
     },
     {
@@ -1635,877 +459,2052 @@
     },
     {
       "seed": 5,
-      "tick": 0,
+      "tick": 1,
       "invariant": "I2: people <= cap",
       "state": {
-        "people": 1139,
+        "people": 662,
         "territoryLevel": 9,
         "yieldLevel": 5,
-        "science": 36674.78575626818,
+        "science": 36681.405756268185,
         "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 598.5,
-        "consumption": 1139,
-        "netSurplus": -540.5,
-        "cap": 598.5,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 9,
-        "yieldLevel": 5,
-        "science": 36674.78575626818,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 598.5,
-        "consumption": 1139,
-        "netSurplus": -540.5,
-        "cap": 598.5,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 9,
-        "yieldLevel": 5,
-        "science": 36674.78575626818,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 598.5,
-        "consumption": 1139,
-        "netSurplus": -540.5,
-        "cap": 598.5,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 9,
-        "yieldLevel": 5,
-        "science": 36674.78575626818,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 598.5,
-        "consumption": 1139,
-        "netSurplus": -540.5,
-        "cap": 598.5,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 9,
-        "yieldLevel": 5,
-        "science": 36674.78575626818,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 598.5,
-        "consumption": 1139,
-        "netSurplus": -540.5,
-        "cap": 598.5,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 9,
-        "yieldLevel": 5,
-        "science": 36674.78575626818,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 598.5,
-        "consumption": 1139,
-        "netSurplus": -540.5,
-        "cap": 598.5,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 90,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 342,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 342,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 342,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 342,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 5,
-        "science": 17453.106068768182,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 651,
-        "consumption": 1139,
-        "netSurplus": -488,
-        "cap": 651,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I2: people <= cap",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 1139,
-        "territoryLevel": 10,
-        "yieldLevel": 6,
-        "science": 17204.274068768183,
-        "literacyLevel": 32,
-        "literacyCost": 1,
-        "priests": 26,
-        "woodWorkers": 179,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 4
-      },
-      "food": {
-        "produced": 657.2,
-        "consumption": 1139,
-        "netSurplus": -481.79999999999995,
-        "cap": 657.2,
-        "eff": 1.32
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
         "literacyCost": 1,
         "priests": 0,
         "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
       },
       "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
+        "produced": 598.5,
+        "consumption": 662,
+        "netSurplus": -63.5,
+        "cap": 598.5,
+        "eff": 1.32
       }
     },
     {
       "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
+      "tick": 1,
+      "invariant": "I2: people <= cap",
       "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
+        "people": 662,
+        "territoryLevel": 9,
+        "yieldLevel": 5,
+        "science": 36681.405756268185,
+        "literacyLevel": 32,
         "literacyCost": 1,
         "priests": 0,
         "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
       },
       "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
+        "produced": 598.5,
+        "consumption": 662,
+        "netSurplus": -63.5,
+        "cap": 598.5,
+        "eff": 1.32
       }
     },
     {
       "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
+      "tick": 1,
+      "invariant": "I2: people <= cap",
       "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 4,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
-        "literacyCost": 1,
-        "priests": 4,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
-      },
-      "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
-      }
-    },
-    {
-      "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
-      "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
+        "people": 662,
+        "territoryLevel": 9,
+        "yieldLevel": 5,
+        "science": 36681.405756268185,
+        "literacyLevel": 32,
         "literacyCost": 1,
         "priests": 0,
         "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
       },
       "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
+        "produced": 598.5,
+        "consumption": 662,
+        "netSurplus": -63.5,
+        "cap": 598.5,
+        "eff": 1.32
       }
     },
     {
       "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
+      "tick": 1,
+      "invariant": "I2: people <= cap",
       "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 5,
+        "science": 17459.726068768185,
+        "literacyLevel": 32,
         "literacyCost": 1,
         "priests": 0,
         "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
       },
       "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
+        "produced": 651,
+        "consumption": 662,
+        "netSurplus": -11,
+        "cap": 651,
+        "eff": 1.32
       }
     },
     {
       "seed": 5,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
+      "tick": 1,
+      "invariant": "I2: people <= cap",
       "state": {
-        "people": 100,
-        "territoryLevel": 0,
-        "yieldLevel": 0,
-        "science": 0,
-        "literacyLevel": 0,
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 5,
+        "science": 17459.726068768185,
+        "literacyLevel": 32,
         "literacyCost": 1,
         "priests": 0,
-        "woodWorkers": 0,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 0
+        "woodWorkers": 199,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
       },
       "food": {
-        "produced": 100,
-        "consumption": 100,
-        "netSurplus": 0,
-        "cap": 120,
-        "eff": 1
+        "produced": 651,
+        "consumption": 662,
+        "netSurplus": -11,
+        "cap": 651,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 5,
+        "science": 17459.726068768185,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 199,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 651,
+        "consumption": 662,
+        "netSurplus": -11,
+        "cap": 651,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 5,
+        "science": 17459.726068768185,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 651,
+        "consumption": 662,
+        "netSurplus": -11,
+        "cap": 651,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 5,
+        "science": 17459.726068768185,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 651,
+        "consumption": 662,
+        "netSurplus": -11,
+        "cap": 651,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 5,
+        "science": 17459.726068768185,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 651,
+        "consumption": 662,
+        "netSurplus": -11,
+        "cap": 651,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 6,
+        "science": 17210.894068768186,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 657.2,
+        "consumption": 662,
+        "netSurplus": -4.7999999999999545,
+        "cap": 657.2,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 6,
+        "science": 17210.894068768186,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 657.2,
+        "consumption": 662,
+        "netSurplus": -4.7999999999999545,
+        "cap": 657.2,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 6,
+        "science": 17210.894068768186,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 657.2,
+        "consumption": 662,
+        "netSurplus": -4.7999999999999545,
+        "cap": 657.2,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 5,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 662,
+        "territoryLevel": 10,
+        "yieldLevel": 6,
+        "science": 17210.894068768186,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 104,
+        "tick": 1,
+        "runSci": 6.62,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 657.2,
+        "consumption": 662,
+        "netSurplus": -4.7999999999999545,
+        "cap": 657.2,
+        "eff": 1.32
       }
     },
     {
       "seed": 6,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
       "state": {
-        "people": 167,
+        "people": 168,
         "territoryLevel": 2,
         "yieldLevel": 23,
-        "science": 56454.99232060043,
+        "science": 56632.17232060043,
         "literacyLevel": 79,
         "literacyCost": 1,
         "priests": 78,
-        "woodWorkers": 44,
-        "tick": 0,
-        "runSci": 0,
+        "woodWorkers": 118,
+        "tick": 1,
+        "runSci": 177.18,
         "prestige": 5
       },
       "food": {
         "produced": 270.6,
-        "consumption": 167,
-        "netSurplus": 103.60000000000002,
+        "consumption": 168,
+        "netSurplus": 102.60000000000002,
         "cap": 270.6,
         "eff": 1.79
       }
     },
     {
-      "seed": 6,
-      "tick": 0,
-      "invariant": "I8: tick > 0",
+      "seed": 7,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
       "state": {
-        "people": 167,
-        "territoryLevel": 2,
-        "yieldLevel": 23,
-        "science": 56454.99232060043,
-        "literacyLevel": 79,
+        "people": 652,
+        "territoryLevel": 7,
+        "yieldLevel": 21,
+        "science": 86995.87512778785,
+        "literacyLevel": 99,
         "literacyCost": 1,
-        "priests": 78,
-        "woodWorkers": 44,
-        "tick": 0,
-        "runSci": 0,
-        "prestige": 5
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 6.5200000000000005,
+        "prestige": 10
       },
       "food": {
-        "produced": 270.6,
-        "consumption": 167,
-        "netSurplus": 103.60000000000002,
-        "cap": 270.6,
-        "eff": 1.79
+        "produced": 568.6999999999999,
+        "consumption": 652,
+        "netSurplus": -83.30000000000007,
+        "cap": 568.6999999999999,
+        "eff": 1.99
+      }
+    },
+    {
+      "seed": 9,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 404,
+        "territoryLevel": 4,
+        "yieldLevel": 10,
+        "science": 63225.673463735526,
+        "literacyLevel": 65,
+        "literacyCost": 1,
+        "priests": 72,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 4.04,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 352,
+        "consumption": 404,
+        "netSurplus": -52,
+        "cap": 352,
+        "eff": 1.65
+      }
+    },
+    {
+      "seed": 10,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 280,
+        "territoryLevel": 6,
+        "yieldLevel": 19,
+        "science": 27194.1893100372,
+        "literacyLevel": 71,
+        "literacyCost": 1,
+        "priests": 86,
+        "woodWorkers": 239,
+        "tick": 1,
+        "runSci": 239.3,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 499.79999999999995,
+        "consumption": 280,
+        "netSurplus": 219.79999999999995,
+        "cap": 499.79999999999995,
+        "eff": 1.71
+      }
+    },
+    {
+      "seed": 10,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 280,
+        "territoryLevel": 7,
+        "yieldLevel": 19,
+        "science": 21498.8768100372,
+        "literacyLevel": 71,
+        "literacyCost": 1,
+        "priests": 86,
+        "woodWorkers": 239,
+        "tick": 1,
+        "runSci": 239.3,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 559.3,
+        "consumption": 280,
+        "netSurplus": 279.29999999999995,
+        "cap": 559.3,
+        "eff": 1.71
+      }
+    },
+    {
+      "seed": 10,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 280,
+        "territoryLevel": 7,
+        "yieldLevel": 19,
+        "science": 21498.8768100372,
+        "literacyLevel": 71,
+        "literacyCost": 1,
+        "priests": 86,
+        "woodWorkers": 239,
+        "tick": 1,
+        "runSci": 239.3,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 559.3,
+        "consumption": 280,
+        "netSurplus": 279.29999999999995,
+        "cap": 559.3,
+        "eff": 1.71
+      }
+    },
+    {
+      "seed": 10,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 280,
+        "territoryLevel": 7,
+        "yieldLevel": 20,
+        "science": 18304.076816330973,
+        "literacyLevel": 71,
+        "literacyCost": 1,
+        "priests": 86,
+        "woodWorkers": 239,
+        "tick": 1,
+        "runSci": 239.3,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 564,
+        "consumption": 280,
+        "netSurplus": 284,
+        "cap": 564,
+        "eff": 1.71
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 528,
+        "territoryLevel": 4,
+        "yieldLevel": 27,
+        "science": 80893.70634153014,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 5.28,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 406.4,
+        "consumption": 528,
+        "netSurplus": -121.60000000000002,
+        "cap": 406.4,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 528,
+        "territoryLevel": 4,
+        "yieldLevel": 27,
+        "science": 80893.70634153014,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 428,
+        "tick": 1,
+        "runSci": 5.28,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 406.4,
+        "consumption": 528,
+        "netSurplus": -121.60000000000002,
+        "cap": 406.4,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 528,
+        "territoryLevel": 5,
+        "yieldLevel": 27,
+        "science": 78362.45634153014,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 428,
+        "tick": 1,
+        "runSci": 5.28,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 469.90000000000003,
+        "consumption": 528,
+        "netSurplus": -58.099999999999966,
+        "cap": 469.90000000000003,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 528,
+        "territoryLevel": 5,
+        "yieldLevel": 27,
+        "science": 78362.45634153014,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 9,
+        "woodWorkers": 428,
+        "tick": 1,
+        "runSci": 5.28,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 469.90000000000003,
+        "consumption": 528,
+        "netSurplus": -58.099999999999966,
+        "cap": 469.90000000000003,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 528,
+        "territoryLevel": 5,
+        "yieldLevel": 27,
+        "science": 78362.45634153014,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 64,
+        "woodWorkers": 428,
+        "tick": 1,
+        "runSci": 5.28,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 469.90000000000003,
+        "consumption": 528,
+        "netSurplus": -58.099999999999966,
+        "cap": 469.90000000000003,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 528,
+        "territoryLevel": 5,
+        "yieldLevel": 27,
+        "science": 78362.45634153014,
+        "literacyLevel": 32,
+        "literacyCost": 1,
+        "priests": 64,
+        "woodWorkers": 428,
+        "tick": 1,
+        "runSci": 5.28,
+        "prestige": 7
+      },
+      "food": {
+        "produced": 469.90000000000003,
+        "consumption": 528,
+        "netSurplus": -58.099999999999966,
+        "cap": 469.90000000000003,
+        "eff": 1.32
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 0,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 100,
+        "territoryLevel": 0,
+        "yieldLevel": 0,
+        "science": 0,
+        "literacyLevel": 0,
+        "literacyCost": 1,
+        "priests": 58,
+        "woodWorkers": 62,
+        "tick": 0,
+        "runSci": 0,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 120,
+        "consumption": 100,
+        "netSurplus": 20,
+        "cap": 120,
+        "eff": 1
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 0,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 100,
+        "territoryLevel": 0,
+        "yieldLevel": 0,
+        "science": 0,
+        "literacyLevel": 0,
+        "literacyCost": 1,
+        "priests": 58,
+        "woodWorkers": 62,
+        "tick": 0,
+        "runSci": 0,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 120,
+        "consumption": 100,
+        "netSurplus": 20,
+        "cap": 120,
+        "eff": 1
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 0,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 100,
+        "territoryLevel": 0,
+        "yieldLevel": 0,
+        "science": 0,
+        "literacyLevel": 0,
+        "literacyCost": 1,
+        "priests": 58,
+        "woodWorkers": 62,
+        "tick": 0,
+        "runSci": 0,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 120,
+        "consumption": 100,
+        "netSurplus": 20,
+        "cap": 120,
+        "eff": 1
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 0,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 100,
+        "territoryLevel": 0,
+        "yieldLevel": 0,
+        "science": 0,
+        "literacyLevel": 0,
+        "literacyCost": 1,
+        "priests": 58,
+        "woodWorkers": 62,
+        "tick": 0,
+        "runSci": 0,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 120,
+        "consumption": 100,
+        "netSurplus": 20,
+        "cap": 120,
+        "eff": 1
+      }
+    },
+    {
+      "seed": 11,
+      "tick": 0,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 100,
+        "territoryLevel": 0,
+        "yieldLevel": 0,
+        "science": 0,
+        "literacyLevel": 0,
+        "literacyCost": 1,
+        "priests": 58,
+        "woodWorkers": 62,
+        "tick": 0,
+        "runSci": 0,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 120,
+        "consumption": 100,
+        "netSurplus": 20,
+        "cap": 120,
+        "eff": 1
+      }
+    },
+    {
+      "seed": 13,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 356,
+        "territoryLevel": 2,
+        "yieldLevel": 21,
+        "science": 91358.38315502819,
+        "literacyLevel": 99,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 3.56,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 266.2,
+        "consumption": 356,
+        "netSurplus": -89.80000000000001,
+        "cap": 266.2,
+        "eff": 1.99
+      }
+    },
+    {
+      "seed": 14,
+      "tick": 0,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 100,
+        "territoryLevel": 0,
+        "yieldLevel": 0,
+        "science": 0,
+        "literacyLevel": 0,
+        "literacyCost": 1,
+        "priests": 73,
+        "woodWorkers": 36,
+        "tick": 0,
+        "runSci": 0,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 120,
+        "consumption": 100,
+        "netSurplus": 20,
+        "cap": 120,
+        "eff": 1
+      }
+    },
+    {
+      "seed": 15,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 296,
+        "territoryLevel": 1,
+        "yieldLevel": 13,
+        "science": 64554.18235443035,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 122,
+        "tick": 1,
+        "runSci": 2.96,
+        "prestige": 2
+      },
+      "food": {
+        "produced": 192.1,
+        "consumption": 296,
+        "netSurplus": -103.9,
+        "cap": 192.1,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 15,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 296,
+        "territoryLevel": 1,
+        "yieldLevel": 14,
+        "science": 63484.25030063963,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 122,
+        "tick": 1,
+        "runSci": 2.96,
+        "prestige": 2
+      },
+      "food": {
+        "produced": 193.8,
+        "consumption": 296,
+        "netSurplus": -102.19999999999999,
+        "cap": 193.8,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 15,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 296,
+        "territoryLevel": 1,
+        "yieldLevel": 14,
+        "science": 63484.25030063963,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 61,
+        "woodWorkers": 122,
+        "tick": 1,
+        "runSci": 2.96,
+        "prestige": 2
+      },
+      "food": {
+        "produced": 193.8,
+        "consumption": 296,
+        "netSurplus": -102.19999999999999,
+        "cap": 193.8,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 15,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 296,
+        "territoryLevel": 1,
+        "yieldLevel": 14,
+        "science": 63484.25030063963,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 61,
+        "woodWorkers": 122,
+        "tick": 1,
+        "runSci": 2.96,
+        "prestige": 2
+      },
+      "food": {
+        "produced": 193.8,
+        "consumption": 296,
+        "netSurplus": -102.19999999999999,
+        "cap": 193.8,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 15,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 296,
+        "territoryLevel": 2,
+        "yieldLevel": 14,
+        "science": 62734.25030063963,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 61,
+        "woodWorkers": 122,
+        "tick": 1,
+        "runSci": 2.96,
+        "prestige": 2
+      },
+      "food": {
+        "produced": 250.80000000000004,
+        "consumption": 296,
+        "netSurplus": -45.19999999999996,
+        "cap": 250.80000000000004,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 15,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 296,
+        "territoryLevel": 2,
+        "yieldLevel": 14,
+        "science": 62734.25030063963,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 61,
+        "woodWorkers": 122,
+        "tick": 1,
+        "runSci": 2.96,
+        "prestige": 2
+      },
+      "food": {
+        "produced": 250.80000000000004,
+        "consumption": 296,
+        "netSurplus": -45.19999999999996,
+        "cap": 250.80000000000004,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 1,
+        "yieldLevel": 9,
+        "science": 70512.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 284,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 185.3,
+        "consumption": 301,
+        "netSurplus": -115.69999999999999,
+        "cap": 185.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 1,
+        "yieldLevel": 9,
+        "science": 70512.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 185.3,
+        "consumption": 301,
+        "netSurplus": -115.69999999999999,
+        "cap": 185.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 1,
+        "yieldLevel": 9,
+        "science": 70512.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 185.3,
+        "consumption": 301,
+        "netSurplus": -115.69999999999999,
+        "cap": 185.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 2,
+        "yieldLevel": 9,
+        "science": 69762.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 239.8,
+        "consumption": 301,
+        "netSurplus": -61.19999999999999,
+        "cap": 239.8,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 2,
+        "yieldLevel": 9,
+        "science": 69762.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 178,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 239.8,
+        "consumption": 301,
+        "netSurplus": -61.19999999999999,
+        "cap": 239.8,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 301,
+        "territoryLevel": 2,
+        "yieldLevel": 9,
+        "science": 69762.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 178,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 239.8,
+        "consumption": 301,
+        "netSurplus": -61.19999999999999,
+        "cap": 239.8,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 3,
+        "yieldLevel": 9,
+        "science": 68637.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 178,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 294.3,
+        "consumption": 301,
+        "netSurplus": -6.699999999999989,
+        "cap": 294.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 301,
+        "territoryLevel": 3,
+        "yieldLevel": 9,
+        "science": 68637.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 178,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 294.3,
+        "consumption": 301,
+        "netSurplus": -6.699999999999989,
+        "cap": 294.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 301,
+        "territoryLevel": 3,
+        "yieldLevel": 9,
+        "science": 68637.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 178,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 294.3,
+        "consumption": 301,
+        "netSurplus": -6.699999999999989,
+        "cap": 294.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 16,
+      "tick": 1,
+      "invariant": "I5: priests + ww <= people",
+      "state": {
+        "people": 301,
+        "territoryLevel": 3,
+        "yieldLevel": 9,
+        "science": 68637.61663264132,
+        "literacyLevel": 30,
+        "literacyCost": 1,
+        "priests": 176,
+        "woodWorkers": 178,
+        "tick": 1,
+        "runSci": 3.0100000000000002,
+        "prestige": 0
+      },
+      "food": {
+        "produced": 294.3,
+        "consumption": 301,
+        "netSurplus": -6.699999999999989,
+        "cap": 294.3,
+        "eff": 1.3
+      }
+    },
+    {
+      "seed": 17,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 728,
+        "territoryLevel": 9,
+        "yieldLevel": 15,
+        "science": 65146.23991497624,
+        "literacyLevel": 4,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 7.28,
+        "prestige": 8
+      },
+      "food": {
+        "produced": 655.5,
+        "consumption": 728,
+        "netSurplus": -72.5,
+        "cap": 655.5,
+        "eff": 1.04
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 1,
+        "science": 96759.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 575.7,
+        "consumption": 717,
+        "netSurplus": -141.29999999999995,
+        "cap": 575.7,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 433,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 458,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 547,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 547,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 306,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 306,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 306,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 2,
+        "science": 96639.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 581.4,
+        "consumption": 717,
+        "netSurplus": -135.60000000000002,
+        "cap": 581.4,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 9,
+        "yieldLevel": 3,
+        "science": 96495.48282448038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 587.1,
+        "consumption": 717,
+        "netSurplus": -129.89999999999998,
+        "cap": 587.1,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 10,
+        "yieldLevel": 3,
+        "science": 77273.80313698038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 638.6,
+        "consumption": 717,
+        "netSurplus": -78.39999999999998,
+        "cap": 638.6,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 10,
+        "yieldLevel": 3,
+        "science": 77273.80313698038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 160,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 638.6,
+        "consumption": 717,
+        "netSurplus": -78.39999999999998,
+        "cap": 638.6,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 10,
+        "yieldLevel": 3,
+        "science": 77273.80313698038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 70,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 638.6,
+        "consumption": 717,
+        "netSurplus": -78.39999999999998,
+        "cap": 638.6,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 10,
+        "yieldLevel": 3,
+        "science": 77273.80313698038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 267,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 638.6,
+        "consumption": 717,
+        "netSurplus": -78.39999999999998,
+        "cap": 638.6,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 10,
+        "yieldLevel": 4,
+        "science": 77101.00313698038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 267,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 644.8000000000001,
+        "consumption": 717,
+        "netSurplus": -72.19999999999993,
+        "cap": 644.8000000000001,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 19,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 717,
+        "territoryLevel": 10,
+        "yieldLevel": 4,
+        "science": 77101.00313698038,
+        "literacyLevel": 72,
+        "literacyCost": 1,
+        "priests": 135,
+        "woodWorkers": 408,
+        "tick": 1,
+        "runSci": 7.17,
+        "prestige": 4
+      },
+      "food": {
+        "produced": 644.8000000000001,
+        "consumption": 717,
+        "netSurplus": -72.19999999999993,
+        "cap": 644.8000000000001,
+        "eff": 1.72
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 376,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 564,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 564,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 564,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 564,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 680,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 680,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 21,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 749,
+        "territoryLevel": 7,
+        "yieldLevel": 36,
+        "science": 7226.196611180076,
+        "literacyLevel": 38,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 680,
+        "tick": 1,
+        "runSci": 7.49,
+        "prestige": 10
+      },
+      "food": {
+        "produced": 639.1999999999999,
+        "consumption": 749,
+        "netSurplus": -109.80000000000007,
+        "cap": 639.1999999999999,
+        "eff": 1.38
+      }
+    },
+    {
+      "seed": 23,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 519,
+        "territoryLevel": 5,
+        "yieldLevel": 38,
+        "science": 71475.51455075605,
+        "literacyLevel": 4,
+        "literacyCost": 1,
+        "priests": 0,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 5.19,
+        "prestige": 3
+      },
+      "food": {
+        "produced": 510.59999999999997,
+        "consumption": 519,
+        "netSurplus": -8.400000000000034,
+        "cap": 510.59999999999997,
+        "eff": 1.04
+      }
+    },
+    {
+      "seed": 23,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 519,
+        "territoryLevel": 5,
+        "yieldLevel": 38,
+        "science": 71475.51455075605,
+        "literacyLevel": 4,
+        "literacyCost": 1,
+        "priests": 257,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 5.19,
+        "prestige": 3
+      },
+      "food": {
+        "produced": 510.59999999999997,
+        "consumption": 519,
+        "netSurplus": -8.400000000000034,
+        "cap": 510.59999999999997,
+        "eff": 1.04
+      }
+    },
+    {
+      "seed": 23,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 519,
+        "territoryLevel": 5,
+        "yieldLevel": 38,
+        "science": 61475.51455075605,
+        "literacyLevel": 5,
+        "literacyCost": 100000,
+        "priests": 257,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 5.19,
+        "prestige": 3
+      },
+      "food": {
+        "produced": 510.59999999999997,
+        "consumption": 519,
+        "netSurplus": -8.400000000000034,
+        "cap": 510.59999999999997,
+        "eff": 1.05
+      }
+    },
+    {
+      "seed": 23,
+      "tick": 1,
+      "invariant": "I2: people <= cap",
+      "state": {
+        "people": 519,
+        "territoryLevel": 5,
+        "yieldLevel": 38,
+        "science": 61475.51455075605,
+        "literacyLevel": 5,
+        "literacyCost": 100000,
+        "priests": 257,
+        "woodWorkers": 0,
+        "tick": 1,
+        "runSci": 5.19,
+        "prestige": 3
+      },
+      "food": {
+        "produced": 510.59999999999997,
+        "consumption": 519,
+        "netSurplus": -8.400000000000034,
+        "cap": 510.59999999999997,
+        "eff": 1.05
       }
     }
   ]

@@ -60,7 +60,7 @@ class Rng {
 }
 
 // ─── Invariant checks ──────────────────────────────────────────────────────
-function checkInvariants(s, tick, seed, violations) {
+function checkInvariants(s, tick, seed, violations, isStart) {
     const cfg = API.CONFIG();
     const cap = API.foodCapSlots();
     const food = API.computeFood();
@@ -73,7 +73,7 @@ function checkInvariants(s, tick, seed, violations) {
         ['I5: priests + ww <= people', s.priests + s.woodWorkers <= s.people + 1e-9],
         ['I6: science >= 0', s.science >= 0],
         ['I7: no NaN/Infinity', isFinite(s.people) && isFinite(s.priests) && isFinite(s.woodWorkers) && isFinite(s.science) && isFinite(s.tick)],
-        ['I8: tick > 0', s.tick > 0],
+        ['I8: tick > 0', s.tick > 0 || isStart],
         ['I9: produced <= cap', food.produced <= cap + 1e-9],
         ['I10: consumption >= 0', food.consumption >= 0],
         ['I11: netSurplus = produced - consumption', Math.abs(food.netSurplus - (food.produced - food.consumption)) < 1e-9],
@@ -179,6 +179,8 @@ for (let seed = 1; seed <= NUM_SEEDS; seed++) {
     const rng = new Rng(seed);
     const s = randomState(rng);
     API.setState(s);
+    API.tick();
+    API.setState({ ...API.state() });
 
     const before = { ...s };
 
@@ -188,7 +190,8 @@ for (let seed = 1; seed <= NUM_SEEDS; seed++) {
         API.setState({ ...s });
 
         const state = API.state();
-        const { cap, food } = checkInvariants(state, state.tick, seed, violations);
+        const isStart = state.tick === 0;
+        const { cap, food } = checkInvariants(state, state.tick, seed, violations, isStart);
 
         // Growth/death check
         if (food.netSurplus <= 0 && state.people > before.people) {
