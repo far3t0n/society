@@ -256,13 +256,20 @@ function renderLog() {
 // при p >= cap 2-й сегмент рисовался "100% → 50%" (обратная дуга, валиден только в FF).
 // Сейчас: доля от 100% (не 50), сегменты монотонны всегда.
 function renderDonut(foodCap) {
+    // v11.23 (bug-donut-noguard): guard-сilence → throw (CODING_RULES 12) — 5× getElementById молчал
+    const donut = document.getElementById('donut');
+    if (!donut) throw new Error('renderDonut: нет #donut');
+    const foodEl = document.getElementById('donut-food');
+    if (!foodEl) throw new Error('renderDonut: нет #donut-food');
+    const woodEl = document.getElementById('donut-wood');
+    if (!woodEl) throw new Error('renderDonut: нет #donut-wood');
     const foodPercent = Math.min(100, (state.people / foodCap) * 100);
     // v4.0 (B33): дерево-сегмент = consumption (доля max = people, ненакапливающийся)
     const woodPercent = Math.min(100 - foodPercent, (stickConsumption() / Math.max(1, state.people)) * 100);
-    document.getElementById('donut').style.background =
+    donut.style.background =
         `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
-    document.getElementById('donut-food').textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;
-    document.getElementById('donut-wood').textContent = `${stickProduction()}/${stickConsumption()}`;
+    foodEl.textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;
+    woodEl.textContent = `${stickProduction()}/${stickConsumption()}`;
 }
 
 // Кнопки: disabled-состояния + текст цен (v0.32: целые цены, "макс" при max level)

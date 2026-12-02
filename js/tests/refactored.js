@@ -88,6 +88,22 @@ function check(name, cond) {
     try { API.renderHint(200); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
     document.getElementById = savedGet;
     check('T2 v9.3: renderHint throw на missing #hint', threw);
+    // v11.23 (bug-donut-noguard): renderDonut 3 узла → throw (CODING_RULES 12)
+    document.getElementById = (id) => (id === 'donut' ? null : savedGet(id));
+    threw = false;
+    try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v11.23: renderDonut throw на missing #donut', threw);
+    document.getElementById = (id) => (id === 'donut-food' ? null : savedGet(id));
+    threw = false;
+    try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-food/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v11.23: renderDonut throw на missing #donut-food', threw);
+    document.getElementById = (id) => (id === 'donut-wood' ? null : savedGet(id));
+    threw = false;
+    try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-wood/.test(e.message); }
+    document.getElementById = savedGet;
+    check('T2 v11.23: renderDonut throw на missing #donut-wood', threw);
 }
 
 // --- T1: renderTickDeltaFood / Science / Panel ---
