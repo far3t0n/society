@@ -32,7 +32,7 @@ function updateUI() {
 }
 
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
-function fmtTick(n) { return Math.abs(n % 1) > 1e-9 ? n.toFixed(2) : String(Math.floor(n)); }
+function fmtTick(n) { return Math.abs(n % 1) > CONFIG.EPSILON ? n.toFixed(2) : String(Math.floor(n)); }
 
 
 
@@ -83,7 +83,7 @@ function renderCorePeople() {
     const pdEl = document.getElementById('people-d');
     if (!pdEl) throw new Error('renderCorePeople: нет #people-d'); // v9.3: явный (CODING_RULES 12)
     const pd = state.people - lastTick.people;
-    pdEl.textContent = (noTickRender || Math.abs(pd) < 1e-9) ? '' : (pd > 0 ? '+' : '') + pd;
+    pdEl.textContent = (noTickRender || Math.abs(pd) < CONFIG.EPSILON) ? '' : (pd > 0 ? '+' : '') + pd;
     pdEl.className = 'st-delta' + (pd > 0 ? ' pos' : (pd < 0 ? ' neg' : ''));
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
@@ -164,14 +164,14 @@ const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw 
 function renderTickDeltaFood(food, noTick) {
     set('td-v-produced', fmtTick(food.produced));
     const prodD = food.produced - lastTick.produced;
-    set('td-d-prod', (!noTick && Math.abs(prodD) > 1e-9) ? (prodD > 0 ? '+' : '') + fmtTick(prodD) : '');
+    set('td-d-prod', (!noTick && Math.abs(prodD) > CONFIG.EPSILON) ? (prodD > 0 ? '+' : '') + fmtTick(prodD) : '');
     set('td-v-consumption', fmtTick(food.consumption));
     const consD = food.consumption - lastTick.consumption;
-    set('td-d-cons', (!noTick && Math.abs(consD) > 1e-9) ? (consD > 0 ? '+' : '') + fmtTick(consD) : '');
+    set('td-d-cons', (!noTick && Math.abs(consD) > CONFIG.EPSILON) ? (consD > 0 ? '+' : '') + fmtTick(consD) : '');
     const net = food.netSurplus;
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
     const netD = net - lastTick.net;
-    set('td-d-net', (!noTick && Math.abs(netD) > 1e-9) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');
+    set('td-d-net', (!noTick && Math.abs(netD) > CONFIG.EPSILON) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');
     // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);
     const prodBar = document.getElementById('td-prod-fill');
@@ -199,11 +199,11 @@ function renderTickDeltaScience(d, noTick) {
     const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
-    sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';
+    sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, CONFIG.EPSILON)) * 100)) + '%';
 }
 
 // v2.1: Δ за тик (только когда тик прошёл; 0 = пусто, не шум)
-const deltaTxt = (v) => !noTickRender && Math.abs(v) > 1e-9 ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
+const deltaTxt = (v) => !noTickRender && Math.abs(v) > CONFIG.EPSILON ? ' <span class="td-delta ' + (v < 0 ? 'neg' : 'pos') + '">' + (v > 0 ? '+' : '') + fmtTick(v) + '</span>' : '';
 
 // v6.9: кассы строк (pos/neg/zero) + stall (тик прошёл, но движения нет).
 function renderTickDeltaPanel(food, d, noTick) {
