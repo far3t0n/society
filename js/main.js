@@ -67,4 +67,4 @@ function tickFlash() {
 // <div class="td-row1">🔬 +0 sci</div> v index.html: renderTickDelta zovyos' tolko v
 // pervom gameTick cherez 1s — pervaia sekunda = proshlyi kontent, ne nulyovoe sostoyanie).
 updateUI();
-setInterval(gameTick, 1000);
+setInterval(gameTick, CONFIG.TICK_MS); // v11.64: 1000 → CONFIG.TICK_MS

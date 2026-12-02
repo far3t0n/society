@@ -2,7 +2,7 @@
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
     EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные) — магическое число из ui.js
-    VERSION: 'v11.63',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
+    VERSION: 'v11.66',  // v11.64: tickinterval
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
@@ -62,7 +62,14 @@ const CONFIG = {
         COLOR_DIM: '#888',         // dim (обычный)
         DECIMALS_MULT: 2,          // v11.64: множители (eff/×mult) — .toFixed(2) x7 -> 1
         DECIMALS_NET: 1,           // v11.64: net в логе — .toFixed(1)
+        BALANCE_MULT: 2,          // v11.65: масштаб баланса = 2×consumption (было 2 в ui.js)
     },
+
+    // Тик (v11.64: из main.js — магическое 1000)
+    // Старт (v11.65: из state.js — магическое 100)
+    START_PEOPLE: 100,       // v0.91 (B11): старт 100 (headroom до cap 120, growth только при surplus)
+
+    TICK_MS: 1000,
 
     LOG_LIMIT: 10,               // последние N событий в логе
 

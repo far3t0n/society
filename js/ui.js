@@ -54,7 +54,7 @@ const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw 
 function renderBalance(food) {
     const el = document.getElementById('balance');
     if (!el) throw new Error('renderBalance: нет #balance'); // v9.3: явный (CODING_RULES 12)
-    const max = Math.max(2 * food.consumption, food.produced, 1);
+    const max = Math.max(CONFIG.UI.BALANCE_MULT * food.consumption, food.produced, 1); // v11.65: 2 → CONFIG.UI.BALANCE_MULT
     el.innerHTML = blScale(food, max) + blNums(food, max);
 }
 

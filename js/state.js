@@ -1,6 +1,6 @@
 // STATE
 const DEFAULT_STATE = {
-    people: 100,         // v0.91 (B11): старт 100 (headroom до cap 120, growth только при surplus)
+    people: CONFIG.START_PEOPLE,         // v0.91 (B11): старт 100 (headroom до cap 120, growth только при surplus)
         territoryLevel: 0,
     yieldLevel: 0,     // v0.12: урожайность (science → foodCap +2%/уровень)
     science: 0,
