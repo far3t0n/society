@@ -1,11 +1,11 @@
 // INIT
 updateUI();
 setInterval(gameTick, 1000);
-// v0.79: tick-flash (визуализация тика: "чувствовать тик" — пульс на #tick, UI-only)
+// v0.80: tick-flash (визуализация тика: «последний тик» мигает — чувствование тика, UI-only)
 setInterval(function(){
-    const tickEl = document.getElementById('tick');
-    if (!tickEl) return;
-    tickEl.classList.remove('tick-pulse');
-    void tickEl.offsetWidth; // reflow — перезапуск animation
-    tickEl.classList.add('tick-pulse');
+    const el = document.getElementById('tick-delta');
+    if (!el) return;
+    el.classList.remove('tick-flash');
+    void el.offsetWidth; // reflow — перезапуск animation
+    el.classList.add('tick-flash');
 }, 1000);

@@ -225,17 +225,20 @@
             0% { color: #ffcc55; text-shadow: 0 0 8px #ffcc55; }
             100% { color: inherit; text-shadow: none; }
         }
-        /* v0.79: tick-delta — что произошло за тик (наука/люди/net) */
+        /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         .tick-delta {
-            display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-            font-size: 12px; color: #888; margin-top: 8px;
-            padding: 6px; background: #12121a; border-radius: 8px;
+            display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap;
+            font-size: 12px; color: #aaa; margin-top: 8px;
+            padding: 7px 6px; background: #12121a; border-radius: 8px;
         }
-        .tick-delta .td-sci { color: #c88aff; }
-        .tick-delta .td-people.pos { color: #4aff8a; }
-        .tick-delta .td-people.neg { color: #ff4a4a; }
-        .tick-delta .td-net.pos { color: #4aff8a; }
-        .tick-delta .td-net.neg { color: #ff4a4a; }
+        .tick-delta span.pos { color: #4aff8a; }
+        .tick-delta span.neg { color: #ff4a4a; }
+        .tick-delta .td-sep { color: #444; }
+        .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
+        @keyframes tickflash {
+            0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }
+            100% { background: #12121a; box-shadow: none; }
+        }
     </style>
 </head>
 <body>
@@ -329,13 +332,8 @@
             </div>
         </div>
 
-        <!-- v0.79: tick-delta — что произошло ЗА тик (визуализация тика: наука/люди/net за 1 тик) -->
-        <div class="tick-delta" id="tick-delta">
-            <span>Тик: </span>
-            <span class="td-sci" id="td-sci">+0 sci</span>
-            <span class="td-people" id="td-people">±0 людей</span>
-            <span class="td-net" id="td-net">net 0</span>
-        </div>
+        <!-- v0.80: tick-delta — «последний тик» (строка событий: что произошло за 1 тик) -->
+        <div class="tick-delta" id="tick-delta"><span>🔬 +0 sci</span></div>
         
         <div class="event-log" id="event-log"></div>
         <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>

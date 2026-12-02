@@ -446,5 +446,37 @@ console.log('\n--- checks ---');
     check('B10e: M=1 regression — sciRate(p=100) = 2', Math.abs(API.sciRate() - 2) < 0.001);
 }
 
+// v0.80: tick-delta — «последний тик» (визуализация тика: строка событий в UI).
+// lastTick живёт в module scope (общий для всего файла, как 1 сессия в игре):
+// перед UI-рендером ставим snapshot = тождество (дельта = изменение ЗА тик).
+{ fresh({ people: 100, literacyLevel: 5 });
+  API.ui(); // snapshot: sci=0, p=100
+  API.tick(); // sci = 1%×100 + elders(1) = 2/тик; net = (1.05-1)×100 = 5; growth floor(5×0.01)=0
+  const h1 = __els['tick-delta'].innerHTML;
+  check('v0.80: tick-delta — sci за тик (🔬 +2 sci, got ' + h1 + ')', h1.includes('🔬 +2 sci'));
+  check('v0.80: tick-delta — net за тик (🍞 net +5)', h1.includes('🍞 net +5'));
+  check('v0.80: tick-delta — население (👥 100, нет роста при net<100)', h1.includes('👥 100'));
+  // Рост +1: p=1000, cap=100, lit100 → eff=2.0, base=100, raw=2000, surplus=min(1900,500)=500
+  // → produced=600, cons=1000, net=-400 (голод). НЕТ.
+  // Честно: net>=100 только при p в ~1.1-1.5×cap с lit: p=150, cap 100 (yld0), lit100 →
+  // eff=2.0, base=100, raw=300, surplus=min(200,75)=75 → produced=175, net=25. Нет.
+  // p=120, cap 100, lit100: base=100, raw=240, surplus=min(140,60)=60 → net=60. Нет.
+  // p=100, yld10 (cap 200), lit100: base=100, raw=200, surplus=min(100,50)=50 → net=50. Нет.
+  // p=150, yld10 (cap 200), lit100: base=150, raw=300, surplus=min(150,75)=75 → net=75. Нет.
+  // p=190, yld10 (cap 200), lit100: base=190, raw=380, surplus=min(190,95)=95 → net=95. Нет.
+  // p=200=cap, yld10, lit100: base=200, raw=400, surplus=min(200,100)=100 → net=100 → +1. (cap = 100+0×50=100? НЕТ: yld10 → 100×1.2=120. p=120=cap: base=120, raw=240, surplus=min(120,60)=60 → net=60.)
+  // cap=220 (yld10=120? нет: 100×(1+10×0.02)=120). p=120=cap, lit100: net=60. Нет.
+  // Фактически net=100 при p≈cap с lit100: p=120, yld10, lit100 → 60. p=120, lit150 (eff 2.5): base=120, raw=300, surplus=min(180,60)=60 → net=60. Surplus cap 50% p душит.
+  // p=100, yld10, lit100 + sticks(ww=10, +0.5): eff=2.5, base=100, raw=250, surplus=min(150,50)=50 → net=50. Нет.
+  // Рост +1: нужен net>=100: p=250, cap 220 (yld10+terr0? cap=120)... terr4 (cap 300), yld10 (cap 360), p=300, lit100:
+  // base=300, raw=600, surplus=min(300,150)=150 → net=150 → +1.
+  fresh({ people: 300, territoryLevel: 4, yieldLevel: 10, literacyLevel: 100 });
+  API.ui(); // snapshot: sci=0, p=300
+  API.tick();
+  const h2 = __els['tick-delta'].innerHTML;
+  check('v0.80: tick-delta — рост (👶 +1, net=150, got ' + h2 + ')', h2.includes('👶 +1'));
+  check('v0.80: tick-delta — net (🍞 net +150)', h2.includes('🍞 net +150'));
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);

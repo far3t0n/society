@@ -56,29 +56,31 @@ function renderNet(food) {
     netEl.style.color = net < 0 ? '#ff4a4a' : (net > 0 ? '#4aff8a' : '#888');
 }
 
-// v0.79: tick-delta — что произошло ЗА тик (визуализация тика: наука/люди/net за 1 тик).
+// v0.80: tick-delta — «последний тик» (визуализация тика: читаемая строка событий).
+// v0.79 был 3 числа в ряд (+sci ±people net-delta) — дельта net по определению = 0
+// (net = f(state) — не меняется без покупок), sci <1 отрисовывался 0.0 — мусор.
 // updateUI() вызывается в КОНЦЕ gameTick — lastTick = snapshot предыдущего updateUI,
 // delta = изменение за последний тик. UI-only, состояние не сейвится.
-let lastTick = { science: 0, people: 70, net: 0 };
+let lastTick = { science: 0, people: 70 };
 function renderTickDelta(food) {
     const dSci = state.science - lastTick.science;
     const dPeople = state.people - lastTick.people;
-    const dNet = food.netSurplus - lastTick.net;
-    const sciEl = document.getElementById('td-sci');
-    const pEl = document.getElementById('td-people');
-    const nEl = document.getElementById('td-net');
-    if (sciEl) sciEl.textContent = (dSci > 0 ? '+' : '') + dSci.toFixed(1) + ' sci';
-    if (pEl) {
-        pEl.textContent = (dPeople > 0 ? '+' : dPeople < 0 ? '' : '±') + dPeople + ' людей';
-        pEl.className = 'td-people' + (dPeople > 0 ? ' pos' : dPeople < 0 ? ' neg' : '');
-    }
-    if (nEl) {
-        const nd = Math.floor(dNet);
-        nEl.textContent = (nd > 0 ? '+' : '') + nd + ' net';
-        nEl.className = 'td-net' + (nd > 0 ? ' pos' : nd < 0 ? ' neg' : '');
+    const parts = [];
+    // Наука за тик (всегда, 1 dp при <1)
+    parts.push({ cls: '', txt: '🔬 +' + (dSci < 1 ? dSci.toFixed(1) : Math.floor(dSci)) + ' sci' });
+    // Население за тик: выросло/умерло/не изменилось
+    if (dPeople > 0) parts.push({ cls: 'pos', txt: '👶 +' + dPeople });
+    else if (dPeople < 0) parts.push({ cls: 'neg', txt: '💀 ' + dPeople });
+    else parts.push({ cls: '', txt: '👥 ' + state.people });
+    // Net за тик (статика: сколько еды уходит на рост в этот тик)
+    const net = Math.floor(food.netSurplus);
+    parts.push({ cls: net > 0 ? 'pos' : (net < 0 ? 'neg' : ''), txt: '🍞 net ' + (net > 0 ? '+' : '') + net });
+    const el = document.getElementById('tick-delta');
+    if (el) {
+        el.innerHTML = parts.map(p => '<span class="' + p.cls + '">' + p.txt + '</span>').join('<span class="td-sep">·</span>');
     }
     // snapshot для следующего тика
-    lastTick = { science: state.science, people: state.people, net: food.netSurplus };
+    lastTick = { science: state.science, people: state.people };
 }
 
 // v0.13: панель логов (последние события)
