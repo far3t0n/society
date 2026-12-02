@@ -46,7 +46,6 @@ const tdDeltaRow = (rowCls, label, valueHtml, deltaId, deltaTxtHtml, extra = '')
     + extra + '</div>';
 function tdDeltaRows(food, d, hasTick) {
     const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
-    const cls = (v) => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
     const delta = (v) => !hasTick ? '' : (Math.abs(v) < CONFIG.EPSILON ? '' : sign(v));
     const net = food.netSurplus;
     // v3.18: net=0 — явный класс zero (серый, break-even); население Δ=0 — zero (не изменилось)
