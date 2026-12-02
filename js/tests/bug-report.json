@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T15:24:51.384Z",
+  "timestamp": "2026-12-02T15:36:40.529Z",
   "total_violations": 12161,
   "by_invariant": {
     "I2: people <= cap": 2087,

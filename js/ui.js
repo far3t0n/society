@@ -73,7 +73,7 @@ function tdDeltaRows(food, d, hasTick) {
         + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">' + fmtTick(food.produced) + '</div><span class="td-delta td-d-prod" id="td-d-prod"></span><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>'
         + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">' + fmtTick(food.consumption) + '</div><span class="td-delta td-d-cons" id="td-d-cons"></span><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-delta td-d-sci" id="td-d-sci"></span><span class="td-v-dim td-stock" id="td-v-sci-stock">' + Math.floor(state.science) + '</span></div>'
+        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">' + Math.floor(state.science) + '</div><span class="td-delta td-d-sci" id="td-d-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '') + '</span><span class="td-v-dim sci-per-tick" id="td-sci-per-tick">' + (hasTick ? '' : '+' + fmtTick(scienceRate())) + '</span></div>'
         + '<div class="td-row td-people ' + pCls + '" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">' + state.people + '</div><span class="td-delta" id="td-d-people">' + delta(d.people).replace(/<span class=\"td-delta[^>]*>/, '').replace(/<\/span>/, '').replace(/^\s*/, '') + '</span></div>'
         // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
         // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
@@ -209,17 +209,18 @@ function renderTickDelta(food) {
     // v6.6 (global-UI): sci — DELTA za tik VPRED (td-d-sci, chto kapnulo), stok = fon (dim).
     // Bylo v5.5: value = Δ v td-v-sci (v6.5: className td-row-v — sci-bar zhiv v stroke).
     // Teper' Δ v svoem span (pattern td-d-net/td-d-people), value/stock = kontekst.
-    set('td-v-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '+0');
+    // v6.7 (global-UI): sci-row = паттерн v6.6 prod/cons — value = СТОК (фон, dim),
+    // td-d-sci = Δ за тик (вперёд, «сколько капнуло»). td-v-sci-stock УБРАН (дубль value).
+    // sci-bar (td-sci-bar absolute bottom:1px) живёт в СТРОКЕ .td-sci — td-v-sci =
+    // td-row-v td-v-dim (фон), sci-bar не роняется. UI-only, мат 1:1.
+    set('td-v-sci', String(Math.floor(state.science)));
     set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
-    set('td-v-sci-stock', String(Math.floor(state.science)));
-    // v6.5: sci-stok — pos-класс (flash chto kapnulo); v6.6: + td-v-dim (fon)
-    const sStock = document.getElementById('td-v-sci-stock');
-    if (sStock) sStock.className = 'td-v-dim td-stock' + (d.sci > 0 ? ' pos' : '');
+    // v6.7: stavka (ed/lik) — vidna do pervogo tika (noTick: scienceRate), posle tika = D za tik
+    set('td-sci-per-tick', noTick ? '+' + fmtTick(scienceRate()) : '');
     const sVal = document.getElementById('td-v-sci');
-    // v6.5: className = ТОЛЬКО 'td-row-v' (сCls убран: sci-row держит base-классы td-sci,
-    // а sci-bar (td-sci-bar absolute bottom:1px) живёт В СТРОКЕ — перезапись className
-    // на td-v-sci роняла inherited position:sci-bar мёртв). UI-only, мат 1:1.
-    if (sVal) sVal.className = 'td-row-v';
+    // className = 'td-row-v td-v-dim' (фон); sci-row держит base-классы td-sci,
+    // sci-bar живёт в строке (absolute bottom:1px) — не перезаписываем td-sci.
+    if (sVal) sVal.className = 'td-row-v td-v-dim';
     // тик-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
     // v5.3 (global-UI): tik-signal — "#N" + Δ+1 (chetny signal chto tik proshel; bylo chistoe chislo — statichnoe)
     set('td-v-tick', '#' + state.tick);

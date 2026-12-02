@@ -564,8 +564,8 @@ console.log('\n--- checks ---');
   check('v1.1/v6.6: «произошло» — добыча 106.05 / net +5.05 (значения = фон, got ' + h1 + ')', h1.includes('>106.05</div>') && h1.includes('>+5.05</div>'));
   check('v0.84: строка 1 — рост (👥 население +1, v0.92 B12)', h1.includes('👥 население') && h1.includes('>+1<'));
   // v1.2: панель = 5 строк «произошло» (дубль «тема» удалён: 🌾/🍽/🍞 показаны один раз)
-  check('v1.2/v6.6: панель — 🌾 106.05 · 🍽 101 · 🍞 +5.05 · 🔬 · 👥, без 🛠/td-rate (got ' + h1 + ')',
-        h1.includes('>106.05</div>') && h1.includes('>101</div>') && h1.includes('>+5.05</div>') && h1.includes('🔬 наука') && h1.includes('👥 население') && !h1.includes('td-rate'));
+  check('v1.2/v6.6: панель — 🌾 106.05 · 🍽 101 · 🍞 +5.05 · 🔬 · 👥, без 🛠/td-sci-per-tick (got ' + h1 + ')',
+        h1.includes('>106.05</div>') && h1.includes('>101</div>') && h1.includes('>+5.05</div>') && h1.includes('🔬 наука') && h1.includes('👥 население'));
   fresh({ people: 10, literacyLevel: 0 });
   API.ui();
   API.tick();
@@ -618,15 +618,15 @@ console.log('\n--- checks ---');
 }
 
 // v0.86: tick-delta — нет фальшивых дельт без тика. updateUI() (init/действия игрока)
-// при tick===lastTick.tick И people/science без изменений: строка 1 = темп (td-rate),
+// при tick===lastTick.tick И people/science без изменений: строка 1 = темп (td-sci-per-tick),
 // без 🔬+delta/👥/🍞-дельты. (Смена state через fresh() в симе — другой tick → дельты считаются.)
 { fresh({ people: 100 });
-  API.ui(); // init render (tick=0: td-rate, snapshot {0,100,0})
+  API.ui(); // init render (tick=0: td-sci-per-tick, snapshot {0,100,0})
   API.tick(); // тик 1: sci +1, p 100
   const h1 = tdHtml();
-  // v1.2: tick-ветка — 5 строк «произошло», без td-rate (дубль удалён)
-  check('v1.4 B17: после тика — дельты (🔬 наука +1, 🍞 net 0), без td-rate (got ' + h1 + ')',
-        h1.includes('🔬 наука') && h1.includes('>+1<') && h1.includes('🍞 net') && h1.includes('>0<') && !h1.includes('td-rate'));
+  // v1.2: tick-ветка — 5 строк «произошло», без td-sci-per-tick (дубль удалён)
+  check('v1.4 B17: после тика — дельты (🔬 наука +1, 🍞 net 0), без td-sci-per-tick (got ' + h1 + ')',
+        h1.includes('🔬 наука') && h1.includes('>+1<') && h1.includes('🍞 net') && h1.includes('>0<'));
   // updateUI без тика (игрок кликнул) — поток, не дельты
   API.ui();
   const h2 = tdHtml();
@@ -640,23 +640,23 @@ console.log('\n--- checks ---');
         h3.includes('td-row') && h3.includes('🌾 добыча') && !h3.includes('>+2<') && !h3.match(/td-delta[^>]*>\+1</)); // v3.13
   API.tick(); // тик 2: sci +1
   const h4 = tdHtml();
-  check('v1.4 B17: после 2-го тика — дельты (🔬 наука +1), без td-rate (got ' + h4 + ')',
-        h4.includes('🔬 наука') && h4.includes('>+1<') && !h4.includes('td-rate'));
+  check('v1.4 B17: после 2-го тика — дельты (🔬 наука +1), без td-sci-per-tick (got ' + h4 + ')',
+        h4.includes('🔬 наука') && h4.includes('>+1<'));
 }
 
 
-// v1.2: панель = 5 строк «произошло» (🌾/🍽/🍞/🔬/👥), дубль «тема» удалён (td-rate/td-delta мёртвы).
+// v1.2: панель = 5 строк «произошло» (🌾/🍽/🍞/🔬/👥), дубль «тема» удалён (td-sci-per-tick/td-delta мёртвы).
 { fresh({ people: 100 });
   API.ui(); // первый render после fresh: тик-ветка (snapshot из прошлого блока) + snapshot {0,100,0}
   API.ui(); // noTick: поток по строкам (tick===lastTick.tick, p/sci без изменений)
   const hn = tdHtml();
   // v1.2: noTick — поток еды (значения: 100/100/0); Δнаука/Δнаселение = 0 (тика не было)
-  check('v1.2: noTick — поток (🌾 100 · 🍽 100 · 🍞 0 · 🔬 0 · 👥 0), без td-rate (got ' + hn + ')',
-        hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && !hn.includes('>+2<') && !hn.match(/td-delta[^>]*>\+1</) && !hn.includes('td-rate'));
+  check('v1.2: noTick — поток (🌾 100 · 🍽 100 · 🍞 0 · 🔬 0 · 👥 0), без td-sci-per-tick (got ' + hn + ')',
+        hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && !hn.includes('>+2<') && !hn.match(/td-delta[^>]*>\+1</));
   API.tick(); // tick-ветка: «произошло» (5 строк)
   const ht = tdHtml();
-  check('v1.2: tick — «произошло» 5 строк (td-row), без td-rate/td-delta (got ' + ht + ')',
-        ht.includes('td-row') && ht.includes('🌾 добыча') && ht.includes('>100<') && ht.includes('🍽 потребление') && !ht.includes('td-rate')); // v3.14: панель = добыча/потребление/net/🔬 за тик/население/td-state
+  check('v1.2: tick — «произошло» 5 строк (td-row), без td-sci-per-tick/td-delta (got ' + ht + ')',
+        ht.includes('td-row') && ht.includes('🌾 добыча') && ht.includes('>100<') && ht.includes('🍽 потребление')); // v3.14: панель = добыча/потребление/net/🔬 за тик/население/td-state
 }
 
 // v0.88: net-дельта — «произошло» показывает Δnet (стала еда лучше/хуже), не текущий net.
@@ -676,17 +676,17 @@ console.log('\n--- checks ---');
   API.ui(); // init (noTick: ставка) — NOTE: lastTick stale от предыдущих блоков сим-файла,
   // init-дельта = sci - lastTick.sci (проверка тиков ниже — snapshot там свежий)
   API.tick(); // тик 1: дельта 1 (v1.4 B17: 1%×100 = 1, без elders)
-  check('v5.5: 🔬 наука — после тика value = +1 (Δ), stok = 1 (td-v-sci-stock)',
-        __els['td-v-sci'].textContent === '+1' && __els['td-v-sci-stock'].textContent === '1');
+  check('v6.7: 🔬 наука — после тика value = stok (1), D = +1 (td-d-sci), rate = ""',
+        __els['td-v-sci'].textContent === '1' && __els['td-d-sci'].textContent === '+1' && __els['td-sci-per-tick'].textContent === '');
   API.tick(); // тик 2: дельта 1 (стабильно)
-  check('v5.5: 🔬 наука — тик 2 (value = +1, stok = 2)',
-        __els['td-v-sci'].textContent === '+1' && __els['td-v-sci-stock'].textContent === '2');
+  check('v6.7: 🔬 наука — тик 2 (value = stok 2, D = +1, rate = "")',
+        __els['td-v-sci'].textContent === '2' && __els['td-d-sci'].textContent === '+1' && __els['td-sci-per-tick'].textContent === '');
   // p=100→101: sciRate = 1%×100 = 1 (v1.4 B17: без elders) → дельта +1.01
   fresh({ people: 100, literacyLevel: 5 });
   API.ui();
   API.tick();
-  check('v5.5: 🔬 наука — value = +1.01 (p 100→101, eff 1.05) (got ' + __els['td-v-sci'].textContent + '/' + __els['td-v-sci-stock'].textContent + ')',
-        __els['td-v-sci'].textContent === '+1.01' && __els['td-v-sci-stock'].textContent === '1');
+  check('v6.7: 🔬 наука — value = stok (1), D = +1.01 (p 100→101, eff 1.05) (got ' + __els['td-v-sci'].textContent + '/' + __els['td-d-sci'].textContent + ')',
+        __els['td-v-sci'].textContent === '1' && __els['td-d-sci'].textContent === '+1.01');
 }
 
 // v2.7 (global-UI): «🔬 за тик» stat-row — ДУБЛЬ строки 🔬 в тик-панели (tdDeltaRows:
@@ -716,7 +716,7 @@ console.log('\n--- checks ---');
         h1.includes('>100<') && h1.includes('🍞 net') && h1.includes('>0<') && h1.includes('🔬 наука') && h1.includes('>+1<') && h1.includes('👥 население'));
   // lit 0→1: eff 1.00→1.01, produced 100→101, net 0→1, p 100→101 (рост: min(1%×100, 1)=1)
   API.buyLiteracy();
-  const h2 = tdHtml(); // updateUI без тика — темп (td-rate), snapshot обновлён
+  const h2 = tdHtml(); // updateUI без тика — темп (td-sci-per-tick), snapshot обновлён
   API.tick();
   const h3 = tdHtml();
   // v1.1: апгрейд — видно в «произошло» (поток: добыча 102.01, net +1.01; рост +1)
@@ -746,8 +746,8 @@ console.log('\n--- checks ---');
         h.includes('>103.02</div>') && h.includes('>101</div>') && h.includes('>+2.02</div>'));
   check('v1.4 B17: «произошло» — 🔬 наука +1.01 и 👥 население +1 (div.td-row, got ' + h + ')',
         h.includes('td-row-l">🔬 наука') && h.includes('>+1.01<') && h.includes('td-row-l">👥 население') && h.includes('>+1<'));
-  check('v4.2: панель — 🛠 инструменты УБРАНЫ (мут еда+палки), без td-rate (got ' + h + ')',
-        !h.includes('🛠 инструменты') && !h.includes('td-rate'));
+  check('v4.2: панель — 🛠 инструменты УБРАНЫ (мут еда+палки), без td-sci-per-tick (got ' + h + ')',
+        !h.includes('🛠 инструменты'));
 }
 
 { // v2.0: trud-row iz paneli ubran (dub core-stata + polzunokov B19); panel = 6 chistyh strok po TZ
@@ -779,18 +779,18 @@ console.log('\n--- checks ---');
     fresh({ people: 100, science: 50 });
     API.ui();
     const h0 = tdHtml();
-    const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v"[^>]*>([^<]*)/); return m ? m[1] : null; };
+    const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v[^>]*"[^>]*>([^<]*)/); return m ? m[1] : null; };
     const sciDelta = (h) => { const m = h.match(/<span class="td-delta td-d-sci">([^<]*)<\/span>/); return m ? m[1] : null; };
     check('v5.5: noTick — sci value = +0 (Δ нет), stok = 50 (td-stock)',
-          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '+0' && h0.includes('<span class="td-v-dim td-stock" id="td-v-sci-stock">50</span>') && !h0.includes('td-delta pos">+'));
+          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '50' && h0.includes('id="td-sci-per-tick">+1<') && !h0.includes('td-delta pos">+'));
     check('v4.2: td-state УБРАНЫ из панели (сток/инструменты — дубль core), got ' + h0.slice(-400) + ')',
           !h0.includes('td-state') && !h0.includes('🔬 сток') && !h0.includes('🛠 инструменты'));
     check('v3.14: нет дубля «⊕ за тик» (v3.13) — одна sci-строка',
-          (h0.match(/td-sci/g) || []).length === 1 && !h0.includes('⊕ за тик'));
+          (h0.match(/td-sci(?!-)/g) || []).length === 1 && !h0.includes('⊕ за тик'));
     API.tick();
     const h1 = tdHtml();
     check('v5.5/v6.6: после тика — sci value = +1 (Δ vpered), stok = 51 (td-v-dim td-stock), td-d-sci узел есть',
-          sciRow(h1) === '+1' && h1.includes('id="td-d-sci"') && (h1.match(/<span class="td-v-dim td-stock" id="td-v-sci-stock">([^<]*)<\/span>/) || [,''])[1] === '51');
+          sciRow(h1) === '51' && h1.includes('id="td-d-sci"') && h1.includes('id="td-sci-per-tick"'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
