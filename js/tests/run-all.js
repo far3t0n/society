@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const files = ['smoke.js','sim.js','sliders.js','sliders_buttons.js','sliders_tdd.js','layout.js','tickflash.js','refactored.js','stick_foodcap.js','math.js','prestige.js'];
+const files = ['smoke.js','sim.js','sliders.js','sliders_buttons.js','sliders_tdd.js','layout.js','tickflash.js','refactored.js','stick_foodcap.js','math.js','prestige.js','game_core.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
