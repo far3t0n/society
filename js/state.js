@@ -69,7 +69,7 @@ function scienceRate() {
     return base + specialists;
 }
 
-// DERIVED (v0.49: getFoodWorkers убран — дубль getFree(), 0 вызовов. refactor-глобал: дублирование)
+// DERIVED (v0.49: getFoodWorkers убран — дубль free-расчёта, 0 вызовов)
 
 function getLaborEff() {
     // v0.76 (B10): M НЕ на literacy-eff — food-математика не меняется от prestige.
@@ -77,15 +77,6 @@ function getLaborEff() {
     // не множитель eff (sticks-v4.md: bonus_labor = consumed × 1/3 × eff).
     return 1.0 + state.literacyLevel * CONFIG.LITERACY_STEP;
 }
-
-// v0.14: free = свободные руки = people - занятые (жрецы + дровосеки).
-// Было (v0.13): effectiveLabor - foodCap — обратная логика: кнопки мертвы на
-// старте (free=0 при p<cap) и живы при голоде (free>0 при p>cap).
-// v1.3 (B16): getFree() убран — «Свободные» удалены из UI, кнопки жрец/дровосек
-// заменят ползунки (B18). priests+ww — state-поля, рост через ползунки.
-// function getFree() {
-//     return Math.max(0, state.people - state.priests - state.woodWorkers);
-// }
 
 // v0.22: единая точка расчёта еды (было дублирование в game.js + ui.js —
 // refactor-глобал: дублирование). Возвращает { produced, consumption, netSurplus, cap, eff }.

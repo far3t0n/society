@@ -3,7 +3,7 @@
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
     EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные) — магическое число из ui.js
-    VERSION: 'v8.5',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
+    VERSION: 'v8.6',  // v7.7: changelog из config.js убран → git log (таска refactor-version-changelog); история: git log --oneline
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
@@ -46,8 +46,8 @@ const CONFIG = {
 
     // Палки (v0.10: сток)
     // v4.0 (B33): STICK_EFF/STICK_CAP_MULT/STICK_BURN_PER — мёртвые (stock-механика v0.21 убрана, ненакапливающийся ресурс)
-    STICKS_PER_WORKER: 4,        // v7.4 (tdrows-dead: sci-row tdDeltaRows sinkhronno so skeletom, td-sci-per-tick ubran). // v7.3 (refactor-constants): палки на дровосека/тик (было 4 в stick.js)
-    STICK_BONUS_FRACTION: 1 / 3, // v7.4 (tdrows-dead: sci-row tdDeltaRows sinkhronno so skeletom, td-sci-per-tick ubran). // v7.3 (refactor-constants): доля consumed палок -> bonus_labor (было 1/3 в stick.js)
+    STICKS_PER_WORKER: 4,        // v7.3 (refactor-constants): палки на дровосека/тик (было 4 в stick.js)
+    STICK_BONUS_FRACTION: 1 / 3, // v7.3 (refactor-constants): доля consumed палок -> bonus_labor (было 1/3 в stick.js)
 
     // UI: панель логов
     LOG_LIMIT: 10,               // последние N событий в логе
