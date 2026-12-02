@@ -71,7 +71,7 @@ function tdDeltaRows(food, d, hasTick) {
         + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + (hasTick ? '+' : '') + fmtTick(food.produced) + '</div></div>'
         + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + (hasTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
-        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock">' + Math.floor(state.science) + '</span></div>'
+        + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock" id="td-v-sci-stock">' + Math.floor(state.science) + '</span></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
         // v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: Наука / мут еда+палки)
         // + '<div class="td-row td-state"><div class="td-row-l">🔬 сток</div>...'
@@ -218,6 +218,13 @@ function renderTickDelta(food) {
     set('td-v-produced', (!noTick ? '+' : '') + fmtTick(food.produced));
     set('td-v-consumption', (!noTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
+    // v5.9 (global-UI): net-flow — полоса = |net| / max(prod,cons) (насколько добыча
+    // покрывает потребление — flow за тик видно глазом). UI-only, мат 1:1.
+    const netBar = document.getElementById('td-net-fill');
+    if (netBar) {
+        const share = Math.max(food.produced, food.consumption, 1);
+        netBar.style.width = Math.max(0, Math.min(100, (Math.abs(net) / share) * 100)) + '%';
+    }
     // v5.7: kassy strok dobycha/potreblenie (pos/neg) — chto proishlo vidno tsvetom
     const prodRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-prod') : null;
     if (prodRow) prodRow.className = 'td-row td-prod' + (!noTick ? ' pos' : '');

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v5.8</title>
+    <title>Society v5.9</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -354,6 +354,14 @@
         .tick-delta .td-row.td-net.neg { color: #ff4a4a; }
         .tick-delta .td-row.td-net.pos .td-row-v,
         .tick-delta .td-row.td-net.neg .td-row-v { color: inherit; }
+        /* v5.9 (global-UI): net-flow — полоса ПОД net-числом: ширина = |net| / max(prod,cons).
+           Тик-визуализация: насколько добыча покрывает потребление — видно глазом за 0.5s,
+           не читая цифры. pos = зелёный рост, neg = красный голод, zero = серый. */
+        .tick-delta .td-net-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }
+        .tick-delta .td-net-fill { height: 100%; width: 0; background: #666; border-radius: 2px; transition: width 0.4s ease; }
+        .tick-delta .td-row.td-net { position: relative; }
+        .tick-delta .td-row.td-net.pos .td-net-fill { background: #4aff8a; }
+        .tick-delta .td-row.td-net.neg .td-net-fill { background: #ff4a4a; }
         /* v3.18: net=0 — явный серый (break-even, не «ничего не происходит») */
         .tick-delta .td-row.td-net.zero { color: #666; }
         .tick-delta .td-row.td-net.zero .td-row-v { color: #666; text-shadow: none; }
@@ -556,7 +564,7 @@
             <div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">0</div> <span class="td-delta" id="td-d-tick"></span></div>
             <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div></div>
             <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div></div>
-            <div class="td-row td-net pos"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div></div>
+            <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
             <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">+0</div><span class="td-stock" id="td-v-sci-stock">0</span></div>
             <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
             <!-- v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: «Наука» / мут еда+палки).

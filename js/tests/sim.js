@@ -779,10 +779,10 @@ console.log('\n--- checks ---');
     fresh({ people: 100, science: 50 });
     API.ui();
     const h0 = tdHtml();
-    const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v">([^<]*)/); return m ? m[1] : null; };
+    const sciRow = (h) => { const m = h.match(/td-sci[^>]*><div class="td-row-l">[^<]*<\/div><div class="td-row-v"[^>]*>([^<]*)/); return m ? m[1] : null; };
     const sciDelta = (h) => { const m = h.match(/<span class="td-delta pos">([^<]*)<\/span><\/div><div class="td-row [^>]*"><div class="td-row-l">👥/); return m ? m[1] : null; };
     check('v5.5: noTick — sci value = +0 (Δ нет), stok = 50 (td-stock)',
-          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '+0' && h0.includes('<span class="td-stock">50</span>') && !h0.includes('td-delta pos">+'));
+          h0.includes('🔬 наука') && (sciRow(h0) || '').trim() === '+0' && h0.includes('<span class="td-stock" id="td-v-sci-stock">50</span>') && !h0.includes('td-delta pos">+'));
     check('v4.2: td-state УБРАНЫ из панели (сток/инструменты — дубль core), got ' + h0.slice(-400) + ')',
           !h0.includes('td-state') && !h0.includes('🔬 сток') && !h0.includes('🛠 инструменты'));
     check('v3.14: нет дубля «⊕ за тик» (v3.13) — одна sci-строка',
@@ -790,7 +790,7 @@ console.log('\n--- checks ---');
     API.tick();
     const h1 = tdHtml();
     check('v5.5: после тика — sci value = +1 (Δ), stok = 51 (td-stock)',
-          sciRow(h1) === '+1' && (h1.match(/<span class="td-stock">([^<]*)<\/span>/) || [,''])[1] === '51');
+          sciRow(h1) === '+1' && (h1.match(/<span class="td-stock" id="td-v-sci-stock">([^<]*)<\/span>/) || [,''])[1] === '51');
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
