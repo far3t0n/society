@@ -19,6 +19,11 @@ function tickFlash() {
         rows.forEach(r => { r.classList.remove('tick-pulse'); void r.offsetWidth; r.classList.add('tick-pulse'); });
         // v5.5 (global-UI): sci-value (Δ за тик) — вспышка отдельно (сколько капнуло мигает; сток dim не мигает)
         const s = el.querySelector('#td-v-sci');
+        // v6.2 (global-UI): pulse na net-delta + people-delta v moment tika (chto proishlo)
+        const nd = el.querySelector('#td-d-net');
+        if (nd) { nd.classList.remove('tick-pulse'); void nd.offsetWidth; nd.classList.add('tick-pulse'); }
+        const pd2 = el.querySelector('#td-d-people');
+        if (pd2) { pd2.classList.remove('tick-pulse'); void pd2.offsetWidth; pd2.classList.add('tick-pulse'); }
         if (s) { s.classList.remove('tick-pulse'); void s.offsetWidth; s.classList.add('tick-pulse'); }
     }
     const t = document.getElementById('tick');

@@ -218,6 +218,10 @@ function renderTickDelta(food) {
     set('td-v-produced', (!noTick ? '+' : '') + fmtTick(food.produced));
     set('td-v-consumption', (!noTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
+    // v6.2 (global-UI): net-delta — chto proishlo s net za tik (d = current - lastTick).
+    // Bylo: chistoe znachenie (statichno: net ne menyaetsya bez upgrade). UI-only, mat 1:1.
+    const netD = net - lastTick.net;
+    set('td-d-net', (!noTick && Math.abs(netD) > 1e-9) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');
     // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
     // (dvizhenie tika vidno glazom: kol'sko polnyh polos = kto bol'shij, otrel = chto
     // oshtalos' na rast). Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
@@ -226,12 +230,16 @@ function renderTickDelta(food) {
     if (prodBar) prodBar.style.width = Math.max(0, Math.min(100, (food.produced / flowShare) * 100)) + '%';
     const consBar = document.getElementById('td-cons-fill');
     if (consBar) consBar.style.width = Math.max(0, Math.min(100, (food.consumption / flowShare) * 100)) + '%';
-    // v5.9 (global-UI): net-flow — полоса = |net| / max(prod,cons) (насколько добыча
-    // покрывает потребление — flow за тик видно глазом). UI-only, мат 1:1.
+    // v6.2 (global-UI): net-flow bar (v5.9: |net|/max(prod,cons) — убран: net-полоса
+    // дублировала prod/cons-полосы; теперь = growth, см. ниже). UI-only, mat 1:1.
     const netBar = document.getElementById('td-net-fill');
     if (netBar) {
-        const share = Math.max(food.produced, food.consumption, 1);
-        netBar.style.width = Math.max(0, Math.min(100, (Math.abs(net) / share) * 100)) + '%';
+        // v6.2 (global-UI): net-flow = GROWTH bar — growth = min(1%*p, net), to zhe
+        // chto applyGrowth (game.js, edinaia tochka). share = 1%*p (max growth pri p).
+        // Pri net>=1%*p — 100% (rastut na maksimal'nom); pri net=0.7 (p=100) — 70%:
+        // medlen'kaya iskhozhniai shema vidna glazom. UI-only, mat 1:1.
+        const share = Math.max(state.people * CONFIG.GROWTH_RATE, 1e-9);
+        netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';
     }
 
     // v6.0 (global-UI): sci-flow — polosya = (D sci/lik) / scienceRate() (dolya nauki ot naseleniya;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v6.1</title>
+    <title>Society v6.2</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -337,6 +337,8 @@
         }
         /* v2.1: td-delta — что произошло за последний тик (Δ в скобках, справа) */
         .tick-delta .td-delta { font-size: 12px; font-weight: 600; margin-left: 6px; }
+        /* v6.2 (global-UI): net-delta pulse v moment tika (chto proishlo s net) */
+        .tick-delta .td-delta.tick-pulse { animation: rowpulse 0.6s ease-out; }
         .tick-delta .td-delta.pos { color: #4aff8a; }
         .tick-delta .td-delta.neg { color: #ff4a4a; }
         .tick-delta .tick-pulse { animation-duration: 0.8s; }
@@ -576,7 +578,7 @@
             <div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">0</div> <span class="td-delta" id="td-d-tick"></span></div>
             <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>
             <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>
-            <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
+            <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
             <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">+0</div><span class="td-stock" id="td-v-sci-stock">0</span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
             <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
             <!-- v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: «Наука» / мут еда+палки).
@@ -627,7 +629,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v6.1</div>
+        <div class="version" id="version">Society v6.2</div>
         </div>
         </div>
     </div>

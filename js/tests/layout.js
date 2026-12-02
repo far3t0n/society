@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
 // v5.2: VERSION check — актуальная версия (было: v5.1 — stale после B24)
-check('v6.1: CONFIG VERSION = v6.1', cfg.includes("VERSION: 'v6.1'"));
-check('v6.1: title = v6.1', html.includes('<title>Society v6.1</title>'));
+check('v6.1->v6.2: VERSION bump ok', cfg.includes("VERSION: 'v6.2'"));
+check('v6.1->v6.2: title bump ok', html.includes('<title>Society v6.2</title>'));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 // (dvizhenie tika vidno glazom: polnost' polosi = chto bol'she, otrel = net).
 // Pattern net-flow v5.9 / sci-flow v6.0. UI-only, mat 1:1.
@@ -109,7 +109,8 @@ check('v6.0: HTML sci-row td-sci-bar + td-sci-fill', html.includes('<div class="
 check('v6.0: CSS .td-sci-bar (3px, bottom, overflow hidden)', html.includes('.tick-delta .td-sci-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
 check('v6.0: CSS .td-sci-fill (purple, transition 0.4s)', html.includes('.tick-delta .td-sci-fill { height: 100%; width: 0; background: #b09aff; border-radius: 2px; transition: width 0.4s ease; }'));
 check('v6.0: ui.js renderTickDelta sci-bar width = |d.sci|/scienceRate()', uiSrc.includes("sciBar.style.width = Math.max(0, Math.min(100, (Math.abs(d.sci) / Math.max(rate, 1e-9)) * 100)) + '%';"));
-check('v5.9: ui.js renderTickDelta net-bar width = |net|/max(prod,cons)', uiSrc.includes("netBar.style.width = Math.max(0, Math.min(100, (Math.abs(net) / share) * 100)) + '%';"));
+// v6.2: net-bar — growth bar (net-flow v5.9 |net|/max(prod,cons) → growth/min(1%*p,net)-share)
+check('v6.2: ui.js renderTickDelta net-bar = GROWTH (net-flow v5.9 → growth: min(1%*p,net)/share)', uiSrc.includes("netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + '%';"));
 check('v5.9: tdDeltaRows sci-row с id td-v-sci + td-v-sci-stock (синхронно с DOM)', uiSrc.includes('<div class="td-row-v" id="td-v-sci">') && uiSrc.includes('<span class="td-stock" id="td-v-sci-stock">'));
 check('v5.5: renderTickDelta — set td-v-sci = +Δ za tik + set td-v-sci-stock = stock (ui.js)',
     uiSrc.includes("set('td-v-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '+0')") && uiSrc.includes("set('td-v-sci-stock', String(Math.floor(state.science)));"));
@@ -156,7 +157,7 @@ check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, 
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
-check('v6.1 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 -> v6.1 (flow bars prod/cons)', cfg.includes("VERSION: 'v6.1'") && html.includes('<title>Society v6.1</title>'));
+check('v6.1->v6.2 (history): VERSION v5.6 -> v5.8 -> v5.9 -> v6.0 -> v6.1 -> v6.2 (growth bar)', cfg.includes("VERSION: 'v6.2'") && html.includes('<title>Society v6.2</title>'));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
@@ -166,6 +167,16 @@ check('v5.2 (B24): label «🛠 оснащённость»', html.includes('🛠
 check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat-label">Палки</.test(html));
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
+// v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
+check('v6.2: CONFIG VERSION = v6.2', cfg.includes("VERSION: 'v6.2'"));
+check('v6.2: title = v6.2', html.includes('<title>Society v6.2</title>'));
+check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
+check('v6.2: CSS .td-delta.tick-pulse (net-delta flash в момент тика)', html.includes('.tick-delta .td-delta.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
+check('v6.2: ui.js renderTickDelta — td-d-net = Δ net (current - lastTick.net)', fs.readFileSync('js/ui.js','utf8').includes("const netD = net - lastTick.net;") && fs.readFileSync('js/ui.js','utf8').includes("set('td-d-net', (!noTick && Math.abs(netD) > 1e-9) ? (netD > 0 ? '+' : '') + fmtTick(netD) : '');"));
+check('v6.2: ui.js net-bar = growth share (people*GROWTH_RATE — applyGrowth-единая точка)', fs.readFileSync('js/ui.js','utf8').includes('const share = Math.max(state.people * CONFIG.GROWTH_RATE, 1e-9);'));
+check('v6.2: ui.js net-bar width = growth/share (min(1%*p, net))', fs.readFileSync('js/ui.js','utf8').includes('netBar.style.width = Math.max(0, Math.min(100, (Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net)) / share) * 100)) + \'%\';'));
+check('v6.2: main.js tickFlash — pulse td-d-net + td-d-people', fs.readFileSync('js/main.js','utf8').includes("const nd = el.querySelector('#td-d-net');") && fs.readFileSync('js/main.js','utf8').includes("const pd2 = el.querySelector('#td-d-people');"));
+// v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 process.exit(failures ? 1 : 0);
 
 // v4.3 (mobile 375px): тач-цели + компактность
