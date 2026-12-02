@@ -89,92 +89,95 @@ function destroySliders() {
 }
 
 let slidersInit = false;
-function renderSliders() {
-    const el = document.getElementById('sliders');
-    if (!el) return;
+// v9.2 (refactor-sliders): renderSliders (88) → 3 функции + оркестратор.
+// UI-only, математика 1:1 со старой inline-логикой.
+function initSliders(el) {
+    const mk = (id) =>
+        '<input type="range" id="' + id + '" min="0" max="1" step="1">';
+    const btns = (w) =>
+        '<button class="sl-btn" id="sl-' + w + '-m">−</button>' +
+        '<button class="sl-btn" id="sl-' + w + '-p">+</button>';
+    el.innerHTML =
+        '<div class="sl-title">Trud: raspredelenie (summa = p × eff)</div>' +
+        '<div class="sl-row"><span class="sl-l">🌾 еда</span>' +
+        '<button class="sl-pin" id="sl-pin" title="📌 еда = весь труд">📌</button>' +
+        btns('food') + mk('sl-food') +
+        '<span class="sl-v" id="sl-food-v"></span></div>' +
+        '<div class="sl-row"><span class="sl-l">🌲 дерево</span><span class="sl-pin"></span>' +
+        btns('wood') + mk('sl-wood') + '<span class="sl-v" id="sl-wood-v"></span></div>' +
+        '<div class="sl-row"><span class="sl-l">🔬 наука</span><span class="sl-pin"></span>' +
+        btns('sci') + mk('sl-sci') + '<span class="sl-v" id="sl-sci-v"></span></div>';
+    document.getElementById('sl-pin').addEventListener('click', () => {
+        const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
+        if (pinnedNow) unpinFood(); else pinFood();
+    });
+    document.getElementById('sl-food').addEventListener('input', e => setSlider('food', e.target.value));
+    document.getElementById('sl-wood').addEventListener('input', e => setSlider('wood', e.target.value));
+    document.getElementById('sl-sci').addEventListener('input', e => setSlider('sci', e.target.value));
+    // v3.5 (B21): +1/−1 = ТОЛЬКО к max ползунка (было valueAsNumber + 1: при p=100 lit1
+    // food slider max=120 (cap), но +1 в 121 (valueAsNumber+1 > max) → input clamps к 120
+    // → + не двигает ползунок (B21). Сейчас: value + 1 ≤ max.
+    for (const w of ['food','wood','sci']) {
+        const inp = document.getElementById('sl-' + w);
+        document.getElementById('sl-' + w + '-p').addEventListener('click', () => {
+            const max = parseInt(inp.max, 10);
+            setSlider(w, Math.min(max, (inp.valueAsNumber || 0) + 1));
+        });
+        document.getElementById('sl-' + w + '-m').addEventListener('click', () => {
+            setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
+        });
+    }
+    slidersInit = true;
+}
+
+// value/pin/max — каждый render (input-ы живые, не пересоздаются)
+function syncSliderMaxVals() {
     const labor = laborTotal();
     const cap = foodCapSlots();
     const foodUsed = Math.min(labor, cap);
     const pinned = state.woodWorkers === 0 && state.priests === 0;
-    // v3.9 (B29): pin -> food = min(labor, cap) (было Math.round(labor) — >cap при eff>1)
-    // v3.10 (B31 T9): pinned food = labor (cap не душит: cap = предел добычи в computeFood,
-    // не предел назначения труда; eff>1 → labor>cap → wood/sci должны иметь место, sum = labor).
-    // v3.10 (B31 T9): pinned food = labor - used (остаток после wood/sci; cap = предел добычи
-    // в computeFood, не предел назначения; eff>1 → labor>cap → wood/sci имеют место, sum = labor).
-    const woodVal = state.woodWorkers;
-    const sciVal = state.priests;
-    // v2.6 (B21): init — строки + listeners ОДИН РАЗ (input-ы не пересоздаются,
-    // drag работает: renderSliders() ниже только value/pin/max).
-    if (!slidersInit) {
-        const mk = (id) =>
-            '<input type="range" id="' + id + '" min="0" max="1" step="1">';
-        const btns = (w) =>
-            '<button class="sl-btn" id="sl-' + w + '-m">−</button>' +
-            '<button class="sl-btn" id="sl-' + w + '-p">+</button>';
-        el.innerHTML =
-            '<div class="sl-title">Trud: raspredelenie (summa = p × eff)</div>' +
-            '<div class="sl-row"><span class="sl-l">🌾 еда</span>' +
-            '<button class="sl-pin" id="sl-pin" title="📌 еда = весь труд">📌</button>' +
-            btns('food') + mk('sl-food') +
-            '<span class="sl-v" id="sl-food-v"></span></div>' +
-            '<div class="sl-row"><span class="sl-l">🌲 дерево</span><span class="sl-pin"></span>' +
-            btns('wood') + mk('sl-wood') + '<span class="sl-v" id="sl-wood-v"></span></div>' +
-            '<div class="sl-row"><span class="sl-l">🔬 наука</span><span class="sl-pin"></span>' +
-            btns('sci') + mk('sl-sci') + '<span class="sl-v" id="sl-sci-v"></span></div>';
-        document.getElementById('sl-pin').addEventListener('click', () => {
-            const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
-            if (pinnedNow) unpinFood(); else pinFood();
-        });
-        document.getElementById('sl-food').addEventListener('input', e => setSlider('food', e.target.value));
-        document.getElementById('sl-wood').addEventListener('input', e => setSlider('wood', e.target.value));
-        document.getElementById('sl-sci').addEventListener('input', e => setSlider('sci', e.target.value));
-        // v2.6 (B21): кнопки +1/−1 (слева/справа ползунка).
-        // v3.5 (B21): +1/−1 = ТОЛЬКО к max ползунка (было valueAsNumber + 1: при p=100 lit1
-        // food slider max=120 (cap), но +1 в 121 (valueAsNumber+1 > max) → input clamps к 120
-        // → + не двигает ползунок (B21: «+1/-1 кнопки делают хуйню»). Сейчас: value + 1 ≤ max.
-        for (const w of ['food','wood','sci']) {
-            const inp = document.getElementById('sl-' + w);
-            document.getElementById('sl-' + w + '-p').addEventListener('click', () => {
-                const max = parseInt(inp.max, 10);
-                setSlider(w, Math.min(max, (inp.valueAsNumber || 0) + 1));
-            });
-            document.getElementById('sl-' + w + '-m').addEventListener('click', () => {
-                setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
-            });
-        }
-        slidersInit = true;
-    }
-    // value/pin/max — каждый render (input-ы живые, не пересоздаются)
-    document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
-    const sf = document.getElementById('sl-food');
+    // v3.10 (B31 T9): pinned food = labor - used (остаток после wood/sci; cap = предел
+    // добычи в computeFood, не предел назначения; eff>1 → labor>cap → sum = labor).
     // v3.26 (B34): food max = min(labor, cap) — cap = предел мест (120).
-    // БЫЛО (v3.10): max = labor (122 при p=120 lit2) — слайдер еды > cap.
-    // User: «Слайдер еды все ещё больше, чем количество мест в капе, больше 120».
-    // pinned: food = min(labor, cap) (не labor — cap душит: 120, не 122).
-    // no-pin: food = min(labor, cap) (тоже ≤ cap).
     const foodMax = Math.max(1, Math.round(Math.min(labor, cap)));
     const foodVal = pinned ? Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax) : Math.min(Math.round(foodUsed), foodMax);
+    const sf = document.getElementById('sl-food');
     sf.value = foodVal; sf.max = foodMax;
     document.getElementById('sl-food-v').textContent = foodVal;
+    document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
     // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=min(labor,cap);
     // no-pin: food=0, wood+sci = labor). (было: max = labor - other — не учитывал cap)
     const foodReserve = pinned ? Math.min(labor, cap) : 0;
     const maxOther = Math.max(0, labor - foodReserve);
     const sw = document.getElementById('sl-wood');
-    sw.value = woodVal; sw.max = Math.max(1, Math.round(maxOther - sciVal));
-    document.getElementById('sl-wood-v').textContent = woodVal;
+    sw.value = state.woodWorkers; sw.max = Math.max(1, Math.round(maxOther - state.priests));
+    document.getElementById('sl-wood-v').textContent = state.woodWorkers;
     const ss = document.getElementById('sl-sci');
-    ss.value = sciVal; ss.max = Math.max(1, Math.round(maxOther - woodVal));
-    document.getElementById('sl-sci-v').textContent = sciVal;
-    // v3.8 (B28): кнопки +1/−1 — disabled при 0/max (B28: min 0 / max).
+    ss.value = state.priests; ss.max = Math.max(1, Math.round(maxOther - state.woodWorkers));
+    document.getElementById('sl-sci-v').textContent = state.priests;
+}
+
+// v3.8 (B28): кнопки +1/−1 — disabled при 0/max. setBtn — единственная точка.
+function syncSliderBtns() {
     const setBtn = (id, v, mx) => {
         const b = document.getElementById(id);
         if (b) b.disabled = (v <= 0) || (v >= mx);
     };
-    setBtn('sl-food-m', foodVal, foodMax);
-    setBtn('sl-food-p', foodVal, foodMax);
-    setBtn('sl-wood-m', woodVal, parseInt(sw.max, 10));
-    setBtn('sl-wood-p', woodVal, parseInt(sw.max, 10));
-    setBtn('sl-sci-m', sciVal, parseInt(ss.max, 10));
-    setBtn('sl-sci-p', sciVal, parseInt(ss.max, 10));
+    const f = document.getElementById('sl-food');
+    const w = document.getElementById('sl-wood');
+    const s = document.getElementById('sl-sci');
+    setBtn('sl-food-m', parseInt(f.value, 10), parseInt(f.max, 10));
+    setBtn('sl-food-p', parseInt(f.value, 10), parseInt(f.max, 10));
+    setBtn('sl-wood-m', parseInt(w.value, 10), parseInt(w.max, 10));
+    setBtn('sl-wood-p', parseInt(w.value, 10), parseInt(w.max, 10));
+    setBtn('sl-sci-m', parseInt(s.value, 10), parseInt(s.max, 10));
+    setBtn('sl-sci-p', parseInt(s.value, 10), parseInt(s.max, 10));
+}
+
+function renderSliders() {
+    const el = document.getElementById('sliders');
+    if (!el) return;
+    if (!slidersInit) initSliders(el);
+    syncSliderMaxVals();
+    syncSliderBtns();
 }
