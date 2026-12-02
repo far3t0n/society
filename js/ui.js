@@ -65,9 +65,28 @@ function renderNet(food) {
 // капает/тратится каждый тик: 🔬 sci · 🌾 добыча · 🍽 потребление · net · 🛠.
 // updateUI() в КОНЦЕ gameTick — lastTick = snapshot предыдущего renderTickDelta,
 // delta = изменение за тик. UI-only, состояние не сейвится.
-let lastTick = { science: 0, people: state.people };
+let lastTick = { science: 0, people: state.people, tick: state.tick };
 function renderTickDelta(food) {
     const dSci = state.science - lastTick.science;
+    // v0.86: tick не прошёл (первый render / действия игрока) — без фальшивых «произошло»:
+    // строка 1 = темп (ставка), тик-бар бежит, следующий тик даст настоящие дельты.
+    // v0.86: нет прошедшего тика (init / действия игрока) — и люди/наука не менялись.
+    // (state.tick равен, но people/science другие = state сменился, не тик — дельты считаются)
+    const noTick = state.tick === lastTick.tick
+        && state.people === lastTick.people && state.science === lastTick.science;
+    if (noTick) {
+        const net0 = Math.floor(food.netSurplus);
+        const sr0 = scienceRate();
+        const tools0 = Math.floor(state.people * CONFIG.TOOL_CONSUMPTION_PER);
+        const el0 = document.getElementById('tick-delta');
+        if (el0) el0.innerHTML = '<div class="td-row1 td-rate">⏱ 🔬 ' + (sr0 < 1 ? sr0.toFixed(2) : Math.floor(sr0))
+            + ' · 🌾 ' + Math.floor(food.produced) + ' · 🍽 ' + Math.floor(food.consumption)
+            + ' · net ' + (net0 > 0 ? '+' : '') + net0 + ' · 🛠 ' + tools0 + '</div>';
+        // v0.86: snapshot и здесь — иначе next render посчитает дельту от старого lastTick
+        // (смена state без тика: people/science другие → фейковая дельта)
+        lastTick = { science: state.science, people: state.people, tick: state.tick };
+        return;
+    }
     const dPeople = state.people - lastTick.people;
     const net = Math.floor(food.netSurplus);
     const el = document.getElementById('tick-delta');
@@ -88,8 +107,8 @@ function renderTickDelta(food) {
         el.innerHTML = '<div class="td-row1">' + row1.join(' · ') + '</div>'
             + '<div class="td-row2">' + row2 + '</div>';
     }
-    // snapshot для следующего тика
-    lastTick = { science: state.science, people: state.people };
+    // snapshot для следующего тика (v0.86: + tick — без тика дельты не считаются, только темп)
+    if (!noTick) lastTick = { science: state.science, people: state.people, tick: state.tick };
 }
 
 // v0.13: панель логов (последние события)

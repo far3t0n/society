@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP };');
+  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nObject.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });\nObject.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest, assignWood, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -537,6 +537,30 @@ console.log('\n--- checks ---');
         h.includes('🔬 0.70 · 🌾 70 · 🍽 70 · net 0 · 🛠 17'));
   check('v0.84: idle — строка 1 дельты (🔬 +0.7 sci, 🍞 0)',
         h.includes('🔬 +0.7 sci') && h.includes('🍞 0'));
+}
+
+// v0.86: tick-delta — нет фальшивых дельт без тика. updateUI() (init/действия игрока)
+// при tick===lastTick.tick И people/science без изменений: строка 1 = темп (td-rate),
+// без 🔬+delta/👥/🍞-дельты. (Смена state через fresh() в симе — другой tick → дельты считаются.)
+{ fresh({ people: 70 });
+  API.ui(); // init render (tick=0: td-rate, snapshot {0,70,0})
+  API.tick(); // тик 1: sci +0.7, p 70
+  const h1 = __els['tick-delta'].innerHTML;
+  check('v0.86: после тика — дельты (🔬 +0.7 sci, 🍞 0), без td-rate (got ' + h1 + ')',
+        h1.includes('🔬 +0.7 sci') && h1.includes('🍞 0') && !h1.includes('td-rate'));
+  // updateUI без тика (игрок кликнул) — темп, не дельты
+  API.ui();
+  const h2 = __els['tick-delta'].innerHTML;
+  check('v0.86: updateUI без тика — темп (td-rate), не дельты (got ' + h2 + ')',
+        h2.includes('td-rate') && !h2.includes('🍞') && !h2.includes('👥') && !h2.includes('👶'));
+  API.ui(); // повторный — всё ещё темп
+  const h3 = __els['tick-delta'].innerHTML;
+  check('v0.86: повторный updateUI без тика — темп (got ' + h3 + ')',
+        h3.includes('td-rate') && !h3.includes('🍞'));
+  API.tick(); // тик 2: sci +0.7
+  const h4 = __els['tick-delta'].innerHTML;
+  check('v0.86: после 2-го тика — дельты (🔬 +0.7 sci), без td-rate (got ' + h4 + ')',
+        h4.includes('🔬 +0.7 sci') && !h4.includes('td-rate'));
 }
 
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
