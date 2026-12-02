@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v3.12</title>
+    <title>Society v3.13</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -316,6 +316,9 @@
         .tick-delta .td-row.td-net.neg { color: #ff4a4a; }
         .tick-delta .td-row.td-net.pos .td-row-v,
         .tick-delta .td-row.td-net.neg .td-row-v { color: inherit; }
+        /* v3.13: td-sci — «⊕ за тик» (сколько науки капнуло за тик — изначальная схема:
+           сток 🔬 доминирует, дельта крошечная; отдельная строка, не дубль core-стата) */
+        .tick-delta .td-row.td-sci { font-size: 13px; opacity: 0.85; }
         /* v2.3: td-head — header row (tick number), dimmer + smaller */
         .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
         .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }

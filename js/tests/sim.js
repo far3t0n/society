@@ -589,12 +589,12 @@ console.log('\n--- checks ---');
   const h2 = __els['tick-delta'].innerHTML;
   // v1.2: noTick — поток еды (значения); наука/население = 0 (тика не было)
   check('v0.86: updateUI без тика — поток (🌾 100), без ложных дельт (got ' + h2 + ')',
-        h2.includes('🌾 добыча') && h2.includes('>0<') && !h2.includes('>+1<') && !h2.includes('>+2<'));
+        h2.includes('🌾 добыча') && h2.includes('>0<') && !h2.includes('>+2<') && !h2.match(/td-delta[^>]*>\+1</)); // v3.13: «⊕ за тик» = ставка (+1), не ложная дельта
   API.ui(); // повторный — всё ещё поток
   const h3 = __els['tick-delta'].innerHTML;
   // v1.2: повторный noTick — поток, без ложных дельт
   check('v0.86: повторный updateUI без тика — поток (td-row) (got ' + h3 + ')',
-        h3.includes('td-row') && h3.includes('🌾 добыча') && !h3.includes('>+1<') && !h3.includes('>+2<'));
+        h3.includes('td-row') && h3.includes('🌾 добыча') && !h3.includes('>+2<') && !h3.match(/td-delta[^>]*>\+1</)); // v3.13
   API.tick(); // тик 2: sci +1
   const h4 = __els['tick-delta'].innerHTML;
   check('v1.4 B17: после 2-го тика — дельты (🔬 наука +1), без td-rate (got ' + h4 + ')',
@@ -609,7 +609,7 @@ console.log('\n--- checks ---');
   const hn = __els['tick-delta'].innerHTML;
   // v1.2: noTick — поток еды (значения: 100/100/0); Δнаука/Δнаселение = 0 (тика не было)
   check('v1.2: noTick — поток (🌾 100 · 🍽 100 · 🍞 0 · 🔬 0 · 👥 0), без td-rate (got ' + hn + ')',
-        hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && !hn.includes('>+2<') && !hn.includes('>+1<') && !hn.includes('td-rate'));
+        hn.includes('🌾 добыча') && hn.includes('>100<') && hn.includes('🍽 потребление') && hn.includes('>0<') && !hn.includes('>+2<') && !hn.match(/td-delta[^>]*>\+1</) && !hn.includes('td-rate'));
   API.tick(); // tick-ветка: «произошло» (5 строк)
   const ht = __els['tick-delta'].innerHTML;
   check('v1.2: tick — «произошло» 5 строк (td-row), без td-rate/td-delta (got ' + ht + ')',

@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.12: CONFIG.VERSION (regression v3.11)', cfg.includes("VERSION: 'v3.12'"));
-check('v3.12: title (regression v3.11)', html.includes('<title>Society v3.12</title>'));
+check('v3.13: CONFIG.VERSION (regression v3.12)', cfg.includes("VERSION: 'v3.13'"));
+check('v3.13: title (regression v3.12)', html.includes('<title>Society v3.13</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -33,7 +33,23 @@ check('v3.11: CSS .td-net 24px + glow', html.includes('.tick-delta .td-row.td-ne
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v3.12: CONFIG.VERSION', cfg.includes("VERSION: 'v3.12'"));
-check('v3.12: title', html.includes('<title>Society v3.12</title>'));
+check('v3.13: CONFIG.VERSION', cfg.includes("VERSION: 'v3.13'"));
+check('v3.13: title', html.includes('<title>Society v3.13</title>'));
 
 process.exit(failures ? 1 : 0);
+
+// v3.13: «⊕ за тик» — отдельная строка (сколько науки капнуло за тик; сток 🔬 не маскирует дельту)
+{
+  fresh();
+  API.ui();
+  const sciRow = (h) => { const m = h.match(/td-sci[^>]*>\s*<div class="td-row-l">[^<]*<\/div>\s*<div class="td-row-v">([^<]*)</); return m ? m[1] : null; };
+  const html0 = __els['tick-delta'].innerHTML;
+  check('v3.13: td-sci — строка «⊕ за тик» есть (noTick — ставка scienceRate)',
+        html0.includes('td-sci') && html0.includes('⊕ за тик'));
+  check('v3.13: td-sci noTick = +1 (scienceRate 1%×100, got ' + sciRow(html0) + ')',
+        sciRow(html0) === '+1');
+  API.tick();
+  const html1 = __els['tick-delta'].innerHTML;
+  check('v3.13: td-sci после тика = дельта +1, строка одна (got ' + sciRow(html1) + ')',
+        (html1.match(/td-sci/g) || []).length === 1 && sciRow(html1) === '+1');
+}
