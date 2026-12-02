@@ -672,5 +672,18 @@ console.log('\n--- checks ---');
   check('B11: p=100 lit1 — net>0 (got ' + f1.netSurplus + ')', f1.netSurplus > 0);
 }
 
+// v0.99: tick-delta — инструменты СВОЯ строка, население div.td-row (pulse строкой)
+{ fresh({ people: 100, literacyLevel: 2 });
+  API.ui();
+  API.tick();
+  const h = __els['tick-delta'].innerHTML;
+  check('v0.99: темп — 🛠 инструменты отдельная строка (got ' + (h.match(/td-row[^>]*>🛠[^<]*/) ? h.match(/td-row[^>]*>🛠[^<]*/)[0] : 'N/A') + ')',
+        /td-row[^>]*>🛠 инструменты \d+/.test(h));
+  check('v0.99: темп — 🔬 наука отдельная строка (без · 🛠)',
+        /td-row[^>]*>🔬 наука \+?[\d.]+<\/div>/.test(h));
+  check('v0.99: «произошло» — население div.td-row (got ' + (h.match(/td-row[^>]*>👥[^<]*/) ? h.match(/td-row[^>]*>👥[^<]*/)[0] : 'N/A') + ')',
+        /td-row[^>]*>👥 население \+?\d+/.test(h));
+}
+
 console.log('\n' + (failures === 0 ? 'ALL PASS' : failures + ' FAILURES'));
 process.exit(failures === 0 ? 0 : 1);

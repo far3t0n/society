@@ -1,4 +1,7 @@
-// UI (v0.50). v0.55: cost-текст кнопки дерева — из CONFIG.STICK_EFF (был hardcoded в HTML)
+// UI (v0.99). v0.99: «произошло» — каждая строка div.td-row (👥 население был span внутри td-delta —
+// pulse не мигал: только строки с td-row). v0.99: темп — 🛠 инструменты СВОЯ строка (было через · с наукой).
+// UI-only, математика 1:1.
+// v0.55: cost-текст кнопки дерева — из CONFIG.STICK_EFF (был hardcoded в HTML)
 // v0.90: «🔬 за тик» — отдельная стат-строка (дельта науки за тик, fmtSciDelta):
 // tick-ветка = дельта, noTick-ветка = ставка (scienceRate). UI-only, математика 1:1.
 // v0.89: «за тик» — строки дробные (p/4: 17.50) + Δnet-дельта (было floor: 17 и 0 —
@@ -43,10 +46,12 @@ function tdRateRows(food, sr, tools, dim) {
     const netCls = net < 0 ? 'neg' : (net > 0 ? 'pos' : '');
     // v0.97: каждый блок = один div (td-row) — pulse мигает строкой (было 2 блока:
     // food-3 + sci/tools-1 — pulse шёл по блоку, не по строке).
+    // v0.99: инструменты — СВОЯ строка (было в одной с наукой через · — каша)
     return '<div class="' + cls + ' td-row">🌾 добыча ' + fmtTick(food.produced) + '</div>'
         + '<div class="' + cls + ' td-row">🍽 потребление ' + fmtTick(food.consumption) + '</div>'
         + '<div class="' + cls + ' td-row ' + netCls + '">🍞 net ' + (net > 0 ? '+' : '') + fmtTick(net) + '</div>'
-        + '<div class="' + cls + ' td-row">🔬 наука ' + fmtSciDelta(sr) + ' · 🛠 инструменты ' + fmtTick(tools) + '</div>';
+        + '<div class="' + cls + ' td-row">🔬 наука ' + fmtSciDelta(sr) + '</div>'
+        + '<div class="' + cls + ' td-row">🛠 инструменты ' + fmtTick(tools) + '</div>';
 }
 
 // v0.96: tdDeltaRows — «произошло» ПО СТРОКАМ (глобал-UI «ясно видеть что произошло»):
@@ -57,14 +62,13 @@ function tdRateRows(food, sr, tools, dim) {
 function tdDeltaRows(food, dSci, dPeople, dNet, dProd, dCons) {
     const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
     const cls = (v) => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
-    let people;
-    if (dPeople > 0) people = '<span class="pos">👥 население +' + dPeople + '</span>';
-    else if (dPeople < 0) people = '<span class="neg">👥 население ' + dPeople + '</span>';
-    else people = '👥 население 0';
+    // v0.99: каждая строка = div.td-row (pulse мигает строкой; было: span внутри td-delta —
+    // строка не мигала в момент тика).
+    const pCls = dPeople > 0 ? 'pos' : (dPeople < 0 ? 'neg' : '');
     return '<div class="td-delta">'
-        + '<div>🔬 наука ' + sign(dSci) + '</div>'
-        + '<div>' + people + '</div>'
-        + '<div class="' + cls(dNet) + '">🍞 net ' + sign(dNet) + '</div>'
+        + '<div class="td-row">🔬 наука ' + sign(dSci) + '</div>'
+        + '<div class="td-row ' + pCls + '">👥 население ' + sign(dPeople) + '</div>'
+        + '<div class="td-row ' + cls(dNet) + '">🍞 net ' + sign(dNet) + '</div>'
         + '</div>';
     // v0.97: Δдобыча/Δпотребление убраны — ставки видны в темпе ниже (дублирование;
     // дельта стабильной деревни = 0 — шум). Произошло: наука/население/net.
