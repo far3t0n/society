@@ -52,6 +52,21 @@ check('throw: syncSlider нет #sl-pin', (function() { const r = document.getEl
 // syncSliderBtns: missing #sl-food-m → throw
 check('throw: syncSliderBtns нет #sl-food-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-m' ? null : r(i);
   const ok = threw(() => API.syncSliderBtns(), 'нет #sl-food-m'); document.getElementById = r; return ok; })());
+// syncSliderBtns: missing #sl-food-p → throw
+check('throw: syncSliderBtns нет #sl-food-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-p' ? null : r(i);
+  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-food-p'); document.getElementById = r; return ok; })());
+// syncSliderBtns: missing #sl-wood-m → throw
+check('throw: syncSliderBtns нет #sl-wood-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-wood-m' ? null : r(i);
+  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-wood-m'); document.getElementById = r; return ok; })());
+// syncSliderBtns: missing #sl-wood-p → throw
+check('throw: syncSliderBtns нет #sl-wood-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-wood-p' ? null : r(i);
+  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-wood-p'); document.getElementById = r; return ok; })());
+// syncSliderBtns: missing #sl-sci-m → throw
+check('throw: syncSliderBtns нет #sl-sci-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-sci-m' ? null : r(i);
+  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-sci-m'); document.getElementById = r; return ok; })());
+// syncSliderBtns: missing #sl-sci-p → throw
+check('throw: syncSliderBtns нет #sl-sci-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-sci-p' ? null : r(i);
+  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-sci-p'); document.getElementById = r; return ok; })());
 
 // bindSliderListeners: missing #sl-pin → throw
 check('throw: bindSliderListeners нет #sl-pin', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-pin' ? null : r(i);
