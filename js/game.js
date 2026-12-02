@@ -8,12 +8,10 @@
 function gameTick() {
     state.tick += 1;
 
-    // v0.10: палки — сток (производство + сжигание) ДО еды,
-    // эффект +0.5 работает весь тик, пока в стоке есть
-    const hasSticks = stickTick();
-
+    // v4.0 (B33): палки — ненакапливающийся ресурс: production → consumption → bonus → food
+    // (derived: stickProduction/stickConsumption/stickBonusLabor в stick.js; стока нет).
     // Еда (v0.16→v0.22: computeFood — единая точка, game + UI синхронны)
-    const food = computeFood(hasSticks);
+    const food = computeFood();
     const foodCap = food.cap;
 
     // v0.25: смерть и рост — вынесены в killDeficit()/applyGrowth() (architecture.md: порядок операций)

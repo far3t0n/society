@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v3.24',
+    VERSION: 'v4.0',
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик
@@ -45,13 +45,11 @@ const CONFIG = {
     YIELD_COST_MULT: 1.2,       // v0.39: ×2→×1.5 (late wall). v0.44: →×1.4 (yld17 cap 456, p=912 net=0 — chain обрывался; ×1.4: chain тянется до yld20 maxed)
 
     // Палки (v0.10: сток)
-    STICK_EFF: 0.5,               // v0.55: вернулся в CONFIG (был вынесен в index.html — тесты падали: STICK_EFF не определён; v0.54 и ранее: здесь)
-    STICK_CAP_MULT: 0.5,         // v0.55: вернулся в CONFIG (вместе с STICK_EFF — оба были вынесены в index.html)
-    STICK_BURN_PER: 0.1,         // v0.16: burn = people × 0.1 (был 0.25 — 10 дровосеков не могли удержать сток: 10/тик vs 17.5/тик)
+    // v4.0 (B33): STICK_EFF/STICK_CAP_MULT/STICK_BURN_PER — мёртвые (stock-механика v0.21 убрана, ненакапливающийся ресурс)
 
     // UI: панель логов
     LOG_LIMIT: 10,               // последние N событий в логе
 
     // Сейв: ключ localStorage (единая точка — был дубль в loadState/saveState)
-    SAVE_KEY: 'society_save_v11',
+    SAVE_KEY: 'society_save_v12',
 };

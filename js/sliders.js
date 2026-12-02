@@ -8,7 +8,7 @@
 // Авто-распределение: перемещение одного ползунка уменьшает другой поровну.
 
 function laborTotal() {
-    return state.people * getLaborEff(state.sticks > 0);
+    return state.people * getLaborEff();
 }
 
 // Clamp назначений к labor: sum ≤ labor (остаток — еде, pinned)

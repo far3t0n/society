@@ -20,7 +20,7 @@
 // v0.28: hint — два состояния: готова к покупке / ETA до покупки (research idle-design).
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
 function updateUI() {
-    const food = computeFood(state.sticks > 0);
+    const food = computeFood();
     renderCore(food);
     // v3.21: renderNet — мёртвый (net только в тик-панели, id="net" закомментирован)
     renderLog();
@@ -103,8 +103,8 @@ function renderCore(food) {
     // v1.7 (B18): труд = p x eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человеко-дни = p × eff (121.20).
     // Было смешано в одну строку (B21b).
-    document.getElementById('labor').textContent = getLaborEff(state.sticks > 0).toFixed(2);
-    document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff(state.sticks > 0));
+    document.getElementById('labor').textContent = getLaborEff().toFixed(2);
+    document.getElementById('labor-days').textContent = fmtTick(state.people * getLaborEff());
     // v3.20 (global-UI): core-статы добыча/потребление/net/инструменты закомментированы в HTML
     // (дубль тик-панели, мут еда+палки) — guards (getElementById → null, как v2.7 science-per-tick).
     // Единая точка computeFood(): тик-панель tdDeltaRows (сердце) + баланс-линия renderBalance.
@@ -120,7 +120,8 @@ function renderCore(food) {
     if (prsEl) prsEl.textContent = state.priests;
     const wwEl = document.getElementById('woodworkers');
     if (wwEl) wwEl.textContent = state.woodWorkers;
-    document.getElementById('stickTicks').textContent = Math.floor(state.sticks) + '/' + stickCap();
+    // v4.0 (B33): палки — ненакапливающийся ресурс (production/consumption, стока нет)
+    document.getElementById('stickTicks').textContent = stickProduction() + '/' + stickConsumption();
     // v0.72: prestige — permanent multiplier (meta-loop)
     const prEl = document.getElementById('prestige');
     if (prEl) prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
@@ -217,11 +218,12 @@ function renderLog() {
 // Сейчас: доля от 100% (не 50), сегменты монотонны всегда.
 function renderDonut(foodCap) {
     const foodPercent = Math.min(100, (state.people / foodCap) * 100);
-    const woodPercent = Math.min(100 - foodPercent, (state.sticks / Math.max(1, stickCap())) * 100);
+    // v4.0 (B33): дерево-сегмент = consumption (доля max = people, ненакапливающийся)
+    const woodPercent = Math.min(100 - foodPercent, (stickConsumption() / Math.max(1, state.people)) * 100);
     document.getElementById('donut').style.background =
         `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
     document.getElementById('donut-food').textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;
-    document.getElementById('donut-wood').textContent = `${Math.floor(state.sticks)}/${stickCap()}`;
+    document.getElementById('donut-wood').textContent = `${stickProduction()}/${stickConsumption()}`;
 }
 
 // Кнопки: disabled-состояния + текст цен (v0.32: целые цены, "макс" при max level)

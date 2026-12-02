@@ -9,7 +9,7 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v3.24: CONFIG.VERSION = v3.24', cfg.includes("VERSION: 'v3.24'"));
+check('v4.0: CONFIG VERSION = v3.24', cfg.includes("VERSION: 'v4.0'"));
 check('v3.24: title v3.24', html.includes('<title>Society v3.24</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));

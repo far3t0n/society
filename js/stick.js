@@ -1,29 +1,31 @@
-// STICKS (v0.21) — палки: накопление и авто-потребление (сток, burn = min(0.1p, ww), +0.5 eff)
-// 1 дровосек → +1 палка/тик (сток, кап = people × 0.5)
-// Каждый тик деревня "жжёт" до people/4 палок (замена инструментов)
-// Эффект: +0.5 к эффективности, пока есть палки в стокe (не таймер) — v0.16: было +0.33
-// Старая механика (stickTicks 4-тика таймер, v0.8) закомментирована:
-// if (state.woodWorkers > 0) {
-//     const maxSticks = Math.floor(state.people * 0.5);
-//     state.stickTicks = Math.min(4, maxSticks);
+// STICKS v4.0 (B33, architecture/sticks-v4.md) — НЕНАКАПЛИВАЮЩИЙСЯ ресурс.
+// Каждый тик: production → consumption → остаток сгорает (стока нет).
+//   Production:  min(woodWorkers × 4, people)      (1 чел/день → 4 палки)
+//   Consumption: min(production, people, foodCap)  (макс = кап еды; автос = max)
+//   Effect:      bonus_labor = consumed × (1/3) × eff
+//   Food:        produced = min(cap, p × eff + bonus_labor)
+// Старая механика (v0.21: сток, cap p×0.5, burn min(0.1p, ww), +0.5 eff) убрана:
+// сток мёртв (burn = production при ww = 0.1×p) — эффект +0.5 не работал (B33).
+// const stickCap = () => Math.floor(state.people * CONFIG.STICK_CAP_MULT);
+// function stickTick() {
+//     state.sticks += state.woodWorkers;
+//     const cap = stickCap();
+//     if (state.sticks > cap) state.sticks = cap;
+//     const burn = Math.min(state.people * CONFIG.STICK_BURN_PER, state.woodWorkers);
+//     state.sticks = Math.max(0, state.sticks - burn);
+//     return state.sticks > 0;
 // }
-// if (state.stickTicks > 0) { state.stickTicks -= 1; }
-// const hadSticks = state.stickTicks > 0;
 
-
-function stickCap() {
-    return Math.floor(state.people * CONFIG.STICK_CAP_MULT);
+// T1 (B33): production = min(ww × 4, people)
+function stickProduction() {
+    return Math.min(state.woodWorkers * 4, state.people);
 }
-
-function stickTick() {
-    // Производство
-    state.sticks += state.woodWorkers;
-    const cap = stickCap();
-    if (state.sticks > cap) state.sticks = cap;
-    // Потребление (замена инструментов). v0.21: burn не больше производства —
-    // дровосеки сжигают только то, что добывают. Без cap: при p>100 burn(0.1p) > production(ww)
-    // → сток всегда сгорал, эффект палок не работал (B3-adjacent).
-    const burn = Math.min(state.people * CONFIG.STICK_BURN_PER, state.woodWorkers);
-    state.sticks = Math.max(0, state.sticks - burn);
-    return state.sticks > 0; // есть ли палки после сжигания
+// T2 (B33): consumption = min(production, people, foodCap) — автос (max)
+function stickConsumption() {
+    return Math.min(stickProduction(), state.people, foodCapSlots());
 }
+// Bonus в человеко-днях: consumed × 1/3 × eff (TЗ: умножаем на эффективность)
+function stickBonusLabor() {
+    return stickConsumption() * (1 / 3) * getLaborEff();
+}
+// v4.0: stickTick() убран — derived, тик в game.js (production → consumption → bonus → food)

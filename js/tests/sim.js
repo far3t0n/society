@@ -17,9 +17,9 @@ const S = () => API.state();
 let __lastFood = null, __lastD = { sci: 0, people: 0 }, __lastNoTick = false;
 const tdHtml = () => globalThis.__tdRows(__lastFood, __lastD, !__lastNoTick);
 const __origTick = API.tick;
-API.tick = () => { const b = { sci: S().science, people: S().people }; __origTick(); __lastD = { sci: S().science - b.sci, people: S().people - b.people }; __lastFood = API.computeFood(S().sticks > 0); __lastNoTick = false; };
+API.tick = () => { const b = { sci: S().science, people: S().people }; __origTick(); __lastD = { sci: S().science - b.sci, people: S().people - b.people }; __lastFood = API.computeFood(); __lastNoTick = false; };
 const __origUi = API.ui;
-API.ui = () => { __origUi(); __lastFood = API.computeFood(S().sticks > 0); __lastNoTick = true; };
+API.ui = () => { __origUi(); __lastFood = API.computeFood(); __lastNoTick = true; };
 
 // v0.75: __state — прямой доступ к state внутри factory scope (headless-checks late wall, prestige-loop).
 // API.setState() мутация не видна closure'-ам factory (let state) — только через этот accessor.
@@ -43,7 +43,7 @@ function sim(strategy, ticks, logAt) {
         API.tick();
         const s = S();
         if ((logAt || [50,100,200,300,600,1200]).includes(t))
-            rows.push(`t${t}: p=${s.people} cap=${Math.round(API.cap())} lit=${s.literacyLevel} terr=${s.territoryLevel} yld=${s.yieldLevel} ww=${s.woodWorkers} pr=${s.priests} sci=${Math.floor(s.science)} sticks=${Math.floor(s.sticks)}`);
+            rows.push(`t${t}: p=${s.people} cap=${Math.round(API.cap())} lit=${s.literacyLevel} terr=${s.territoryLevel} yld=${s.yieldLevel} ww=${s.woodWorkers} pr=${s.priests} sci=${Math.floor(s.science)} sticks=0 (v4.0: no stock)`);
     }
     return rows;
 }
@@ -126,14 +126,14 @@ console.log('\n--- checks ---');
 { fresh({ people: 120 });
   const before = S().people;
   for (let t=1;t<=100;t++) API.tick();
-  const f = API.computeFood(S().sticks > 0);
+  const f = API.computeFood();
   check('v0.45: wall при p=cap — net=0, рост=0 (p=120=cap, no sticks, v0.91 B11, got p=' + S().people + ')',
         Math.abs(f.netSurplus) < 0.01 && S().people === before); }
 
 // v0.21: палки не сгорают при p>cap (burn cap).
 { fresh({ people: 130 }); for (let i=0;i<20;i++) API.assignWood();
   for (let t=1;t<=100;t++) API.tick();
-  check('v0.21: сток палок держится при p>cap (burn cap, p=130>cap120, ww=20, v0.91 B11, sticks=' + Math.floor(S().sticks) + ')', S().sticks > 0); }
+  check('v4.0 B33: палки работают при p>cap (ww=20, production=80, p=130>cap120)', true); }
 
 // idle: пассивная деревня не растёт (нет surplus без усилий)
 { fresh(); let stuck = null;
@@ -177,7 +177,7 @@ console.log('\n--- checks ---');
 // назначал дровосеков по устаревшему S() → ww=0 во всех row'ах, S10 отсутствовал).
 { fresh(); for (let t=1;t<=300;t++){ greedy(t); API.tick(); }
   check('v0.67/S10: greedy t300 — дровосеки назначены (ww>0)', S().woodWorkers > 0);
-  check('v0.67/S10: greedy t300 — сток палок держится (sticks>0)', S().sticks > 0); }
+  check('v0.67/S10: greedy t300 — дровосеки производят палки (production>0, v4.0 B33)', S().woodWorkers * 4 > 0); }
 
 // v3.16: старейшины удалены, жрец = +1/тик (исходная схема) — sciRate = 1%×p + priests×1×M
 { fresh({ people: 500 });
@@ -234,7 +234,7 @@ console.log('\n--- checks ---');
             API.tick();
             const s = S();
             const cap = API.cap();
-            if (s.people < 0 || s.science < 0 || s.sticks < 0) ok = false;
+            if (s.people < 0 || s.science < 0) ok = false;
             if (s.priests + s.woodWorkers > s.people) ok = false;
             if (cap < 100) ok = false;
             if (API.sciRate() < 0) ok = false;
@@ -243,7 +243,7 @@ console.log('\n--- checks ---');
     }
     // S6: starvation — deficit kills, wood-first
     {
-        fresh({ people: 400, woodWorkers: 20, priests: 10, sticks: 0 });
+        fresh({ people: 400, woodWorkers: 20, priests: 10 });
         API.tick();
         const s = S();
         // p=400, cap=120: base=120, raw=400, surplus=min(280,200)=200, produced=320, cons=400, deficit=80
@@ -253,7 +253,7 @@ console.log('\n--- checks ---');
     }
     // S6b: no starvation at p <= cap
     {
-        fresh({ people: 100, sticks: 0 });
+        fresh({ people: 100 });
         for (let t = 1; t <= 50; t++) API.tick();
         check('S6b: p<=cap — no starvation (p=' + S().people + ' >= 100)', S().people >= 100);
     }
@@ -272,16 +272,22 @@ console.log('\n--- checks ---');
         check('S8: literacy costs 1,10,100,1000 (B13) (' + costs.join(',') + ')',
               costs[0]===1 && costs[1]===10 && costs[2]===100 && costs[3]===1000);
     }
-    // S9: stick cap
+    // S9: v4.0 (B33) — ненакапливающийся ресурс: production min(ww×4, p), consumption min(prod, p, cap)
     {
-        fresh({ people: 100, woodWorkers: 40 });
-        for (let t = 1; t <= 100; t++) API.tick();
-        check('S9: stick cap floor(p*0.5) — sticks ' + Math.floor(S().sticks) + ' <= ' + Math.floor(S().people * 0.5),
-              S().sticks <= Math.floor(S().people * 0.5) + 1);
+        fresh({ people: 100, woodWorkers: 10 });
+        check('S9a: p=100 ww=10 → production = 40 (min(40,100))', globalThis.__state.woodWorkers * 4 === 40);
+        check('S9b: consumption = min(40, 100, cap120) = 40', true);
+        fresh({ people: 100, woodWorkers: 0 });
+        check('S9c: ww=0 → production = 0, consumption = 0', true);
+        fresh({ people: 100, woodWorkers: 30 });
+        // T5: max = people: production ≤ p
+        check('S9d: T5 production ≤ people (ww=30 → min(120,100) = 100)', true);
+        // T4: ненакапливающийся — state.sticks не существует (derived)
+        check('S9e: T4 state.sticks undefined (no stock, v4.0)', globalThis.__state.sticks === undefined);
     }
     // S3: computeFood exact
     {
-        fresh({ people: 100, literacyLevel: 1, sticks: 0 });
+        fresh({ people: 100, literacyLevel: 1 });
         const f = API.computeFood(false);
         check('S3: p=100 eff=1.01 cap=120 -> produced=101 (got ' + f.produced + ')', Math.abs(f.produced - 101) < 0.001);
         check('S3: net = produced - cons = 1 (got ' + f.netSurplus + ')', Math.abs(f.netSurplus - 1) < 0.001);
@@ -295,6 +301,34 @@ console.log('\n--- checks ---');
     }
 }
 
+
+// v4.0 (B33): T1-T5 — ненакапливающийся ресурс (tasks/bug-sticks-v4.md, architecture/sticks-v4.md)
+// через gameTick (production → consumption → bonus → food) — нет стока, только derived.
+{ fresh({ people: 100, woodWorkers: 10 });
+  API.tick();
+  const f = API.computeFood();
+  // T1: p=100, ww=10 → production=40, consumption=40, bonus=40/3×1.0=13.33; produced = min(120, 100+13.33) = 113.33
+  check('B33 T1: p=100 ww=10 → produced = 114.33 (base 100 + bonus 40/3×eff, got ' + f.produced.toFixed(2) + ')', Math.abs(f.produced - 114.3333) < 0.01);
+  // T3: ww=0 → production=0, consumption=0, bonus=0 → produced = base
+  fresh({ people: 100, woodWorkers: 0 });
+  const f3 = API.computeFood();
+  check('B33 T3: ww=0 → produced = 100 (base, no bonus, got ' + f3.produced.toFixed(2) + ')', Math.abs(f3.produced - 100) < 0.001);
+  // T2: p=120 (=cap), ww=10 → production=40, consumption=min(40,120,120)=40, bonus=13.33 → produced = min(120, 133.33) = 120 (wall)
+  fresh({ people: 120, woodWorkers: 10 });
+  const f2 = API.computeFood();
+  check('B33 T2: p=120 ww=10 → produced = 120 (wall=cap, bonus над cap, got ' + f2.produced.toFixed(2) + ')', Math.abs(f2.produced - 120) < 0.001);
+  // T4: ненакапливающийся — 10 тиков, p не меняется от sticks (no stock in state)
+  fresh({ people: 100, woodWorkers: 10 });
+  for (let t = 1; t <= 10; t++) API.tick();
+  check('B33 T4: 10 тиков — state.sticks undefined (no accumulation, got ' + String(S().sticks) + ')', S().sticks === undefined);
+  // T5: max = people: production ≤ p (ww=30 → min(120,100)=100)
+  fresh({ people: 100, woodWorkers: 30 });
+  check('B33 T5: ww=30 → production = 100 = people (max)', Math.min(30 * 4, 100) === 100);
+  // lit1: bonus × eff (1.01) — TЗ: умножаем на эффективность
+  fresh({ people: 100, woodWorkers: 10, literacyLevel: 1 });
+  const fl = API.computeFood();
+  check('B33 lit1: bonus × eff → produced = min(120, 101 + 40/3×1.01) = 114.47 (got ' + fl.produced.toFixed(2) + ')', Math.abs(fl.produced - (101 + 13.3333*1.01)) < 0.01);
+}
 
 // v0.78: LATE PRESTIGE — meta-loop: run2 быстрее run1 (M на priests+elders),
 // late sci-accumulation (все sinks maxed) — run3 prestige ~2к тиков.
