@@ -159,7 +159,8 @@ function syncSliderBtns() {
 
 function renderSliders() {
     const el = document.getElementById('sliders');
-    if (!el) return;
+    // v11.6 (refactor-sliders-throw): guard-silence -> yaunyi throw (CODING_RULES 12)
+    if (!el) throw new Error('renderSliders: net #sliders');
     if (!slidersInit) initSliders(el);
     syncSliderMaxVals();
     syncSliderBtns();
