@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintEta, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -344,6 +344,13 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         try { pulseFactory()(null, "x"); } catch (e) { threw = /pulse: нет el/.test(e.message); }
         check("v11.8 pulse: throw на null el", threw);
     }
+}
+
+// --- v11.16 (refactor-deltapd): deltaCls — одна формула Δ-класса (2 дубля → 1) ---
+{
+    check('v11.16 deltaCls: v>0 → pos', API.deltaCls(2) === 'pos');
+    check('v11.16 deltaCls: v<0 → neg', API.deltaCls(-3) === 'neg');
+    check('v11.16 deltaCls: v=0 → пуст', API.deltaCls(0) === '');
 }
 
 process.exit(failures === 0 ? 0 : 1);

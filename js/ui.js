@@ -86,7 +86,7 @@ function renderCorePeople() {
     if (!pdEl) throw new Error('renderCorePeople: нет #people-d'); // v9.3: явный (CODING_RULES 12)
     const pd = state.people - lastTick.people;
     pdEl.textContent = (noTickRender || Math.abs(pd) < CONFIG.EPSILON) ? '' : (pd > 0 ? '+' : '') + pd;
-    pdEl.className = 'st-delta' + (pd > 0 ? ' pos' : (pd < 0 ? ' neg' : ''));
+    pdEl.className = 'st-delta' + (deltaCls(pd) ? ' ' + deltaCls(pd) : '');
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     document.getElementById('labor').textContent = getLaborEff().toFixed(2);
@@ -146,7 +146,7 @@ function tdDeltaCell(id, v, eps, posOnly) {
     if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
     const on = !noTickRender && Math.abs(v) > eps && (!posOnly || v > 0);
     el.textContent = on ? (v > 0 ? '+' : '') + fmtTick(v) : '';
-    el.className = 'td-delta ' + (on ? (v > 0 ? 'pos' : (v < 0 ? 'neg' : '')) : '');
+    el.className = 'td-delta ' + (on ? deltaCls(v) : '');
     return on;
 }
 
@@ -181,6 +181,12 @@ const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw 
 // v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).
 function tdDeltaTxt(noTick, d) {
     return (!noTick && Math.abs(d) > CONFIG.EPSILON) ? (d > 0 ? '+' : '') + fmtTick(d) : '';
+}
+
+// v11.16 (refactor-deltapd): Δ-класс — одна формула (CODING_RULES 3).
+// tdDeltaCell и renderCorePeople (people-d) — дублировали pos/neg/zero.
+function deltaCls(v) {
+    return v > 0 ? 'pos' : (v < 0 ? 'neg' : '');
 }
 
 // v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
