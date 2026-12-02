@@ -122,17 +122,29 @@ function renderCoreEquipment() {
     if (!eqFill) throw new Error('renderCoreEquipment: нет #eq-fill'); // v9.3: явный (CODING_RULES 12)
     eqFill.style.width = eqPct + '%';
 }
-// v8.2: renderCoreMeta — prestige/тик/версия (v0.66: версия из CONFIG.VERSION)
+// v8.2: renderCoreMeta — оркестратор (v11.4: 12→4 строки, 3 подфункции)
 function renderCoreMeta() {
+    renderCorePrestige();
+    renderCoreTick();
+    renderCoreVersion();
+}
+// v11.4: renderCorePrestige — ×mult (N=n)
+function renderCorePrestige() {
     const prEl = document.getElementById('prestige');
-    if (!prEl) throw new Error('renderCoreMeta: нет #prestige'); // v9.3: явный (CODING_RULES 12)
+    if (!prEl) throw new Error('renderCorePrestige: нет #prestige'); // v9.3: явный (CODING_RULES 12)
     prEl.textContent = '×' + prestigeMult().toFixed(2) + ' (N=' + (state.prestige||0) + ')';
+}
+// v11.4: renderCoreTick — номер тика
+function renderCoreTick() {
     const tickEl = document.getElementById('tick');
-    if (!tickEl) throw new Error('renderCoreMeta: нет #tick');
+    if (!tickEl) throw new Error('renderCoreTick: нет #tick');
     tickEl.textContent = state.tick;
+}
+// v11.4: renderCoreVersion — версия: title + #version (одна точка, v0.66: CONFIG.VERSION)
+function renderCoreVersion() {
     document.title = 'Society ' + CONFIG.VERSION;
     const verEl = document.getElementById('version');
-    if (!verEl) throw new Error('renderCoreMeta: нет #version');
+    if (!verEl) throw new Error('renderCoreVersion: нет #version');
     verEl.textContent = 'Society ' + CONFIG.VERSION;
 }
 function renderTickDelta(food) {

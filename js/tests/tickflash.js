@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.3'"));
+check('v10.0: CONFIG VERSION единая точка (title без версии)', cfg.includes("VERSION: 'v11.4'"));
 check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !html.match(/<title>Society v/))
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v9.1: main.js tickFlash — все 5 Δ-целей в цикле (net/people/prod/cons/sci)', main.includes("for (const id of ['td-d-net', 'td-d-people', 'td-d-prod', 'td-d-cons', 'td-d-sci']"));
@@ -37,10 +37,10 @@ check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes r
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
 check('v6.8: CSS td-sci 14px (kompaktnee, B22)', html.includes('.tick-delta .td-row.td-sci { font-size: 14px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
-check('v6.7: HTML sci-stroka = nauka (td-v-sci stok dim + td-d-sci delta vpered + td-sci-per-tick stavka)', html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && html.includes('id="td-sci-per-tick"'));
-check('v6.7: sci-row = stok (td-v-dim) + td-d-sci + td-sci-per-tick (tickFlash находит)', html.includes('🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><span class="td-v-dim sci-per-tick" id="td-sci-per-tick">+1</span>'));
+check('v11.4: HTML sci-stroka = nauka (td-v-sci stok dim + td-d-sci delta; td-sci-per-tick mёртв — ubran)', html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && !html.includes('td-sci-per-tick'));
+check('v11.4: sci-row = stok (td-v-dim) + td-d-sci (bez mёртвого td-sci-per-tick)', html.includes('🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span>'));
 check('v6.8: CSS .td-stock ubran (uzel td-v-sci-stock mertv, stok = td-v-dim)', !html.includes('.td-stock {'));
-check('v3.14: CSS td-state (сток/инструменты — фон)', html.includes('.tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }'));
+check('v11.4: CSS td-lab-*/td-state/td-d-tools/.td-row.sci убраны (мёртвы: узлов нет в скелете)', !html.includes('td-lab-w') && !html.includes('td-row.td-state') && !html.includes('td-d-tools') && !html.includes('td-row.sci'));
 
 // v3.15: тик-панель на старте — updateUI() ПЕРЕД первым тиком (stale placeholder «🔬 +0 sci» жил 1s: renderTickDelta только в первом gameTick — первая секунда = мусор, не состояние)
 check('v3.15: main.js updateUI() before setInterval (чистая панель на старте, не placeholder)',

@@ -301,11 +301,6 @@
         .tick-delta .td-row-v { display: flex; align-items: center; gap: 6px; }
         .tick-delta .td-row-l { color: inherit; opacity: 0.85; }
         .tick-delta .td-row-v { font-weight: 800; color: inherit; }
-        .tick-delta .td-row.sci .td-row-v { color: #b09aff; }
-        /* v1.7 (B18): polosa truda (zelyony = eda, seriy = svobodno) */
-        .tick-delta .td-lab-w { flex: 1; height: 6px; background: #3a3a4a; border-radius: 3px; overflow: hidden; min-width: 60px; }
-        .tick-delta .td-lab-used { height: 100%; background: #4aff8a; border-radius: 3px; transition: width 0.4s ease; }
-        .tick-delta .td-lab-dim { font-weight: 400; font-size: 12px; opacity: 0.7; } /* v1.5: наука — фиолетовая (как 🔬 в core) */
         /* v0.97: pulse на строки (td-row) — строки мигают в момент тика (tickFlash, main.js).
            v1.0: .td-row — flex-контейнер (2 колонки); метка/значение наследуют animation (animation inherit). */
         .tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }
@@ -377,12 +372,9 @@
            Pattern td-d-net v6.2 / td-d-people v6.3. UI-only, mat 1:1. */
         .tick-delta .td-v-dim { font-size: 12px; font-weight: 600; opacity: 0.55; margin-left: 8px; }
         .tick-delta .td-d-sci { color: #b09aff; }
-        .tick-delta .td-d-tools { color: #ffcc55; }
         /* v4.9 (global-UI): flash na strochkah tik-paneli (v4.4 glow ne rabotal: animation na obvyortke #tick-delta,
            inherit ne sushchestvuet — stoiki stali "glushimi" v moment tika). 0.6s = sync c tickbar. */
         .tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }
-        /* v3.14 (global-UI): td-state — состояние (сток/инструменты) на фоне: тик = что произошло */
-        .tick-delta .td-row.td-state { font-size: 12px; opacity: 0.55; }
         /* v2.3: td-head — header row (tick number), dimmer + smaller */
         .tick-delta .td-row.td-head { font-size: 12px; opacity: 0.6; margin-bottom: 2px; }
         .tick-delta .td-row.td-head .td-row-v { font-weight: 600; }
@@ -409,7 +401,7 @@
         }
         @keyframes ticksweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
         /* v5.2 (B24): eq-bar — оснащённость 0→100% (сколько людей с орудием труда).
-           fill = stickConsumption()/people; transition 0.4s (паттерн td-lab-used). UI-only. */
+           fill = stickConsumption()/people; transition 0.4s. UI-only. */
         .eq-bar { height: 5px; width: 100%; background: #2a2a3a; border-radius: 3px; overflow: hidden; margin-top: 2px; }
         .eq-bar .eq-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); border-radius: 3px; transition: width 0.4s ease; }
         /* v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
@@ -551,7 +543,7 @@
             <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div><span class="td-delta td-d-prod" id="td-d-prod"></span><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>
             <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div><span class="td-delta td-d-cons" id="td-d-cons"></span><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>
             <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
-            <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><span class="td-v-dim sci-per-tick" id="td-sci-per-tick">+1</span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
+            <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
             <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
         </div></div>
         <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
