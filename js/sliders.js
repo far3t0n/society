@@ -124,7 +124,6 @@ function renderSliders() {
     // не предел назначения труда; eff>1 → labor>cap → wood/sci должны иметь место, sum = labor).
     // v3.10 (B31 T9): pinned food = labor - used (остаток после wood/sci; cap = предел добычи
     // в computeFood, не предел назначения; eff>1 → labor>cap → wood/sci имеют место, sum = labor).
-    const foodVal = pinned ? Math.round(labor - state.woodWorkers - state.priests) : Math.round(foodUsed);
     const woodVal = state.woodWorkers;
     const sciVal = state.priests;
     // v2.6 (B21): init — строки + listeners ОДИН РАЗ (input-ы не пересоздаются,
@@ -171,9 +170,14 @@ function renderSliders() {
     // value/pin/max — каждый render (input-ы живые, не пересоздаются)
     document.getElementById('sl-pin').textContent = pinned ? '📌' : '📍';
     const sf = document.getElementById('sl-food');
-    // v3.10 (B31 T9): food max = labor (не cap) — cap = предел ДОБЫЧИ в computeFood (min(cap, rawLabor)),
-    // а не предел назначения труда. При eff>1 (labor>cap) wood/sci должны иметь место: sum = labor.
-    sf.value = foodVal; sf.max = Math.max(1, Math.round(labor));
+    // v3.26 (B34): food max = min(labor, cap) — cap = предел мест (120).
+    // БЫЛО (v3.10): max = labor (122 при p=120 lit2) — слайдер еды > cap.
+    // User: «Слайдер еды все ещё больше, чем количество мест в капе, больше 120».
+    // pinned: food = min(labor, cap) (не labor — cap душит: 120, не 122).
+    // no-pin: food = min(labor, cap) (тоже ≤ cap).
+    const foodMax = Math.max(1, Math.round(Math.min(labor, cap)));
+    const foodVal = pinned ? Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax) : Math.min(Math.round(foodUsed), foodMax);
+    sf.value = foodVal; sf.max = foodMax;
     document.getElementById('sl-food-v').textContent = foodVal;
     // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=min(labor,cap);
     // no-pin: food=0, wood+sci = labor). (было: max = labor - other — не учитывал cap)

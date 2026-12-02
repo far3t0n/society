@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v5.0</title>
+    <title>Society v5.1</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -297,6 +297,7 @@
             display: flex; flex-direction: column; gap: 3px; align-items: center;
             font-size: 12px; color: #aaa; margin-top: 8px;
             padding: 6px 8px; background: #12121a; border-radius: 8px;
+            position: relative; overflow: hidden; /* v5.1: dlya tick-sweep ::after */
         }
         /* v1.2: строки «произошло» — 5 величин (🌾/🍽/🍞/🔬/👥), 1 величина = 1 строка */
         #tick-delta { font-size: 14px; font-weight: 600; color: #eee; }
@@ -371,6 +372,17 @@
             0% { background: #1c2230; box-shadow: 0 0 6px #2a4a6a; }
             100% { background: #12121a; box-shadow: none; }
         }
+        /* v5.1 (global-UI): tick-sweep — vertykalnyy blik, probezhayushchiy po paneli v moment
+           tika (0.5s = sync c tickflash). Chuvstvovat tik: panel "dyshit" sleva napravo.
+           UI-only (CSS-only), matematika 1:1. */
+        #tick-panel.tick-flash::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit;
+            background: linear-gradient(90deg, transparent 0%, #ffcc5518 45%, #ffcc5530 50%, #ffcc5518 55%, transparent 100%);
+            transform: translateX(-100%);
+            animation: ticksweep 0.5s ease-out;
+            pointer-events: none;
+        }
+        @keyframes ticksweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
         /* v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
            Shkala 0 → 2×cons: centr = consumption, levoe = gologod (krasnoe dim),
            pravoje = surplus (zelyonoje, podsvечeno), marker = produced. UI-only. */
@@ -575,7 +587,7 @@
             </button>
         </div>
         
-        <div class="version" id="version">Society v3.24</div>
+        <div class="version" id="version">Society v5.1</div>
         </div>
         </div>
     </div>

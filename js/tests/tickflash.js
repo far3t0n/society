@@ -10,8 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.0: CONFIG VERSION', cfg.includes("VERSION: 'v5.0'"));
-check('v5.0: title', html.includes('<title>Society v5.0</title>'));
+check('v5.1: CONFIG VERSION', cfg.includes("VERSION: 'v5.1'"));
+check('v5.1: title', html.includes('<title>Society v5.1</title>'));
 // net-color in tick panel
 check('v2.8: CSS .td-net.pos (green)', html.includes('.tick-delta .td-row.td-net.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));
@@ -33,8 +33,8 @@ check('v3.24 (B22): CSS .td-net 22px + glow', html.includes('.tick-delta .td-row
 // v3.12 (B25): rowpulse — БЕЗ translateX (страница не дёргается при тике; только glow)
 check('v3.12: CSS rowpulse без translateX (B25)', html.includes('@keyframes rowpulse') && !html.split('@keyframes rowpulse')[1].split('}')[0].includes('translateX'));
 check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 12px #ffcc55'));
-check('v5.0: CONFIG VERSION (dup pin — history)', cfg.includes("VERSION: 'v5.0'"));
-check('v5.0: title (dup pin — history)', html.includes('<title>Society v5.0</title>'));
+check('v5.1: CONFIG VERSION (dup pin — history)', cfg.includes("VERSION: 'v5.1'"));
+check('v5.1: title (dup pin — history)', html.includes('<title>Society v5.1</title>'));
 check('v3.14: CSS td-sci 15px (наука за тик — вперёд, не dim)', html.includes('.tick-delta .td-row.td-sci { font-size: 15px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
 check('v5.0: HTML sci-строка = «🔬 наука за тик» (value = Δ за тик, сток — td-v-sci-stock)', html.includes('🔬 наука за тик</div><div class="td-row-v" id="td-v-sci">0</div><span class="td-stock" id="td-v-sci-stock"></span>'))

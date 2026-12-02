@@ -9,8 +9,8 @@ function check(name, cond) {
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const cfg = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');
 
-check('v5.0 (history): CONFIG VERSION (v4.5->v5.0)', cfg.includes("VERSION: 'v5.0'"));
-check('v5.0 (history): title v4.5 -> v5.0', html.includes('<title>Society v5.0</title>'));
+check('v5.1 (history): CONFIG VERSION (v5.0->v5.1)', cfg.includes("VERSION: 'v5.1'"));
+check('v5.1 (history): title v5.0 -> v5.1', html.includes('<title>Society v5.1</title>'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
 check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
@@ -105,7 +105,11 @@ check('v4.4: CSS mobile .tick-delta gap 2px (строки плотнее)', html
 check('v4.5: CSS .td-stall opacity 0.55 (палка — нет движения)', html.includes('.tick-delta.td-stall { opacity: 0.55; }'));
 check('v4.5: renderTickDelta — toggle td-stall (нет движения → панель гаснет)', rtd.includes("classList.toggle('td-stall', stalled);"));
 // v4.9 (global-UI): flash на СТРОКАХ тик-панели (было: animation на обёртке #tick-delta — строки не светились)
-check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));check('v5.0 (history): VERSION v4.8 -> v5.0', cfg.includes("VERSION: 'v5.0'") && html.includes('<title>Society v5.0</title>'));
+check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));check('v5.1 (history): VERSION v5.0 -> v5.1 (line108)', cfg.includes("VERSION: 'v5.1'") && html.includes('<title>Society v5.1</title>'));
+// v5.1 (global-UI): tick-sweep — blik po paneli v moment tika (CSS-only, sync 0.5s c tickflash)
+check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
+check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
+check('v5.1 (history): VERSION v5.0 -> v5.1', cfg.includes("VERSION: 'v5.1'") && html.includes('<title>Society v5.1</title>'));
 check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
 
 process.exit(failures ? 1 : 0);
