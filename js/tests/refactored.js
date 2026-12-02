@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const __els = {};
 let __rows = {};
-const document = {
+const document = { title: '',
     getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
     querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } // v9.3: td-rows есть в скелете — rowCls throw только для не-существующих
 };
@@ -17,7 +17,8 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, noTickRender: () => noTickRender, '
-    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta };');
+    + 'renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, stickProduction, stickConsumption, syncSliderBtns, renderSliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -413,6 +414,50 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     toggleCalls = [];
     API.renderTickDelta(API.computeFood());
     check('v11.18 stalled: noTick (tick=lastTick) -> td-stall false', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === false));
+}
+
+// --- v11.23 (test-coresubfns): renderCoreScience/Equipment/Prestige/Tick/Version — 0 юнит-тестов → +8 ---
+{
+    const savedGet = document.getElementById;
+
+    // renderCoreScience: floor (наука дробная → читается целая)
+    API.setState({ ...API.DEFAULT(), science: 5.7 });
+    API.renderCoreScience();
+    check('v11.23 renderCoreScience: floor(5.7) = 5', String(__els['science'].textContent) === '5');
+
+    // renderCoreEquipment: eqPct = stickConsumption/people, text + width (ww=10, p=200, cap=120 → cons=min(40,200,120)=40 → 20%)
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 10, territoryLevel: 0, yieldLevel: 0 });
+    API.renderCoreEquipment();
+    check('v11.23 renderCoreEquipment: #stickTicks = 20% (40/200)', __els['stickTicks'].textContent === '20%');
+    check('v11.23 renderCoreEquipment: #eq-fill width 20%', __els['eq-fill'].style.width === '20%');
+
+    // renderCorePrestige: ×mult (N=n), mult = 1 + N*0.25 (prestige=4 → ×2.00)
+    API.setState({ ...API.DEFAULT(), prestige: 4 });
+    API.renderCorePrestige();
+    check('v11.23 renderCorePrestige: prestige 4 → ×2.00 (N=4)', __els['prestige'].textContent === '×2.00 (N=4)');
+
+    // renderCoreTick: state.tick
+    API.setState({ ...API.DEFAULT(), tick: 42 });
+    API.renderCoreTick();
+    check('v11.23 renderCoreTick: #tick = 42', String(__els['tick'].textContent) === '42');
+
+    // renderCoreVersion: document.title + #version (одна точка CONFIG.VERSION)
+    API.renderCoreVersion();
+    check('v11.23 renderCoreVersion: #version синхронен с CONFIG.VERSION', __els['version'].textContent === 'Society ' + API.VERSION());
+    check('v11.23 renderCoreVersion: document.title синхронен', document.title === 'Society ' + API.VERSION());
+
+    // throw-тесты (CODING_RULES 12)
+    document.getElementById = (id) => (id === 'prestige' ? null : savedGet(id));
+    let threw = false;
+    try { API.renderCorePrestige(); } catch (e) { threw = /renderCorePrestige: нет #prestige/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.23 renderCorePrestige: throw на missing #prestige', threw);
+
+    document.getElementById = (id) => (id === 'version' ? null : savedGet(id));
+    threw = false;
+    try { API.renderCoreVersion(); } catch (e) { threw = /renderCoreVersion: нет #version/.test(e.message); }
+    document.getElementById = savedGet;
+    check('v11.23 renderCoreVersion: throw на missing #version', threw);
 }
 
 process.exit(failures === 0 ? 0 : 1);
