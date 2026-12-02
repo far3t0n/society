@@ -46,8 +46,21 @@ const greedy = (t) => {
 };
 const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); } };
 
+// v0.26: click - один клик/тик, самый дешёвый доступный апгрейд (реальный игрок, не bot-спам).
+// Для re-sim клик-ритма после sci-scale (v0.23): research v0.21 - LAG.
+const click = (t) => {
+    const s = S();
+    const opts = [];
+    if (s.literacyLevel < 50) opts.push([s.literacyCost, () => API.buyLiteracy()]);
+    if (s.yieldLevel < 15) opts.push([100*Math.pow(2, s.yieldLevel), () => API.buyYield()]);
+    if (s.territoryLevel < 5) opts.push([500*Math.pow(5, s.territoryLevel), () => API.expand()]);
+    opts.sort((a,b) => a[0]-b[0]);
+    for (const [c, fn] of opts) { if (S().science >= c) { fn(); return true; } }
+    return false;
+};
+
 console.log('=== v0.21 sim ===');
-for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10]]) {
+for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10],['click',click]]) {
     console.log(`\n--- ${name} ---`);
     for (const r of sim(fn, 1200)) console.log(r);
 }
@@ -96,6 +109,14 @@ console.log('\n--- checks ---');
 { fresh(); let stuck = null;
   for (let t=1;t<=300;t++){ API.tick(); const p=S().people; if (t>=30 && p===70) { stuck=t; break; } }
   check('idle: p=70 idle до первого клика (стоп с тика ~30)', stuck !== null); }
+
+// v0.26: клик-ритм (re-sim после sci-scale v0.23). research v0.21: LAG.
+// Критерий: 10 мин = 600 тиков, >= 5 кликов (нет ощущения "ждать 8 минут").
+{ fresh(); const clicks = [];
+  for (let t=1;t<=1200;t++){ if (click(t)) clicks.push(t); API.tick(); }
+  console.log('click-rhythm: ' + clicks.map(t=>'t'+t).join(' ') + ' (n=' + clicks.length + ')');
+  check('click: >=5 кликов за 600 тиков (ритм есть, LAG нет)', clicks.filter(t=>t<=600).length >= 5);
+}
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
