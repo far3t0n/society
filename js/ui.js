@@ -40,18 +40,21 @@ function fmtSciDelta(d) {
 // добыча / потребление / net / наука / инструменты. Каждый — своя строка с меткой
 // (было: каша «⏱ 🔬 x · 🌾 y · 🍽 z · net n · 🛠 t» в одну строку).
 // UI-only, математика 1:1. dim = мелкая (tick-ветка: под «произошло»).
+// v1.0: строка = одна величина, 2 колонки: td-row-l (метка, слева) + td-row-v (значение,
+// справа, flex space-between). Было: метка внутри значения одной строкой.
+// Pulse мигает СТРОКОЙ (.td-row, контейнер) — td-row-l наследует animation (index.html).
 function tdRateRows(food, sr, tools, dim) {
     const net = food.netSurplus;
     const cls = dim ? 'td-rate-dim' : 'td-rate';
     const netCls = net < 0 ? 'neg' : (net > 0 ? 'pos' : '');
-    // v0.97: каждый блок = один div (td-row) — pulse мигает строкой (было 2 блока:
-    // food-3 + sci/tools-1 — pulse шёл по блоку, не по строке).
-    // v0.99: инструменты — СВОЯ строка (было в одной с наукой через · — каша)
-    return '<div class="' + cls + ' td-row">🌾 добыча ' + fmtTick(food.produced) + '</div>'
-        + '<div class="' + cls + ' td-row">🍽 потребление ' + fmtTick(food.consumption) + '</div>'
-        + '<div class="' + cls + ' td-row ' + netCls + '">🍞 net ' + (net > 0 ? '+' : '') + fmtTick(net) + '</div>'
-        + '<div class="' + cls + ' td-row">🔬 наука ' + fmtSciDelta(sr) + '</div>'
-        + '<div class="' + cls + ' td-row">🛠 инструменты ' + fmtTick(tools) + '</div>';
+    // v0.97: каждая строка = td-row — pulse мигает строкой.
+    // v0.99: каждая величина — СВОЯ строка (было каша через ·).
+    // v1.0: td-row-l = левая колонка (метка), td-row = строка (space-between).
+    return '<div class="' + cls + ' td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
+        + '<div class="' + cls + ' td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
+        + '<div class="' + cls + ' td-row"><div class="td-row-l">🍞 net</div><div class="td-row-v ' + netCls + '">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
+        + '<div class="' + cls + ' td-row"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + fmtSciDelta(sr) + '</div></div>'
+        + '<div class="' + cls + ' td-row"><div class="td-row-l">🛠 инструменты</div><div class="td-row-v">' + fmtTick(tools) + '</div></div>';
 }
 
 // v0.96: tdDeltaRows — «произошло» ПО СТРОКАМ (глобал-UI «ясно видеть что произошло»):
@@ -63,12 +66,12 @@ function tdDeltaRows(food, dSci, dPeople, dNet, dProd, dCons) {
     const sign = (v) => (v > 0 ? '+' : '') + fmtTick(v);
     const cls = (v) => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
     // v0.99: каждая строка = div.td-row (pulse мигает строкой; было: span внутри td-delta —
-    // строка не мигала в момент тика).
+    // строка не мигала в момент тика). v1.0: 2 колонки — метка слева (td-row-l), значение справа.
     const pCls = dPeople > 0 ? 'pos' : (dPeople < 0 ? 'neg' : '');
     return '<div class="td-delta">'
-        + '<div class="td-row">🔬 наука ' + sign(dSci) + '</div>'
-        + '<div class="td-row ' + pCls + '">👥 население ' + sign(dPeople) + '</div>'
-        + '<div class="td-row ' + cls(dNet) + '">🍞 net ' + sign(dNet) + '</div>'
+        + '<div class="td-row"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + sign(dSci) + '</div></div>'
+        + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + sign(dPeople) + '</div></div>'
+        + '<div class="td-row ' + cls(dNet) + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + sign(dNet) + '</div></div>'
         + '</div>';
     // v0.97: Δдобыча/Δпотребление убраны — ставки видны в темпе ниже (дублирование;
     // дельта стабильной деревни = 0 — шум). Произошло: наука/население/net.

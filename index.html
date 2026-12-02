@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v0.90</title>
+    <title>Society v1.0</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -244,9 +244,15 @@
         .tick-delta .td-rate-dim { opacity: 0.85; margin-top: 4px; }
         .tick-delta span.pos { color: #4aff8a; }
         .tick-delta span.neg { color: #ff4a4a; }
-        /* v0.97: pulse на строки (td-row) — строки мигают в момент тика (tickFlash, main.js) */
-        .tick-delta .td-row { transition: none; }
+        /* v1.0: строка = 2 колонки (метка слева / значение справа, space-between) */
+        .tick-delta .td-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; transition: none; }
+        .tick-delta .td-row-l { color: inherit; opacity: 0.85; }
+        .tick-delta .td-row-v { font-weight: 700; color: inherit; }
+        /* v0.97: pulse на строки (td-row) — строки мигают в момент тика (tickFlash, main.js).
+           v1.0: .td-row — flex-контейнер (2 колонки); метка/значение наследуют animation (animation inherit). */
         .tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }
+        .tick-delta .td-row.tick-pulse .td-row-l,
+        .tick-delta .td-row.tick-pulse .td-row-v { animation: rowpulse 0.6s ease-out; }
         @keyframes rowpulse {
             0% { color: #ffcc55; text-shadow: 0 0 6px #ffcc55; transform: translateX(3px); }
             100% { color: inherit; text-shadow: none; transform: none; }
