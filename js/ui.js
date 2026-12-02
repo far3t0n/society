@@ -63,9 +63,13 @@ function tdDeltaRows(food, d, hasTick) {
     // v2.0: 6 чистых строк по ТЗ (глобал-UI): добыча/потребление/net/наука/население/инструменты.
     // v3.14 (глобал-UI): тик = что произошло (добыча/потребление/net/🔬 за тик/население);
     // сток 🔬 + инструменты — на фоне (td-state, dim).
+    // v5.7 (global-UI): VS stroki = chto proishlo za tik (🌾 +X / 🍽 -X / 🍞 net / 🔬 +X (stok dim) / 👥 +Δ).
+    // noTick — potoch (znameniya tika, Δ net). UI-only, mat 1:1.
+    const prodCls = hasTick ? 'pos' : '';
+    const consCls = hasTick ? 'neg' : '';
     return '<div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v">#' + state.tick + '</div>' + delta(1) + '</div></div>'
-        + '<div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + fmtTick(food.produced) + '</div></div>'
-        + '<div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + fmtTick(food.consumption) + '</div></div>'
+        + '<div class="td-row td-prod ' + prodCls + '"><div class="td-row-l">🌾 добыча</div><div class="td-row-v">' + (hasTick ? '+' : '') + fmtTick(food.produced) + '</div></div>'
+        + '<div class="td-row td-cons ' + consCls + '"><div class="td-row-l">🍽 потребление</div><div class="td-row-v">' + (hasTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption) + '</div></div>'
         + '<div class="td-row td-net ' + netCls + '"><div class="td-row-l">🍞 net</div><div class="td-row-v">' + (net > 0 ? '+' : '') + fmtTick(net) + '</div></div>'
         + '<div class="td-row td-sci ' + sciCls + '"><div class="td-row-l">🔬 наука</div><div class="td-row-v">' + (hasTick && d.sci > 0 ? '+' + fmtTick(d.sci) : '+0') + '</div><span class="td-stock">' + Math.floor(state.science) + '</span></div>'
         + '<div class="td-row ' + pCls + '"><div class="td-row-l">👥 население</div><div class="td-row-v">' + state.people + delta(d.people) + '</div></div>'
@@ -210,9 +214,15 @@ function renderTickDelta(food) {
     set('td-d-tick', !noTick ? '+1' : '');
     const tickD = document.getElementById('td-d-tick');
     if (tickD) tickD.className = 'td-delta ' + (noTick ? '' : 'pos');
-    set('td-v-produced', fmtTick(food.produced));
-    set('td-v-consumption', fmtTick(food.consumption));
+    // v5.7 (global-UI): stroki edy = chto proishlo za tik (🌾 +106.05 dobito / 🍽 -100 s'edeno) + kassy strok (pos/neg)
+    set('td-v-produced', (!noTick ? '+' : '') + fmtTick(food.produced));
+    set('td-v-consumption', (!noTick && food.consumption > 0 ? '-' : '') + fmtTick(food.consumption));
     set('td-v-net', (net > 0 ? '+' : '') + fmtTick(net));
+    // v5.7: kassy strok dobycha/potreblenie (pos/neg) — chto proishlo vidno tsvetom
+    const prodRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-prod') : null;
+    if (prodRow) prodRow.className = 'td-row td-prod' + (!noTick ? ' pos' : '');
+    const consRow = (typeof document.querySelector === 'function') ? document.querySelector('#tick-delta .td-cons') : null;
+    if (consRow) consRow.className = 'td-row td-cons' + (!noTick ? ' neg' : '');
     // v3.24 (B25-регрессия): td-v-people / td-d-people — СИБЛИНГИ в статичном скелете (index.html).
     // Было: set(people + deltaTxt(...)) — в реальном DOM в td-v-people влезал экранированный
     // <span>-текст, Δ населения не рендерилось. Теперь: value и delta — в свои узлы, textContent.

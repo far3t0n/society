@@ -55,6 +55,14 @@ function tickFlash() {
         b.classList.remove('tick-pulse');
         void b.offsetWidth;
         b.classList.add('tick-pulse');
+        // v5.8 (global-UI): tick-bar SYNC — CSS-animaciya (1s infinite) i setInterval
+        // (1000ms) startuyut otdelno i dreiftuyut: polosa zakonyachivaetsya DO/POSLE
+        // fakticheskogo tika (chuvstvo tika lomano: "proshel" ne = "bar zapolnilsya").
+        // Fix: reflow restart (remove→void offsetWidth→add): animaciya VSEGDA nachinaetsya
+        // s tika, zakonyachaetsya na sleduyushem. UI-only (CSS/JS), matematika 1:1.
+        b.classList.remove('tick-sync');
+        void b.offsetWidth;
+        b.classList.add('tick-sync');
     }
 }
 

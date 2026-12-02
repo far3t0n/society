@@ -2,7 +2,7 @@
 // v0.55: STICK_EFF/STICK_CAP_MULT — в CONFIG (были вынесены в index.html — тесты падали: не определены; v0.54- и ранее: здесь).
 const CONFIG = {
     // v0.66: VERSION — единая точка (было: <title> + .version в index.html — hardcoded, stale v0.62 при актуальных v0.65+)
-    VERSION: 'v5.6',  // v5.6 (global-UI): core-«Люди» Δ za tik (vyroslo/umeryo) + sci stok chitaemoe (0.75, #8888aa)
+    VERSION: 'v5.8',  // v5.7 (global-UI): tik-panel = chto proishlo (vs stroki = Δ za tik: 🌾 +X / 🍽 -X / 🍞 net / 🔬 +X (stok dim) / 👥 +Δ) + stall-fix + net pos/neg na strokah edy
 
     // Еда
     CONSUMPTION_PER: 1,          // еда на человека/тик

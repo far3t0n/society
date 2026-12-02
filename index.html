@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Society v5.6</title>
+    <title>Society v5.8</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -296,6 +296,10 @@
            v2.8 BUG: tickbarflash REPLACE the tickbar fill (CSS: last animation class wins) —
            bar STOPPED filling 0.5s each tick (visible jitter, B25). Now: fill + flash together. */
         #tick-progress .tick-bar.tick-pulse { animation: tickbar 1s linear infinite, tickbarflash 0.5s ease-out; }
+        /* v5.8 (global-UI): tick-bar sync — vspyshka/flash V MOMENT tika (tickFlash, main.js:
+           reflow restart animation = bar zhe zhevotno v intervaly mezhdu tikami, ne dreiftuet
+           ot setInterval 1000ms). Class tick-sync = signal dlya tickFlash. */
+        #tick-progress .tick-bar.tick-sync { animation: tickbar 1s linear infinite, tickbarflash 0.5s ease-out; }
         @keyframes tickbarflash { 0% { box-shadow: 0 0 14px #ffcc55, 0 0 4px #ffcc55; filter: brightness(1.6); } 100% { filter: none; } }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
@@ -345,7 +349,8 @@
         /* v3.11: net = сердце тика (surplus решает всё) — крупнее + glow */
         .tick-delta .td-row.td-net .td-row-v { font-weight: 900; text-shadow: 0 0 10px currentColor; }
         /* v2.8: net-color v tika-panele (bylo odnocvetnoe #eee: +N ne chitalos kak plus) */
-        .tick-delta .td-row.td-net.pos { color: #4aff8a; }
+        .tick-delta .td-row.td-net.pos, .tick-delta .td-row.pos { color: #4aff8a; }
+        .tick-delta .td-row.td-net.neg, .tick-delta .td-row.neg { color: #ff4a4a; }
         .tick-delta .td-row.td-net.neg { color: #ff4a4a; }
         .tick-delta .td-row.td-net.pos .td-row-v,
         .tick-delta .td-row.td-net.neg .td-row-v { color: inherit; }
@@ -373,7 +378,7 @@
         .tick-delta.tick-flash { animation: tickflash 0.5s ease-out; }
         /* v4.5 (global-UI): палка — нет движения (тик прошёл, sci/люди/net не изменились): */
         /* панель гаснет (opacity 0.55) — «ничего не происходит» видно, не прочитывается. */
-        .tick-delta.td-stall { opacity: 0.55; }
+        .tick-delta.td-stall { opacity: 0.55; } /* v5.7: #tick-panel == .tick-delta (DOM) — klass na PANELE, selector sovpadaet */
 
         /* v3.11 (B25): flash — на обёртке #tick-panel (страница не дёргается) */
         #tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }
@@ -549,9 +554,9 @@
                  убивала text-selection (версия/строки не выделялись) и дёргала страницу.
                  Теперь renderTickDelta пишет ТОЛЬКО textContent в td-v-*/td-d-* узлы. -->
             <div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">0</div> <span class="td-delta" id="td-d-tick"></span></div>
-            <div class="td-row"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div></div>
-            <div class="td-row"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div></div>
-            <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div></div>
+            <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div></div>
+            <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div></div>
+            <div class="td-row td-net pos"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div></div>
             <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v" id="td-v-sci">+0</div><span class="td-stock" id="td-v-sci-stock">0</span></div>
             <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
             <!-- v4.2 (global-UI): 🔬 сток / 🛠 инструменты — УБРАНЫ из тик-панели (дубль core-статов: «Наука» / мут еда+палки).
