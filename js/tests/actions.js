@@ -15,7 +15,7 @@ function check(name, cond) {
 { const before = JSON.stringify(localStorage._d);
   API.setState({ ...API.DEFAULT(), science: 5, literacyLevel: 0 });
   let applied = false;
-  API.payScience(10, false, () => { applied = true; });
+  API.payScience(10, () => { applied = true; });
   const s = API.state();
   check('payScience: sci 5 < cost 10 — не тратит', s.science === 5);
   check('payScience: sci < cost — apply не вызван', !applied);
@@ -25,18 +25,18 @@ function check(name, cond) {
 { const before = JSON.stringify(localStorage._d);
   API.setState({ ...API.DEFAULT(), science: 15, literacyLevel: 0 });
   let applied = false;
-  API.payScience(10, false, () => { applied = true; });
+  API.payScience(10, () => { applied = true; });
   const s = API.state();
   check('payScience: sci 15 >= cost 10 — deduct (15→5)', s.science === 5);
   check('payScience: sci >= cost — apply вызван', applied);
   check('payScience: sci >= cost — save вызван', JSON.stringify(localStorage._d) !== before); }
 
-// --- payScience: maxed → всегда skip, даже при sci >= cost ---
-{ API.setState({ ...API.DEFAULT(), science: 9999 });
+// --- payScience: sci=0, cost=1 → no-op (boundary: sci < cost) ---
+{ API.setState({ ...API.DEFAULT(), science: 0 });
   let applied = false;
-  API.payScience(1, true, () => { applied = true; });
-  check('payScience: maxed — не тратит (sci 9999 нетронуто)', API.state().science === 9999);
-  check('payScience: maxed — apply не вызван', !applied); }
+  API.payScience(1, () => { applied = true; });
+  check('payScience: sci 0 < cost 1 — не тратит', API.state().science === 0);
+  check('payScience: sci 0 < cost 1 — apply не вызван', !applied); }
 
 // --- buyLiteracy: покупка (sci 10, cost 1, level 0) ---
 { API.setState({ ...API.DEFAULT(), science: 10, literacyLevel: 0 });

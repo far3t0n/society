@@ -22,29 +22,29 @@ function check(name, cond) {
 {
     API.setState({ ...API.DEFAULT(), science: 9 });
     let applied = false;
-    API.payScience(10, false, () => { applied = true; });
+    API.payScience(10, () => { applied = true; });
     check('T2a: sci 9 < cost 10 — sci нетронуто', API.state().science === 9);
     check('T2b: sci < cost — apply не вызван', !applied);
 
     API.setState({ ...API.DEFAULT(), science: 10 });
     applied = false;
-    API.payScience(10, false, () => { applied = true; });
+    API.payScience(10, () => { applied = true; });
     check('T2c: sci == cost — deduct до 0', API.state().science === 0);
     check('T2d: sci == cost — apply вызван', applied);
 
     API.setState({ ...API.DEFAULT(), science: 11 });
     applied = false;
-    API.payScience(10, false, () => { applied = true; });
+    API.payScience(10, () => { applied = true; });
     check('T2e: sci 11 > cost 10 — deduct до 1', API.state().science === 1);
     check('T2f: sci > cost — apply вызван', applied);
 }
 
-// T3: payScience maxed=true → no-op (даже sci > cost)
+// T3: payScience — sci=0, cost=1 → no-op (boundary: sci < cost)
 {
-    API.setState({ ...API.DEFAULT(), science: 1000 });
+    API.setState({ ...API.DEFAULT(), science: 0 });
     let applied = false;
-    API.payScience(1, true, () => { applied = true; });
-    check('T3: maxed — sci нетронуто + apply не вызван', API.state().science === 1000 && !applied);
+    API.payScience(1, () => { applied = true; });
+    check('T3: sci 0 < cost 1 — sci нетронуто + apply не вызван', API.state().science === 0 && !applied);
 }
 
 // T4: buyLiteracy maxed (level == MAX_LEVEL) → no-op

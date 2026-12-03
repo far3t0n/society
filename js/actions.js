@@ -24,8 +24,8 @@ function resetConfirmText() {
     return 'Ресет? Весь прогресс будет удалён.';
 }
 
-function payScience(cost, maxed, apply) {
-    if (maxed || state.science < cost) return;
+function payScience(cost, apply) {
+    if (state.science < cost) return;
     state.science -= cost;
     apply();
     saveState();
@@ -40,7 +40,7 @@ function literacyCost(level) {
 
 function buyLiteracy() {
     if (maxedLevel(state.literacyLevel, CONFIG.LIT.MAX_LEVEL)) return; // v12.22: maxedLevel (единая точка)
-    payScience(literacyCost(state.literacyLevel), false, () => {
+    payScience(literacyCost(state.literacyLevel), () => {
         state.literacyLevel += 1;
     });
 }

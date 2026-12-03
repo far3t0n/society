@@ -19,5 +19,5 @@ function foodCapSlots() {
 
 function buyYield() { // v0.49: payScience (общая точка science-покупок)
     if (maxedLevel(state.yieldLevel, CONFIG.YLD.MAX_LEVEL)) return; // v12.22: maxedLevel
-    payScience(yieldCost(state.yieldLevel), false, () => { state.yieldLevel += 1; });
+    payScience(yieldCost(state.yieldLevel), () => { state.yieldLevel += 1; });
 }
