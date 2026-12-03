@@ -105,5 +105,5 @@ function renderTickDeltaPanel(food, d, noTick) {
     rowCls('#tick-delta .td-prod', tdRowCls('td-prod', !noTick ? 1 : 0));
     rowCls('#tick-delta .td-cons', tdRowCls('td-cons', !noTick ? -1 : 0));
     rowCls('#tick-delta .td-net', tdRowCls('td-net', food.netSurplus));
-    rowCls('#tick-delta .td-people', tdRowCls('', d.people));
+    rowCls('#tick-delta [data-tdrow="people"]', tdRowCls('', d.people)); // v12.90: data-attr (class td-people перетирается)
 }
