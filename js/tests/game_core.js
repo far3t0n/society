@@ -166,5 +166,28 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const s5 = API.state();
   check('tickFood G5: people ≥ 0 и finite', s5.people >= 0 && Number.isFinite(s5.people)); }
 
+
+// v12.1 (test-applygrowth-boundary): 4 граничных кейса applyGrowth
+// A1: growth ровно 1 — граница `if (growth < 1) return`
+{ API.setState({ ...API.DEFAULT(), people: 100 });
+  API.applyGrowth(food(101, 100)); // net = 1, min(1, 1) = 1 → не <1 → floor 1 → +1
+  check('applyGrowth A1: growth ровно 1 — +1 (граница growth<1)', API.state().people === 101); }
+// A2: net = p×rate (min берёт net); net = p×rate+0.01 — min всё равно p×rate
+{ API.setState({ ...API.DEFAULT(), people: 100 });
+  API.applyGrowth(food(101, 100)); // net = 1.0 = 1%×100 → +1
+  check('applyGrowth A2a: net = p×rate (1.0) — min=net → +1', API.state().people === 101); }
+{ API.setState({ ...API.DEFAULT(), people: 100 });
+  API.applyGrowth(food(101.01, 100)); // net = 1.01 → min(1, 1.01) = 1 → +1 (не 1.01)
+  check('applyGrowth A2b: net = p×rate+0.01 — min=p×rate → +1', API.state().people === 101); }
+// A3: рост упирается в cap (wall)
+{ API.setState({ ...API.DEFAULT(), people: 119 });
+  API.applyGrowth(food(120, 119)); // net = 1 → +1 → p=120 = cap
+  const a3 = API.state().people;
+  API.applyGrowth(food(120, 120)); // net = 0 → wall: роста нет
+  check('applyGrowth A3: p=119 → +1 → 120 (cap), дальше net=0 → wall', a3 === 120 && API.state().people === 120); }
+// A4: дробный growth — floor
+{ API.setState({ ...API.DEFAULT(), people: 150 });
+  API.applyGrowth(food(152, 150)); // net = 2, min(1.5, 2) = 1.5 → floor 1 → +1 (не 2)
+  check('applyGrowth A4: дробный 1.5 → floor +1 (не 2)', API.state().people === 151); }
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
