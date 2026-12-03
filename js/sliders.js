@@ -157,7 +157,9 @@ function sliderFoodVal(pinned, labor, foodUsedAmt, foodMax) {
 }
 
 // v11.77 (refactor-slider-maxval): syncSliderMaxVals → оркестратор (CODING_RULES 1/2).
-function syncSliderMaxVals() {
+// v11.92 (refactor-syncslider-maxvals): 3 дубля syncSlider → loop over WORKERS (CODING_RULES 3).
+// value/max — вычисленные поля sliderSpecs() (формулы не дублируются).
+function sliderSpecs() {
     const labor = laborTotal();
     const foodUsedAmt = foodUsed(labor, foodCapSlots());
     const pinned = state.woodWorkers === 0 && state.priests === 0;
@@ -165,9 +167,16 @@ function syncSliderMaxVals() {
     const foodVal = sliderFoodVal(pinned, labor, foodUsedAmt, foodMax);
     // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=used; no-pin: food=0).
     const maxOther = Math.max(0, labor - (pinned ? foodUsedAmt : 0));
-    syncSlider('sl-food', foodVal, foodMax, pinned ? '📌' : '📍');
-    syncSlider('sl-wood', Math.round(state.woodWorkers), sliderMaxOther(maxOther, state.priests));
-    syncSlider('sl-sci', Math.round(state.priests), sliderMaxOther(maxOther, state.woodWorkers));
+    return {
+        food: { val: foodVal, max: foodMax, pinnedMark: pinned ? '📌' : '📍' },
+        wood: { val: Math.round(state.woodWorkers), max: sliderMaxOther(maxOther, state.priests) },
+        sci:  { val: Math.round(state.priests), max: sliderMaxOther(maxOther, state.woodWorkers) },
+    };
+}
+
+function syncSliderMaxVals() {
+    const specs = sliderSpecs();
+    for (const w of WORKERS) syncSlider('sl-' + w, specs[w].val, specs[w].max, specs[w].pinnedMark);
 }
 
 // v3.8 (B28): кнопки +1/−1 — disabled при 0/max. setBtn — единственная точка.
