@@ -3,10 +3,8 @@
 // Кнопки: disabled-состояния + текст цен (v0.32: целые цены, "макс" при max level)
 // v7.1: renderButtons (53 строки) → 4 функции (таска refactor-buttons: 1 функция = 1 группа кнопок)
 function renderButtons(foodCap) {
-    renderButtonsLiteracy();
-    renderButtonsTerritory(foodCap);
+    renderUpgradeButtons(foodCap);
     renderButtonsPrestige();
-    renderButtonsYield(foodCap);
 }
 
 // v11.7 (refactor-buttons-maxed): maxed-ветка 3 кнопки → одна точка (было 3 дубля disabled+textContent)
@@ -16,7 +14,6 @@ function markMaxed(btn, costEl, text) {
     btn.disabled = true;
     costEl.textContent = text;
 }
-
 
 // v11.88 (refactor-buttons-yield-dup): общая структура upgrade-кнопки (3 дубля → 1 helper).
 // maxed → markMaxed; non-maxed → disabled + costText.
@@ -33,19 +30,33 @@ function renderUpgradeBtn(btnId, costId, maxed, maxedText, costText) {
     }
 }
 
-function renderButtonsLiteracy() {
-    renderUpgradeBtn('btn-literacy', 'literacy-cost',
-        state.literacyLevel >= CONFIG.LIT.MAX_LEVEL,
-        'максимальный уровень (+' + CONFIG.LIT.MAX_LEVEL + '% эффективности)',
-        { cost: state.literacyCost, txt: Math.floor(state.literacyCost) + ' наука → +1% эффективности' });
-}
+// v11.96 (refactor-buttons-upgrade-dup): 3 дубля upgrade-кнопки → таблица UPGRADES + loop.
+// Каждая запись — ленивые вызываемые (state на момент render, не на момент создания массива).
+// foodCap — аргумент текстов (территория/урожайность показывают старое → новое).
+const UPGRADES = [
+    { btn: 'btn-literacy', costId: 'literacy-cost',
+      maxed: () => state.literacyLevel >= CONFIG.LIT.MAX_LEVEL,
+      maxedText: () => 'максимальный уровень (+' + CONFIG.LIT.MAX_LEVEL + '% эффективности)',
+      costVal: () => state.literacyCost,
+      costText: () => Math.floor(state.literacyCost) + ' наука → +1% эффективности' },
+    { btn: 'btn-territory', costId: 'territory-cost',
+      maxed: () => state.territoryLevel >= CONFIG.TERR.MAX_LEVEL,
+      maxedText: () => 'максимальный уровень (' + territoryCapSlots(CONFIG.TERR.MAX_LEVEL) + ' мест)',
+      costVal: () => territoryCost(state.territoryLevel),
+      costText: (foodCap) => Math.floor(territoryCost(state.territoryLevel)) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERR.STEP) + ' мест' },
+    { btn: 'btn-yield', costId: 'yield-cost',
+      maxed: () => state.yieldLevel >= CONFIG.YLD.MAX_LEVEL,
+      maxedText: () => 'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)',
+      costVal: () => yieldCost(state.yieldLevel),
+      costText: (foodCap) => Math.floor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' },
+];
 
-function renderButtonsTerritory(foodCap) {
-    renderUpgradeBtn('btn-territory', 'territory-cost',
-        state.territoryLevel >= CONFIG.TERR.MAX_LEVEL,
-        'максимальный уровень (' + territoryCapSlots(CONFIG.TERR.MAX_LEVEL) + ' мест)',
-        { cost: territoryCost(state.territoryLevel),
-          txt: Math.floor(territoryCost(state.territoryLevel)) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERR.STEP) + ' мест' });
+// v11.96: общий рендер upgrade-кнопок из таблицы UPGRADES (prestige отдельно — иная логика)
+function renderUpgradeButtons(foodCap) {
+    for (const u of UPGRADES) {
+        renderUpgradeBtn(u.btn, u.costId, u.maxed(), u.maxedText(),
+            { cost: u.costVal(), txt: u.costText(foodCap) });
+    }
 }
 
 // v0.72: prestige — кнопка активна при N>=1 (CC-style: прогноз, игрок решает сам)
@@ -59,13 +70,4 @@ function renderButtonsPrestige() {
     pCost.textContent = info.canPrestige
         ? Math.floor(state.runSci) + ' за run → +' + info.n + ' (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + (info.capped ? ' (макс)' : '') + ' навсегда)'
         : Math.floor(state.runSci) + '/' + CONFIG.PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
-}
-
-// Урожайность (v0.12)
-function renderButtonsYield(foodCap) {
-    renderUpgradeBtn('btn-yield', 'yield-cost',
-        state.yieldLevel >= CONFIG.YLD.MAX_LEVEL,
-        'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)',
-        { cost: yieldCost(state.yieldLevel),
-          txt: Math.floor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' });
 }

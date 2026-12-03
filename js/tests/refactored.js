@@ -18,7 +18,7 @@ const factory = new Function('localStorage','document',
     + 'fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
     + 'donutEls, donutFoodPct, donutWoodPct, donutGradient, '
-    + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
+    + 'logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -146,14 +146,18 @@ function check(name, cond) {
     // v11.24 (bug-log-buttons-noguard): renderButtons* 8 узлов → throw (CODING_RULES 12)
     const btnIds = ['btn-literacy', 'literacy-cost', 'btn-territory', 'territory-cost', 'btn-prestige', 'prestige-cost', 'btn-yield', 'yield-cost'];
     // v11.88: renderUpgradeBtn — единая точка (3 дубля → 1 helper). Error message: renderUpgradeBtn.
-    const btnFns = { 'btn-literacy': 'renderButtonsLiteracy', 'literacy-cost': 'renderButtonsLiteracy', 'btn-territory': 'renderButtonsTerritory', 'territory-cost': 'renderButtonsTerritory', 'btn-prestige': 'renderButtonsPrestige', 'prestige-cost': 'renderButtonsPrestige', 'btn-yield': 'renderButtonsYield', 'yield-cost': 'renderButtonsYield' };
+    // v11.96: upgrade-кнопки — единый throw из renderUpgradeBtn (таблица UPGRADES); prestige — свой
+    const isPrestige = (id) => id === 'btn-prestige' || id === 'prestige-cost';
     for (const id of btnIds) {
         document.getElementById = (i) => (i === id ? null : savedGet(i));
         threw = false;
-        const fnName = btnFns[id];
-        try { API[fnName](200); } catch (e) { threw = e.message.includes('нет #' + id); }
+        if (isPrestige(id)) {
+            try { API.renderButtonsPrestige(); } catch (e) { threw = e.message.includes('нет #' + id); }
+        } else {
+            try { API.renderUpgradeButtons(200); } catch (e) { threw = e.message.includes('нет #' + id); }
+        }
         document.getElementById = savedGet;
-        check('T2 v11.24: ' + fnName + ' throw на missing #' + id, threw);
+        check('T2 v11.24: throw на missing #' + id, threw);
     }
     // v11.28 (refactor-progress-inline): renderProgress 3 узлов → throw (CODING_RULES 12)
     for (const id of ['progress-label', 'progress-bar', 'progress-pct']) {
@@ -216,23 +220,23 @@ function check(name, cond) {
 // --- T3: renderButtons* ---
 {
     API.setState({ ...API.DEFAULT(), people: 100, science: 50, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0, runSci: 0, prestige: 0 });
-    API.renderButtonsLiteracy();
+    API.renderUpgradeButtons(200);
     check('T3 renderButtonsLiteracy: cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(S().literacyCost) + ' наука → +1% эффективности');
     check('T3 renderButtonsLiteracy: disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < S().literacyCost));
     API.setState({ ...S(), science: 1e9 });
-    API.renderButtonsLiteracy();
+    API.renderUpgradeButtons(200);
     check('T3 renderButtonsLiteracy: enabled при sci >= cost', __els['btn-literacy'].disabled === false);
     // v11.0 (bug-literacy-max-btn): max-ветка (literacyLevel >= LITERACY_MAX_LEVEL) — coverage
     API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: 400 });
-    API.renderButtonsLiteracy();
+    API.renderUpgradeButtons(200);
     check('T3 v11.0 renderButtonsLiteracy: max — disabled', __els['btn-literacy'].disabled === true);
     check('T3 v11.0 renderButtonsLiteracy: max — текст "максимальный"', __els['literacy-cost'].textContent.includes('максимальный') && __els['literacy-cost'].textContent.includes('400%'));
 
     API.setState({ ...API.DEFAULT(), science: 50, territoryLevel: 0 });
-    API.renderButtonsTerritory(200);
+    API.renderUpgradeButtons(200);
     check('T3 renderButtonsTerritory: cost = floor(territoryCost)', /наука → /.test(__els['territory-cost'].textContent));
     API.setState({ ...S(), territoryLevel: 10 }); // TERRITORY_MAX_LEVEL
-    API.renderButtonsTerritory(200);
+    API.renderUpgradeButtons(200);
     check('T3 renderButtonsTerritory: max — disabled + текст', __els['btn-territory'].disabled === true && __els['territory-cost'].textContent.includes('максимальный'));
 
     API.setState({ ...API.DEFAULT(), runSci: 5, prestige: 0 });
@@ -240,11 +244,11 @@ function check(name, cond) {
     check('T3 renderButtonsPrestige: N=0 — disabled', __els['btn-prestige'].disabled === true);
 
     API.setState({ ...API.DEFAULT(), science: 50, yieldLevel: 0 });
-    API.renderButtonsYield(200);
+    API.renderUpgradeButtons(200);
     check('T3 renderButtonsYield: cost-текст = floor(yieldCost)', /наука → /.test(__els['yield-cost'].textContent));
     API.setState({ ...S(), yieldLevel: 40 }); // YIELD_MAX_LEVEL
 
-    API.renderButtonsYield(200);
+    API.renderUpgradeButtons(200);
     check('T3 renderButtonsYield: max — disabled', __els['btn-yield'].disabled === true);
     // v11.7 (refactor-buttons-maxed): markMaxed — единая точка maxed-ветки
     API.markMaxed(__els['btn-yield'], __els['yield-cost'], 'тест-max');
@@ -252,6 +256,13 @@ function check(name, cond) {
     let threw = false;
     try { API.markMaxed(null, __els['yield-cost'], 'x'); } catch (e) { threw = /markMaxed: нет btn/.test(e.message); }
     check('T3 v11.7 markMaxed: throw на missing btn', threw);
+    // v11.96: renderUpgradeButtons — таблица UPGRADES (3 дубля → loop), все 3 кнопки в одном вызове
+    API.setState({ ...API.DEFAULT(), people: 100, science: 50, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0 });
+    API.renderUpgradeButtons(200);
+    check('T3 v11.96 renderUpgradeButtons: literacy cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(S().literacyCost) + ' наука → +1% эффективности');
+    check('T3 v11.96 renderUpgradeButtons: territory cost-текст (200 → 250 мест)', __els['territory-cost'].textContent === '500 наука → 200 → 250 мест');
+    check('T3 v11.96 renderUpgradeButtons: yield cost-текст (200 → 202)', __els['yield-cost'].textContent === Math.floor(100 * Math.pow(1.2, 0)) + ' наука → +1% ёмкости (200 → 202)');
+    check('T3 v11.96 renderUpgradeButtons: literacy disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < S().literacyCost));
 }
 // --- v11.32 (test-renderbuttons): renderButtons unit-тесты — disabled/maxed/prestige-ветки ---
 {
@@ -264,18 +275,18 @@ function check(name, cond) {
     const litBase = API.DEFAULT();
     const litCost = litBase.literacyCost;
     API.setState({ ...litBase, science: Math.floor(litCost) - 1, literacyLevel: 0 });
-    API.renderButtonsLiteracy();
+    API.renderUpgradeButtons(200);
     check('v11.32 renderButtonsLiteracy: disabled при sci < cost', __els['btn-literacy'].disabled === true);
     check('v11.32 renderButtonsLiteracy: текст цены при sci < cost', __els['literacy-cost'].textContent.includes('наука → +1%'));
 
     // Territory maxed: текст содержит 'мест'
     API.setState({ ...litBase, territoryLevel: 10 });
-    API.renderButtonsTerritory(500);
+    API.renderUpgradeButtons(500);
     check('v11.32 renderButtonsTerritory: maxed — текст содержит мест', __els['territory-cost'].textContent.includes('мест') && __els['btn-territory'].disabled === true);
 
     // Yield maxed: текст содержит '% ёмкости'
     API.setState({ ...litBase, yieldLevel: 40 });
-    API.renderButtonsYield(500);
+    API.renderUpgradeButtons(500);
     check('v11.32 renderButtonsYield: maxed — текст содержит % ёмкости', __els['yield-cost'].textContent.includes('% ёмкости') && __els['btn-yield'].disabled === true);
 
     // Prestige N>0: текст содержит '→ +'

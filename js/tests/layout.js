@@ -253,9 +253,10 @@ check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфун
 { const ui = fs.readFileSync(path.join(root, 'js/buttons.js'),'utf8'); // v11.59: buttons.js (было ui.js)
 check('v7.1: renderButtons <= 12 строк (оркестратор)',
     ui.split('function renderButtons(foodCap) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length <= 12);
-check('v7.1: renderButtonsLiteracy/Territory/Prestige/Yield — 4 подфункции',
-    ui.includes('function renderButtonsLiteracy') && ui.includes('function renderButtonsTerritory')
-    && ui.includes('function renderButtonsPrestige') && ui.includes('function renderButtonsYield'));
+// v11.96: 3 upgrade-подфункции → таблица UPGRADES + loop (renderUpgradeButtons); prestige отдельно (иная логика)
+check('v11.96: UPGRADES таблица + renderUpgradeButtons (3 дубля → loop), prestige отдельно',
+    ui.includes('const UPGRADES') && ui.includes('function renderUpgradeButtons(foodCap)')
+    && ui.includes('function renderButtonsPrestige') && ui.includes('for (const u of UPGRADES)'));
 }
 
 
