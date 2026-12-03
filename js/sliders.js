@@ -17,10 +17,11 @@ function sliderFields(which) {
                             : { mine: 'priests', other: 'woodWorkers' };
 }
 
-// v12.3: clamp значения ползунка — 0 ≤ v ≤ labor (1 функция: NaN-guard + round + min/max)
+// v12.3: clamp значения ползунка — 0 ≤ v ≤ labor (1 функция: NaN-guard + min/max)
+// v12.7: round ПОСЛЕ min — min(labor=10.7, 11)=10.7 → round=11 целое (было: дробное в state)
 function clampSliderValue(value, labor) {
     if (!Number.isFinite(value)) value = 0; // v11.93 (B3): NaN/Infinity из DOM → 0
-    return Math.max(0, Math.min(labor, Math.round(value)));
+    return Math.max(0, Math.round(Math.min(labor, value)));
 }
 
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка

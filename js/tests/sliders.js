@@ -12,7 +12,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, EPS: () => CONFIG.UI.EPSILON };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, clampSliderValue, EPS: () => CONFIG.UI.EPSILON };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 const EPS = API.EPS();
@@ -179,6 +179,20 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 { API.setState({ ...API.DEFAULT() });
   API.setSlider('wood', -5);
   check('W5: setSlider(wood,-5) — wood=0 (clamp нижний)', S().woodWorkers === 0); }
+
+// v12.7 (refactor-clampslider-roundorder): C1-C3 — round ПОСЛЕ min (дробный labor → целое в state)
+// C1: labor=10.7, value=11 → min(10.7,11)=10.7 → round=11 (целое, не 10.7)
+{ API.setState({ ...API.DEFAULT(), people: 10.7, woodWorkers: 0, priests: 0 });
+  const v = API.clampSliderValue(11, 10.7);
+  check('C1: clampSliderValue(11, 10.7) = 11 (round ПОСЛЕ min, целое)', v === 11); }
+// C2: labor=10.4, value=11 → min=10.4 → round=10 (не 11)
+{ const v = API.clampSliderValue(11, 10.4);
+  check('C2: clampSliderValue(11, 10.4) = 10 (round ПОСЛЕ min)', v === 10); }
+// C3: setSlider clamps к labor ДО round — wood целое, priests = labor - wood
+{ API.setState({ ...API.DEFAULT(), people: 10.7, woodWorkers: 0, priests: 0 });
+  API.setSlider('wood', 11);
+  check('C3: setSlider(wood,11) labor=10.7 — wood целое, priests = 10.7-10 (clampRoles)',
+        S().woodWorkers === 10 && Math.abs(S().priests - 0.7) < 1e-9); }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);
