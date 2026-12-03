@@ -163,5 +163,94 @@ function check(name, cond) {
           d.wood === 30 && d.priests === 0 && d.people === 0 && API.state().woodWorkers === 0 && API.state().priests === 20 && API.state().people === 100);
 }
 
+
+// --- v12.57 (test-killdeficit-v5): floor edge — deficit=1, fresh deficit=0 → 1 kill, stop ---
+{
+    // p=121, ww=5, pr=5: prod=120, cons=121, deficit=1, kill=1 (ww 5→4), p=121
+    // fresh: ww=4 → prod=min(120, 121+5.33)=120, cons=121, deficit=1
+    // fresh2 (after 2nd kill... NO: kill=1 per pass? check: killDeficit single-pass:
+    // kill=1, ww=4, p=121; fresh food: deficit=1 → returned food shows deficit 1 (no 2nd kill in same call)
+    API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 5, priests: 5, territoryLevel: 0, yieldLevel: 0, science: 0 });
+    const r = API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v5 F1: floor edge (p=121,ww=5,pr=5) → kill=1, ww=4, p=121, fresh deficit=1 (next tick kills more)',
+        s.people === 121 && s.woodWorkers === 4 && s.priests === 5 &&
+        r.consumption === 121 && Math.floor(r.produced) === 120);
+}
+
+// --- v12.57: exact kill — kill = floor(deficit) = 1, fresh deficit = 0 → stop ---
+{
+    // p=121, ww=0, pr=0: prod=120, cons=121, deficit=1, kill=1 (free), p=120
+    // fresh: prod=min(120,120+13.33)=120, cons=120, deficit=0 → fresh food shows 0
+    API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0, science: 0 });
+    const r = API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v5 F2: exact kill (p=121,ww=0,pr=0) → p=120, fresh deficit=0 (prod=120=cons)',
+        s.people === 120 && s.woodWorkers === 0 && s.priests === 0 &&
+        r.consumption === 120 && Math.floor(r.produced) === 120 && r.consumption - Math.floor(r.produced) <= 0);
+}
+
+// --- v12.57: fractional deficit — floor, не round ---
+{
+    // p=121, ww=5, pr=5, lit=100: eff=2, prod=min(120, 242+6.66)=120, cons=121, deficit=1
+    // (fractional prod: 120.98 → floor 120 → deficit 1; kill=1)
+    API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 5, priests: 5, territoryLevel: 0, yieldLevel: 0, science: 0, literacyLevel: 100 });
+    const r = API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v5 F3: fractional (lit=100, p=121) → prod=120(cap), kill=1, ww=4, p=121',
+        s.people === 121 && s.woodWorkers === 4 && s.priests === 5 && Math.floor(r.produced) === 120);
+}
+
+// --- v12.57: fresh food — cap edge (terr=1: cap=170), deficit на fresh = 0 → fresh показывает surplus ---
+{
+    // p=200, ww=60, pr=40, terr=1: cap=170, prod=170, cons=200, deficit=30, kill=30 (ww 60→30), p=170
+    // fresh: cap=170, prod=min(170, 170+13.33)=170, cons=170, deficit=0
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 60, priests: 40, territoryLevel: 1, yieldLevel: 0, science: 0 });
+    const r = API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v5 F4: fresh cap edge (terr=1, p=200) → kill=30 (ww 60→30), fresh deficit=30 (prod=170<cons=200)',
+        s.people === 200 && s.woodWorkers === 30 && s.priests === 40 &&
+        r.cap === 170 && r.consumption === 200 && Math.floor(r.produced) === 170);
+}
+
+// --- v12.57: log — формат, tick prefix, компоненты sum = killed ---
+{
+    // p=250, ww=100, pr=50: prod=120, cons=250, deficit=130, kill=min(130,100)=100
+    // ww=0, pr=50, p=150. log: [7] 💀 Голод: -100 (дровосеки 100, жрецы 0, еда 0)
+    API.setState({ ...API.DEFAULT(), people: 250, woodWorkers: 100, priests: 50, territoryLevel: 0, yieldLevel: 0, science: 0 });
+    API.state().tick = 7;
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    const lastLog = API.log()[0] || '';
+    check('v5 L1: log = "[7] 💀 Голод: -100 (дровосеки 100, жрецы 0, еда 0)" (exact)',
+        lastLog === '[7] 💀 Голод: -100 (дровосеки 100, жрецы 0, еда 0)');
+    check('v5 L2: kill=100=available (ww 100→0), p=250 (ww part of people)',
+        s.people === 250 && s.woodWorkers === 0 && s.priests === 50);
+}
+
+// --- v12.57: log — no-kill → log не трогается ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5, territoryLevel: 0, yieldLevel: 0, science: 0, tick: 3 });
+    const logBefore = API.log().slice();
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v5 L3: deficit=0 → log не трогается, state без изменений',
+        s.people === 100 && s.woodWorkers === 10 && s.priests === 5 &&
+        JSON.stringify(API.log()) === JSON.stringify(logBefore));
+}
+
+// --- v12.57: available edge — kill = available (ровно), fresh deficit > 0 → next tick ---
+{
+    // p=140, ww=40, pr=40, lit=100: eff=2, prod=min(120,280+13.33)=120, cons=140, deficit=20
+    // available=140-80=60, kill=20 (ww 40→20), p=140
+    // fresh: ww=20, eff=2, prod=min(120, 280+13.33)=120, cons=140, deficit=20 → fresh deficit=20
+    API.setState({ ...API.DEFAULT(), people: 140, woodWorkers: 40, priests: 40, territoryLevel: 0, yieldLevel: 0, science: 0, literacyLevel: 100 });
+    const r = API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v5 L4: available edge (lit=100, p=140) → kill=20, ww=20, fresh deficit=20 (next tick continues)',
+        s.people === 140 && s.woodWorkers === 20 && s.priests === 40 &&
+        r.consumption - Math.floor(r.produced) === 20);
+}
+
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
