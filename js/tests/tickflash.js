@@ -40,7 +40,7 @@ check('v3.12: CSS rowpulse glow (text-shadow)', html.includes('text-shadow: 0 0 
 check('v6.8: CSS td-sci 14px (kompaktnee, B22)', html.includes('.tick-delta .td-row.td-sci { font-size: 14px; }'));
 check('v4.8: CSS sci-Δ pulse отдельно (stock не мигает)', html.includes('.tick-delta .td-sci .td-delta.tick-pulse { animation: rowpulse 0.8s ease-out; }'));
 check('v11.4: HTML sci-stroka = nauka (td-v-sci stok dim + td-d-sci delta; td-sci-per-tick mёртв — ubran)', html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && !html.includes('td-sci-per-tick'));
-check(String.raw`v11.4: sci-row = stok (td-v-dim) + td-d-sci (bez mёртвого td-sci-per-tick)`, html.includes(String.raw`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg> наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span>`));
+check(String.raw`v12.106: sci-row = stok (td-v-dim) + sci-rate (td-v-sci-rate) + td-d-sci (bez mёртвого td-sci-per-tick)`, html.includes(String.raw`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg> наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-sci-rate" id="td-v-sci-rate"></span><span class="td-delta td-d-sci" id="td-d-sci"></span>`));
 check('v6.8: CSS .td-stock ubran (uzel td-v-sci-stock mertv, stok = td-v-dim)', !html.includes('.td-stock {'));
 check('v11.4: CSS td-lab-*/td-state/td-d-tools/.td-row.sci убраны (мёртвы: узлов нет в скелете)', !html.includes('td-lab-w') && !html.includes('td-row.td-state') && !html.includes('td-d-tools') && !html.includes('td-row.sci'));
 

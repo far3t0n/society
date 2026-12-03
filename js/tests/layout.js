@@ -111,7 +111,7 @@ check('v6.0: ui.js renderTickDelta sci-bar width = |d.sci|/scienceRate() (v11.2:
 check('v9.7: ui.js renderTickDelta net-bar = GROWTH (growthPerTick единая точка game.js; v11.2: через pct)', uiSrc.includes("netBar.style.width = pct(growthPerTick(net), share) + '%';"));
 
 check('v6.8: renderTickDelta — set td-v-sci = stok (floor) + td-d-sci = D za tik (td-sci-per-tick ubran v6.8)',
-    uiSrc.includes("set('td-v-sci', fmtFloor(state.science));") && uiSrc.includes("set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');") && !uiSrc.includes("set('td-sci-per-tick"));
+    uiSrc.includes("set('td-v-sci', fmtTick(state.science));") && uiSrc.includes("set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');") && !uiSrc.includes("set('td-sci-per-tick"));
 check('v11.4: HTML sci-row — td-v-sci (stok, td-v-dim) + td-d-sci (td-sci-per-tick mёртв: static «+1», JS не пиshet — ubran)',
     html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && !html.includes('td-sci-per-tick'));
 check('v6.7: sci-stroka = stok td-v-sci (set) + delta td-d-sci (v10.5: tdDeltaRows-mirror ubran)',
@@ -385,7 +385,7 @@ check('v12.44: hint.js — fmtFloor (people/foodCap)', hintSrc.includes('fmtFloo
 const coreSrc = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8');
 check('v12.44: core.js — fmtFloor (science)', coreSrc.includes('fmtFloor(state.science)'));
 const tdSrc = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
-check('v12.44: tickdelta.js — fmtFloor (td-v-sci)', tdSrc.includes("fmtFloor(state.science)"));
+check('v12.106: tickdelta.js — fmtTick (td-v-sci, дробный сток) + td-v-sci-rate (поток)', tdSrc.includes("fmtTick(state.science)") && tdSrc.includes("set('td-v-sci-rate', (!noTick && rate > 0) ? '/' + fmtTick(rate) : '');"));
 
 // v12.93 (feature-ui-visual): Δ-бейджи (цветной bg), row border-left, net 22px+glow,
 // gradient-полосы, log slideIn, donut glow. CSS-only + tdDeltaCell/tdDeltaTxt zero-бейдж.

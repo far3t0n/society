@@ -471,16 +471,16 @@ console.log('\n--- checks ---');
 { fresh({ people: 100 });
   API.ui();
   API.tick();
-  check('v6.7: 🔬 наука — после тика value = stok (1), D = +1 (td-d-sci), rate = ""',
-        els['td-v-sci'].textContent === '1' && els['td-d-sci'].textContent === '+1');
+  check('v12.106: 🔬 наука — после тика value = stok (1), D = +1 (td-d-sci), rate = +1',
+        els['td-v-sci'].textContent === '1' && els['td-d-sci'].textContent === '+1' && els['td-v-sci-rate'].textContent === '/1');
   API.tick();
-  check('v6.7: 🔬 наука — тик 2 (value = stok 2, D = +1, rate = "")',
+  check('v12.106: 🔬 наука — тик 2 (value = stok 2, D = +1)',
         els['td-v-sci'].textContent === '2' && els['td-d-sci'].textContent === '+1');
   fresh({ people: 100, literacyLevel: 5 });
   API.ui();
   API.tick();
-  check('v6.7: 🔬 наука — value = stok (1), D = +1.01 (p 100→101, eff 1.05) (got ' + els['td-v-sci'].textContent + '/' + els['td-d-sci'].textContent + ')',
-        els['td-v-sci'].textContent === '1' && els['td-d-sci'].textContent === '+1.01');
+  check('v12.106: 🔬 наука — value = stok (1.01 дробный), D = +1.01 (p 100→101, eff 1.05), rate = /1.01 (got ' + els['td-v-sci'].textContent + '/' + els['td-d-sci'].textContent + '/' + els['td-v-sci-rate'].textContent + ')',
+        els['td-v-sci'].textContent === '1.01' && els['td-d-sci'].textContent === '+1.01' && els['td-v-sci-rate'].textContent === '/1.01');
 }
 
 // v2.7: «🔬 за тик» stat-row — ДУБЛЬ

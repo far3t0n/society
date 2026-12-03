@@ -96,9 +96,11 @@ function renderTickDeltaTick(noTick) {
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
 function renderTickDeltaScience(d, noTick) {
-    set('td-v-sci', fmtFloor(state.science));
-    set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
     const rate = scienceRate();
+    set('td-v-sci', fmtTick(state.science)); // v12.106 (ui-tick-viz): дробный сток (tickScience += rate — дробный)
+    // v12.106 (ui-tick-viz): rate — поток науки виден (fmtTick, единый форматтер), noTick — пусто
+    set('td-v-sci-rate', (!noTick && rate > 0) ? '/' + fmtTick(rate) : '');
+    set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
     const sciBar = document.getElementById('td-sci-fill');
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
     sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.UI.EPSILON)) + '%';

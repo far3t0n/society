@@ -260,6 +260,39 @@ const EPS = API.EPS();
 }
 
 
+
+// --- v12.106 (ui-tick-viz): sci-row — дробный сток (fmtTick) + sci-rate (поток) — boundary S1-S5 ---
+{
+    const S1 = { ...API.DEFAULT(), people: 100, science: 5.25, tick: 1 };
+    API.setState(S1);
+    // S1: нет тика (noTick) — сток дробный fmtTick, sci-rate пуст
+    API.renderTickDeltaScience({ sci: 0, people: 0 }, true);
+    check('S1: noTick → td-v-sci = fmtTick(5.25) = "5.25"', String(__els['td-v-sci'].textContent) === '5.25');
+    check('S1: noTick → td-v-sci-rate = "" (поток не показываем)', String(__els['td-v-sci-rate'].textContent) === '');
+    check('S1: noTick → td-d-sci = ""', String(__els['td-d-sci'].textContent) === '');
+    // S2: rate = 1 (p=100) — sci-rate "/1"
+    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    check('S2: noTick=false, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
+    check('S2: td-d-sci = "+1"', String(__els['td-d-sci'].textContent) === '+1');
+    // S3: дробный сток (fmtTick 2dp) + rate=1 (B10: M/lit НЕ на 1%×p)
+    API.setState({ ...API.DEFAULT(), people: 100, science: 7.775, tick: 1 });
+    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    check('S3: science=7.775 → td-v-sci = "7.78" (fmtTick 2dp)', String(__els['td-v-sci'].textContent) === '7.78');
+    check('S3: p=100, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
+    check('S3: td-d-sci = "+1"', String(__els['td-d-sci'].textContent) === '+1');
+    // S4: rate=0 (p=0) — sci-rate пусто
+    API.setState({ ...API.DEFAULT(), people: 0, science: 0, tick: 1 });
+    API.renderTickDeltaScience({ sci: 0, people: 0 }, false);
+    check('S4: p=0, rate=0 → td-v-sci-rate = ""', String(__els['td-v-sci-rate'].textContent) === '');
+    check('S4: sci=0 → td-v-sci = "0"', String(__els['td-v-sci'].textContent) === '0');
+    // S5: priests — rate = 1%×p + pr (p=0, pr=3 → rate 3)
+    API.setState({ ...API.DEFAULT(), people: 0, priests: 3, science: 2, tick: 1 });
+    API.renderTickDeltaScience({ sci: 3, people: 0 }, false);
+    check('S5: p=0 pr=3 → td-v-sci-rate = "/3"', String(__els['td-v-sci-rate'].textContent) === '/3');
+    check('S5: sci=2 → td-v-sci = "2"', String(__els['td-v-sci'].textContent) === '2');
+}
+
+
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 
 process.exit(failures === 0 ? 0 : 1);
