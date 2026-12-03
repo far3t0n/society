@@ -9,14 +9,15 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
     const el = document.getElementById(id);
     if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
     const on = !noTick && Math.abs(v) > eps && (!posOnly || v > 0);
-    el.textContent = on ? fmtSigned(v) : '';
+    // v12.92 (bug-donut-static): Δ=0 — '—' (тире), не пустота: UI живёт
+    el.textContent = on ? fmtSigned(v) : (noTick ? '' : '—');
     el.className = on ? cls + ' ' + deltaCls(v) : cls;
     return on;
 }
 
 // v11.5: td-v-people + td-d-people (было в renderTickDelta — 28 строк, >20 лимита).
 function renderTickDeltaPeople(d, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
-    set('td-v-people', String(state.people));
+    set('td-v-people', fmtTick(state.people)); // v12.92: дробный people (fmtTick)
     tdDeltaCell('td-d-people', d.people, CONFIG.UI.EPSILON, false, null, noTick);
 }
 

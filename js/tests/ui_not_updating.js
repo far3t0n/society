@@ -2,7 +2,7 @@
 // Тик живёт (state.tick растёт, значения в DOM обновляются, дельты перезаписываются)
 // + noTick-ветка не стирает значения (только Δ-ячейки пустые).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['main.js'], '{ state: () => state, tick: gameTick, DEFAULT: () => DEFAULT_STATE, updateUI }');
+const API = makeAPI(['main.js'], '{ state: () => state, tick: gameTick, DEFAULT: () => DEFAULT_STATE, updateUI, fmtTick }');
 const S = () => API.state();
 
 let failures = 0;
@@ -22,8 +22,8 @@ check('T2: td-v-tick = #1 (UI синхронен со state)', API.__els['td-v-t
 // T3: 30 тиков — значения не замирают (people/sci/td-v-people обновляются)
 for (let i = 0; i < 30; i++) API.tick();
 check('T3: tick = 31 после 30 тиков', S().tick === 31);
-check('T3: td-v-people = state.people', API.__els['td-v-people'].textContent === String(S().people));
-check('T3: #people = state.people (textContent)', API.__els['people'].textContent === S().people);
+check('T3: td-v-people = fmtTick(people) (v12.92)', API.__els['td-v-people'].textContent === API.fmtTick(S().people));
+check('T3: #people = fmtTick(people) (v12.92)', API.__els['people'].textContent === API.fmtTick(S().people));
 check('T3: sci растёт монотонно (rate>0, sci=31×rate)', S().science > 0 && S().science % 31 === 0);
 
 // T4: updateUI ПОСЛЕ тика (noTick) — значения НЕ стираются, только Δ-ячейки пустые

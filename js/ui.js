@@ -110,6 +110,9 @@ function renderDonut(foodCap) {
     const foodPercent = donutFoodPct(foodCap);
     const woodPercent = donutWoodPct(foodPercent);
     donut.style.background = donutGradient(foodPercent, woodPercent);
-    foodEl.textContent = `${fmtFloor(state.people)}/${fmtFloor(foodCap)}`;
+    // v12.92 (bug-donut-static): dd-still — пульс в покое (ww=0: дуга статична,
+    // CSS breathe даёт жизнь); ww>0 — дуга ползёт (дробные people), пульс не нужен.
+    donut.classList.toggle('dd-still', state.woodWorkers <= 0);
+    foodEl.textContent = `${fmtTick(state.people)}/${fmtFloor(foodCap)}`; // v12.92: дробный people — дуга ползёт
     woodEl.textContent = `${stickProduction()}/${stickConsumption()}`;
 }

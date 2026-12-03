@@ -37,8 +37,10 @@ API.setState({ ...API.DEFAULT(), people: 100, priests: 5 });
     check('noTick: td-d-people пуст после updateUI без тика', __els['td-d-people'].textContent === '');
 }
 
-// нет роста → people-d пуст
-check('no growth: people-d пуст', __els['people-d'].textContent === '');
+// нет роста → people-d — (v12.92: тире, не пустота). 2 тика: sci дельта ≠ 0, people дельта = 0.
+API.tick();
+API.tick();
+check('no growth: people-d — (v12.92)', __els['people-d'].textContent === '—');
 
 // монотонность: 5 тиков — sci только растёт, люди >= 0
 {

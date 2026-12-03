@@ -48,7 +48,7 @@ const EPS = API.EPS();
         API.setLastTick({ science: 0, people: 120, net: 0, produced: 120, consumption: 120, tick: 9 });
         API.setState({ ...API.DEFAULT(), people: 120, tick: 9 });
         API.tick();
-        check('v11.13 renderCorePeople: Δ=0 (gameTick, net 0) → пусто', __els['people-d'].textContent === '' && __els['people-d'].className === 'st-delta');
+        check('v11.13 renderCorePeople: Δ=0 (gameTick, net 0) → — (v12.92)', __els['people-d'].textContent === '—' && __els['people-d'].className === 'st-delta');
     }
     // v9.3 (refactor-ui-throw): render* — throw на missing-узлы (CODING_RULES 12)
     const savedGet = document.getElementById;
@@ -63,7 +63,7 @@ const EPS = API.EPS();
     API.tdDeltaCell('people-d', 2, EPS, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: baseCls=st-delta → className "st-delta pos"', __els['people-d'].className === 'st-delta pos');
     API.tdDeltaCell('people-d', 0, EPS, false, 'st-delta', false);
-    check('v11.44 tdDeltaCell: Δ=0 → className "st-delta" (без pos/neg)', __els['people-d'].className === 'st-delta' && __els['people-d'].textContent === '');
+    check('v11.44 tdDeltaCell: Δ=0 → className "st-delta" (без pos/neg), text — (v12.92)', __els['people-d'].className === 'st-delta' && __els['people-d'].textContent === '—');
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
     threw = false;
@@ -194,7 +194,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     API.tdDeltaCell('td-d-people', -2, EPS, false, null, false);
     check('v11.12 tdDeltaCell: -2 → -2 neg', __els['td-d-people'].textContent === '-2' && __els['td-d-people'].className === 'td-delta neg');
     API.tdDeltaCell('td-d-people', 0, EPS, false, null, false);
-    check('v11.12 tdDeltaCell: 0 → пусто', __els['td-d-people'].textContent === '');
+    check('v11.12 tdDeltaCell: 0 → — (v12.92)', __els['td-d-people'].textContent === '—');
     // v11.47: noTick — явный параметр (глобал noTickRender убран)
     API.tdDeltaCell('td-d-people', 5, EPS, false, null, true);
     check('v11.47 tdDeltaCell: noTick=true → пусто (Δ скрыт)', __els['td-d-people'].textContent === '' && __els['td-d-people'].className === 'td-delta');

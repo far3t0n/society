@@ -22,7 +22,7 @@ function makeEnv(extraFiles) {
         const rec = { id, added: [], removed: [], style: {}, textContent: '', offsetWidth: 0,
             addEventListener(){}, value: '0', max: '1', valueAsNumber: 0, disabled: false,
             className: '',
-            classList: { add(c){ rec.added.push(c); }, remove(c){ rec.removed.push(c); }, toggle(){} },
+            classList: { add(c){ rec.added.push(c); }, remove(c){ rec.removed.push(c); }, toggle(c, on){ if (on) rec.added.push(c); } },
             querySelectorAll(){ if (!__children[id]) __children[id] = [mkEl(id + ':r0'), mkEl(id + ':r1')]; return __children[id]; },
             querySelector(sel){ const k = id + sel; if (!__children[k]) __children[k] = mkEl(k); return __children[k]; } };
         Object.defineProperty(rec, 'innerHTML', {

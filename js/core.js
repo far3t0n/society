@@ -11,7 +11,7 @@ function renderCore(food, noTick, d) { // v12.87: d = Δ за тик (едина
 function renderCorePeople(noTick, d) {
     const pEl = document.getElementById('people');
     if (!pEl) throw new Error('renderCorePeople: нет #people');
-    pEl.textContent = state.people;
+    pEl.textContent = fmtTick(state.people); // v12.92 (bug-donut-static): дробный people видно
     tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick);
     const labEl = document.getElementById('labor');
     if (!labEl) throw new Error('renderCorePeople: нет #labor');
@@ -45,6 +45,8 @@ function renderCoreEquipment() {
     const eqFill = document.getElementById('eq-fill');
     if (!eqFill) throw new Error('renderCoreEquipment: нет #eq-fill'); // v9.3: явный (CODING_RULES 12)
     eqFill.style.width = eqPct + '%';
+    // v12.92 (bug-donut-static): eq-0 — тонкая пульсирующая линия при 0% (не мёртвая полоса)
+    eqFill.classList.toggle('eq-0', eqPct <= 0);
 }
 // v8.2: renderCoreMeta — оркестратор (v11.4: 12→4 строки, 3 подфункции)
 function renderCoreMeta() {

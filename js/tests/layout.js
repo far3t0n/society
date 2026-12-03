@@ -123,7 +123,7 @@ check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичн�
 check('v11.5+v11.47: tdDeltaCell — функция существует (+baseCls, +noTick)', ui22.includes('function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick)'));
 check('v11.5: deltaTxt удалён (мёртвый код)', !ui22.includes('const deltaTxt'));
 // v11.5: td-v-people переехал в renderTickDeltaPeople
-check('v11.5: renderTickDeltaPeople — td-v-people = чистое число', ui22.includes("set('td-v-people', String(state.people));"));
+check('v11.5: renderTickDeltaPeople — td-v-people = fmtTick (v12.92: дробный people)', ui22.includes("set('td-v-people', fmtTick(state.people));"));
 // v7.5 (core-dead-stats): guards produced/consumption/tools + TOOL_CONSUMPTION_PER — УБРАНЫ (узлы удалены из HTML)
 const ui20 = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8'); // v11.59: core.js (было ui.js)
 const cfg20 = fs.readFileSync(path.join(root, 'js/config.js'), 'utf8');

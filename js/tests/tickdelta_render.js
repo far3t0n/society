@@ -69,7 +69,7 @@ const EPS = API.EPS();
 // conic-gradient монотонен: food% ≤ food%+wood% ≤ 100 (v0.38-инвариант)
 (function () {
     const savedGet = document.getElementById;
-    const donut = { style: {} };
+    const donut = { style: {}, classList: { add(){}, remove(){}, toggle(){} } }; // v12.92: dd-still toggle
     const foodEl = { textContent: '' };
     const woodEl = { textContent: '' };
     document.getElementById = (id) => {

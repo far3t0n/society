@@ -14,7 +14,7 @@ const eps = API.EPS();
 {
     const el = API.el('td-test-1');
     API.tdDeltaCell('td-test-1', 0, eps, false, null, false);
-    check('T1: v=0 → textContent=""', el.textContent === '');
+    check('T1: v=0 → textContent=— (v12.92)', el.textContent === '—');
     check('T1: v=0 → class="td-delta"', el.className === 'td-delta');
 }
 
@@ -22,7 +22,7 @@ const eps = API.EPS();
 {
     const el = API.el('td-test-2');
     API.tdDeltaCell('td-test-2', eps, eps, false, null, false);
-    check('T2: v=eps → textContent=""', el.textContent === '');
+    check('T2: v=eps → textContent=— (v12.92)', el.textContent === '—');
     check('T2: v=eps → class="td-delta"', el.className === 'td-delta');
 }
 
@@ -38,7 +38,7 @@ const eps = API.EPS();
 {
     const el = API.el('td-test-4');
     API.tdDeltaCell('td-test-4', -1, eps, true, null, false);
-    check('T4: v=-1 posOnly → textContent=""', el.textContent === '');
+    check('T4: v=-1 posOnly → textContent=— (v12.92)', el.textContent === '—');
     check('T4: v=-1 posOnly → class="td-delta"', el.className === 'td-delta');
 }
 

@@ -19,7 +19,7 @@ const BASE_LT = { science: 0, people: 0, net: 0, produced: 0, consumption: 0, ti
     API.renderCorePeople(false, {people: 0, sci: 0});
     check('P1 renderCorePeople: people=0 → #people "0"', String(API.__els['people'].textContent) === '0');
     check('P1 renderCorePeople: labor-days = 0×1.00 = "0"', String(API.__els['labor-days'].textContent) === '0');
-    check('P1 renderCorePeople: Δ=0 → пусто', API.__els['people-d'].textContent === '');
+    check('P1 renderCorePeople: Δ=0 → — (v12.92)', API.__els['people-d'].textContent === '—');
 }
 
 // P1b: renderCorePeople — labor = eff (literacy=1 → 1.01)
