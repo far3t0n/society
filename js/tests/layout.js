@@ -184,7 +184,7 @@ check('v11.14: tickdelta.js renderTickDeltaFood — td-d-net = tdDeltaTxt(net - 
 // v11.5: Infinity -> net (магическое число, CODING_RULES 10; min(1%p,net)<=net, net<=0 -> 0)
 check('v11.5: tickdelta.js net-bar share = growthPerTick(net) (нет Infinity; v11.59)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('const share = Math.max(growthPerTick(food.netSurplus), CONFIG.UI.EPSILON);'));
 check('v9.7: game.js growthPerTick — единая точка growth (min(1%*p, net))', fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('function growthPerTick(net)') && fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('Math.max(0, Math.min(state.people * CONFIG.FOOD.GROWTH_RATE, net))'));
-check('v9.1: main.js tickFlash — pulse Δ-цели (net/people/prod/cons/sci)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("'td-d-net', 'td-d-people', 'td-d-prod'"));
+check('v9.1: main.js tickFlash — pulse Δ-цели (net/people/prod/cons/sci)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("'td-d-net', 'td-d-people', 'td-d-produced'"));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 check('v6.4 (history): VERSION was v6.4, now v6.5', 1);
 check('v6.4->v6.5 (history): title was v6.4, now v6.5', 1);
@@ -196,11 +196,11 @@ check('v6.8: ui.js — perewpisyv className ubran (klass zafiksen v skeleton)', 
 check('v6.8: ui.js — set td-sci-per-tick ubran (dubl sci-flow bar)', !uiSrc.includes("set('td-sci-per-tick"));
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.td-stock.pos'));
 // v6.6 (global-UI): DELTA vpered (td-d-*) + value/stock fon (dim) — chto proishlo za tik
-check('v6.6: HTML td-d-prod node (D dobychi)', html.includes('id="td-d-prod"'));
-check('v6.6: HTML td-d-cons node (D potrebleniya)', html.includes('id="td-d-cons"'));
+check('v6.6: HTML td-d-produced node (D dobychi)', html.includes('id="td-d-produced"'));
+check('v6.6: HTML td-d-consumption node (D potrebleniya)', html.includes('id="td-d-consumption"'));
 check('v6.6: HTML td-d-sci node (D nauki)', html.includes('id="td-d-sci"'));
-check('v6.6: HTML prod-row = value + delta (td-v-produced + td-d-prod)', html.includes('id="td-v-produced">0</div><span class="td-delta td-d-prod" id="td-d-prod"></span>'));
-check('v6.6: HTML cons-row = value + delta (td-v-consumption + td-d-cons)', html.includes('id="td-v-consumption">0</div><span class="td-delta td-d-cons" id="td-d-cons"></span>'));
+check('v6.6: HTML prod-row = value + delta (td-v-produced + td-d-produced)', html.includes('id="td-v-produced">0</div><span class="td-delta td-d-prod" id="td-d-produced"></span>'));
+check('v6.6: HTML cons-row = value + delta (td-v-consumption + td-d-consumption)', html.includes('id="td-v-consumption">0</div><span class="td-delta td-d-cons" id="td-d-consumption"></span>'));
 check('v6.6: CSS .td-v-dim (value/stock na fone)', html.includes('.tick-delta .td-v-dim { font-size: 12px; font-weight: 600; opacity: 0.55; margin-left: 8px; }'));
 // v11.14 (refactor-tickdeltafood): td-d-prod/td-d-cons через tdDeltaTxt
 check('v11.14: ui.js — td-d-prod = tdDeltaTxt(noTick, prod - lastTick.prod)', uiSrc.includes("c.food.produced - c.lastTick.produced"));
@@ -348,8 +348,8 @@ check('v11.46: CSS #tick-panel.tick-flash жив', html.includes('#tick-panel.ti
 // Пары точные (prod/cons — краткие id Δ-клеток, v6.6, зафиксировано тестами tickflash/main_js).
 const tdRowPairs = [
     ['tick', 'td-v-tick', 'td-d-tick'],
-    ['produced', 'td-v-produced', 'td-d-prod'],
-    ['consumption', 'td-v-consumption', 'td-d-cons'],
+    ['produced', 'td-v-produced', 'td-d-produced'],
+    ['consumption', 'td-v-consumption', 'td-d-consumption'],
     ['net', 'td-v-net', 'td-d-net'],
     ['sci', 'td-v-sci', 'td-d-sci'],
     ['people', 'td-v-people', 'td-d-people'],

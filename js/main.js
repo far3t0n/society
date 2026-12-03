@@ -19,7 +19,7 @@ function flashTickPanel() {
     // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
     el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'));
     // v6.2/v6.6 (global-UI): pulse на Δ-значения (что произошло за тик)
-    for (const id of ['td-d-net', 'td-d-people', 'td-d-prod', 'td-d-cons', 'td-d-sci']) {
+    for (const id of ['td-d-net', 'td-d-people', 'td-d-produced', 'td-d-consumption', 'td-d-sci']) {
         pulse(el.querySelector('#' + id), 'tick-pulse');
     }
 }

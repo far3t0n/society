@@ -21,7 +21,7 @@ function threw(fn, msgPart) {
   check('flashTickPanel: #tick-delta pulse tick-flash', __els['tick-delta'].added.includes('tick-flash'));
   check('flashTickPanel: .td-row ×2 pulse tick-pulse',
     __els['tick-delta'].querySelectorAll().every(r => r.added.includes('tick-pulse')));
-  const ok5 = ['td-d-net','td-d-people','td-d-prod','td-d-cons','td-d-sci'].every(
+  const ok5 = ['td-d-net','td-d-people','td-d-produced','td-d-consumption','td-d-sci'].every(
     id => __els['tick-delta'].querySelector('#' + id).added.includes('tick-pulse'));
   check('flashTickPanel: 5 Δ-узлов pulse tick-pulse', ok5); }
 
