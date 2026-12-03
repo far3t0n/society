@@ -14,7 +14,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, killDeficit, computeFood };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, killDeficit, distributeKill, computeFood };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -102,3 +102,23 @@ function check(name, cond) {
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
+
+// --- v11.82: distributeKill — unit (оркестратор killDeficit, порядок 1:1) ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
+    const d = API.distributeKill(10);
+    check('distributeKill: kill=10 < ww=30 → {wood:10,priests:0,people:0}, p=100',
+          d.wood === 10 && d.priests === 0 && d.people === 0 && API.state().woodWorkers === 20 && API.state().people === 100);
+}
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
+    const d = API.distributeKill(45);
+    check('distributeKill: kill=45 = ww+pr → {wood:30,priests:15,people:0}, p=100',
+          d.wood === 30 && d.priests === 15 && d.people === 0 && API.state().woodWorkers === 0 && API.state().priests === 5 && API.state().people === 100);
+}
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
+    const d = API.distributeKill(80);
+    check('distributeKill: kill=80 > ww+pr → {wood:30,priests:20,people:30}, p=70',
+          d.wood === 30 && d.priests === 20 && d.people === 30 && API.state().woodWorkers === 0 && API.state().priests === 0 && API.state().people === 70);
+}

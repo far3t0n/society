@@ -61,14 +61,21 @@ function killDeficit(food) {
     const deficit = Math.max(0, food.consumption - Math.floor(food.produced));
     if (deficit <= 0) return;
     const kill = Math.min(Math.floor(deficit), state.people);
-    const killWood = Math.min(state.woodWorkers, kill);
-    state.woodWorkers -= killWood;
-    const remaining = kill - killWood;
-    const killPriests = Math.min(state.priests, remaining);
-    state.priests -= killPriests;
-    const killFood = remaining - killPriests;
-    state.people -= killFood;
-    logMsg(`💀 Голод/перенаселение: -${kill} (дровосеки ${killWood}, жрецы ${killPriests}, еда ${killFood})`);
+    const dist = distributeKill(kill);
+    state.people -= dist.people;
+    logMsg(`💀 Голод/перенаселение: -${kill} (дровосеки ${dist.wood}, жрецы ${dist.priests}, еда ${dist.people})`);
+}
+
+// v11.82 (refactor-killdeficit-split): распределение kill по ролям — 1:1 с inline-кодом v0.25.
+// Порядок: дровосеки → жрецы → остальные (B2, B3). Мутит state, возвращает распределение для log.
+function distributeKill(kill) {
+    const wood = Math.min(state.woodWorkers, kill);
+    state.woodWorkers -= wood;
+    const remaining = kill - wood;
+    const priests = Math.min(state.priests, remaining);
+    state.priests -= priests;
+    const people = remaining - priests;
+    return { wood, priests, people };
 }
 
 // Рост: NET surplus > 0 (v0.21: growth = (prod - cons) × rate).
