@@ -71,7 +71,7 @@ function renderCoreTick() {
 // v11.72 (refactor-coreversion-title): title — через setTitle (pattern CODING_RULES 12:
 // все DOM-доступы core.js — throw; document в browser всегда есть, но консистентность важнее).
 function setTitle(txt) {
-    if (typeof document === 'undefined' || !document.title && document === null) {
+    if (typeof document === 'undefined') {
         throw new Error('setTitle: нет document');
     }
     document.title = txt;

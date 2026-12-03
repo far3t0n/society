@@ -731,4 +731,12 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     document.getElementById = (id) => { if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; };
     check('v11.84 set(): missing → throw (CODING_RULES 12)', threw);
 })();
+
+// v11.87 (fix-settitle-guard): setTitle — guard typeof document
+(function() {
+    // Normal: document есть → title set
+    document.title = '';
+    API.setTitle('Test Title');
+    check('v11.87 setTitle: document есть → title set', document.title === 'Test Title');
+})();
 process.exit(failures === 0 ? 0 : 1);
