@@ -69,6 +69,7 @@ check('throw: renderLog нет #event-log', hide('event-log', () => threw(() => 
 // renderDonut
 check('throw: renderDonut нет #donut', hide('donut', () => threw(() => API.renderDonut(120), 'нет #donut')));
 check('throw: renderDonut нет #donut-wood', hide('donut-wood', () => threw(() => API.renderDonut(120), 'нет #donut-wood')));
+check('throw: renderDonut нет #donut-food', hide('donut-food', () => threw(() => API.renderDonut(120), 'нет #donut-food'))); // v12.1: 3-й guard (was 2 of 3)
 // markMaxed
 check('throw: markMaxed нет btn', threw(() => API.markMaxed(null, mkEl('__btn'), 'макс'), 'нет btn'));
 check('throw: markMaxed нет costEl', (function() { const el = mkEl('__mmbtn'); try { API.markMaxed(el, null, 'макс'); return false; } catch(e) { return e.message.includes('нет costEl'); } })());
