@@ -63,6 +63,8 @@ function confirmReset() {
 
 // v12.65 (refactor-reset-state-dup): resetState — единая точка сброса (prestige + resetGame)
 // preservePrestige: true → prestige сохраняется (doPrestige), false → полный сброс (resetGame)
+// v12.72 (bug-lasttick-reset): lastTick сброс ТОЖЕ здесь (prestige+reset) — иначе Δ-мусор:
+// tick-delta рендер = state.NEW - lastTick.OLD (stale дельты после сброса).
 function resetState(preservePrestige) {
     if (preservePrestige) {
         state = { ...DEFAULT_STATE, prestige: state.prestige };
@@ -70,6 +72,7 @@ function resetState(preservePrestige) {
         state = { ...DEFAULT_STATE };
     }
     log = [];
+    resetLastTick();
     saveState();
 }
 
@@ -142,5 +145,11 @@ function computeFood() {
 // v0.85: init people из state (было 70 — фейковая дельта при p!=70).
 // v2.1: snapshot() — единая точка (было дублирование в noTick/tick-ветках).
 // v3.0: snapshot(food) — полные значения (дельты = изменение за тик).
-let lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick };
+// v12.72 (bug-lasttick-reset): init + reset — одна формула (CODING_RULES 3, было: литерал x2).
+const freshLastTick = () => ({ science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick });
+let lastTick = freshLastTick();
+// v12.72: сброс после resetState (prestige/resetGame) — lastTick = состояние нового state.
+function resetLastTick() {
+    lastTick = freshLastTick();
+}
 const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });
