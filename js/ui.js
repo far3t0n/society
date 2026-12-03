@@ -109,6 +109,6 @@ function renderDonut(foodCap) {
     const foodPercent = donutFoodPct(foodCap);
     const woodPercent = donutWoodPct(foodPercent);
     donut.style.background = donutGradient(foodPercent, woodPercent);
-    foodEl.textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;
+    foodEl.textContent = `${fmtFloor(state.people)}/${fmtFloor(foodCap)}`;
     woodEl.textContent = `${stickProduction()}/${stickConsumption()}`;
 }

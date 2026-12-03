@@ -6,7 +6,7 @@ function hintMaxedAll() {
 
 function hintCapReached(foodCap) {
     // u упора по еде и есть куда расти по территории — cue расширяется
-    return '🧱 Деревня у упора: ' + Math.floor(state.people) + '/' + Math.floor(foodCap) + ' — расширь территорию ↑';
+    return '🧱 Деревня у упора: ' + fmtFloor(state.people) + '/' + fmtFloor(foodCap) + ' — расширь территорию ↑';
 }
 
 function hintReady(next) {

@@ -38,17 +38,17 @@ const UPGRADES = [
       maxed: () => state.literacyLevel >= CONFIG.LIT.MAX_LEVEL,
       maxedText: () => 'максимальный уровень (+' + CONFIG.LIT.MAX_LEVEL + '% эффективности)',
       costVal: () => state.literacyCost,
-      costText: () => Math.floor(state.literacyCost) + ' наука → +1% эффективности' },
+      costText: () => fmtFloor(state.literacyCost) + ' наука → +1% эффективности' },
     { btn: 'btn-territory', costId: 'territory-cost',
       maxed: () => state.territoryLevel >= CONFIG.TERR.MAX_LEVEL,
       maxedText: () => 'максимальный уровень (' + territoryCapSlots(CONFIG.TERR.MAX_LEVEL) + ' мест)',
       costVal: () => territoryCost(state.territoryLevel),
-      costText: (foodCap) => Math.floor(territoryCost(state.territoryLevel)) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERR.STEP) + ' мест' },
+      costText: (foodCap) => fmtFloor(territoryCost(state.territoryLevel)) + ' наука → ' + fmtFloor(foodCap) + ' → ' + (Number(fmtFloor(foodCap)) + CONFIG.TERR.STEP) + ' мест' },
     { btn: 'btn-yield', costId: 'yield-cost',
       maxed: () => state.yieldLevel >= CONFIG.YLD.MAX_LEVEL,
       maxedText: () => 'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)',
       costVal: () => yieldCost(state.yieldLevel),
-      costText: (foodCap) => Math.floor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' },
+      costText: (foodCap) => fmtFloor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + fmtFloor(foodCap) + ' → ' + fmtFloor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' },
 ];
 
 // v11.96: общий рендер upgrade-кнопок из таблицы UPGRADES (prestige отдельно — иная логика)
@@ -68,6 +68,6 @@ function renderButtonsPrestige() {
     const info = prestigeInfo();
     pBtn.disabled = !info.canPrestige;
     pCost.textContent = info.canPrestige
-        ? Math.floor(state.runSci) + ' за run → +' + info.n + ' (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + (info.capped ? ' (макс)' : '') + ' навсегда)'
-        : Math.floor(state.runSci) + '/' + CONFIG.PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
+        ? fmtFloor(state.runSci) + ' за run → +' + info.n + ' (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + (info.capped ? ' (макс)' : '') + ' навсегда)'
+        : fmtFloor(state.runSci) + '/' + CONFIG.PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
 }

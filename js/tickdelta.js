@@ -94,7 +94,7 @@ function renderTickDeltaTick(noTick) {
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
 function renderTickDeltaScience(d, noTick) {
-    set('td-v-sci', String(Math.floor(state.science)));
+    set('td-v-sci', fmtFloor(state.science));
     set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
     const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');

@@ -34,7 +34,7 @@ function renderCoreResources(food) {
 function renderCoreScience() {
     const sciEl = document.getElementById('science');
     if (!sciEl) throw new Error('renderCoreScience: нет #science'); // v9.3: явный (CODING_RULES 12)
-    sciEl.textContent = Math.floor(state.science);
+    sciEl.textContent = fmtFloor(state.science);
 }
 // v11.12: renderCoreRoles УБРАН — узлы #priests/#woodworkers закомментированы в index.html
 // (v1.8 B19: роли = доля труда в ползунках, статик-значения, не данные) — мёртвый код.

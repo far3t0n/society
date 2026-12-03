@@ -8,6 +8,8 @@ function fmtSigned(n) { return (n > 0 ? '+' : '') + fmtTick(n); }
 function fmtMult(n) { return n.toFixed(CONFIG.UI.DECIMALS_MULT); }
 // v12.40 (refactor-fmt-net-log): net-лог — одна точка (было: .toFixed(DECIMALS_NET) в game.js, CODING_RULES 3/8)
 function fmtNet(n) { return n.toFixed(CONFIG.UI.DECIMALS_NET); }
+// v12.44 (refactor-fmt-floor): floor-формат — одна точка (было: Math.floor ×12 в 6 файлах, CODING_RULES 3/8)
+function fmtFloor(n) { return String(Math.floor(n)); }
 
 // v11.2 (refactor-balance-inline-pct): clamp-pct — одна формула (CODING_RULES 3): 6 мест (blScale ×2, tick-delta ×4)
 const pct = (v, max) => Math.max(0, Math.min(100, (v / max) * 100));

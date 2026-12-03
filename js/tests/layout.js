@@ -111,7 +111,7 @@ check('v6.0: ui.js renderTickDelta sci-bar width = |d.sci|/scienceRate() (v11.2:
 check('v9.7: ui.js renderTickDelta net-bar = GROWTH (growthPerTick единая точка game.js; v11.2: через pct)', uiSrc.includes("netBar.style.width = pct(growthPerTick(net), share) + '%';"));
 
 check('v6.8: renderTickDelta — set td-v-sci = stok (floor) + td-d-sci = D za tik (td-sci-per-tick ubran v6.8)',
-    uiSrc.includes("set('td-v-sci', String(Math.floor(state.science)));") && uiSrc.includes("set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');") && !uiSrc.includes("set('td-sci-per-tick"));
+    uiSrc.includes("set('td-v-sci', fmtFloor(state.science));") && uiSrc.includes("set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');") && !uiSrc.includes("set('td-sci-per-tick"));
 check('v11.4: HTML sci-row — td-v-sci (stok, td-v-dim) + td-d-sci (td-sci-per-tick mёртв: static «+1», JS не пиshet — ubran)',
     html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && !html.includes('td-sci-per-tick'));
 check('v6.7: sci-stroka = stok td-v-sci (set) + delta td-d-sci (v10.5: tdDeltaRows-mirror ubran)',
@@ -243,7 +243,7 @@ check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud
 check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.includes('function renderCoreResources(food)') && ui70.includes("document.getElementById('stickTicks')"));
 check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick);') && ui70.includes('renderCoreResources(food);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
-check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('Math.floor(state.science)'));
+check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('fmtFloor(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
 check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
 check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
@@ -374,5 +374,17 @@ check('v12.34: range moz track+thumb (cross-browser)', html.includes('.sliders i
 check('v12.34: #tick-progress pill (999px)', html.includes('#tick-progress { border-radius: 999px; }'));
 check('v12.34: tabular-nums (цифры не прыгают)', html.includes('.tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }'));
 check('v12.34: thin scrollbar (webkit, 6px)', html.includes('.event-log::-webkit-scrollbar, .col-l::-webkit-scrollbar, .col-r::-webkit-scrollbar { width: 6px; }'));
+
+// v12.44 (refactor-fmt-floor): fmtFloor — единая точка Math.floor-форматирования
+const fmtSrc = fs.readFileSync(path.join(root, 'js/formatters.js'), 'utf8');
+check('v12.44: formatters.js — fmtFloor существует', fmtSrc.includes('function fmtFloor(n)') && fmtSrc.includes('String(Math.floor(n))'));
+const btnSrc = fs.readFileSync(path.join(root, 'js/buttons.js'), 'utf8');
+check('v12.44: buttons.js — fmtFloor (literacy/territory/yield/prestige)', btnSrc.includes('fmtFloor(state.literacyCost)') && btnSrc.includes('fmtFloor(territoryCost') && btnSrc.includes('fmtFloor(yieldCost') && btnSrc.includes('fmtFloor(state.runSci)'));
+const hintSrc = fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8');
+check('v12.44: hint.js — fmtFloor (people/foodCap)', hintSrc.includes('fmtFloor(state.people)') && hintSrc.includes('fmtFloor(foodCap)'));
+const coreSrc = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8');
+check('v12.44: core.js — fmtFloor (science)', coreSrc.includes('fmtFloor(state.science)'));
+const tdSrc = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
+check('v12.44: tickdelta.js — fmtFloor (td-v-sci)', tdSrc.includes("fmtFloor(state.science)"));
 
 process.exit(failures ? 1 : 0);
