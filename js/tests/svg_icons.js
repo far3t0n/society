@@ -26,6 +26,6 @@ const btns = html.split('class="buttons"')[1];
 ok((btns.match(/<svg class="icon"/g) || []).length === 5, 'T5b: #buttons — 5 иконок');
 const css = html.split('</style>')[0];
 ok(/svg\.icon\s*{[^}]*width:\s*1em[^}]*currentColor/.test(css), 'T6: CSS svg.icon (1em + currentColor)');
-ok(html.includes('<script src="js/icons.js?v=v12.81"></script>'), 'T7: script icons.js в index.html');
+ok(/<script src="js/icons.js\?v=v[0-9]+[.][0-9]+"></script>/.test(html), 'T7: script icons.js в index.html (version-agnostic)' );
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
