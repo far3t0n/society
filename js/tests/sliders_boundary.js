@@ -1,7 +1,7 @@
-// test-sliders-boundary (v12.35): boundary-тесты splitRestLabor + clampSliderValue.
-// sliderSpecs — через syncSliderMaxVals (DOM-dependent, covered in sliders.js).
+// test-sliders-boundary (v12.35, v12.39): boundary-тесты sliderSpecs + splitRestLabor + clampSliderValue.
+// sliderSpecs: headless (foodcap/territory в extraFiles), v12.39.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, splitRestLabor, clampSliderValue, laborTotal, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(['foodcap.js','territory.js'], '{ state: () => state, setState: s => { state = s; }, splitRestLabor, sliderSpecs, clampSliderValue, laborTotal, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
 
 let failures = 0;
 function check(name, cond) {
@@ -66,6 +66,48 @@ function check(name, cond) {
 
 // --- clampSliderValue: labor=0 → 0 ---
 { check('clampSliderValue(5, 0): 0', API.clampSliderValue(5, 0) === 0); }
+
+
+// --- sliderSpecs: T1 pinned (ww=0, pr=0) — foodVal = labor, food.max = foodUsed ---
+{ API.setState({ ...API.state(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+  const s = API.sliderSpecs();
+  check('sliderSpecs pinned: food.val = 100 (labor)', s.food.val === 100);
+  check('sliderSpecs pinned: food.max = 100 (foodUsed = min(labor,cap))', s.food.max === 100);
+  check('sliderSpecs pinned: food.pin = pin-mark', s.food.pinnedMark === '📌');
+  check('sliderSpecs pinned: wood.max = 1 (labor - foodUsed = 0 → MIN_MAX)', s.wood.max === 1);
+  check('sliderSpecs pinned: sci.max = 1 (MIN_MAX)', s.sci.max === 1); }
+
+// --- sliderSpecs: T2 no-pin (ww=30, pr=10) — foodVal = foodUsed, maxOther = labor ---
+{ API.setState({ ...API.state(), people: 100, woodWorkers: 30, priests: 10, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+  const s = API.sliderSpecs();
+  check('sliderSpecs no-pin: food.val = 100 (foodUsed)', s.food.val === 100);
+  check('sliderSpecs no-pin: food.max = 100 (foodUsed)', s.food.max === 100);
+  check('sliderSpecs no-pin: food.pin = non-pin mark', s.food.pinnedMark === '📍');
+  check('sliderSpecs no-pin: wood.max = 90 (labor - priests)', s.wood.max === 90);
+  check('sliderSpecs no-pin: sci.max = 70 (labor - ww)', s.sci.max === 70);
+  check('sliderSpecs no-pin: wood.val = ww', s.wood.val === 30);
+  check('sliderSpecs no-pin: sci.val = priests', s.sci.val === 10); }
+
+// --- sliderSpecs: T3 labor=0 — все val=0, max=1 (MIN_MAX) ---
+{ API.setState({ ...API.state(), people: 0, woodWorkers: 0, priests: 0 });
+  const s = API.sliderSpecs();
+  check('sliderSpecs labor=0: food.val = 0', s.food.val === 0);
+  check('sliderSpecs labor=0: food.max = 1 (MIN_MAX)', s.food.max === 1);
+  check('sliderSpecs labor=0: wood.max = 1 (MIN_MAX)', s.wood.max === 1);
+  check('sliderSpecs labor=0: sci.max = 1 (MIN_MAX)', s.sci.max === 1); }
+
+// --- sliderSpecs: T4 eff>1 (labor=101 < cap=120) pinned — foodVal = foodUsed = labor ---
+{ API.setState({ ...API.state(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0 });
+  const s = API.sliderSpecs();
+  check('sliderSpecs eff>1 pinned: food.val = 101 (labor)', s.food.val === 101);
+  check('sliderSpecs eff>1 pinned: food.max = 101 (foodUsed)', s.food.max === 101); }
+
+// --- sliderSpecs: T5 cap < labor (no-pin) — foodVal = cap, wood.max = labor ---
+{ API.setState({ ...API.state(), people: 100, woodWorkers: 40, priests: 0, literacyLevel: 100, territoryLevel: 0, yieldLevel: 0 });
+  const s = API.sliderSpecs();
+  check('sliderSpecs cap<labor no-pin: food.val = 120 (cap)', s.food.val === 120);
+  check('sliderSpecs cap<labor no-pin: food.max = 120 (cap)', s.food.max === 120);
+  check('sliderSpecs cap<labor no-pin: wood.max = 200 (labor)', s.wood.max === 200); }
 
 console.log('---');
 console.log(failures === 0 ? 'ALL PASS' : failures + ' FAIL');
