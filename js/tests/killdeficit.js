@@ -13,8 +13,6 @@ function check(name, cond) {
 // --- killDeficit: deficit = 0 → ранний выход, никто не умирает ---
 {
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5 });
-    // p=100, cap=120, eff=1, ww=10: stick prod=min(40,100)=40, cons=40, bonus=13.33
-    // produced=min(120, 113.33)=113.33, consumption=100, deficit=max(0, 100-floor(113.33))=0
     API.killDeficit(API.computeFood());
     const s = API.state();
     check('killDeficit: deficit=0 → никто не умирает (p/ww/pr = 100/10/5)',
@@ -23,28 +21,15 @@ function check(name, cond) {
 
 // --- killDeficit: kill < woodWorkers → только дровосеки ---
 {
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 10, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
-    // p=100, ww=30, pr=10, cap=120, eff=1
-    // stick: prod=min(120,100)=100, cons=min(100,100,120)=100, bonus=100×1/3=33.33
-    // produced=min(120, 133.33)=120, consumption=100, deficit=max(0, 100-120)=0
-    // Нужно: produced < consumption. Уменьшим cap через territoryLevel=0, yieldLevel=0 (cap=120).
-    // p=100 → cons=100, produced=120 → deficit=0. Не подходит.
-    // p=200 > cap=120: produced=120, cons=200, deficit=80. ww=30 → kill 30, remaining=50, pr=10 → kill 10, killFood=40.
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 30, priests: 10, territoryLevel: 0, yieldLevel: 0 });
-    // p=200, cap=120: stick prod=min(ww*4, p)=min(120,200)=120, cons=min(120,200,120)=120, bonus=40
-    // produced=min(120, 200+40)=120, consumption=200, deficit=max(0, 200-120)=80
     API.killDeficit(API.computeFood());
     const s = API.state();
-    // kill=80: killWood=min(30,80)=30, remaining=50, killPriests=min(10,50)=10, killFood=40
-    // p=200-40=160, ww=0, pr=0
     check('killDeficit: kill=80 > ww+pr → все роли + люди (p=160, ww=0, pr=0)',
         s.people === 160 && s.woodWorkers === 0 && s.priests === 0);
 }
 
 // --- killDeficit: kill < woodWorkers → только дровосеки ---
 {
-    // p=130, ww=50, pr=0, cap=120: produced=120, cons=130, deficit=10
-    // kill=10: killWood=min(50,10)=10, remaining=0, killPriests=0, killFood=0
     API.setState({ ...API.DEFAULT(), people: 130, woodWorkers: 50, priests: 0, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
     const s = API.state();
@@ -54,8 +39,6 @@ function check(name, cond) {
 
 // --- killDeficit: kill > ww, kill < ww+priests → дровосеки + жрецы ---
 {
-    // p=150, ww=20, pr=30, cap=120: produced=120, cons=150, deficit=30
-    // kill=30: killWood=min(20,30)=20, remaining=10, killPriests=min(30,10)=10, killFood=0
     API.setState({ ...API.DEFAULT(), people: 150, woodWorkers: 20, priests: 30, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
     const s = API.state();
@@ -76,20 +59,13 @@ function check(name, cond) {
 
 // --- killDeficit: deficit > people → все умирают, не в -1 ---
 {
-    // p=50, ww=10, pr=10, cap=120: produced=min(120, 50+13.33)=63.33, cons=50, deficit=max(0,50-63)=0
-    // Нужно: p > cap. p=200, cap=120: produced=120, cons=200, deficit=80 < p=200.
-    // p=80, cap=120: produced=min(120, 80+13.33)=93.33, cons=80, deficit=0.
-    // p=119, ww=0, pr=0, cap=120: produced=119, cons=119, deficit=0.
-    // p=121, ww=0, pr=0, cap=120: produced=120, cons=121, deficit=1.
-    // kill=1: killWood=0, remaining=1, killPriests=0, killFood=1. p=120.
     API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
     const s = API.state();
     check('killDeficit: p=121, deficit=1 → p=120 (не в -1)', s.people === 120);
 }
 
-
-// --- v12.2: log — «Голод» без «перенаселение» (v0.79: perenasselenie-smert' ubrana) ---
+// --- v12.2: log — «Голод» без «перенаселение» ---
 {
     API.setState({ ...API.DEFAULT(), people: 130, woodWorkers: 50, priests: 0, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
@@ -100,11 +76,8 @@ function check(name, cond) {
         !lastLog.includes('перенаселение'));
 }
 
-// --- v12.6 (bug-killdeficit-log-mismatch): kill ограничен доступными (people - ww - priests) ---
+// --- v12.6: available=0 (ww+pr=p) → никто не умирает ---
 {
-    // p=50, ww=30, pr=20, cap=120: produced=min(120, 50+13.33)=63.33, cons=50, deficit=0.
-    // Нужно deficit > 0: p > cap. p=200, ww=100, pr=100 (ww+pr=200 = p, available=0).
-    // produced=min(120, 200+40)=120, cons=200, deficit=80. available=200-100-100=0 → kill=0 → no-op.
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 100, priests: 100, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
     const s = API.state();
@@ -114,13 +87,6 @@ function check(name, cond) {
 
 // --- v12.6: kill > available → kill ограничен, people не уходит < 0 ---
 {
-    // p=130, ww=50, pr=40 (available=40), cap=120: produced=120, cons=130, deficit=10.
-    // kill=min(10, 40)=10: wood=min(50,10)=10, rem=0, priests=0, people=0. p=130, ww=40, pr=40.
-    // Edge: deficit=80, available=40 → kill=40 (не 80). ww=50,pr=40,p=130: available=40.
-    // produced=120, cons=130, deficit=10. kill=10. OK.
-    // Для kill > available: p=200, ww=100, pr=90 (available=10), cap=120.
-    // produced=min(120, 200+40)=120, cons=200, deficit=80. kill=min(80,10)=10.
-    // wood=min(100,10)=10, rem=0, priests=0, people=0. p=200, ww=90, pr=90.
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 100, priests: 90, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
     const s = API.state();
@@ -130,9 +96,6 @@ function check(name, cond) {
 
 // --- v12.6: log пишет реально убито (sum dist), не kill ---
 {
-    // p=200, ww=30, pr=10 (available=160), cap=120: produced=120, cons=200, deficit=80.
-    // kill=min(80,160)=80: wood=30, rem=50, priests=10, people=40. sum=80=kill. p=160.
-    // log: «-80 (дровосеки 30, жрецы 10, еда 40)».
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 30, priests: 10, territoryLevel: 0, yieldLevel: 0 });
     API.killDeficit(API.computeFood());
     const s = API.state();
@@ -140,8 +103,37 @@ function check(name, cond) {
     check('v12.6 K3: log = реально убито (sum=80=kill) — «-80» в log',
         s.people === 160 && lastLog.includes('Голод') && lastLog.includes('-80'));
 }
-console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
-process.exit(failures === 0 ? 0 : 1);
+
+// --- v12.41: people < ww+priests (edge state, state повреждён) → kill ограничен available ---
+{
+    // p=50, ww=30, pr=30 (ww+pr=60 > p=50, available=max(0,50-60)=0)
+    // cap=120: produced=min(120, 50+13.33)=63.33, cons=50, deficit=max(0,50-63)=0
+    // Нужно deficit>0: p=200, ww=150, pr=80 (ww+pr=230 > p=200, available=max(0,200-230)=0)
+    // produced=min(120, 200+40)=120, cons=200, deficit=80. available=0 → kill=0 → no-op.
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 150, priests: 80, territoryLevel: 0, yieldLevel: 0 });
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v12.41 E1: people<ww+pr (200<230), available=0 → no-op (p=200, ww=150, pr=80)',
+        s.people === 200 && s.woodWorkers === 150 && s.priests === 80 && s.people >= 0);
+}
+
+// --- v12.41: people < ww+priests, available>0 → kill ограничен available ---
+{
+    // p=100, ww=80, pr=40 (ww+pr=120 > p=100, available=max(0,100-120)=0)
+    // Нужно available>0: p=100, ww=70, pr=30 (ww+pr=100 = p, available=0)
+    // p=100, ww=60, pr=50 (ww+pr=110 > p=100, available=max(0,100-110)=0)
+    // Хм, если ww+pr > p то available=0 всегда. Edge state: ww+pr <= p, но близко.
+    // p=100, ww=50, pr=40 (ww+pr=90 < p=100, available=10). cap=120.
+    // produced=min(120,100+13.33)=113.33, cons=100, deficit=max(0,100-113)=0.
+    // Нужно deficit>0: p=200, ww=100, pr=95 (ww+pr=195 < p=200, available=5).
+    // produced=min(120,200+40)=120, cons=200, deficit=80. kill=min(80,5)=5.
+    // wood=min(100,5)=5, rem=0, priests=0, people=0. p=200, ww=95, pr=95.
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 100, priests: 95, territoryLevel: 0, yieldLevel: 0 });
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v12.41 E2: available=5 (p=200,ww=100,pr=95) → kill=5 (p=200, ww=95, pr=95, people>=0)',
+        s.people === 200 && s.woodWorkers === 95 && s.priests === 95 && s.people >= 0);
+}
 
 // --- v11.82: distributeKill — unit (оркестратор killDeficit, порядок 1:1) ---
 {
@@ -159,6 +151,17 @@ process.exit(failures === 0 ? 0 : 1);
 {
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
     const d = API.distributeKill(80);
-    check('distributeKill: kill=80 > ww+pr → {wood:30,priests:20,people:30}, p=70',
-          d.wood === 30 && d.priests === 20 && d.people === 30 && API.state().woodWorkers === 0 && API.state().priests === 0 && API.state().people === 70);
+    check('distributeKill: kill=80 > ww+pr → {wood:30,priests:20,people:30}, p=100 (people мутит killDeficit, не distributeKill)',
+          d.wood === 30 && d.priests === 20 && d.people === 30 && API.state().woodWorkers === 0 && API.state().priests === 0 && API.state().people === 100);
 }
+
+// --- v12.41: distributeKill: kill=ww (граница) ---
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
+    const d = API.distributeKill(30);
+    check('distributeKill: kill=30=ww → {wood:30,priests:0,people:0}, p=100',
+          d.wood === 30 && d.priests === 0 && d.people === 0 && API.state().woodWorkers === 0 && API.state().priests === 20 && API.state().people === 100);
+}
+
+console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);
