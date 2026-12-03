@@ -115,5 +115,33 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const b = API.state();
   check('clampRoles T5: idempotency x2 — no-op', a.woodWorkers === b.woodWorkers && a.priests === b.priests); }
 
+// v11.98 (test-clamproles-scaling): scaling/floor/sum — явный блок S1-S5 (CODING_RULES 4)
+// S1: scaling — обе роли масштабируются, sum === people (не ≤)
+{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 60, priests: 50 }); // sum 110, scale 10/11
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles S1: scaling 110→100 — ww=54, priests=46, sum === people', s.woodWorkers === 54 && s.priests === 46 && s.woodWorkers + s.priests === 100); }
+// S2: floor bias — остаток уходит priestам (ww floor-first)
+{ API.setState({ ...API.DEFAULT(), people: 10, woodWorkers: 9, priests: 9 }); // scale 10/18, ww=floor(5)=5
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles S2: floor — ww=5, priests=5, sum 10 (остаток priestам)', s.woodWorkers === 5 && s.priests === 5 && s.woodWorkers + s.priests === 10); }
+// S3: экстремальный floor — ww=2, priests=2, p=3 → ww=1, priests=2
+{ API.setState({ ...API.DEFAULT(), people: 3, woodWorkers: 2, priests: 2 }); // scale 3/4, ww=floor(1.5)=1
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles S3: p=3, ww=2, pr=2 → ww=1, priests=2, sum 3', s.woodWorkers === 1 && s.priests === 2 && s.woodWorkers + s.priests === 3); }
+// S4: один из нулей — другой забирает всё (floor не даёт NaN)
+{ API.setState({ ...API.DEFAULT(), people: 42, woodWorkers: 0, priests: 100 });
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles S4: ww=0, pr=100>42 → ww=0, priests=42', s.woodWorkers === 0 && s.priests === 42); }
+// S5: пропорциональность — ratio ww/(ww+pr) ≈ исходный (±1 на floor)
+{ API.setState({ ...API.DEFAULT(), people: 7, woodWorkers: 4, priests: 4 }); // scale 7/8, ww=floor(3.5)=3
+  API.clampRoles();
+  const s = API.state();
+  const ratio = s.woodWorkers / (s.woodWorkers + s.priests);
+  check('clampRoles S5: ratio 3/7 ∈ [0.35, 0.55] (исх. 0.5, ±floor)', ratio >= 0.35 && ratio <= 0.55 && s.woodWorkers + s.priests === 7); }
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
