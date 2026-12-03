@@ -57,19 +57,15 @@ function unpinFood() {
 // ПЕРЕСОЗДАВАЛИСЬ каждые 1000ms: drag не мог завершиться (input сбрасывался
 // между input-событиями). Фикс: строки СОЗДАЮТСЯ ОДИН РАЗ (init), renderSliders()
 // только обновляет value/pin-текст (input'ы не пересоздаются — drag работает).
-// v3.8 (B9): destroySliders() — сброс slidersInit (resetGame: state = default,
-// но input'ы/слушатели живые с ПРОШЛЫМ state — renderSliders обновляет только
+// v3.8 (B9): destroySliders() — очистка DOM (resetGame: state = default,
 // value/pin/max, НЕ listeners: кнопки +1/−1 дёргают stale DOM). destroy →
 // re-init в renderSliders (случай 1:1, UI-only).
 function destroySliders() {
     // v11.32 (bug-sliders-destroy-guard): guard-silence -> yavny throw (CODING_RULES 12)
-    slidersInit = false;
     const el = document.getElementById('sliders');
     if (!el) throw new Error('destroySliders: нет #sliders');
     el.innerHTML = '';
 }
-
-let slidersInit = false;
 
 // v11.57 (refactor-sliders-dup): WORKERS — единая точка id (было: литералы x3 места)
 const WORKERS = ["food","wood","sci"];
@@ -120,7 +116,6 @@ function initSliders(el) {
         sliderRowHtml('wood', '\🌲 \u0434\u0435\u0440\u0435\u0432\u043e', pin('wood')) +
         sliderRowHtml('sci', '\🔬 \u043d\u0430\u0443\u043a\u0430', pin('sci'));
     bindSliderListeners();
-    slidersInit = true;
 }
 
 // value/pin/max — каждый render (input-ы живые, не пересоздаются)
@@ -198,7 +193,7 @@ function renderSliders() {
     const el = document.getElementById('sliders');
     // v11.6 (refactor-sliders-throw): guard-silence -> yaunyi throw (CODING_RULES 12)
     if (!el) throw new Error('renderSliders: нет #sliders');
-    if (!slidersInit) initSliders(el);
+    if (!document.getElementById('sl-food')) initSliders(el);
     syncSliderMaxVals();
     syncSliderBtns();
 }

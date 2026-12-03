@@ -4,8 +4,9 @@ const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
 const __els = {};
 const __rows = {};
-const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', value:0, valueAsNumber:0, max:'1', addEventListener(){}, click(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; }, querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } }; // v9.3: toggle/td-rows для renderTickDelta
-global.setInterval = () => 0; global.confirm = () => true;
+const __tombstone = new Set();
+function __mkEl(id) { const el = { textContent:'', style:{}, disabled:false, value:0, valueAsNumber:0, max:'1', addEventListener(){}, click(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} }, __id: id }; let _ih = ''; Object.defineProperty(el, 'innerHTML', { get() { return _ih; }, set(v) { _ih = v; if (el.__id === 'sliders') { if (v === '') { for (const c of ['sl-food','sl-wood','sl-sci','sl-food-p','sl-food-m','sl-wood-p','sl-wood-m','sl-sci-p','sl-sci-m','sl-pin']) { delete __els[c]; __tombstone.add(c); } } else { __tombstone.clear(); } } } }); return el; }
+const document = { getElementById(id){ if (id in __els) return __els[id]; if (__tombstone.has(id)) return null; __els[id] = __mkEl(id); return __els[id]; }, querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } };
 const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
@@ -70,12 +71,33 @@ function check(name, cond, detail='') { console.log((cond ? 'PASS' : 'FAIL') + '
   const pBtn = __els['sl-wood-p'];
   check('T8: wood=max → +1 disabled', pBtn.disabled === true, 'disabled=' + pBtn.disabled); }
 
-// T9: destroySliders — re-init после reset (B9)
+// T9: destroySliders — re-init после reset (B9, v11.78: DOM check)
 { API.setState({ ...API.DEFAULT(), woodWorkers: 50, priests: 50 });
   API.ui();
   API.destroySliders();
   API.ui();
-  check('T9: destroySliders → re-init (slidersInit=false)', __els['sliders'].innerHTML.includes('sl-wood'), 'has sl-wood=' + __els['sliders'].innerHTML.includes('sl-wood')); }
+  check('T9: destroySliders → re-init (DOM check)', __els['sliders'].innerHTML.includes('sl-wood'), 'has sl-wood=' + __els['sliders'].innerHTML.includes('sl-wood')); }
+
+
+// v11.78 (refactor-sliders-init-flag): DOM-проверка вместо флага slidersInit
+// T10: initSliders — #sl-food существует в DOM после вызова
+{ API.setState({ ...API.DEFAULT() });
+  API.ui();
+  check('T10: initSliders → #sl-food в DOM', !!__els['sl-food'], 'sl-food=' + !!__els['sl-food']); }
+
+// T11: destroySliders — #sl-food НЕ существует (DOM пуст)
+{ API.setState({ ...API.DEFAULT() });
+  API.ui();
+  const foodBefore = __els['sl-food'];
+  API.destroySliders();
+  check('T11: destroySliders → #sl-food нет (DOM пуст)', __els['sliders'].innerHTML === '', 'innerHTML=' + JSON.stringify(__els['sliders'].innerHTML)); }
+
+// T12: renderSliders 2-й вызов — не re-init (sl-food тот же node)
+{ API.setState({ ...API.DEFAULT() });
+  API.ui();
+  const firstNode = __els['sl-food'];
+  API.ui();
+  check('T12: renderSliders 2x — sl-food тот же node (не re-init)', __els['sl-food'] === firstNode, 'same=' + (__els['sl-food'] === firstNode)); }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);

@@ -264,7 +264,7 @@ const slidersJs = fs.readFileSync(path.join(root, 'js/sliders.js'),'utf8');
 check('v9.2: sliders.js initSliders на месте', slidersJs.includes('function initSliders(el)'));
 check('v9.2: sliders.js syncSliderMaxVals на месте', slidersJs.includes('function syncSliderMaxVals()'));
 check('v9.2: sliders.js syncSliderBtns на месте', slidersJs.includes('function syncSliderBtns()'));
-check('v9.2: renderSliders = оркестратор (init → maxVals → btns)', slidersJs.includes('if (!slidersInit) initSliders(el);') && slidersJs.includes('syncSliderMaxVals();') && slidersJs.includes('syncSliderBtns();'));
+check('v9.2: renderSliders = оркестратор (init → maxVals → btns)', slidersJs.includes("if (!document.getElementById('sl-food')) initSliders(el);") && slidersJs.includes('syncSliderMaxVals();') && slidersJs.includes('syncSliderBtns();'));
 check('v9.2: destroySliders жив (re-init, T9)', slidersJs.includes('function destroySliders()'));
 // v9.3 (refactor-ui-throw): ui.js guards — явные throw (CODING_RULES 12)
 const ui93 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/core.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8'); // v11.59: split
