@@ -87,3 +87,20 @@ function check(name, cond) {
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
 else console.log('ALL PASS');
+
+// v11.76 (bug-save-nonfinite): Infinity/NaN в save → null после JSON → 0 после load
+{ API.setState({ ...API.DEFAULT(), people: 100, science: Infinity, literacyCost: Infinity });
+  API.saveState();
+  const s = API.loadState();
+  check('loadState: science=Infinity → 0 (не null)', s.science === 0 && typeof s.science === 'number');
+  check('loadState: literacyCost=Infinity → 0 (не null)', s.literacyCost === 0 && typeof s.literacyCost === 'number');
+  check('loadState: people=100 (finite) — нетронуто', s.people === 100); }
+{ API.setState({ ...API.DEFAULT(), people: 100, science: NaN, tick: 5 });
+  API.saveState();
+  const s = API.loadState();
+  check('loadState: science=NaN → 0 (не null)', s.science === 0 && typeof s.science === 'number');
+  check('loadState: tick=5 (finite) — нетронуто', s.tick === 5); }
+{ API.setState({ ...API.DEFAULT(), people: 100, science: 42, tick: 7 });
+  API.saveState();
+  const s = API.loadState();
+  check('loadState: finite values — round-trip (42/7)', s.science === 42 && s.tick === 7); }

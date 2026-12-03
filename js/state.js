@@ -29,7 +29,14 @@ function loadState() {
         const saved = localStorage.getItem(CONFIG.SAVE_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
-            return { ...DEFAULT_STATE, ...parsed };
+            // v11.76 (bug-save-nonfinite): JSON.stringify(Infinity)='null' → parsed null → type coercion.
+            // Sanitize: null/non-finite числа → 0 (JSON не хранит Infinity/NaN).
+            const s = { ...DEFAULT_STATE, ...parsed };
+            for (const k of Object.keys(s)) {
+                const v = s[k];
+                if (v === null || (typeof v === 'number' && !isFinite(v))) s[k] = 0;
+            }
+            return s;
         }
     } catch (e) {
         console.warn('Save corrupted, using defaults');
