@@ -1,21 +1,18 @@
 // v1.8 (B19) — ползунки труда: headless-тесты (tasks/feature-sliders.md)
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-const __rows = {};
-const __sliderChildren = new Set(['sl-food','sl-wood','sl-sci','sl-food-p','sl-food-m','sl-wood-p','sl-wood-m','sl-sci-p','sl-sci-m','sl-pin']);
-let __slidersAlive = false;
-function __mkEl(id) { const el = { textContent:'', style:{}, disabled:false, addEventListener(){}, value:0, className:'', classList:{ add(){}, remove(){}, toggle(){} }, __id: id }; let _ih = ''; Object.defineProperty(el, 'innerHTML', { get() { return _ih; }, set(v) { _ih = v; if (el.__id === 'sliders') { __slidersAlive = (v !== ''); } } }); return el; }
-const document = { getElementById(id){ if (id in __els) return __els[id]; if (__sliderChildren.has(id) && !__slidersAlive) return null; __els[id] = __mkEl(id); return __els[id]; }, querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } }; // v9.3: toggle/td-rows для renderTickDelta
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, clampSliderValue, EPS: () => CONFIG.UI.EPSILON };');
-const API = factory(localStorage, document);
+// v12.17: фабрика из test_env.js (refactor-tests-fabrics-dup).
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, clampSliderValue, EPS: () => CONFIG.UI.EPSILON }');
+const __els = API.__els;
 const S = () => API.state();
 const EPS = API.EPS();
+// v12.17: noAuto для slider-UI (initSliders честный, без phantom auto-mock)
+const SLIDER_IDS = ['sl-food','sl-wood','sl-sci','sl-food-p','sl-food-m','sl-wood-p','sl-wood-m','sl-sci-p','sl-sci-m','sl-pin','sl-food-v','sl-wood-v','sl-sci-v'];
+function slidersNoAuto(v) {
+    if (!v) { API.noAuto(false); return; }
+    API.noAuto(true);
+    for (const id of ['people','labor','labor-days','science','tick','stickTicks','eq-fill','event-log','version','prestige','prestige-cost','balance','balance-food','balance-people','balance-net','people-d','tick-panel','sliders','btn-yield','btn-territory','btn-lit','btn-prestige','hint','progress','donut','donut-food','donut-wood','td-v-produced','td-v-consumption','td-v-net','td-v-people','td-v-sci','td-v-tick','td-d-prod','td-d-cons','td-d-net','td-d-people','td-d-sci','td-d-tick','td-cons-fill','td-net-fill','td-prod-fill','td-sci-fill','stick','tick-delta','yield-cost','territory-cost','literacy-cost','cost','progress-bar','progress-label','progress-pct','tick-progress','hex-home','btn','btn-literacy']) API.el(id);
+    for (const id of SLIDER_IDS) delete API.__els[id];
+}
 let failures = 0;
 function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name); if (!cond) failures++; }
 
@@ -55,13 +52,15 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   const f = API.computeFood(false);
   check('B19: sci — priests работают (sciRate = 1 + 10×1×M, v3.16 жрец=+1)', Math.abs(API.sciRate() - (0.01*100 + 10)) < 0.001 && API.state().priests === 10); }
 
-// 8. UI: renderSliders — 3 ползунка в HTML
+// 8. UI: renderSliders — 3 ползунка в HTML (noAuto: initSliders честный)
 { API.setState({ ...API.DEFAULT() });
+  slidersNoAuto(true);
   API.ui();
   const html = __els['sliders'].innerHTML;
   check('B19: UI — 3 ползунка (sl-food/sl-wood/sl-sci)', html.includes('sl-food') && html.includes('sl-wood') && html.includes('sl-sci'));
   check('B19: UI — pin-кнопка (sl-pin)', html.includes('sl-pin'));
-  check('B19: UI — старт pinned (📌)', html.includes('📌')); }
+  check('B19: UI — старт pinned (📌)', html.includes('📌'));
+  slidersNoAuto(false); }
 
 // 9. 100 тиков: люди ≥ 0, назначения ≤ people
 { API.setState({ ...API.DEFAULT() });
@@ -87,7 +86,9 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // v10.6 (refactor-dead-slider-formulas): foodSliderValue/capSliderValue убраны —
 // syncSliderMaxVals — единственная точка (DOM). Тесты через sl-food.max/value.
 { API.setState({ ...API.DEFAULT() });
+  slidersNoAuto(true);
   API.ui();
+  slidersNoAuto(false);
   check('v10.6: sl-food.max = min(labor,cap) = 100', __els['sl-food'].max === 100);
   check('v10.6: sl-food.value = 100 (pinned)', __els['sl-food'].value === 100);
   API.setSlider('wood', 30);
@@ -95,7 +96,9 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('v10.6: sl-food.max не зависит от wood → 100', __els['sl-food'].max === 100); }
 // T10: p=200 → labor 200 > cap 120 → food max = 120
 { API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0 });
+  slidersNoAuto(true);
   API.ui();
+  slidersNoAuto(false);
   check('v10.6: p=200 — sl-food.max = cap 120', __els['sl-food'].max === 120);
   check('v10.6: p=200 — sl-food.value = 120 (cap душит 200)', __els['sl-food'].value === 120); }
 

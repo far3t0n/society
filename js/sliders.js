@@ -150,6 +150,7 @@ function initSliders(el) {
     el.innerHTML =
         '<div class="sl-title">Trud: raspredelenie (summa = p \u00d7 eff)</div>' +
         WORKERS.map(w => sliderRowHtml(w, WORKER_LABELS[w], pin(w))).join("");
+    invalidateSliderEls(); // v12.17: кэш stale после re-init (destroy → init)
     bindSliderListeners();
 }
 
