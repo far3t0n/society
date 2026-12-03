@@ -20,10 +20,9 @@ function gameTick() {
 // v8.4 (refactor-gametick): еда — computeFood (единая точка, game + UI синхронны) → смерть → рост.
 // Порядок: killDeficit ДО applyGrowth (deficit на старом p; architecture.md).
 // v4.0 (B33): палки — ненакапливающийся ресурс, baked в computeFood (stick.js: derived, стока нет).
-function tickFood() { // v11.99 (bug-growth-stale-food): applyGrowth на FRESH food (после killDeficit; deficit → только p>cap, расхождение было 0, но хрупко)
-    const food = computeFood();
-    killDeficit(food);
-    applyGrowth(computeFood()); // v11.99: fresh (после killDeficit; было: stale — deficit на старом p)
+// v12.2: 1 computeFood за тик — killDeficit возвращает fresh (после mutation p; v11.99: applyGrowth на fresh)
+function tickFood() {
+    applyGrowth(killDeficit(computeFood()));
 }
 
 // v8.4 (refactor-gametick): наука — scienceRate() (единая точка, dub fix v0.31) → science + runSci.
@@ -57,14 +56,18 @@ function clampRoles() {
 // каждый блок — отдельная функция). Поведение 1:1 с v0.24.
 // Смерть (v0.21): ТОЛЬКО голод — consumption > floor(еды). Порядок: дровосеки → жрецы → еда (B2, B3).
 // Deficit считается на старом p (ДО growth).
+// v12.2: killDeficit возвращает FRESH food (computeFood после mutation state.people) —
+// tickFood: 1 computeFood за тик (было: 2 — stale + fresh; v11.99 fresh после kill).
+// deficit = 0 → возвращает входной food без пересчёта (behavior 1:1).
 function killDeficit(food) {
     const deficit = Math.max(0, food.consumption - Math.floor(food.produced));
-    if (deficit <= 0) return;
+    if (deficit <= 0) return food;
     const kill = Math.min(Math.floor(deficit), state.people);
     const dist = distributeKill(kill);
     state.people -= dist.people;
     // v12.2: «перенаселение» убрано (v0.79: perenasselenie-smert' ubrana — tolko golod)
     logMsg(`💀 Голод: -${kill} (дровосеки ${dist.wood}, жрецы ${dist.priests}, еда ${dist.people})`);
+    return computeFood();
 }
 
 // v11.82 (refactor-killdeficit-split): распределение kill по ролям — 1:1 с inline-кодом v0.25.

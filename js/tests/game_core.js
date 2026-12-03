@@ -189,5 +189,18 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
 { API.setState({ ...API.DEFAULT(), people: 150 });
   API.applyGrowth(food(152, 150)); // net = 2, min(1.5, 2) = 1.5 → floor 1 → +1 (не 2)
   check('applyGrowth A4: дробный 1.5 → floor +1 (не 2)', API.state().people === 151); }
+
+// killDeficit: возвращает FRESH food (v12.2: 1 computeFood за тик)
+{ API.setState({ ...API.DEFAULT(), people: 130, woodWorkers: 50, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+  const fresh = API.killDeficit(API.computeFood());
+  // kill=10 → дровосеки (ww 50→40), p=130. Fresh food — объект computeFood (cons=p=130)
+  check('killDeficit: возвращает fresh food (объект computeFood после kill)',
+        fresh.consumption === 130 && fresh.produced === 120 && fresh.netSurplus === -10 && 'cap' in fresh && 'eff' in fresh); }
+// killDeficit: deficit=0 → возвращает входной food (без пересчёта)
+{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5 });
+  const f = API.computeFood();
+  const r = API.killDeficit(f);
+  check('killDeficit: deficit=0 → возвращает тот же объект food', r === f); }
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
