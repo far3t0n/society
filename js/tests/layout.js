@@ -334,4 +334,24 @@ check('v11.25: syncSliderMaxVals — Math.min(labor, cap) только чере�
 // v11.46 (refactor-dead-css-tickflash): .tick-delta.tick-flash — мёртвый дубль #tick-panel.tick-flash (один элемент)
 check('v11.46: CSS .tick-delta.tick-flash убран (мёртвый дубль)', !html.includes('.tick-delta.tick-flash'));
 check('v11.46: CSS #tick-panel.tick-flash жив', html.includes('#tick-panel.tick-flash { animation: tickflash 0.5s ease-out; }'));
+// v12.19 (test-deltarows-consistency): 6 td-строк в HTML ↔ id, в которые пишет tickdelta.js.
+// Пары точные (prod/cons — краткие id Δ-клеток, v6.6, зафиксировано тестами tickflash/main_js).
+const tdRowPairs = [
+    ['tick', 'td-v-tick', 'td-d-tick'],
+    ['produced', 'td-v-produced', 'td-d-prod'],
+    ['consumption', 'td-v-consumption', 'td-d-cons'],
+    ['net', 'td-v-net', 'td-d-net'],
+    ['sci', 'td-v-sci', 'td-d-sci'],
+    ['people', 'td-v-people', 'td-d-people'],
+];
+const tdSrc1219 = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
+const tdId1219 = (s, id) => s.includes("'" + id + "'") || s.includes('"' + id + '"');
+for (const [c, vid, did] of tdRowPairs) {
+    check('v12.19: HTML — id ' + vid, html.includes('id="' + vid + '"'));
+    check('v12.19: HTML — id ' + did, html.includes('id="' + did + '"'));
+    check('v12.19: tickdelta.js пишет ' + vid, tdId1219(tdSrc1219, vid));
+    check('v12.19: tickdelta.js пишет ' + did, tdId1219(tdSrc1219, did));
+}
+check('v12.19: HTML ровно 6 td-v-*/6 td-d-* (нет лишних)', (html.match(/id="td-v-\w+"/g) || []).length === 6 && (html.match(/id="td-d-\w+"/g) || []).length === 6);
+
 process.exit(failures ? 1 : 0);
