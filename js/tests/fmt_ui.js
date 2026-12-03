@@ -1,6 +1,6 @@
 // test-fmt-ui: форматтеры ui.js — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ fmtTick, fmtSigned, fmtMult, pct, set, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
+const API = makeAPI(null, '{ fmtTick, fmtSigned, fmtMult, fmtNet, fmtFloor, pct, set, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
 const localStorage = API.localStorage;
 const __els = API.__els;
 
@@ -49,3 +49,14 @@ check('set: нет #__missing__ → throw', threw(() => API.set('__missing__', '
 
 if (failures > 0) { console.log(failures + ' FAIL'); process.exit(1); }
 console.log('fmt_ui: ALL PASS');
+// --- v12.107 (test-fmt-ui: fmtNet/fmtFloor) ---
+// fmtNet (DECIMALS_NET=1) — unit-покрытия не было (layout.js — только стринг-пин v12.40)
+check('fmtNet: 0.75 → "0.8" (1dp, round)', API.fmtNet(0.75) === '0.8');
+check('fmtNet: -0.25 → "-0.3" (1dp, отриц.)', API.fmtNet(-0.25) === '-0.3');
+check('fmtNet: 12 → "12.0" (целое — 1dp)', API.fmtNet(12) === '12.0');
+check('fmtNet: 0 → "0.0"', API.fmtNet(0) === '0.0');
+// fmtFloor (refactor-fmt-floor v12.44) — unit-покрытия не было
+check('fmtFloor: 5.7 → "5"', API.fmtFloor(5.7) === '5');
+check('fmtFloor: -0.4 → "-1" (floor, не trunc)', API.fmtFloor(-0.4) === '-1');
+check('fmtFloor: 0 → "0"', API.fmtFloor(0) === '0');
+check('fmtFloor: 100 → "100" (целое — нет дробей)', API.fmtFloor(100) === '100');
