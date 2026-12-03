@@ -359,4 +359,15 @@ for (const [c, vid, did] of tdRowPairs) {
 }
 check('v12.19: HTML ровно 6 td-v-*/6 td-d-* (нет лишних)', (html.match(/id="td-v-\w+"/g) || []).length === 6 && (html.match(/id="td-d-\w+"/g) || []).length === 6);
 
+// v12.34 (feature-ui-modern): modern SaaS pass — CSS append (без смены DOM/ид; layout-строки intakt)
+check('v12.34: body radial-gradient (фон-глубина)', html.includes('body { background: radial-gradient(1200px 800px at 50% -10%, #12141f 0%, #0a0a0f 55%); }'));
+check('v12.34: карточки border+shadow (stats/tick-delta/balance/sliders/log)', html.includes('.stats, .tick-delta, #balance, .sliders, .event-log {') && html.includes('border: 1px solid rgba(255, 255, 255, 0.06);'));
+check('v12.34: .btn:hover lift (translateY -1px + shadow)', html.includes('.btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #6a8aff;'));
+check('v12.34: range custom track (webkit runnable-track 4px)', html.includes('.sliders input[type=range]::-webkit-slider-runnable-track {') && html.includes('height: 4px; border-radius: 999px; background: #2a2a3e;'));
+check('v12.34: range custom thumb (webkit, 14px, #4a9eff)', html.includes('.sliders input[type=range]::-webkit-slider-thumb {') && html.includes('background: #4a9eff;'));
+check('v12.34: range moz track+thumb (cross-browser)', html.includes('.sliders input[type=range]::-moz-range-track {') && html.includes('.sliders input[type=range]::-moz-range-thumb {'));
+check('v12.34: #tick-progress pill (999px)', html.includes('#tick-progress { border-radius: 999px; }'));
+check('v12.34: tabular-nums (цифры не прыгают)', html.includes('.tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }'));
+check('v12.34: thin scrollbar (webkit, 6px)', html.includes('.event-log::-webkit-scrollbar, .col-l::-webkit-scrollbar, .col-r::-webkit-scrollbar { width: 6px; }'));
+
 process.exit(failures ? 1 : 0);
