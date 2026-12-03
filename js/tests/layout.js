@@ -313,6 +313,7 @@ check('v11.64: buttons.js — 0 .toFixed(2) (fmtMult)', !_btnSrc.includes('.toFi
 check('v11.64: prestige.js — 0 .toFixed(2) (fmtMult)', !_prSrc.includes('.toFixed(2)'));
 check('v11.64: game.js — 0 .toFixed(1) (DECIMALS_NET)', !_gameSrc.includes('.toFixed(1)'));
 check('v11.64: ui.js fmtMult = toFixed(DECIMALS_MULT)', uiSrc.includes('function fmtMult(n) { return n.toFixed(CONFIG.UI.DECIMALS_MULT); }'));
+check('v11.90: ui.js — 0 .toFixed(2) (fmtTick на DECIMALS_TICK)', !fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('.toFixed(2)'));
 
 
 // v11.4 (test-hex-grid): hex-grid — скелет (5 hex, #hex-home active) + tickFlash pulse

@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v11.88',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v11.90',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {
@@ -59,6 +59,7 @@ const CONFIG = {
         COLOR_ACCENT: '#ffaa4a',   // accent (почти готово)
         COLOR_DIM: '#888',         // dim (обычный)
         DECIMALS_MULT: 2,          // v11.64: множители (eff/×mult) — .toFixed(2)
+        DECIMALS_TICK: 2,           // v11.90: fmtTick (p/4, net) — .toFixed(2)
         DECIMALS_NET: 1,           // v11.64: net в логе — .toFixed(1)
         BALANCE_MULT: 2,          // v11.65: масштаб баланса = 2×consumption
         EPSILON: 1e-9,             // v7.2: порог «0» (Δ-дельты, дробные)

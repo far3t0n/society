@@ -36,7 +36,7 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 123, literacyLevel: 2, science: 77.9, priests: 1, woodWorkers: 2, tick: 9, prestige: 0 });
     API.renderCorePeople();
     check('T2 renderCorePeople: #people = 123', __els['people'].textContent === 123 || __els['people'].textContent === '123');
-    check('T2 renderCorePeople: #labor = eff', String(__els['labor'].textContent) === (1 + 2 * 0.01).toFixed(2));
+    check('T2 renderCorePeople: #labor = eff', String(__els['labor'].textContent) === API.fmtMult(1 + 2 * 0.01));
     API.renderCoreResources(food0());
     check('T2 renderCoreResources: #science = floor(77.9) = 77', String(__els['science'].textContent) === '77');
     check('T2 renderCoreResources: #tick = 9', String(__els['tick'].textContent) === '9');
