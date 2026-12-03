@@ -719,4 +719,15 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.77: index.html .version — placeholder (пусто, не hardcoded)',
           m !== null && m[1].trim() === '');
 }
+
+// v11.84 (refactor-layout-stale-set-tests): set() — unit-тесты (DOM-хелпер, 10+ вызовов)
+(function () {
+    API.set('people', '123');
+    check('v11.84 set(): textContent = txt', __els['people'].textContent === '123');
+    document.getElementById = (id) => (id === 'no-such-id' ? null : __els[id] || { textContent: '' });
+    let threw = false;
+    try { API.set('no-such-id', 'x'); } catch (e) { threw = e.message.includes('set: нет #no-such-id'); }
+    document.getElementById = (id) => { if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; };
+    check('v11.84 set(): missing → throw (CODING_RULES 12)', threw);
+})();
 process.exit(failures === 0 ? 0 : 1);
