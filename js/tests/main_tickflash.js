@@ -72,6 +72,12 @@ function threw(fn, msgPart) {
   check('throw: flashTickBar нет .tick-bar → throw', threw(() => API.flashTickBar(), 'нет #tick-progress .tick-bar'));
   document.querySelector = realQS;
   check('throw: pulse null el → throw', threw(() => API.pulse(null, 'x'), 'нет el'));
+
+// v12.14 (test-pulse-guard): pulse remove→reflow→add — прямой тест (acceptance 2)
+{ const el = { _c: [], offsetWidth: 0,
+    classList: { add(c){ el._c.push('add:'+c); }, remove(c){ el._c.push('remove:'+c); } } };
+  API.pulse(el, 'tick-pulse');
+  check('pulse: remove→reflow→add порядок', el._c[0] === 'remove:tick-pulse' && el._c[1] === 'add:tick-pulse' && el.offsetWidth === 0); }
   // v11.57 (test-main-flash-externals): audit flashExternals 4 throw-paths (bylo pokryto 1/4 — #tick)
   for (const missing of ['hex-home','people-d','balance']) {
     document.getElementById = (i) => (i === missing ? null : realGE(i));
