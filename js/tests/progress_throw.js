@@ -1,23 +1,7 @@
 // test-progress-throw: progress.js throw-пути — unit-тесты (v11.52).
-// CODING_RULES 4: тест на каждый throw. Headless, eval js в одном scope (паттерн sliders_throw.js).
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-function mkEl(id) {
-    return { id, textContent: '', style: {}, disabled: false, innerHTML: '', offsetWidth: 0,
-        value: '0', max: '1', valueAsNumber: 0, addEventListener(){},
-        classList: { add(){}, remove(){}, toggle(){} }, querySelectorAll: () => [], querySelector: () => null };
-}
-const document = {
-    getElementById(id) { if (id === '__missing__') return null; if (!__els[id]) __els[id] = mkEl(id); return __els[id]; },
-    querySelector(sel) { return { className: '' }; }
-};
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document',
-  js + '\nreturn { renderProgress, nextTarget, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+// CODING_RULES 4: тест на каждый throw. v12.17: фабрика из test_env.js (был свой mkEl/document/files).
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ renderProgress, nextTarget, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
 
 let failures = 0;
 function check(name, cond) {
@@ -29,8 +13,11 @@ function threw(fn, msgPart) {
     catch (e) { return e.message.includes(msgPart); }
 }
 function hide(id, fn) {
-    const r = document.getElementById; document.getElementById = (i) => i === id ? null : r(i);
-    const ok = fn(); document.getElementById = r; return ok;
+    const r = API.document.getElementById;
+    API.document.getElementById = (i) => i === id ? null : r(i);
+    const ok = fn();
+    API.document.getElementById = r;
+    return ok;
 }
 
 API.setState({ ...API.DEFAULT(), people: 100, science: 10 });

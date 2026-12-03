@@ -1,26 +1,12 @@
-// v7.6 (refactor-tests T6): тесты на подфункции из T1-T4 (headless, eval js/*.js).
-// renderCorePeople/Resources (T2),
-// renderTickDeltaFood/Science/Panel (T1), renderButtons* (T3).
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-let __rows = {};
-const document = { title: '',
-    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
-    querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } // v9.3: td-rows есть в скелете — rowCls throw только для не-существующих
-};
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const factory = new Function('localStorage','document',
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
-    + 'fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
-    + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
-    + 'donutEls, donutFoodPct, donutWoodPct, donutGradient, '
-    + 'logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeBtn, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
-    + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON };');
-const API = factory(localStorage, document);
+// v7.6: тесты на подфункции T1-T4 — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, donutEls, donutFoodPct, donutWoodPct, donutGradient, logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeBtn, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
+const document = API.document; const localStorage = API.localStorage; const __els = API.__els; const __children = API.__children;
+let __rows = API.__rowsData;
+const _origQS = document.querySelector;
+document.querySelector = (sel) => { if (!__rows[sel]) __rows[sel] = _origQS(sel); return __rows[sel]; };
+
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
 const EPS = API.EPS();
@@ -483,13 +469,11 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 // --- v11.12 (refactor-coresroles-dead): set/tdDeltaCell — unit-тесты ---
 {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 0, woodWorkers: 0, tick: 5 });
+    API.el('td-v-test'); // v12.16: тестовый id — явное создание (AUTO_IDS = union index.html)
     API.set('td-v-test', '42');
     check('v11.12 set: textContent пишет', String(__els['td-v-test'].textContent) === '42');
     let threw = false;
-    const savedGet = document.getElementById;
-    document.getElementById = () => null;
-    try { API.set('nope', 'x'); } catch (e) { threw = /set: нет #nope/.test(e.message); }
-    document.getElementById = savedGet;
+    try { API.set('__missing__', 'x'); } catch (e) { threw = /set: нет #__missing__/.test(e.message); }
     check('v11.12 set: throw на missing id', threw);
     API.setState({ ...API.DEFAULT(), people: 101, tick: 5 });
     API.tdDeltaCell('td-d-people', 1, EPS, false, null, false);

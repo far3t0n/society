@@ -6,33 +6,41 @@ const fs = require('fs'), path = require('path');
 
 // v12.15: AUTO_IDS — узлы, которые старый auto-mock создавал (union всех тестов).
 // Не в списке → null (throw-тесты: missing-узлы). API.el(id) — явное создание вне списка.
-const AUTO_IDS = new Set(['people','labor','labor-days','science','tick','stickTicks','eq-fill','event-log','version','prestige','prestige-cost','td-cons-fill','td-net-fill','td-prod-fill','td-sci-fill','btn-literacy','balance','balance-food','balance-people','balance-net','people-d','td-v-people','td-d-people','td-v-tick','td-d-tick','td-d-prod','td-d-cons','td-d-sci','tick-panel','sliders','sl-food','sl-wood','sl-sci','sl-food-p','sl-food-m','sl-wood-p','sl-wood-m','sl-sci-p','sl-sci-m','sl-pin','sl-food-v','sl-wood-v','sl-sci-v','btn-yield','btn-territory','btn-lit','btn-prestige','hint','progress','donut','donut-food','donut-wood']);
+const AUTO_IDS = new Set(['balance','balance-food','balance-net','balance-people','btn','btn-lit','btn-literacy','btn-prestige','btn-territory','btn-yield','cost','donut','donut-food','donut-wood','eq-fill','event-log','hex-home','hint','labor','labor-days','literacy-cost','people','people-d','prestige','prestige-cost','progress','progress-bar','progress-label','progress-pct','science','sl-food','sl-food-m','sl-food-p','sl-food-v','sl-pin','sl-sci','sl-sci-m','sl-sci-p','sl-sci-v','sl-wood','sl-wood-m','sl-wood-p','sl-wood-v','sliders','stick','stickTicks','td-cons-fill','td-d-cons','td-d-net','td-d-people','td-d-prod','td-d-sci','td-d-tick','td-net-fill','td-prod-fill','td-sci-fill','td-v-consumption','td-v-net','td-v-people','td-v-produced','td-v-sci','td-v-tick','territory-cost','tick','tick-delta','tick-panel','tick-progress','version','yield-cost']);
 
 const FILES = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 
 function makeEnv(extraFiles) {
+    let __noAuto = false;
     const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
     const __els = {};
     let __rowsData = {};
     const __rows = { get: k => __rowsData[k], set: (k, v) => { __rowsData[k] = v; }, reset: () => { __rowsData = {}; }, has: k => k in __rowsData };
     const __children = {};
     function mkEl(id) {
+        let _ih = '';
         const rec = { id, added: [], removed: [], style: {}, textContent: '', offsetWidth: 0,
             addEventListener(){}, value: '0', max: '1', valueAsNumber: 0, disabled: false,
-            innerHTML: '', className: '',
+            className: '',
             classList: { add(c){ rec.added.push(c); }, remove(c){ rec.removed.push(c); }, toggle(){} },
             querySelectorAll(){ if (!__children[id]) __children[id] = [mkEl(id + ':r0'), mkEl(id + ':r1')]; return __children[id]; },
             querySelector(sel){ const k = id + sel; if (!__children[k]) __children[k] = mkEl(k); return __children[k]; } };
+        Object.defineProperty(rec, 'innerHTML', {
+            get() { return _ih; },
+            // v12.16: innerHTML='' = kids dead (destroy); innerHTML=html = kids live (initSliders)
+            set(v) { _ih = v; if (!__children[id]) __children[id] = {}; const was = Object.keys(__children[id]).filter(k => k.startsWith(id + ':')).map(k => k.slice(id.length + 1)); for (const k of Object.keys(__children[id])) if (k.startsWith(id + ':')) delete __children[id][k]; const want = String(v).match(/id="([^"]+)"/g) || []; for (const m of want) { const cid = m.slice(4, -1); if (!__els[cid]) __els[cid] = mkEl(cid); __children[id][id + ':' + cid] = __els[cid]; } if (!v.length) for (const cid of was) delete __els[cid]; }
+        });
         return rec;
     }
     const document = {
-        getElementById(id){ if (id === '__missing__') return null; if (AUTO_IDS.has(id) && !__els[id]) __els[id] = mkEl(id); return __els[id] || null; },
+        getElementById(id){ if (id === '__missing__') return null; if (__noAuto) return __els[id] || null; if (AUTO_IDS.has(id) && !__els[id]) __els[id] = mkEl(id); return __els[id] || null; },
         querySelector(sel){ if (!__rows.has(sel)) __rows.set(sel, mkEl('$' + sel)); return __rows.get(sel); }
     };
-    global.setInterval = global.setInterval || (() => 0);
+    const __intervals = [];
+        global.setInterval = (fn, ms) => { __intervals.push({ fn, ms }); return __intervals.length; };
     let __confirmVal = true;
     global.confirm = () => __confirmVal;
-    global.__setConfirm = v => { __confirmVal = v; };
+    const __setConfirm = v => { __confirmVal = v; };
     const dir = path.join(__dirname, '..');
     const baseJs = FILES.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
     let extraJs = '';
@@ -47,16 +55,17 @@ function makeEnv(extraFiles) {
     }
     const js = baseJs + '\n' + extraJs;
     function el(id) { if (!__els[id]) __els[id] = mkEl(id); return __els[id]; }
-    return { localStorage, document, js, __els, __children, __rows, get __rowsData() { return __rowsData; }, set __rowsData(v) { __rowsData = v; }, el, dir };
+    return { localStorage, document, js, __els, __children, __rows, get __rowsData() { return __rowsData; }, get __qs() { return __rowsData; }, set __rowsData(v) { __rowsData = v; }, el, dir, noAuto: v => { __noAuto = v; }, __setConfirm, get intervals() { return __intervals; } };
 }
 
 // makeAPI(extraFiles, returnExpr) — eval js в одном scope, возвращает выбранные символы.
 // extraFiles: массив путей к дополнительным js-файлам (например, 'main.js').
 // returnExpr: строка с object-literal (символы js-scope).
-function makeAPI(extraFiles, returnExpr) {
+function makeAPI(extraFiles, returnExpr, full) {
     const env = makeEnv(extraFiles);
+    const tail = full ? ('\n' + returnExpr) : ('\n;return (' + returnExpr + ');');
     const factory = new Function('localStorage','document',
-        env.js + '\n;return (' + returnExpr + ');');
+        env.js + tail);
     const api = factory(env.localStorage, env.document);
     api.localStorage = env.localStorage;
     api.document = env.document;
@@ -64,8 +73,11 @@ function makeAPI(extraFiles, returnExpr) {
     api.__children = env.__children;
     api.__rows = env.__rows;
     Object.defineProperty(api, "__rowsData", { get: () => env.__rowsData, set: (v) => { env.__rowsData = v; } });
-    global.__setConfirm = env.__setConfirm;
+    api.__setConfirm = env.__setConfirm;
     api.el = id => env.el(id);
+    api.dir = env.dir;
+    api.noAuto = env.noAuto;
+    api.intervals = env.intervals;
     return api;
 }
 

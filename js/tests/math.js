@@ -1,22 +1,7 @@
-// v10.2: тесты математических модулей — state.js (scienceRate/getLaborEff/computeFood),
-// prestige.js (clampPrestige/prestigeN/prestigeMult), progress.js (nextTarget),
-// territory.js (territoryCost). stick/foodcap уже покрыты stick_foodcap.js.
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-const __rows = {};
-const document = {
-    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, value:0, max:1, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
-    querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; }
-};
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const factory = new Function('localStorage','document',
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, '
-    + 'scienceRate, getLaborEff, computeFood, clampPrestige, prestigeN, prestigeMult, nextTarget, territoryCost, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, EPS: () => CONFIG.UI.EPSILON };');
-const API = factory(localStorage, document);
+// v10.2: тесты математических модулей — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, scienceRate, getLaborEff, computeFood, clampPrestige, prestigeN, prestigeMult, nextTarget, territoryCost, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, EPS: () => CONFIG.UI.EPSILON }');
+
 const S = () => API.state();
 const EPS = API.EPS();
 const C = () => API.CONFIG();

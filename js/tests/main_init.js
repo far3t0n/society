@@ -1,33 +1,10 @@
-// test-main-init: main.js init + gameTick-оркестрация (v11.68).
-// main_tickflash.js — только flash-функции; init (updateUI до interval, CONFIG.TICK_MS, tick-счётчик) не покрывался.
-// Headless, eval js + main.js в одном scope (паттерн main_tickflash.js), setInterval интерцептится.
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
+// test-main-init: main.js init + gameTick — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(['main.js'], '{ state: () => state, tick: gameTick, tickMs: CONFIG.TICK_MS }');
+const localStorage = API.localStorage;
+const __els = API.__els;
+const intervals = API.intervals;
 
-// DOM-моб (паттерн main_tickflash.js): classList add + querySelector-дети
-const __els = {};
-const __children = {};
-function mkEl(id) {
-    const rec = { id, added: [], removed: [], style: {}, textContent: '', offsetWidth: 0, addEventListener(){},
-        value: '0', max: '1', valueAsNumber: 0, disabled: false, innerHTML: '',
-        classList: { add(c) { rec.added.push(c); }, remove(c) { rec.removed.push(c); }, toggle(){} },
-        querySelectorAll: () => { if (!__children[id]) __children[id] = [mkEl(id + ':r0'), mkEl(id + ':r1')]; return __children[id]; },
-        querySelector: (sel) => { const k = id + sel; if (!__children[k]) __children[k] = mkEl(k); return __children[k]; } };
-    return rec;
-}
-const document = {
-    getElementById(id) { if (!__els[id]) __els[id] = mkEl(id); return __els[id]; },
-    querySelector(sel) { if (!__els['$' + sel]) __els['$' + sel] = mkEl(sel); return __els['$' + sel]; }
-};
-// setInterval: ловим интервал и callback
-let intervals = [];
-global.setInterval = (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; };
-global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js','main.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document','setInterval','__els',
-  js + '\nreturn { state: () => state, tick: gameTick, tickMs: CONFIG.TICK_MS };'))(localStorage, document, global.setInterval, __els);
 
 let failures = 0;
 function check(name, cond) {

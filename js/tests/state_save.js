@@ -1,17 +1,8 @@
-// test-state-save: saveState/loadState/resetGame — unit-тесты (v11.52).
-// CODING_RULES 4: тест на каждую функцию. Headless, eval js в одном scope (паттерн game_core.js).
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; }, querySelector(){ return { className:'' }; } };
-global.setInterval = () => 0;
-let confirmVal = true;
-global.confirm = () => confirmVal;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() };'))(localStorage, document);
+// test-state-save: saveState/loadState/resetGame — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() }');
+const document = API.document; const localStorage = API.localStorage;
+
 
 let failures = 0;
 function check(name, cond) {
@@ -47,7 +38,7 @@ function check(name, cond) {
 // resetGame: confirm → state = DEFAULT, log = [], saveState вызван
 { API.setState({ ...API.DEFAULT(), people: 200, prestige: 5 });
   localStorage._d[API.SAVE_KEY()] = '{"people":200,"prestige":5}';
-  confirmVal = true;
+  API.__setConfirm(true);
   API.resetGame();
   const s = API.state();
   check('resetGame: confirm → state = DEFAULT', JSON.stringify(s) === JSON.stringify(API.DEFAULT()));
@@ -56,7 +47,7 @@ function check(name, cond) {
 
 // resetGame: decline → ничего не меняет
 { API.setState({ ...API.DEFAULT(), people: 200 });
-  confirmVal = false;
+  API.__setConfirm(false);
   API.resetGame();
   check('resetGame: decline — state не меняется', API.state().people === 200); }
 

@@ -1,22 +1,8 @@
-// v3.6 (B32) → v7.7: invariant-тесты food+wood+sci = labor (были TDD "должны падать" —
-// инвариант починен в v3.7-v3.10, тесты permanent, 14 PASS). Имя fail → tdd: история.
-//   setSlider('wood')/setSlider('sci') ставят СВОЙ ползунок = value и НЕ трогают
-//   еду (pinned, = labor - wood - sci в UI) — но state не хранит food, и
-//   clampRoles() масштабирует wood+sci ≤ people, НЕ обеспечивая sum = labor.
-// Pin: pinFood() обнуляет wood+sci (food = labor) — ОК; но unpinFood() делит
-// остаток ПОРОВНУ (не food = min(cap, labor)).
-// Тесты ниже ДОЛЖНЫ FAIL сейчас (критерий таски). После починки — PASS.
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __rows = {};
-const document = { getElementById(){ return { textContent:'', style:{}, disabled:false, innerHTML:'', offsetWidth:0, addEventListener(){}, querySelectorAll(){return []}, className:'', classList:{add(){},remove(){},toggle(){}} }; }, querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } }; // v9.3: toggle/td-rows для renderTickDelta
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js','sliders.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners };');
-const API = factory(localStorage, document);
+// v3.6: invariant-тесты food+wood+sci = labor — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners }');
+const localStorage = API.localStorage;
+
 const S = () => API.state();
 
 let pass = 0, fail = 0;
@@ -149,4 +135,3 @@ console.log('---');
 
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
-

@@ -1,20 +1,8 @@
-// test-killdeficit: killDeficit — распределение голода по ролям (v11.81).
-// Headless, eval js в одном scope (паттерн math.js).
-// Регрессия: порядок kill (дровосеки → жрецы → еда), инварианты после kill.
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-const __rows = {};
-const document = {
-    getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; },
-    querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; }
-};
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, killDeficit, distributeKill, computeFood, log: () => log };'))(localStorage, document);
+// test-killdeficit: killDeficit — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, killDeficit, distributeKill, computeFood, log: () => log }');
+const document = API.document; const localStorage = API.localStorage;
+
 
 let failures = 0;
 function check(name, cond) {
@@ -174,4 +162,3 @@ process.exit(failures === 0 ? 0 : 1);
     check('distributeKill: kill=80 > ww+pr → {wood:30,priests:20,people:30}, p=70',
           d.wood === 30 && d.priests === 20 && d.people === 30 && API.state().woodWorkers === 0 && API.state().priests === 0 && API.state().people === 70);
 }
-

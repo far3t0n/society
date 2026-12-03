@@ -1,23 +1,9 @@
-// test-fmt-ui: форматтеры ui.js (fmtTick/fmtSigned/fmtMult/pct/set) — unit-тесты (v11.68).
-// Headless, eval js в одном scope (паттерн sliders_throw.js).
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-function mkEl(id) {
-    return { id, textContent: '', style: {}, disabled: false, innerHTML: '', offsetWidth: 0,
-        value: '0', max: '1', valueAsNumber: 0, addEventListener(){},
-        classList: { add(){}, remove(){}, toggle(){} }, querySelectorAll: () => [], querySelector: () => null };
-}
-const document = {
-    getElementById(id) { if (id === '__missing__') return null; if (!__els[id]) __els[id] = mkEl(id); return __els[id]; },
-    querySelector(sel) { return { className: '' }; }
-};
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document',
-  js + '\nreturn { fmtTick, fmtSigned, fmtMult, pct, set, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+// test-fmt-ui: форматтеры ui.js — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ fmtTick, fmtSigned, fmtMult, pct, set, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
+const localStorage = API.localStorage;
+const __els = API.__els;
+
 
 let failures = 0;
 function check(name, cond) {
@@ -56,6 +42,7 @@ check('pct: -5/100 → 0 (clamp bottom)', API.pct(-5, 100) === 0);
 check('pct: 0/100 → 0', API.pct(0, 100) === 0);
 
 // set: пишет textContent; missing id → throw (CODING_RULES 12)
+API.el('x-fmt-test'); // v12.16: тестовый id — явное создание
 API.set('x-fmt-test', 'hello');
 check('set: пишет textContent', __els['x-fmt-test'].textContent === 'hello');
 check('set: нет #__missing__ → throw', threw(() => API.set('__missing__', 'x'), 'нет #__missing__'));

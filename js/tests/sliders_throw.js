@@ -1,23 +1,8 @@
-// test-sliders-throw: sliders.js throw-пути — unit-тесты (v11.52).
-// CODING_RULES 4: тест на каждый throw. Headless, eval js в одном scope (паттерн game_core.js).
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-function mkEl(id) {
-    return { id, textContent: '', style: {}, disabled: false, innerHTML: '', offsetWidth: 0,
-        value: '0', max: '1', valueAsNumber: 0, addEventListener(){},
-        classList: { add(){}, remove(){}, toggle(){} }, querySelectorAll: () => [], querySelector: () => null };
-}
-const document = {
-    getElementById(id) { if (id === '__missing__') return null; if (!__els[id]) __els[id] = mkEl(id); return __els[id]; },
-    querySelector(sel) { return { className: '' }; }
-};
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document',
-  js + '\nreturn { syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+// test-sliders-throw: sliders.js throw-пути — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
+const document = API.document; const localStorage = API.localStorage;
+
 
 let failures = 0;
 function check(name, cond) {

@@ -1,14 +1,7 @@
-// test-foodcap: foodcap.js — throw-пути: 0 throw (guards = early-return). Тесты на фактическое поведение.
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; }, querySelector(){ return { className:'' }; } };
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, foodCapSlots, yieldCost, buyYield, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON };'))(localStorage, document);
+// test-foodcap: foodcap.js throw-пути (guards) — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, foodCapSlots, yieldCost, buyYield, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
+
 const EPS = API.EPS();
 
 let failures = 0;

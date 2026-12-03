@@ -1,19 +1,7 @@
-// v11.31: prestige + resetGame — 3 unit-теста + fuzz (prestige-акции в fuzz-цикле)
-// Запуск: node js/tests/prestige.js
-const fs = require('fs');
-const path = require('path');
+// v11.31: prestige + resetGame — v12.16: фабрика из test_env.js.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, resetGame, saveState }');
 
-const localStorage = { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = v; } };
-const __els = {};
-const document = { getElementById(id) { if (!__els[id]) __els[id] = { textContent: '', style: {}, disabled: false, innerHTML: '', addEventListener() {}, value: 0, max: 1, className: '', classList: { add(){}, remove(){}, toggle(){} } }; return __els[id]; }, querySelector(sel) { return { className: '' }; } };
-global.confirm = () => true;
-global.setInterval = () => 0;
-
-const dir = path.join(__dirname, '..');
-const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.js', 'stick.js', 'game.js', 'prestige.js', 'progress.js', 'sliders.js', 'core.js', 'tickdelta.js', 'buttons.js', 'hint.js', 'ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-const API = (new Function('localStorage', 'document',
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, resetGame, saveState };'))(localStorage, document);
 const EPS = API.EPS();
 
 let failures = 0;
@@ -154,4 +142,3 @@ if (failures === 0) {
     console.log(failures + ' FAILURES');
     process.exit(1);
 }
-

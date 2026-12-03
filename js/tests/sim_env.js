@@ -1,21 +1,23 @@
-// v11.74: sim_env.js — headless фабрика + helpers (eval всех js/*.js в одном scope).
-// sim.js = проверки через env.js.
-const fs = require('fs'), path = require('path');
-const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
-const __els = {};
-const __rows = {};
-const document = { getElementById(id){ if (!__els[id]) __els[id] = { textContent:'', style:{}, disabled:false, innerHTML:'', addEventListener(){}, className:'', classList:{ add(){}, remove(){}, toggle(){} } }; return __els[id]; }, querySelector(sel){ if (!__rows[sel]) __rows[sel] = { className:'' }; return __rows[sel]; } };
-global.setInterval = () => 0; global.confirm = () => true;
-const dir = path.join(__dirname, '..');
-const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
-let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
-const factory = new Function('localStorage','document',
-  js + '\nObject.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });\nObject.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });\nObject.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });\nObject.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, CONFIG };');
-const API = factory(localStorage, document);
+// v12.17: sim_env.js — фабрика для sim.js, теперь на test_env.js (refactor-tests-fabrics-dup).
+// Было: свой localStorage-mock + document-mock + files + new Function (дубль test_env.js).
+// v12.17: makeAPI(..., full=true) — return-выражение (не expression).
+const { makeAPI } = require('./test_env.js');
 
-// --- helpers (were in sim.js scope) ---
+// returnExpr: все defineProperty + return {...}
+const RET = [
+  'Object.defineProperty(globalThis, `__state`, { get(){ return state; }, set(v){ state = v; }, configurable: true });',
+  'Object.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });',
+  'Object.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });',
+  'Object.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });',
+  'return { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, CONFIG };'
+].join('\n');
+
+const API = makeAPI(null, RET, true);
+
+// --- helpers (были в sim.js scope, v11.74) ---
+const fs = require('fs'), path = require('path');
 const S = () => API.state();
-const t = (id) => (__els[id] ? __els[id].textContent : '').replace(/<[^>]+>/g, '');
+const t = (id) => { const el = API.__els[id]; return el ? el.textContent.replace(/<[^>]+>/g, '') : ''; };
 
 const htmlTd = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
 const ROWS = [
@@ -34,11 +36,11 @@ const tdHtml = () => ROWS
   .join('|');
 
 const __origTick = API.tick;
+let __lastD = null, __lastFood = null, __lastNoTick = false;
 API.tick = () => { const b = { sci: S().science, people: S().people }; __origTick(); __lastD = { sci: S().science - b.sci, people: S().people - b.people }; __lastFood = API.computeFood(); __lastNoTick = false; };
 const __origUi = API.ui;
 API.ui = () => { __origUi(); __lastFood = API.computeFood(); __lastNoTick = true; };
 
-// v0.75: __state — прямой доступ к state внутри factory scope.
 const __set = (over) => { globalThis.__state = { ...globalThis.__state, ...over }; };
 const fresh = (over={}) => { API.setState({ ...API.DEFAULT(), ...over }); };
 
@@ -79,4 +81,4 @@ const realPlayer = (t) => {
     return click(t);
 };
 
-module.exports = { API, S, t, tdHtml, __set, fresh, check, passive, greedy, wood10, click, realPlayer, get failures() { return failures; }, get els() { return __els; }, dir };
+module.exports = { API, S, t, tdHtml, __set, fresh, check, passive, greedy, wood10, click, realPlayer, get failures() { return failures; }, get els() { return API.__els; }, dir: API.dir, __lastD, __lastFood, __lastNoTick };
