@@ -20,10 +20,10 @@ function gameTick() {
 // v8.4 (refactor-gametick): еда — computeFood (единая точка, game + UI синхронны) → смерть → рост.
 // Порядок: killDeficit ДО applyGrowth (deficit на старом p; architecture.md).
 // v4.0 (B33): палки — ненакапливающийся ресурс, baked в computeFood (stick.js: derived, стока нет).
-function tickFood() {
+function tickFood() { // v11.99 (bug-growth-stale-food): applyGrowth на FRESH food (после killDeficit; deficit → только p>cap, расхождение было 0, но хрупко)
     const food = computeFood();
     killDeficit(food);
-    applyGrowth(food);
+    applyGrowth(computeFood()); // v11.99: fresh (после killDeficit; было: stale — deficit на старом p)
 }
 
 // v8.4 (refactor-gametick): наука — scienceRate() (единая точка, dub fix v0.31) → science + runSci.

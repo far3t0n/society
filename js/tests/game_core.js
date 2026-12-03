@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, killDeficit, applyGrowth, clampRoles, computeFood, DEFAULT: () => DEFAULT_STATE, log: () => log };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, killDeficit, applyGrowth, clampRoles, computeFood, tickFood, DEFAULT: () => DEFAULT_STATE, log: () => log };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -142,6 +142,29 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const s = API.state();
   const ratio = s.woodWorkers / (s.woodWorkers + s.priests);
   check('clampRoles S5: ratio 3/7 ∈ [0.35, 0.55] (исх. 0.5, ±floor)', ratio >= 0.35 && ratio <= 0.55 && s.woodWorkers + s.priests === 7); }
+
+// v11.99 (bug-growth-stale-food): tickFood — applyGrowth на FRESH food (после killDeficit)
+// G1: перенаселение p>cap — kill ДО growth; fresh net = 0 (p=cap) → роста нет
+{ API.setState({ ...API.DEFAULT(), people: 125, woodWorkers: 0, priests: 0 }); // cap=120
+  API.tickFood();
+  check('tickFood G1: p=125, cap=120 — kill 5 → p=120, fresh net=0 → роста нет', API.state().people === 120); }
+// G2: fresh food после kill — growth на НОВОМ p
+{ API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 0, priests: 0 }); // cap=120, deficit=1
+  API.tickFood();
+  check('tickFood G2: p=121 → kill 1 → p=120, fresh net=0', API.state().people === 120); }
+// G3: no deficit, net=0 — state 1:1 (regression, pin, p<cap)
+{ API.setState({ ...API.DEFAULT(), people: 100 }); // cap=120, produced=100, net=0
+  API.tickFood();
+  check('tickFood G3: p=100, net=0 — state 1:1', API.state().people === 100); }
+// G4: eff=1.01 — produced=101, net=1 → +1
+{ API.setState({ ...API.DEFAULT(), people: 100, literacyLevel: 1 });
+  API.tickFood();
+  check('tickFood G4: p=100, eff=1.01 — net=1 → +1 (p=101)', API.state().people === 101); }
+// G5: invariant — people ≥ 0, finite
+{ API.setState({ ...API.DEFAULT(), people: 30, woodWorkers: 2, priests: 2 });
+  API.tickFood();
+  const s5 = API.state();
+  check('tickFood G5: people ≥ 0 и finite', s5.people >= 0 && Number.isFinite(s5.people)); }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
