@@ -14,6 +14,8 @@ function laborTotal() {
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 function setSlider(which, value) {
     const labor = laborTotal();
+    // v11.93 (test-setslider-boundary B3): NaN/Infinity из DOM input → 0 (Math.round(NaN)=NaN мигрировал в state)
+    if (!Number.isFinite(value)) value = 0;
     value = Math.max(0, Math.min(labor, Math.round(value)));
     if (which === 'wood' || which === 'sci') {
         const mine = which === 'wood' ? 'woodWorkers' : 'priests';

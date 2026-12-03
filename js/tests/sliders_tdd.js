@@ -113,6 +113,24 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
 
 
 
+// v11.93 (test-setslider-boundary): граничные setSlider (0, max, NaN, negative, pin)
+{ fresh(); API.setSlider('wood', 0);
+  check('B1: setSlider(wood,0) → wood=0', S().woodWorkers === 0, 'wood=' + S().woodWorkers); }
+{ fresh();
+  const labor = API.laborTotal();
+  API.setSlider('wood', labor);
+  check('B2: setSlider(wood,labor) → wood=labor, sci=0', S().woodWorkers === Math.round(labor) && S().priests === 0, 'wood=' + S().woodWorkers + ' sci=' + S().priests); }
+{ fresh();
+  API.setSlider('wood', Number.NaN);
+  check('B3: setSlider(wood,NaN) → не NaN, finite', Number.isFinite(S().woodWorkers) && S().woodWorkers === 0, 'wood=' + S().woodWorkers); }
+{ fresh();
+  API.setSlider('wood', -50);
+  check('B4: setSlider(wood,-50) → clamp 0', S().woodWorkers === 0, 'wood=' + S().woodWorkers); }
+{ fresh(); API.pinFood();
+  const pinnedWood = S().woodWorkers;
+  API.setSlider('food', 10);
+  check('B5: setSlider(food) НЕ разпинывает (wood не меняется)', S().woodWorkers === pinnedWood, 'wood=' + S().woodWorkers); }
+
 console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
