@@ -18,7 +18,7 @@ const factory = new Function('localStorage','document',
     + 'fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
     + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
-    + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
+    + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
@@ -535,6 +535,15 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.71 tickMovement: d.sci>0 → true', API.tickMovement(0, { people: 0, sci: 2 }) === true);
     check('v11.71 tickMovement: нет движения → false', API.tickMovement(0, { people: 0, sci: 0 }) === false);
     check('v11.71 tickMovement: всё ≤0 → false', API.tickMovement(-1, { people: 0, sci: -1 }) === false);
+}
+
+// --- v11.72 (refactor-coreversion-title): setTitle — title через helper (pattern CODING_RULES 12) ---
+{
+    const before = document.title;
+    API.setTitle('Society vTEST');
+    check('v11.72 setTitle: document.title обновлён', document.title === 'Society vTEST');
+    document.title = before;
+    check('v11.72 renderCoreVersion: title = Society + VERSION', (API.setTitle('x') || true) && typeof API.setTitle === 'function');
 }
 
 

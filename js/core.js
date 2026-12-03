@@ -68,9 +68,18 @@ function renderCoreTick() {
     tickEl.textContent = state.tick;
 }
 // v11.4: renderCoreVersion — версия: title + #version (одна точка, v0.66: CONFIG.VERSION)
+// v11.72 (refactor-coreversion-title): title — через setTitle (pattern CODING_RULES 12:
+// все DOM-доступы core.js — throw; document в browser всегда есть, но консистентность важнее).
+function setTitle(txt) {
+    if (typeof document === 'undefined' || !document.title && document === null) {
+        throw new Error('setTitle: нет document');
+    }
+    document.title = txt;
+}
 function renderCoreVersion() {
-    document.title = 'Society ' + CONFIG.VERSION;
+    const txt = 'Society ' + CONFIG.VERSION;
+    setTitle(txt);
     const verEl = document.getElementById('version');
     if (!verEl) throw new Error('renderCoreVersion: нет #version');
-    verEl.textContent = 'Society ' + CONFIG.VERSION;
+    verEl.textContent = txt;
 }

@@ -171,7 +171,7 @@ check('v4.5/v4.7+v11.71: stalled = нет тика ИЛИ tickMovement (net>0 И
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
 check('v9.7: CONFIG VERSION = v9.7', cfg.includes("VERSION: 'v11.69'"));
-check('v10.0: renderCoreMeta пишет document.title из CONFIG.VERSION', uiSrc.includes("document.title = 'Society ' + CONFIG.VERSION"));
+check('v10.0+v11.72: renderCoreVersion пишет document.title из CONFIG.VERSION (setTitle, core.js)', fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes('function setTitle(txt)') && fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes('setTitle(txt)'));
 check('v6.2: HTML td-d-net node', html.includes('id="td-d-net"'));
 // v6.3 (global-UI): td-d-people — D naseleniya v tika paneli (chto proishlo: vyroslo/umeryo/net)
 check('v6.3: HTML td-d-people node (D naseleniya)', html.includes('id="td-d-people"'));
@@ -247,7 +247,7 @@ check('v8.2: renderCoreScience — floor science', ui70.includes('function rende
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
 check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
 check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
-check('v8.2: renderCoreMeta — prestige/tick/version', ui70.includes('function renderCoreMeta()') && ui70.includes('document.title'));
+check('v8.2+v11.72: renderCoreMeta — prestige/tick/version (title → setTitle)', ui70.includes('function renderCoreMeta()') && ui70.includes('setTitle'));
 check('v8.2: renderCoreResources = оркестратор (<=8 строк)', (ui70.split('function renderCoreResources(food) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 8);
 // v7.1 (refactor-buttons): renderButtons (53 строки) → 4 функции
 { const ui = fs.readFileSync(path.join(root, 'js/buttons.js'),'utf8'); // v11.59: buttons.js (было ui.js)
