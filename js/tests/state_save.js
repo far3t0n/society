@@ -11,7 +11,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -83,6 +83,25 @@ function check(name, cond) {
   API.saveState();
   const second = API.loadState();
   check('save→load: round-trip idempotent', JSON.stringify(first) === JSON.stringify(second) && first.people === 123 && first.science === 77); }
+
+
+// v12.12 (test-sanitize-unknown-keys): sanitizeState — прямые unit-тесты U1-U5
+{ const d = API.DEFAULT();
+  // U1: extra keys — whitelist (в save есть лишние → в result ровно ключи DEFAULT)
+  const r1 = API.sanitize({ ...d, extraJunk: 42 });
+  check('U1: sanitize — extra keys выбрасываются (whitelist)', r1.extraJunk === undefined && Object.keys(r1).length === Object.keys(d).length && JSON.stringify(Object.keys(r1)) === JSON.stringify(Object.keys(d))); }
+{ // U2: missing keys → DEFAULT (не 0!)
+  const r2 = API.sanitize({});
+  check('U2: sanitize — пустой save → ровно DEFAULT', JSON.stringify(r2) === JSON.stringify(API.DEFAULT())); }
+{ // U3: non-number → 0 (string/boolean/null/array)
+  const r3 = API.sanitize({ people: '100', science: true, tick: null, priests: [5] });
+  check('U3: sanitize — string/bool/null/array → 0', r3.people === 0 && r3.science === 0 && r3.tick === 0 && r3.priests === 0); }
+{ // U4: finite number — нетронуто (100/3.14/0/negative)
+  const r4 = API.sanitize({ people: 100, science: 3.14, tick: 0, priests: -1 });
+  check('U4: sanitize — finite number нетронуты (100/3.14/0/-1)', r4.people === 100 && r4.science === 3.14 && r4.tick === 0 && r4.priests === -1); }
+{ // U5: non-finite → 0 (Infinity/-Infinity/NaN)
+  const r5 = API.sanitize({ people: Infinity, science: -Infinity, tick: NaN });
+  check('U5: sanitize — Infinity/-Infinity/NaN → 0', r5.people === 0 && r5.science === 0 && r5.tick === 0); }
 
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
