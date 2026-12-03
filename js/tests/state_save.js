@@ -1,6 +1,6 @@
 // test-state-save: saveState/loadState/resetGame — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, logMsg, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() }');
 const document = API.document; const localStorage = API.localStorage;
 
 
@@ -151,6 +151,21 @@ else console.log('ALL PASS');
   const s3 = API.snapshot(f);
   check('L3: tick 9→10 → snapshot.tick 9→10 (дельта 1)', snap.tick === 9 && s3.tick === 10);
 }
+
+// v12.18 (test-logmsg-boundary): logMsg — push/overflow/prefix
+// L1: log пустой → push (1 элемент)
+{ API.setState({ ...API.DEFAULT() });
+  API.logMsg('засуха');
+  check('L1: logMsg push — 1 элемент', API.log().length === 1); }
+// L2: overflow — LOG_LIMIT+1 push → length = LOG_LIMIT (pop oldest)
+{ API.setState({ ...API.DEFAULT() });
+  for (let i = 0; i <= 10; i++) API.logMsg('msg' + i);
+  check('L2: overflow — length = LOG_LIMIT (10)', API.log().length === 10);
+  check('L2: oldest удалён (msg0 нет, msg1 есть)', !API.log().some(m => m.includes('msg0')) && API.log().some(m => m.includes('msg1'))); }
+// L3: prefix — [tick] в начале
+{ API.setState({ ...API.DEFAULT(), tick: 42 });
+  API.logMsg('событие');
+  check('L3: prefix [tick] — [42] событие', API.log()[0] === '[42] событие'); }
 
 // v12.13 (refactor-save-key-version): SAVE_KEY вычисляется из CONFIG.VERSION (мажор) — единая точка
 { check('SAVE_KEY: из VERSION (v12.8 → society_save_v12)', API.SAVE_KEY() === 'society_save_v12');
