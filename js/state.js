@@ -55,9 +55,10 @@ function saveState() {
 // v12.11 (refactor-resetgame-split): resetGame 12 строк → 3 функции (CODING_RULES 1:
 // confirm / сброс / оркестрация). Поведение 1:1 (confirm-false → ничего; true → тот же порядок).
 
-// v12.11: prompt — единая точка (confirm-ветка не размазана по оркестратору)
+// v12.68 (refactor-confirm-logic): confirmReset → confirmAction(resetConfirmText()) —
+// единая точка confirm + текст (было: inline confirm с текстом).
 function confirmReset() {
-    return confirm('Ресет? Весь прогресс будет удалён.');
+    return confirmAction(resetConfirmText());
 }
 
 // v12.65 (refactor-reset-state-dup): resetState — единая точка сброса (prestige + resetGame)

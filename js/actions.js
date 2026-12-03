@@ -8,6 +8,22 @@ function maxedLevel(level, max) {
     return level >= max;
 }
 
+// v12.68 (refactor-confirm-logic): confirmAction — ЕДИНАЯ точка confirm
+// (было: inline confirm в askPrestige + confirmReset — CODING_RULES 3).
+function confirmAction(message) {
+    return confirm(message);
+}
+
+// v12.68: prestigeConfirmText — текст confirm prestige (было inline 181 символ в askPrestige).
+function prestigeConfirmText(info) {
+    return '🌳 Дерево переродилось?\n+' + info.n + ' очков (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + ' навсегда).\nВесь прогресс run будет удалён.';
+}
+
+// v12.68: resetConfirmText — текст confirm reset (было inline в confirmReset).
+function resetConfirmText() {
+    return 'Ресет? Весь прогресс будет удалён.';
+}
+
 function payScience(cost, maxed, apply) {
     if (maxed || state.science < cost) return;
     state.science -= cost;

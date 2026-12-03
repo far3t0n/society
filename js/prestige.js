@@ -44,11 +44,13 @@ function doPrestige() {
     updateUI();
 }
 
-// UI: confirm (как resetGame — деструктивное действие)
+// UI: confirm (как resetGame — деструктивное действие).
+// v12.68 (refactor-confirm-logic): confirmAction(prestigeConfirmText(info)) —
+// единая точка confirm + текст (было: inline confirm 181 символ).
 function askPrestige() {
     const info = prestigeInfo();
     if (!info.canPrestige) return;
-    if (confirm('🌳 Дерево переродилось?\n+' + info.n + ' очков (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + ' навсегда).\nВесь прогресс run будет удалён.')) {
+    if (confirmAction(prestigeConfirmText(info))) {
         doPrestige();
     }
 }
