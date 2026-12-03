@@ -67,6 +67,7 @@ function destroySliders() {
     const el = document.getElementById('sliders');
     if (!el) throw new Error('destroySliders: нет #sliders');
     el.innerHTML = '';
+    invalidateSliderEls(); // v11.95: кэш stale после destroy
 }
 
 // v11.57 (refactor-sliders-dup): WORKERS — единая точка id (было: литералы x3 места)
@@ -83,25 +84,49 @@ function sliderRowHtml(w, label, pinHtml) {
 }
 
 // v11.40: CODING_RULES 12 — каждый getElementById → явный throw (было: без guard, молча null)
-function bindSliderListeners() {
+// v11.95 (refactor-sliderdom-cache): кэш DOM-элементов (было: 15 getElementById/тик).
+// Ленивое заполнение (sliders создаются в initSliders); destroySliders() → invalidate.
+// CODING_RULES 3: DOM-query не дублируются каждый тик.
+const SLIDER_ELS = {};
+function sliderEls() {
+    if (SLIDER_ELS.pin) return SLIDER_ELS;
     const pin = document.getElementById('sl-pin');
-    if (!pin) throw new Error('bindSliderListeners: нет #sl-pin');
-    pin.addEventListener('click', () => {
+    if (!pin) throw new Error('sliderEls: нет #sl-pin');
+    SLIDER_ELS.pin = pin;
+    for (const w of WORKERS) {
+        const inp = document.getElementById('sl-' + w);
+        if (!inp) throw new Error('sliderEls: нет #sl-' + w);
+        SLIDER_ELS[w] = { inp, v: sliderLabelEl(w), up: sliderBtnEl('sl-' + w + '-p'), dn: sliderBtnEl('sl-' + w + '-m') };
+    }
+    return SLIDER_ELS;
+}
+function sliderLabelEl(w) {
+    const el = document.getElementById('sl-' + w + '-v');
+    if (!el) throw new Error('sliderEls: нет #sl-' + w + '-v');
+    return el;
+}
+function sliderBtnEl(id) {
+    const el = document.getElementById(id);
+    if (!el) throw new Error('sliderEls: нет #' + id);
+    return el;
+}
+function invalidateSliderEls() {
+    for (const k of Object.keys(SLIDER_ELS)) delete SLIDER_ELS[k];
+}
+
+function bindSliderListeners() {
+    const els = sliderEls();
+    els.pin.addEventListener('click', () => {
         const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
         if (pinnedNow) unpinFood(); else pinFood();
     });
     for (const w of WORKERS) {
-        const inp = document.getElementById('sl-' + w);
-        if (!inp) throw new Error('bindSliderListeners: нет #sl-' + w);
+        const { inp, up, dn } = els[w];
         inp.addEventListener('input', e => setSlider(w, e.target.value));
         // v3.5 (B21): +1/−1 = ТОЛЬКО до max ползунка
-        const up = document.getElementById('sl-' + w + '-p');
-        if (!up) throw new Error('bindSliderListeners: нет #sl-' + w + '-p');
         up.addEventListener('click', () => {
             setSlider(w, Math.min(parseInt(inp.max, 10), (inp.valueAsNumber || 0) + 1));
         });
-        const dn = document.getElementById('sl-' + w + '-m');
-        if (!dn) throw new Error('bindSliderListeners: нет #sl-' + w + '-m');
         dn.addEventListener('click', () => {
             setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
         });
@@ -132,18 +157,12 @@ function foodUsed(labor, cap) {
 
 // v11.27 (refactor-syncsliderval): syncSlider — одна точка value/max/label для слайдера (3 слайдера → 1 helper).
 // v10.9: state целые (setSlider round) — round явный (defensive). CODING_RULES 12: guard → throw.
-function syncSlider(id, val, max, pinnedMark) {
-    const el = document.getElementById(id);
-    if (!el) throw new Error('syncSlider: нет #' + id);
-    el.value = val; el.max = max;
-    const vEl = document.getElementById(id + '-v');
-    if (!vEl) throw new Error('syncSlider: нет #' + id + '-v'); // v9.3: явный (CODING_RULES 12)
-    vEl.textContent = val;
-    if (pinnedMark) {
-        const pinEl = document.getElementById('sl-pin');
-        if (!pinEl) throw new Error('syncSlider: нет #sl-pin'); // v9.3: явный (CODING_RULES 12)
-        pinEl.textContent = pinnedMark;
-    }
+// v11.95: кэш — w без префикса (sliderEls() хранит по worker); DOM-query только при заполнении.
+function syncSlider(w, val, max, pinnedMark) {
+    const els = sliderEls();
+    els[w].inp.value = val; els[w].inp.max = max;
+    els[w].v.textContent = val;
+    if (pinnedMark) els.pin.textContent = pinnedMark;
 }
 
 // v3.10 (B31 T9): pinned food = остаток после wood/sci (cap = предел добычи, не назначения;
@@ -178,24 +197,17 @@ function sliderSpecs() {
 
 function syncSliderMaxVals() {
     const specs = sliderSpecs();
-    for (const w of WORKERS) syncSlider('sl-' + w, specs[w].val, specs[w].max, specs[w].pinnedMark);
+    for (const w of WORKERS) syncSlider(w, specs[w].val, specs[w].max, specs[w].pinnedMark);
 }
 
 // v3.8 (B28): кнопки +1/−1 — disabled при 0/max. setBtn — единственная точка.
+// v11.95: кэш (было: 6 getElementById/тик)
 function syncSliderBtns() {
-    const setBtn = (id, v, mx) => {
-        const b = document.getElementById(id);
-        // v11.1 (refactor-slider-btns-throw): guard-сilence → явный throw (CODING_RULES 12)
-        if (!b) throw new Error('syncSliderBtns: нет #' + id);
-        b.disabled = (v <= 0) || (v >= mx);
-    };
-    // v11.57 (refactor-sliders-dup): 6 setBtn hardcode -> loop over WORKERS (id from constant)
+    const els = sliderEls();
     for (const w of WORKERS) {
-        const inp = document.getElementById('sl-' + w);
-        if (!inp) throw new Error('syncSliderBtns: net #sl-' + w);
-        const v = parseInt(inp.value, 10), mx = parseInt(inp.max, 10);
-        setBtn('sl-' + w + '-m', v, mx);
-        setBtn('sl-' + w + '-p', v, mx);
+        const v = parseInt(els[w].inp.value, 10), mx = parseInt(els[w].inp.max, 10);
+        els[w].dn.disabled = v <= 0;
+        els[w].up.disabled = v >= mx;
     }
 }
 

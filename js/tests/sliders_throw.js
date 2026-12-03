@@ -37,64 +37,62 @@ function hide(id) {
 }
 
 API.setState({ ...API.DEFAULT(), people: 100 });
+// v11.95 (refactor-sliderdom-cache): кэш SLIDER_ELS — throw-тесты через destroySliders (invalidate) + hide id.
+// syncSlider(w,...) — w без префикса (кэш хранит по worker); throw из sliderEls() при первом заполнении.
+function freshThrow(fn, msgPart) {
+    API.destroySliders(); // invalidate кэш (el.innerHTML='' в mock)
+    return threw(fn, msgPart);
+}
+function hideThrow(id, fn, msgPart) {
+    API.destroySliders();
+    const r = document.getElementById;
+    document.getElementById = (i) => i === id ? null : r(i);
+    const ok = threw(fn, msgPart);
+    document.getElementById = r;
+    return ok;
+}
 
-// syncSlider: missing #sl-food → throw
-check('throw: syncSlider нет #sl-food', threw(() => API.syncSlider('__missing__', 1, 10, '📌'), 'нет #__missing__'));
-// syncSlider: missing #sl-food-v → throw
-check('throw: syncSlider нет #sl-food-v',
-  threw(() => API.syncSlider('sl-food', 1, 10, null).constructor ? (document.getElementById('sl-food-v') === null && API.syncSlider('sl-food', 1, 10, null)) : 0, 'нет #sl-food-v') ||
-  (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-v' ? null : r(i);
-    const ok = threw(() => API.syncSlider('sl-food', 1, 10, null), 'нет #sl-food-v'); document.getElementById = r; return ok; })());
-// syncSlider: missing #sl-pin (pinnedMark) → throw
-check('throw: syncSlider нет #sl-pin', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-pin' ? null : r(i);
-  const ok = threw(() => API.syncSlider('sl-food', 1, 10, '📌'), 'нет #sl-pin'); document.getElementById = r; return ok; })());
+// syncSlider: missing #sl-pin (первый query при заполнении кэша) → throw
+check('throw: syncSlider нет #sl-pin', hideThrow('sl-pin', () => API.syncSlider('food', 1, 10, '📌'), 'нет #sl-pin'));
+// syncSlider: missing #sl-food (input) → throw
+check('throw: syncSlider нет #sl-food', hideThrow('sl-food', () => API.syncSlider('food', 1, 10, null), 'нет #sl-food'));
+// syncSlider: missing #sl-food-v (label) → throw
+check('throw: syncSlider нет #sl-food-v', hideThrow('sl-food-v', () => API.syncSlider('food', 1, 10, null), 'нет #sl-food-v'));
+// syncSlider: missing #sl-food-p (btn) → throw
+check('throw: syncSlider нет #sl-food-p', hideThrow('sl-food-p', () => API.syncSlider('food', 1, 10, null), 'нет #sl-food-p'));
+// syncSlider: кэш заполнен — повторный вызов без DOM-query (не throw)
+check('throw: syncSlider — кэш (повтор без DOM-query)', freshThrow(() => API.syncSlider('food', 1, 10, '📌'), 'нет') === false);
 
 // syncSliderBtns: missing #sl-food-m → throw
-check('throw: syncSliderBtns нет #sl-food-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-m' ? null : r(i);
-  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-food-m'); document.getElementById = r; return ok; })());
+check('throw: syncSliderBtns нет #sl-food-m', hideThrow('sl-food-m', () => API.syncSliderBtns(), 'нет #sl-food-m'));
 // syncSliderBtns: missing #sl-food-p → throw
-check('throw: syncSliderBtns нет #sl-food-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-p' ? null : r(i);
-  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-food-p'); document.getElementById = r; return ok; })());
+check('throw: syncSliderBtns нет #sl-food-p', hideThrow('sl-food-p', () => API.syncSliderBtns(), 'нет #sl-food-p'));
 // syncSliderBtns: missing #sl-wood-m → throw
-check('throw: syncSliderBtns нет #sl-wood-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-wood-m' ? null : r(i);
-  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-wood-m'); document.getElementById = r; return ok; })());
+check('throw: syncSliderBtns нет #sl-wood-m', hideThrow('sl-wood-m', () => API.syncSliderBtns(), 'нет #sl-wood-m'));
 // syncSliderBtns: missing #sl-wood-p → throw
-check('throw: syncSliderBtns нет #sl-wood-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-wood-p' ? null : r(i);
-  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-wood-p'); document.getElementById = r; return ok; })());
+check('throw: syncSliderBtns нет #sl-wood-p', hideThrow('sl-wood-p', () => API.syncSliderBtns(), 'нет #sl-wood-p'));
 // syncSliderBtns: missing #sl-sci-m → throw
-check('throw: syncSliderBtns нет #sl-sci-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-sci-m' ? null : r(i);
-  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-sci-m'); document.getElementById = r; return ok; })());
+check('throw: syncSliderBtns нет #sl-sci-m', hideThrow('sl-sci-m', () => API.syncSliderBtns(), 'нет #sl-sci-m'));
 // syncSliderBtns: missing #sl-sci-p → throw
-check('throw: syncSliderBtns нет #sl-sci-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-sci-p' ? null : r(i);
-  const ok = threw(() => API.syncSliderBtns(), 'нет #sl-sci-p'); document.getElementById = r; return ok; })());
+check('throw: syncSliderBtns нет #sl-sci-p', hideThrow('sl-sci-p', () => API.syncSliderBtns(), 'нет #sl-sci-p'));
 
 // bindSliderListeners: missing #sl-pin → throw
-check('throw: bindSliderListeners нет #sl-pin', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-pin' ? null : r(i);
-  const ok = threw(() => API.bindSliderListeners(), 'нет #sl-pin'); document.getElementById = r; return ok; })());
+check('throw: bindSliderListeners нет #sl-pin', hideThrow('sl-pin', () => API.bindSliderListeners(), 'нет #sl-pin'));
 // bindSliderListeners: missing #sl-food → throw
-check('throw: bindSliderListeners нет #sl-food', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food' ? null : r(i);
-  const ok = threw(() => API.bindSliderListeners(), 'нет #sl-food'); document.getElementById = r; return ok; })());
-
+check('throw: bindSliderListeners нет #sl-food', hideThrow('sl-food', () => API.bindSliderListeners(), 'нет #sl-food'));
 // bindSliderListeners: missing #sl-wood → throw
-check('throw: bindSliderListeners нет #sl-wood', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-wood' ? null : r(i);
-  const ok = threw(() => API.bindSliderListeners(), 'нет #sl-wood'); document.getElementById = r; return ok; })());
+check('throw: bindSliderListeners нет #sl-wood', hideThrow('sl-wood', () => API.bindSliderListeners(), 'нет #sl-wood'));
 // bindSliderListeners: missing #sl-sci → throw
-check('throw: bindSliderListeners нет #sl-sci', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-sci' ? null : r(i);
-  const ok = threw(() => API.bindSliderListeners(), 'нет #sl-sci'); document.getElementById = r; return ok; })());
+check('throw: bindSliderListeners нет #sl-sci', hideThrow('sl-sci', () => API.bindSliderListeners(), 'нет #sl-sci'));
 // bindSliderListeners: missing #sl-food-p → throw
-check('throw: bindSliderListeners нет #sl-food-p', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-p' ? null : r(i);
-  const ok = threw(() => API.bindSliderListeners(), 'нет #sl-food-p'); document.getElementById = r; return ok; })());
+check('throw: bindSliderListeners нет #sl-food-p', hideThrow('sl-food-p', () => API.bindSliderListeners(), 'нет #sl-food-p'));
 // bindSliderListeners: missing #sl-food-m → throw
-check('throw: bindSliderListeners нет #sl-food-m', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sl-food-m' ? null : r(i);
-  const ok = threw(() => API.bindSliderListeners(), 'нет #sl-food-m'); document.getElementById = r; return ok; })());
+check('throw: bindSliderListeners нет #sl-food-m', hideThrow('sl-food-m', () => API.bindSliderListeners(), 'нет #sl-food-m'));
 
 // renderSliders: missing #sliders → throw
-check('throw: renderSliders нет #sliders', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sliders' ? null : r(i);
-  const ok = threw(() => API.renderSliders(), 'нет #sliders'); document.getElementById = r; return ok; })());
-
+check('throw: renderSliders нет #sliders', hideThrow('sliders', () => API.renderSliders(), 'нет #sliders'));
 // destroySliders: missing #sliders → throw
-check('throw: destroySliders нет #sliders', (function() { const r = document.getElementById; document.getElementById = (i) => i === 'sliders' ? null : r(i);
-  const ok = threw(() => API.destroySliders(), 'нет #sliders'); document.getElementById = r; return ok; })());
+check('throw: destroySliders нет #sliders', hideThrow('sliders', () => API.destroySliders(), 'нет #sliders'));
 
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }

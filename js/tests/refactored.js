@@ -405,26 +405,29 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         check('T7 renderDonut: p=cap — food 100%, нет обратной дуги', g2.includes('0% 100%'));
     } finally { document.getElementById = savedGet; }
 })();
-// --- v11.1 (refactor-slider-btns-throw): setBtn guard → throw ---
+// --- v11.1 (refactor-slider-btns-throw): setBtn guard → throw (v11.95: + destroySliders, sliderEls) ---
 {
     const savedGet = document.getElementById;
+    API.destroySliders();
     document.getElementById = (id) => (id === 'sl-food-p' ? null : savedGet(id));
     let threw = false;
-    try { API.syncSliderBtns(); } catch (e) { threw = /syncSliderBtns: нет #sl-food-p/.test(e.message); }
+    try { API.syncSliderBtns(); } catch (e) { threw = /sliderEls: нет #sl-food-p/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.1 syncSliderBtns: throw на missing #sl-food-p', threw);
 }
-// --- v11.38 (refactor-sliders-throw2): syncSlider guard → throw ---
+// --- v11.38 (refactor-sliders-throw2): syncSlider guard → throw (v11.95: + destroySliders для invalidate кэша) ---
 {
     const savedGet = document.getElementById;
+    API.destroySliders();
     document.getElementById = (id) => (id === 'sl-food-v' ? null : savedGet(id));
     let threw = false;
-    try { API.syncSlider('sl-food', 5, 10); } catch (e) { threw = /syncSlider: нет #sl-food-v/.test(e.message); }
+    try { API.syncSlider('food', 5, 10); } catch (e) { threw = /sliderEls: нет #sl-food-v/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 syncSlider: throw на missing #sl-food-v', threw);
+    API.destroySliders();
     document.getElementById = (id) => (id === 'sl-pin' ? null : savedGet(id));
     threw = false;
-    try { API.syncSlider('sl-food', 5, 10, '📌'); } catch (e) { threw = /syncSlider: нет #sl-pin/.test(e.message); }
+    try { API.syncSlider('food', 5, 10, '📌'); } catch (e) { threw = /sliderEls: нет #sl-pin/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 syncSlider: throw на missing #sl-pin', threw);
 }
@@ -434,8 +437,8 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     // временно заменяем bindSliderListeners на обёртку, которая удаляет sl-pin из __els
     const origBind = API.bindSliderListeners;
     API.bindSliderListeners = function() {
+        API.destroySliders(); // v11.95: invalidate кэш
         delete __els['sl-pin'];
-        // Временно заменяем document.getElementById так, чтобы он НЕ auto-создавал sl-pin
         const origGet = document.getElementById;
         document.getElementById = function(id) {
             if (id === 'sl-pin') return null;
@@ -444,7 +447,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         try { origBind(); } finally { document.getElementById = origGet; }
     };
     let threw = false;
-    try { API.bindSliderListeners(); } catch (e) { threw = /bindSliderListeners: нет #sl-pin/.test(e.message); }
+    try { API.bindSliderListeners(); } catch (e) { threw = /sliderEls: нет #sl-pin/.test(e.message); }
     API.bindSliderListeners = origBind;
     check('v11.40 bindSliderListeners: throw на missing #sl-pin', threw);
 }
@@ -665,14 +668,14 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.41 renderCore: #stickTicks = 40% (80/200)', __els['stickTicks'].textContent === '40%');
 }
 
-// --- v11.42 (test-sliders-sync): syncSlider — 3 unit-теста (value/max/label) ---
+// --- v11.42 (test-sliders-sync): syncSlider — 3 unit-теста (value/max/label) (v11.95: w без префикса) ---
 {
-    API.syncSlider('sl-wood', 7, 12);
+    API.syncSlider('wood', 7, 12);
     check('v11.42 syncSlider: value пишется (7)', __els['sl-wood'].value === 7);
     check('v11.42 syncSlider: max выставляется (12)', __els['sl-wood'].max === 12);
     check('v11.42 syncSlider: label синхронен (7)', __els['sl-wood-v'].textContent === 7);
     // pinnedMark — label pin (#sl-pin), без mark — pin не трогается
-    API.syncSlider('sl-food', 3, 10, '📌');
+    API.syncSlider('food', 3, 10, '📌');
     check('v11.42 syncSlider: pinnedMark пишется в #sl-pin', __els['sl-pin'].textContent === '📌');
 }
 
