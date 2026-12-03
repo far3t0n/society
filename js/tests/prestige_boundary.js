@@ -1,4 +1,4 @@
-// v12.63: prestige.js boundary-тесты — T1-T6 (clampPrestige/prestigeN/prestigeMult/prestigeInfo/doPrestige).
+// v12.63: prestige.js boundary-тесты — T1-T6; v12.67: T4.5 capped-boundary (clampPrestige/prestigeN/prestigeMult/prestigeInfo/doPrestige).
 // Файл: js/tests/prestige_boundary.js
 const { makeAPI } = require('./test_env.js');
 const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, clampPrestige, prestigeN, prestigeMult, prestigeInfo, doPrestige, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG }');
@@ -54,6 +54,40 @@ function check(name, cond) {
     check('T4f: info capped (total>CAP) → capped true', info.capped === true);
 }
 
+// T4.5: capped-boundary — total = CAP-1 / CAP / CAP+1 / 0 / 1 (v12.67)
+{
+    const CAP = C.PRESTIGE.CAP;
+    const DIV = C.PRESTIGE.SCIENCE_DIV;
+    const STEP = C.PRESTIGE.MULT_STEP;
+
+    // T4.5a: total = CAP-1 (prestige=CAP-1, n=0) → capped false
+    API.setState({ ...API.DEFAULT(), prestige: CAP - 1, runSci: 0 });
+    let info = API.prestigeInfo();
+    check('T4.5a: total=CAP-1 → capped false', info.capped === false);
+    check('T4.5a: nextMult = 1 + (CAP-1)*STEP', Math.abs(info.nextMult - (1 + (CAP - 1) * STEP)) < 1e-9);
+
+    // T4.5b: total = CAP (prestige=CAP, n=0) → capped false (строго >)
+    API.setState({ ...API.DEFAULT(), prestige: CAP, runSci: 0 });
+    info = API.prestigeInfo();
+    check('T4.5b: total=CAP → capped false', info.capped === false);
+    check('T4.5b: nextMult = 1 + CAP*STEP', Math.abs(info.nextMult - (1 + CAP * STEP)) < 1e-9);
+
+    // T4.5c: total = CAP+1 (prestige=CAP, n=1) → capped true, nextMult clamped к CAP
+    API.setState({ ...API.DEFAULT(), prestige: CAP, runSci: DIV });
+    info = API.prestigeInfo();
+    check('T4.5c: total=CAP+1 → capped true', info.capped === true);
+    check('T4.5c: nextMult = 1 + clamp(CAP+1)*STEP = 1 + CAP*STEP', Math.abs(info.nextMult - (1 + CAP * STEP)) < 1e-9);
+
+    // T4.5d: total = 0 → capped false
+    API.setState({ ...API.DEFAULT(), prestige: 0, runSci: 0 });
+    info = API.prestigeInfo();
+    check('T4.5d: total=0 → capped false', info.capped === false);
+
+    // T4.5e: total = 1 (prestige=0, n=1) → capped false
+    API.setState({ ...API.DEFAULT(), prestige: 0, runSci: DIV });
+    info = API.prestigeInfo();
+    check('T4.5e: total=1 → capped false', info.capped === false);
+}
 // T5: doPrestige N<1 → no-op (state нетронуто)
 {
     API.setState({ ...API.DEFAULT(), prestige: 5, runSci: 100 });
