@@ -1,6 +1,7 @@
 // test-nexttarget-boundary: nextTarget() — boundary (v12.54).
-// T1-T6: maxed→null, sort по cost, структура объекта.
+// T1-T6: maxed→null, sort по cost, структура объекта. N1-N5: почти-maxed (MAX-1).
 // v12.54: API.DEFAULT() возвращает state (не DEFAULT_STATE) — явные литералы (паттерн: state после setState мутится).
+// v12.85: N1-N5 — boundary почти-maxed (MAX-1): Infinity-sort, комбо maxed, NaN science.
 const { makeAPI } = require('./test_env.js');
 const API = makeAPI(null, '{ nextTarget, setState: s => { state = s; }, CONFIG }');
 
@@ -48,5 +49,35 @@ const base = () => ({ people: 100, territoryLevel: 0, yieldLevel: 0, science: 0,
   check('T6: cost number', t !== null && typeof t.cost === 'number');
   check('T6: maxed === false', t !== null && t.maxed === false);
   check('T6: buy function', t !== null && typeof t.buy === 'function'); }
+
+
+// N1: lit = MAX-1 (399) → cost Infinity, не выигрывает sort → yield (100)
+// (Infinity < x = false — sort стабильно держит yield впереди)
+{ API.setState({ ...base(), literacyLevel: 399 });
+  const t = API.nextTarget();
+  check('N1: lit=399 → yield (Infinity не выигрывает)', t !== null && t.name.includes('урожайность'));
+  check('N1: cost 100', t !== null && t.cost === 100); }
+
+// N2: yld = MAX-1 (39) → cost ~1.22e5, terr 9 (19221) → territory (мин)
+{ API.setState({ ...base(), literacyLevel: 400, yieldLevel: 39, territoryLevel: 9 });
+  const t = API.nextTarget();
+  check('N2: yld=39,terr=9 → territory (19221 < 122481)', t !== null && t.name.includes('территория'));
+  check('N2: cost 19221.6796875', t !== null && t.cost === 500 * Math.pow(1.5, 9)); }
+
+// N3: terr = MAX-1 (9), yld 0 → yield (100) < territory (19221)
+{ API.setState({ ...base(), literacyLevel: 400, territoryLevel: 9 });
+  const t = API.nextTarget();
+  check('N3: terr=9 → yield (100)', t !== null && t.name.includes('урожайность')); }
+
+// N4: два почти maxed (lit 399, yld 39) → territory (500)
+{ API.setState({ ...base(), literacyLevel: 399, yieldLevel: 39 });
+  const t = API.nextTarget();
+  check('N4: lit=399,yld=39 → territory (500)', t !== null && t.name.includes('территория'));
+  check('N4: cost 500', t !== null && t.cost === 500); }
+
+// N5: science NaN в state — cost не зависит от science (nextTarget чисто по уровням)
+{ API.setState({ ...base(), science: NaN });
+  const t = API.nextTarget();
+  check('N5: science NaN → nextTarget не падает', t !== null && t.cost === 1); }
 
 process.exit(failures ? 1 : 0);
