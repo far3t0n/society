@@ -543,6 +543,55 @@
         /* слайдер track — gradient (dim→bright) */
         .sliders input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }
         .sliders input[type=range]::-moz-range-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }
+
+        /* ══ v12.159 (feature-ui-cool-design, шаг 1/10): тёплая палитра — неолит/деревня ══
+           CSS-only (append-паттерн v12.34: специфичность выше), DOM не трогать.
+           Земляные тона (amber/ochre) вместо холодной серо-синей; карточки — тёплая рамка+тень.
+           body-фон НЕ трогаем (v12.34 radial-gradient — layout-контракт). */
+        body { color: #e8e0d0; }
+        .stats, .tick-delta, #balance, .sliders, .event-log {
+            background: #191510;
+            border-color: rgba(255, 200, 120, 0.08);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+        }
+        .stats { padding: 8px 12px; } /* v12.159: карточка — воздух (было 4px 10px) */
+        .stat-label { color: #a89878; }
+        .stat-value { color: #ffd080; text-shadow: 0 0 10px #ffd08033; }
+        .stat-value.green { color: #8aff9a; }
+        .stat-value.orange { color: #ffb34a; }
+        .stat-value.purple { color: #c9a0ff; }
+        .hex { background: #241d14; }
+        .hex.active { background: #6a5030; box-shadow: 0 0 10px #b08a4a; }
+        .donut-inner { background: #191510; }
+        .donut-label { color: #a89878; }
+        .progress-track { background: #241d14; }
+        .progress-bar { background: linear-gradient(90deg, #8a6a2a, #ffcc55); }
+        .progress-label, .progress-pct { color: #a89878; }
+        .btn { background: #241d14; border-color: #5a4a2a; color: #e8e0d0; }
+        .btn:hover { background: #322818; border-color: #b08a4a; }
+        .btn .cost { color: #a89878; }
+        .btn.reset { background: #2e1c14; border-color: #6a4a2a; }
+        .btn.reset:hover { background: #3e281c; border-color: #a06a3a; }
+        .event-log div { color: #b8a888; }
+        .tick-delta { background: #191510; color: #c8b898; }
+        #tick-delta { color: #e8e0d0; }
+        .tick-delta .td-row.td-head { color: #a89878; }
+        .sliders { background: #191510; }
+        .sliders .sl-l { color: #c8b898; }
+        .sliders .sl-v { color: #ffd080; }
+        .sliders input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #241d14, #3a2e1a); }
+        .sliders input[type=range]::-moz-range-track { background: linear-gradient(90deg, #241d14, #3a2e1a); }
+        .sliders input[type=range]::-webkit-slider-thumb { background: #ffcc55; border-color: #191510; box-shadow: 0 0 6px #ffcc5566; }
+        .sliders input[type=range]::-moz-range-thumb { background: #ffcc55; border-color: #191510; box-shadow: 0 0 6px #ffcc5566; }
+        .sliders .sl-pin, .sliders .sl-btn { background: #241d14; border-color: #5a4a2a; }
+        .sliders .sl-pin:active, .sliders .sl-btn:active { background: #3a2e1a; }
+        .sliders .sl-pin:hover, .sliders .sl-btn:hover { border-color: #b08a4a; }
+        #balance { background: #191510; }
+        #balance .bl-scale { background: #241d14; }
+        #balance .bl-nums { color: #a89878; }
+        #tick-progress { background: #241d14; }
+        .version { color: #7a6a4a; }
+        .hint { color: #ffb34a; }
     </style>
 </head>
 <body>
@@ -663,23 +712,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.158"></script>
-    <script src="js/state.js?v=v12.158"></script>
-    <script src="js/actions.js?v=v12.158"></script>
-    <script src="js/foodcap.js?v=v12.158"></script>
-    <script src="js/territory.js?v=v12.158"></script>
-    <script src="js/stick.js?v=v12.158"></script>
-    <script src="js/game.js?v=v12.158"></script>
-    <script src="js/prestige.js?v=v12.158"></script>
-    <script src="js/progress.js?v=v12.158"></script>
-    <script src="js/formatters.js?v=v12.158"></script>
-    <script src="js/icons.js?v=v12.158"></script>
-    <script src="js/core.js?v=v12.158"></script>
-    <script src="js/tickdelta.js?v=v12.158"></script>
-    <script src="js/buttons.js?v=v12.158"></script>
-    <script src="js/hint.js?v=v12.158"></script>
-    <script src="js/sliders.js?v=v12.158"></script>
-    <script src="js/ui.js?v=v12.158"></script>
-    <script src="js/main.js?v=v12.158"></script>
+    <script src="js/config.js?v=v12.159"></script>
+    <script src="js/state.js?v=v12.159"></script>
+    <script src="js/actions.js?v=v12.159"></script>
+    <script src="js/foodcap.js?v=v12.159"></script>
+    <script src="js/territory.js?v=v12.159"></script>
+    <script src="js/stick.js?v=v12.159"></script>
+    <script src="js/game.js?v=v12.159"></script>
+    <script src="js/prestige.js?v=v12.159"></script>
+    <script src="js/progress.js?v=v12.159"></script>
+    <script src="js/formatters.js?v=v12.159"></script>
+    <script src="js/icons.js?v=v12.159"></script>
+    <script src="js/core.js?v=v12.159"></script>
+    <script src="js/tickdelta.js?v=v12.159"></script>
+    <script src="js/buttons.js?v=v12.159"></script>
+    <script src="js/hint.js?v=v12.159"></script>
+    <script src="js/sliders.js?v=v12.159"></script>
+    <script src="js/ui.js?v=v12.159"></script>
+    <script src="js/main.js?v=v12.159"></script>
 </body>
 </html>
