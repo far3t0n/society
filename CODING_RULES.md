@@ -7,8 +7,8 @@
 
 ## Тесты
 4. **Тест на каждую функцию.** `test_renderFood()` — 5 строк. Регрессия ловится сразу.
-5. **Тесты в `js/tests/`.** Запуск: `node js/tests/smoke.js`.
-6. **Тесты перед коммитом.** `node js/tests/smoke.js` → ALL PASS → commit. Не commit → потом тесты.
+5. **Тесты в `js/tests/`.** Запуск: `node js/tests/run-all.js` (полная suite, 25 файлов). `smoke.js` — только smoke-блок (быстрая проверка).
+6. **Тесты перед коммитом.** `node js/tests/run-all.js` → ALL PASS → commit. Не commit → потом тесты.
 
 ## Импорт и модули
 7. **Импорт только нужного.** Не `import * from './game.js'`. А `import { computeFood } from './game.js'`.
