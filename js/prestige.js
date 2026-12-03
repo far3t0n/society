@@ -38,7 +38,7 @@ function doPrestige() {
     if (n < 1) return;
     state.prestige = clampPrestige((state.prestige || 0) + n);
     // run обнуляется, prestige — permanent (meta-loop)
-    state = { ...DEFAULT_STATE, prestige: state.prestige };
+    resetState(true); // v12.65: единая точка сброса
     logMsg(`🌳 Дерево переродилось: +${n} (×${fmtMult(prestigeMult())} навсегда)`);
     saveState();
     updateUI();

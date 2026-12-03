@@ -60,11 +60,21 @@ function confirmReset() {
     return confirm('Ресет? Весь прогресс будет удалён.');
 }
 
-// v12.11: сброс state + запись (v0.72: полный сброс, включая prestige — «удалить всё»)
-function applyReset() {
-    state = { ...DEFAULT_STATE };
+// v12.65 (refactor-reset-state-dup): resetState — единая точка сброса (prestige + resetGame)
+// preservePrestige: true → prestige сохраняется (doPrestige), false → полный сброс (resetGame)
+function resetState(preservePrestige) {
+    if (preservePrestige) {
+        state = { ...DEFAULT_STATE, prestige: state.prestige };
+    } else {
+        state = { ...DEFAULT_STATE };
+    }
     log = [];
     saveState();
+}
+
+// v12.11: сброс state + запись (v0.72: полный сброс, включая prestige — «удалить всё»)
+function applyReset() {
+    resetState(false);
 }
 
 function resetGame() {
