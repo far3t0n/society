@@ -11,7 +11,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, DEFAULT: () => DEFAULT_STATE, log: () => log, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -122,3 +122,22 @@ else console.log('ALL PASS');
   localStorage.setItem(API.SAVE_KEY(), JSON.stringify({ people: null, science: null }));
   const s = API.loadState();
   check('v11.89 loadState: null-значения → 0 (v11.76-поведение)', s.people === 0 && s.science === 0); }
+
+// v12.5 (test-snapshot-fields L1-L3): snapshot/lastTick — поля и idempotency
+{
+  const f = { produced: 50, consumption: 40, netSurplus: 10, cap: 120, eff: 1 };
+  API.setState({ ...API.DEFAULT(), science: 7, people: 42, tick: 9 });
+  const snap = API.snapshot(f);
+  // L1: все 6 полей из state+food
+  check('L1: snapshot — 6 полей (sci=7 p=42 net=10 prod=50 cons=40 tick=9)',
+        snap.science === 7 && snap.people === 42 && snap.net === 10 &&
+        snap.produced === 50 && snap.consumption === 40 && snap.tick === 9);
+  // L2: idempotent — два вызова при неизменном state → равные объекты
+  const s2 = API.snapshot(f);
+  check('L2: snapshot idempotent (два вызова → равные)',
+        JSON.stringify(s2) === JSON.stringify(snap));
+  // L3: tick-инкремент — snapshot ДО/ПОСЛЕ tick+=1 → tick различается на 1
+  API.setState({ ...API.state(), tick: 10 });
+  const s3 = API.snapshot(f);
+  check('L3: tick 9→10 → snapshot.tick 9→10 (дельта 1)', snap.tick === 9 && s3.tick === 10);
+}

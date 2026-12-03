@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, killDeficit, applyGrowth, clampRoles, computeFood, tickFood, DEFAULT: () => DEFAULT_STATE, log: () => log };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, killDeficit, applyGrowth, growthPerTick, clampRoles, computeFood, tickFood, DEFAULT: () => DEFAULT_STATE, log: () => log };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -229,6 +229,18 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   API.tickFood();
   const s5 = API.state();
   check('K5: priests+ww ≤ people после tickFood (I5)', s5.priests + s5.woodWorkers <= s5.people); }
+
+// v12.5 (test-growtick-boundary G6-G10): growthPerTick — формула, v0.76 floor
+{
+  const C = (function(){ const t = API.state(); return { GROWTH_RATE: 0.01 }; })();
+  API.setState({ ...API.DEFAULT(), people: 100 });
+  check('G6: growthPerTick(net=0) → 0', API.growthPerTick(0) === 0);
+  check('G7: growthPerTick(net=-5) → 0 (max(0, ...))', API.growthPerTick(-5) === 0);
+  check('G8: growthPerTick(net=0.4, p=100) → 0.4 (не округляется в 1)', API.growthPerTick(0.4) === 0.4);
+  check('G9: growthPerTick(net=5, p=100) → min(1, 5) = 1', API.growthPerTick(5) === 1);
+  API.setState({ ...API.DEFAULT(), people: 1000 });
+  check('G10: growthPerTick(net=5, p=1000) → min(10, 5) = 5 (net-лимит)', API.growthPerTick(5) === 5);
+}
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
