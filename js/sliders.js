@@ -11,17 +11,25 @@ function laborTotal() {
     return state.people * getLaborEff();
 }
 
+// v12.3 (refactor-slider-which-dup): поля ролей — одна точка (было: 2 тернарки в setSlider, CODING_RULES 3)
+function sliderFields(which) {
+    return which === 'wood' ? { mine: 'woodWorkers', other: 'priests' }
+                            : { mine: 'priests', other: 'woodWorkers' };
+}
+
+// v12.3: clamp значения ползунка — 0 ≤ v ≤ labor (1 функция: NaN-guard + round + min/max)
+function clampSliderValue(value, labor) {
+    if (!Number.isFinite(value)) value = 0; // v11.93 (B3): NaN/Infinity из DOM → 0
+    return Math.max(0, Math.min(labor, Math.round(value)));
+}
+
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
+// v3.5 (B21): свой ползунок = value (rest в другой). v10.9: round ПОСЛЕ min (labor дробный).
 function setSlider(which, value) {
     const labor = laborTotal();
-    // v11.93 (test-setslider-boundary B3): NaN/Infinity из DOM input → 0 (Math.round(NaN)=NaN мигрировал в state)
-    if (!Number.isFinite(value)) value = 0;
-    value = Math.max(0, Math.min(labor, Math.round(value)));
-    if (which === 'wood' || which === 'sci') {
-        const mine = which === 'wood' ? 'woodWorkers' : 'priests';
-        const other = which === 'wood' ? 'priests' : 'woodWorkers';
-        // v3.5 (B21): свой ползунок = value (rest в другой — было: sci=101 → wood=0).
-        // v10.9 (bug-syncslidermaxvals-rounding): round ПОСЛЕ min — labor дробный (lit2 p=120: 122.4), state целые, DOM step=1.
+    value = clampSliderValue(value, labor);
+    if (which !== 'food') {
+        const { mine, other } = sliderFields(which);
         state[mine] = Math.round(Math.min(value, Math.max(0, labor - state[other])));
     }
     // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
