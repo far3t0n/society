@@ -50,7 +50,9 @@ function pinFood() {
 // v9.5 (refactor-unpinfood): половина/остаток — одна формула (CODING_RULES 3).
 function splitRestLabor(labor) {
     const half = Math.floor(labor * CONFIG.SLIDER.SPLIT_FRACTION); // v12.35: /2 → CONFIG.SLIDER.SPLIT_FRACTION
-    return { wood: half, priests: Math.max(0, labor - half) };
+    // v12.116 (bug-syncslidermaxvals-rounding): priests = ceil(остаток) — ЦЕЛОЕ (labor дробный при eff>1:
+    // было labor - half дробное → state.priests 72.4 → slider step=1 DOM ≠ state).
+    return { wood: half, priests: Math.max(0, Math.ceil(labor - half)) };
 }
 
 function unpinFood() {

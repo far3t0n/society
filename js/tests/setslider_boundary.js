@@ -94,5 +94,39 @@ const S = () => API.state();
   check('T7.7: unpinFood sum=labor ≤ people', S().woodWorkers + S().priests === 99); }
 
 console.log('---');
+// --- T7.8: unpinFood: дробный labor (eff>1) — priests ЦЕЛОЕ (v12.116: ceil остатка) ---
+// p=120 lit1: labor=121.2, wood=floor(60.6)=59, priests=ceil(61.2)=61 (было: 61.2 дробное)
+{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 0, priests: 0 });
+  API.unpinFood();
+  check('T7.8: unpinFood labor=121.2: wood=59 (floor(60.6), IEEE754)', S().woodWorkers === 59);
+  check('T7.8: unpinFood labor=121.2: priests=61 (ceil остаток, целое)', S().priests === 61 && Number.isInteger(S().priests));
+  check('T7.8: sum ≤ labor', S().woodWorkers + S().priests <= 121.2); }
+
+// --- T7.9: setSlider + DOM: дробный labor → state и slider DOM целые и равны (v12.116) ---
+{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 60, priests: 61 });
+  API.setSlider('wood', 50);
+  check('T7.9: setSlider(wood,50) labor=121.2: wood=50 (целое)', S().woodWorkers === 50);
+  check('T7.9: priests целое (не 72.4)', Number.isInteger(S().priests) && S().priests === 61);
+  const ss = API.document.getElementById('sl-sci');
+  check('T7.9: DOM sl-sci.value === state.priests (state 1:1 с DOM, step=1)', ss.value == S().priests); }
+
 console.log(failures === 0 ? 'ALL PASS' : failures + ' FAIL');
 process.exit(failures === 0 ? 0 : 1);
+
+// --- T7.8: unpinFood: дробный labor (eff>1) — priests ЦЕЛОЕ (v12.116: ceil остатка) ---
+// p=120 lit1: labor=121.2, wood=floor(60.6)=59, priests=ceil(61.2)=61 (было: 61.2 дробное)
+{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 0, priests: 0 });
+  API.unpinFood();
+  check('T7.8: unpinFood labor=121.2: wood=59 (floor(60.6), IEEE754)', S().woodWorkers === 59);
+  check('T7.8: unpinFood labor=121.2: priests=61 (ceil остаток, целое)', S().priests === 61 && Number.isInteger(S().priests));
+  check('T7.8: sum ≤ labor', S().woodWorkers + S().priests <= 121.2); }
+
+// --- T7.9: setSlider + DOM: дробный labor → state и slider DOM целые и равны (v12.116) ---
+// p=120 lit1: unpin → ww=60/pr=61; setSlider(wood,50) → pr=round(min(50,121.2-61))=50... 
+// (мин-ограничение другим: wood=50, priests остаётся 61 — setSlider меняет только свой)
+{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 60, priests: 61 });
+  API.setSlider('wood', 50);
+  check('T7.9: setSlider(wood,50) labor=121.2: wood=50 (целое)', S().woodWorkers === 50);
+  check('T7.9: priests целое (не 72.4)', Number.isInteger(S().priests) && S().priests === 61);
+  const ss = API.document.getElementById('sl-sci');
+  check('T7.9: DOM sl-sci.value === state.priests (state 1:1 с DOM, step=1)', ss.value == S().priests); }

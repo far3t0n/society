@@ -129,9 +129,9 @@ console.log('---');
 { const r = API.splitRestLabor(3);
   check('S4: labor=3 → wood=1, priests=2 (остаток priests)', r.wood === 1 && r.priests === 2); }
 { const r = API.splitRestLabor(122.4);
-  check('S5: labor=122.4 → wood=61, priests=61.4 (priests = labor - half, НЕ floor — дробный labor)', r.wood === 61 && Math.abs(r.priests - 61.4) < 1e-9); }
+  check('S5: labor=122.4 → wood=61, priests=62 (v12.116: ceil остатка — целое, не 61.4)', r.wood === 61 && r.priests === 62 && Number.isInteger(r.priests)); }
 { const r = API.splitRestLabor(122.4);
-  check('S6: sum = labor (priests = labor - half — тождество)', Math.abs(r.wood + r.priests - 122.4) < 1e-9); }
+  check('S6: sum ≥ labor-1 и ≤ labor (v12.116: ceil — 61+62=123 ≥ 122.4, целое)', r.wood + r.priests >= 122.4 && r.wood + r.priests <= 123 && Number.isInteger(r.wood + r.priests)); }
 
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
