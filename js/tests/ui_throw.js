@@ -19,7 +19,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { renderCore, renderCoreResources, renderTickDelta, renderTickDeltaFood, renderTickDeltaPeople, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+  js + '\nreturn { updateUI, renderCore, renderCoreResources, renderTickDelta, renderTickDeltaFood, renderTickDeltaPeople, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -70,6 +70,9 @@ check('throw: renderLog нет #event-log', hide('event-log', () => threw(() => 
 check('throw: renderDonut нет #donut', hide('donut', () => threw(() => API.renderDonut(120), 'нет #donut')));
 check('throw: renderDonut нет #donut-wood', hide('donut-wood', () => threw(() => API.renderDonut(120), 'нет #donut-wood')));
 check('throw: renderDonut нет #donut-food', hide('donut-food', () => threw(() => API.renderDonut(120), 'нет #donut-food'))); // v12.1: 3-й guard (was 2 of 3)
+// updateUI (v12.15: orchestrator — throw через renderCore/#people и renderTickDelta/#tick-panel)
+check('throw: updateUI нет #people', hide('people', () => threw(() => API.updateUI(), 'нет #people')));
+check('throw: updateUI нет #tick-panel', hide('tick-panel', () => threw(() => API.updateUI(), 'нет #tick-panel')));
 // markMaxed
 check('throw: markMaxed нет btn', threw(() => API.markMaxed(null, mkEl('__btn'), 'макс'), 'нет btn'));
 check('throw: markMaxed нет costEl', (function() { const el = mkEl('__mmbtn'); try { API.markMaxed(el, null, 'макс'); return false; } catch(e) { return e.message.includes('нет costEl'); } })());

@@ -20,7 +20,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, lastTick: () => lastTick, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, lastTick: () => lastTick, DEFAULT: () => DEFAULT_STATE, updateUI };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -45,6 +45,13 @@ API.setState({ ...API.DEFAULT(), people: 100, priests: 5 });
     API.tick();
     const d = API.state().science - s;
     check('tick 2: td-d-sci обновляется (не stale)', __els['td-d-sci'].textContent === '+' + d);
+}
+
+// noTick: updateUI без тика → Δ-ячейки пустые (snapshot stale — ложные дельты не рисуем)
+{
+    API.updateUI();
+    check('noTick: td-d-sci пуст после updateUI без тика', __els['td-d-sci'].textContent === '');
+    check('noTick: td-d-people пуст после updateUI без тика', __els['td-d-people'].textContent === '');
 }
 
 // нет роста → people-d пуст
