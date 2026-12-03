@@ -13,7 +13,8 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
     el.textContent = on ? fmtSigned(v) : (noTick ? '' : '—');
     // v12.93 (feature-ui-visual): Δ=0 — бейдж zero (серый bg), не пустой span (UI живёт)
     const state = on ? deltaCls(v) : (noTick ? '' : 'zero');
-    el.className = cls + (state ? ' ' + state : '');
+    // v12.150 (test-core-tick-delta): noTick → base-класс без бейджа (stale 'pos' от прошлого тика не живёт)
+    el.className = noTick ? cls : cls + (state ? ' ' + state : '');
     return on;
 }
 

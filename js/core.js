@@ -3,7 +3,7 @@
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
 function renderCore(food, noTick, d) { // v12.87: d = Δ за тик (единая точка, updateUI)
     renderCorePeople(noTick, d);
-    renderCoreResources(food);
+    renderCoreResources(food, noTick);
 }
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
@@ -22,10 +22,10 @@ function renderCorePeople(noTick, d) {
 }
 
 // v8.2: renderCoreResources — оркестратор (v7.0: 39 строк → 4 подфункции)
-function renderCoreResources(food) {
+function renderCoreResources(food, noTick) { // v12.150: noTick (renderCoreTick)
     renderCoreScience();
     renderCoreEquipment();
-    renderCoreMeta();
+    renderCoreMeta(noTick); // v12.150: noTick в цепочку
 }
 // v12.110: renderCoreScience — дробный сток fmtTick (was fmtFloor: остаток <1 скрывался)
 function renderCoreScience() {
@@ -49,9 +49,9 @@ function renderCoreEquipment() {
     eqFill.classList.toggle('eq-0', eqPct <= 0);
 }
 // v8.2: renderCoreMeta — оркестратор (v11.4: 12→4 строки, 3 подфункции)
-function renderCoreMeta() {
+function renderCoreMeta(noTick) { // v12.150: noTick в цепочку
     renderCorePrestige();
-    renderCoreTick();
+    renderCoreTick(noTick); // v12.150: noTick (было: undefined → stale pos-бейдж)
     renderCoreVersion();
 }
 // v11.4: renderCorePrestige — ×mult (N=n)
@@ -64,9 +64,9 @@ function renderCorePrestige() {
 // #tick = tdDeltaCell (Δ=1 pos-бейдж — сигнал тика v11.19, noTick → ''), номер тика = state.tick (fmtTick).
 function renderCoreTick(noTick) {
     const tickEl = document.getElementById('tick');
-    if (!tickEl) throw new Error('renderCoreTick: нет #tick');
+    if (!tickEl) throw new Error('renderCoreTick: нет #tick'); // v9.3: явный (CODING_RULES 12)
     tdDeltaCell('tick', 1, CONFIG.UI.EPSILON, true, 'st-delta', noTick);
-    tickEl.textContent = fmtTick(state.tick);
+    tickEl.textContent = fmtTick(state.tick); // v11.19: signal = className (pos), text = номер тика (паттерн tickdelta_signals T1: '5' + st-delta pos)
 }
 // v11.4: renderCoreVersion — версия: title + #version (одна точка, v0.66: CONFIG.VERSION)
 // v11.72 (refactor-coreversion-title): title — через setTitle (pattern CODING_RULES 12:

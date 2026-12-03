@@ -240,15 +240,15 @@ check('v11.5+v11.47: renderTickDeltaPeople — отдельная функция
 const ui70 = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8'); // v11.59: core.js (было ui.js)
 check('v7.0+v12.87: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food, noTick, d) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
 check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud (noTick явный)', ui70.includes('function renderCorePeople(noTick, d)') && ui70.includes("tdDeltaCell('people-d'"));
-check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.includes('function renderCoreResources(food)') && ui70.includes("document.getElementById('stickTicks')"));
-check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food);'));
+check('v7.0+v12.150: ui.js renderCoreResources — eda/nauka/osnashchennost (noTick)', ui70.includes('function renderCoreResources(food, noTick)') && ui70.includes("document.getElementById('stickTicks')"));
+check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food, noTick);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
 check('v12.110: renderCoreScience — fmtTick science (был fmtFloor v8.2)', ui70.includes('function renderCoreScience()') && ui70.includes('fmtTick(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
 check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
 check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
-check('v8.2+v11.72: renderCoreMeta — prestige/tick/version (title → setTitle)', ui70.includes('function renderCoreMeta()') && ui70.includes('setTitle'));
-check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфункции, не str.len)', ui70.includes('renderCoreScience();') && ui70.includes('renderCoreEquipment();') && ui70.includes('renderCoreMeta();'));
+check('v8.2+v11.72: renderCoreMeta — prestige/tick/version (title → setTitle)', ui70.includes('function renderCoreMeta(noTick)') && ui70.includes('setTitle'));
+check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфункции, не str.len)', ui70.includes('renderCoreScience();') && ui70.includes('renderCoreEquipment();') && ui70.includes('renderCoreMeta(noTick);'));
 // v7.1 (refactor-buttons): renderButtons (53 строки) → 4 функции
 { const ui = fs.readFileSync(path.join(root, 'js/buttons.js'),'utf8'); // v11.59: buttons.js (было ui.js)
 check('v7.1: renderButtons <= 12 строк (оркестратор)',
@@ -403,7 +403,7 @@ check('v12.93: CSS .event-log smooth scroll', html.includes('.event-log { scroll
 check('v12.93: CSS .donut outer glow (glavnyy geroi)', html.includes('.donut { box-shadow: 0 0 16px #4aff8a33; }'));
 check('v12.93: CSS slider track gradient (dim→bright)', html.includes('::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }') && html.includes('::-moz-range-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }'));
 const td93 = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
-check('v12.93: tickdelta.js tdDeltaCell — Δ=0 → zero-бейдж (cls + zero)', td93.includes("const state = on ? deltaCls(v) : (noTick ? '' : 'zero');") && td93.includes("el.className = cls + (state ? ' ' + state : '');"));
+check('v12.93: tickdelta.js tdDeltaCell — Δ=0 → zero-бейдж (cls + zero)', td93.includes("const state = on ? deltaCls(v) : (noTick ? '' : 'zero');") && td93.includes("el.className = noTick ? cls : cls + (state ? ' ' + state : '');"));
 check('v12.93: tickdelta.js tdDeltaTxt — Δ=0 → — (zero-бейдж), noTick → пусто', td93.includes("if (noTick) return '';") && td93.includes("return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';"));
 
 // v12.132 (bug-donut-static-P0): donut/eq-fill в покое — живые (pulse + glow + transition)
