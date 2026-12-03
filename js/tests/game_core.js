@@ -86,5 +86,34 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   check('clampRoles: floor(ww×scale) + priests = people', s.woodWorkers === 50 && s.priests === 51 && s.woodWorkers + s.priests === 101); }
 
 
+// v11.90 (test-clamproles-boundary): границы — CODING_RULES 4
+// T1: ровно = people — НЕ clamp (условие >)
+{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 50, priests: 50 });
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles T1: sum = people (100) — не меняется', s.woodWorkers === 50 && s.priests === 50); }
+// T2: дробный overflow — scale, sum ≤ people
+{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 50, priests: 50.5 });
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles T2: sum 100.5 > 100 → ww=49, priests=51, sum ≤ people', s.woodWorkers === 49 && s.priests === 51 && s.woodWorkers + s.priests === 100); }
+// T3: people = 0 — все умерли, без NaN
+{ API.setState({ ...API.DEFAULT(), people: 0, woodWorkers: 50, priests: 50 });
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles T3: people=0 → ww=0, priests=0, без NaN', s.woodWorkers === 0 && s.priests === 0 && Number.isFinite(s.woodWorkers) && Number.isFinite(s.priests)); }
+// T4: priests=0, ww>people — priests остаётся 0
+{ API.setState({ ...API.DEFAULT(), people: 30, woodWorkers: 60, priests: 0 });
+  API.clampRoles();
+  const s = API.state();
+  check('clampRoles T4: priests=0, ww 60>30 → ww=30, priests=0', s.woodWorkers === 30 && s.priests === 0); }
+// T5: idempotency — второй вызов no-op
+{ API.setState({ ...API.DEFAULT(), people: 101, woodWorkers: 67, priests: 67 });
+  API.clampRoles();
+  const a = API.state();
+  API.clampRoles();
+  const b = API.state();
+  check('clampRoles T5: idempotency x2 — no-op', a.woodWorkers === b.woodWorkers && a.priests === b.priests); }
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
