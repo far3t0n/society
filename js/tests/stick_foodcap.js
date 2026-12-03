@@ -133,5 +133,27 @@ function check(name, cond) {
 }
 
 
+// --- v12.28 (test-stick-boundary): граничные случаи T1-T4 ---
+{
+    // T1: ww=0 → production=0, consumption=0, bonus=0 (полный ноль)
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, territoryLevel: 3, yieldLevel: 5 });
+    check('stick T1a: ww=0 → production=0', API.stickProduction() === 0);
+    check('stick T1b: ww=0 → consumption=0', API.stickConsumption() === 0);
+    check('stick T1c: ww=0 → bonus=0', API.stickBonusLabor() === 0);
+
+    // T2: production cap — people < ww*4 (ww=30, p=100 → min(120,100)=100)
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('stick T2: ww=30 p=100 → production=100 (cap people)', API.stickProduction() === 100);
+
+    // T3: consumption cap — foodCap < production < people (terr=1 → cap=170; ww=50 p=200 → prod=min(200,200)=200)
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 50, priests: 0, territoryLevel: 1, yieldLevel: 0 });
+    check('stick T3a: prod=200 p=200 cap=170 → consumption=170 (cap min)', API.stickConsumption() === 170);
+
+    // T4: bonus-точно: consumed=170 (cap), eff = 1 + lit*STEP
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 50, priests: 0, territoryLevel: 1, yieldLevel: 0, literacyLevel: 4, science: 0 });
+    const expected = 170 * C().STICK.BONUS_FRACTION * (1 + 4 * C().LIT.STEP);
+    check('stick T4: bonus = 170 x 1/3 x eff(lit=4)', Math.abs(API.stickBonusLabor() - expected) < 1e-9);
+}
+
 console.log(failures ? (failures + ' FAIL') : 'ALL PASS');
 process.exit(failures ? 1 : 0);
