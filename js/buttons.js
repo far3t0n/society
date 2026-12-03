@@ -17,31 +17,35 @@ function markMaxed(btn, costEl, text) {
     costEl.textContent = text;
 }
 
-function renderButtonsLiteracy() {
-    const btn = document.getElementById('btn-literacy');
-    if (!btn) throw new Error('renderButtonsLiteracy: нет #btn-literacy'); // v11.24: guard (CODING_RULES 12)
-    const costEl = document.getElementById('literacy-cost');
-    if (!costEl) throw new Error('renderButtonsLiteracy: нет #literacy-cost');
-    if (state.literacyLevel >= CONFIG.LIT.MAX_LEVEL) {
-        markMaxed(btn, costEl, 'максимальный уровень (+' + CONFIG.LIT.MAX_LEVEL + '% эффективности)');
+
+// v11.88 (refactor-buttons-yield-dup): общая структура upgrade-кнопки (3 дубля → 1 helper).
+// maxed → markMaxed; non-maxed → disabled + costText.
+function renderUpgradeBtn(btnId, costId, maxed, maxedText, costText) {
+    const btn = document.getElementById(btnId);
+    if (!btn) throw new Error('renderUpgradeBtn: нет #' + btnId);
+    const costEl = document.getElementById(costId);
+    if (!costEl) throw new Error('renderUpgradeBtn: нет #' + costId);
+    if (maxed) {
+        markMaxed(btn, costEl, maxedText);
     } else {
-        btn.disabled = state.science < state.literacyCost;
-        costEl.textContent = `${Math.floor(state.literacyCost)} наука → +1% эффективности`; // v0.32: целая цена
+        btn.disabled = state.science < costText.cost;
+        costEl.textContent = costText.txt;
     }
 }
 
+function renderButtonsLiteracy() {
+    renderUpgradeBtn('btn-literacy', 'literacy-cost',
+        state.literacyLevel >= CONFIG.LIT.MAX_LEVEL,
+        'максимальный уровень (+' + CONFIG.LIT.MAX_LEVEL + '% эффективности)',
+        { cost: state.literacyCost, txt: Math.floor(state.literacyCost) + ' наука → +1% эффективности' });
+}
+
 function renderButtonsTerritory(foodCap) {
-    const tBtn = document.getElementById('btn-territory');
-    if (!tBtn) throw new Error('renderButtonsTerritory: нет #btn-territory'); // v11.24: guard (CODING_RULES 12)
-    const tCost = document.getElementById('territory-cost');
-    if (!tCost) throw new Error('renderButtonsTerritory: нет #territory-cost');
-    if (state.territoryLevel >= CONFIG.TERR.MAX_LEVEL) {
-        markMaxed(tBtn, tCost, 'максимальный уровень (' + territoryCapSlots(CONFIG.TERR.MAX_LEVEL) + ' мест)');
-    } else {
-        const cost = territoryCost(state.territoryLevel);
-        tBtn.disabled = state.science < cost;
-        tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERR.STEP) + ' мест'; // v0.37: +25 → CONFIG.TERR.STEP
-    }
+    renderUpgradeBtn('btn-territory', 'territory-cost',
+        state.territoryLevel >= CONFIG.TERR.MAX_LEVEL,
+        'максимальный уровень (' + territoryCapSlots(CONFIG.TERR.MAX_LEVEL) + ' мест)',
+        { cost: territoryCost(state.territoryLevel),
+          txt: Math.floor(territoryCost(state.territoryLevel)) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERR.STEP) + ' мест' });
 }
 
 // v0.72: prestige — кнопка активна при N>=1 (CC-style: прогноз, игрок решает сам)
@@ -59,15 +63,9 @@ function renderButtonsPrestige() {
 
 // Урожайность (v0.12)
 function renderButtonsYield(foodCap) {
-    const yBtn = document.getElementById('btn-yield');
-    if (!yBtn) throw new Error('renderButtonsYield: нет #btn-yield'); // v11.24: guard (CODING_RULES 12)
-    const yCost = document.getElementById('yield-cost');
-    if (!yCost) throw new Error('renderButtonsYield: нет #yield-cost');
-    if (state.yieldLevel >= CONFIG.YLD.MAX_LEVEL) {
-        markMaxed(yBtn, yCost, 'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)');
-    } else {
-        const cost = yieldCost(state.yieldLevel);
-        yBtn.disabled = state.science < cost;
-        yCost.textContent = Math.floor(cost) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YLD.STEP)) + ')'; // v0.32: целая цена; v2.2: +1% из CONFIG.YLD.STEP
-    }
+    renderUpgradeBtn('btn-yield', 'yield-cost',
+        state.yieldLevel >= CONFIG.YLD.MAX_LEVEL,
+        'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)',
+        { cost: yieldCost(state.yieldLevel),
+          txt: Math.floor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' });
 }

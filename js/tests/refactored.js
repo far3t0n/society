@@ -145,12 +145,13 @@ function check(name, cond) {
     check('T2 v11.23: renderDonut throw на missing #donut-wood', threw);
     // v11.24 (bug-log-buttons-noguard): renderButtons* 8 узлов → throw (CODING_RULES 12)
     const btnIds = ['btn-literacy', 'literacy-cost', 'btn-territory', 'territory-cost', 'btn-prestige', 'prestige-cost', 'btn-yield', 'yield-cost'];
-    const btnFns = { 'btn-literacy': ['renderButtonsLiteracy', 'btn-literacy'], 'literacy-cost': ['renderButtonsLiteracy', 'literacy-cost'], 'btn-territory': ['renderButtonsTerritory', 'btn-territory'], 'territory-cost': ['renderButtonsTerritory', 'territory-cost'], 'btn-prestige': ['renderButtonsPrestige', 'btn-prestige'], 'prestige-cost': ['renderButtonsPrestige', 'prestige-cost'], 'btn-yield': ['renderButtonsYield', 'btn-yield'], 'yield-cost': ['renderButtonsYield', 'yield-cost'] };
+    // v11.88: renderUpgradeBtn — единая точка (3 дубля → 1 helper). Error message: renderUpgradeBtn.
+    const btnFns = { 'btn-literacy': 'renderButtonsLiteracy', 'literacy-cost': 'renderButtonsLiteracy', 'btn-territory': 'renderButtonsTerritory', 'territory-cost': 'renderButtonsTerritory', 'btn-prestige': 'renderButtonsPrestige', 'prestige-cost': 'renderButtonsPrestige', 'btn-yield': 'renderButtonsYield', 'yield-cost': 'renderButtonsYield' };
     for (const id of btnIds) {
         document.getElementById = (i) => (i === id ? null : savedGet(i));
         threw = false;
-        const fnName = btnFns[id][0];
-        try { API[fnName](200); } catch (e) { threw = e.message.includes('нет #' + id) && e.message.includes(fnName); }
+        const fnName = btnFns[id];
+        try { API[fnName](200); } catch (e) { threw = e.message.includes('нет #' + id); }
         document.getElementById = savedGet;
         check('T2 v11.24: ' + fnName + ' throw на missing #' + id, threw);
     }
