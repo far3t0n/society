@@ -95,7 +95,7 @@ console.log('\n--- checks ---');
   API.buyLiteracy();
   const nt2 = API.nextTarget();
   check('v0.68: nextTarget — после lit1 (lit2 cost 10)', nt2 && nt2.cost === 10 && nt2.name.includes('грамотность'));
-  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 10000 });
+  fresh({ science: 1000000, literacyLevel: 5 });
   const nt2b = API.nextTarget();
   check('v0.68: nextTarget — после lit5 (yld cost 100)', nt2b && nt2b.cost === 100 && nt2b.name.includes('урожайность'));
   fresh({ literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
@@ -111,7 +111,7 @@ console.log('\n--- checks ---');
   API.buyLiteracy();
   API.ui();
   check('v0.69: progress-label — после lit1 (литерность, cost 10 < yld 100)', els['progress-label'].textContent.includes('грамотность'));
-  fresh({ science: 1000000, literacyLevel: 5, literacyCost: 10000 });
+  fresh({ science: 1000000, literacyLevel: 5 });
   API.ui();
   check('v0.69: progress-label — lit5 (yld дешевле lit)', els['progress-label'].textContent.includes('урожайность'));
   fresh({ literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
@@ -162,7 +162,7 @@ console.log('\n--- checks ---');
     {
         fresh({ science: 1e9 });
         const costs = [];
-        for (let i = 0; i < 4; i++) { costs.push(Math.floor(S().literacyCost)); API.buyLiteracy(); }
+        for (let i = 0; i < 4; i++) { costs.push(Math.floor(API.litCost(S().literacyLevel))); API.buyLiteracy(); }
         check('S8: literacy costs 1,10,100,1000 (B13) (' + costs.join(',') + ')',
               costs[0]===1 && costs[1]===10 && costs[2]===100 && costs[3]===1000);
     }

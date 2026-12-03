@@ -12,7 +12,7 @@
 function nextTarget() {
     const options = [];
     if (state.literacyLevel < CONFIG.LIT.MAX_LEVEL) {
-        options.push({ name: '📚 грамотность', cost: state.literacyCost, maxed: false, buy: buyLiteracy });
+        options.push({ name: '📚 грамотность', cost: literacyCost(state.literacyLevel), maxed: false, buy: buyLiteracy });
     }
     if (state.yieldLevel < CONFIG.YLD.MAX_LEVEL) {
         options.push({ name: '🌾 урожайность', cost: yieldCost(state.yieldLevel), maxed: false, buy: buyYield });

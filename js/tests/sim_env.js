@@ -9,7 +9,7 @@ const RET = [
   'Object.defineProperty(globalThis, `__lastTick`, { get(){ return lastTick; }, configurable: true });',
   'Object.defineProperty(globalThis, `__rtdSrc`, { get(){ return renderTickDelta.toString(); }, configurable: true });',
   'Object.defineProperty(globalThis, `__uuSrc`, { get(){ return updateUI.toString(); }, configurable: true });',
-  'return { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, CONFIG };'
+  'return { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, cap: foodCapSlots, buyYield, buyLiteracy, expand: expandTerritory, assignPriest: () => { globalThis.__state.priests = Math.min(globalThis.__state.people, globalThis.__state.priests + 1); }, assignWood: () => { globalThis.__state.woodWorkers = Math.min(globalThis.__state.people, globalThis.__state.woodWorkers + 1); }, yCost: yieldCost, tCost: territoryCost, litCost: literacyCost, ui: updateUI, sciRate: scienceRate, nextTarget, prestigeN, prestigeMult: () => prestigeMult(), doPrestige, prestigeInfo, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, CONFIG };'
 ].join('\n');
 
 const API = makeAPI(null, RET, true);
@@ -55,7 +55,7 @@ const greedy = (t) => {
     if (t % 10 === 0) { const target = Math.floor(s.people*0.1); while (s.priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
     if (t % 10 === 0) { const target = Math.floor(S().people*0.15); while (S().woodWorkers < target && S().people - S().priests - S().woodWorkers > 0) API.assignWood(); }
     const s2 = S();
-    while (s2.literacyLevel < 10 && s2.science >= s2.literacyCost) API.buyLiteracy();
+    while (s2.literacyLevel < 10 && s2.science >= API.litCost(s2.literacyLevel)) API.buyLiteracy();
     while (S().yieldLevel < 20 && S().science >= API.yCost(S().yieldLevel)) API.buyYield();
     while (S().territoryLevel < 10 && S().science >= API.tCost(S().territoryLevel)) API.expand();
 };
@@ -66,7 +66,7 @@ const wood10 = (t) => { if (t === 1) { for (let i=0;i<10;i++) API.assignWood(); 
 const click = (t) => {
     const s = S();
     const opts = [];
-    if (s.literacyLevel < 400) opts.push([s.literacyCost, () => API.buyLiteracy()]);
+    if (s.literacyLevel < 400) opts.push([API.litCost(s.literacyLevel), () => API.buyLiteracy()]);
     if (s.yieldLevel < 40) opts.push([API.yCost(s.yieldLevel), () => API.buyYield()]);
     if (s.territoryLevel < 10) opts.push([API.tCost(s.territoryLevel), () => API.expand()]);
     opts.sort((a,b) => a[0]-b[0]);

@@ -132,7 +132,7 @@ check('v7.5: ui.js renderCoreResources БЕЗ мёртвых guards (produced/co
 check('v7.5: HTML без узлов tools/produced/consumption/net (v3.20-блок удалён целиком)',
     !html.includes('id="tools"') && !html.includes('id="produced"') && !html.includes('id="consumption"') && !html.includes('id="net"'));
 check('v7.5: CONFIG без TOOL_CONSUMPTION_PER (мёртвая константа)', !cfg20.includes('TOOL_CONSUMPTION_PER'));
-check('v11.33: CONFIG без LITERACY_BASE_COST (мёртвая константа, база = DEFAULT_STATE.literacyCost)', !cfg20.includes('LITERACY_BASE_COST'));
+check('v12.50: CONFIG.LIT.BASE_COST = 1 (literacyCost derived)', cfg20.includes('BASE_COST: 1'));
 
 // v3.21 (global-UI): Δ — только дельты (🔬/👥) в тик-панели; еда/потребление/net — чистые
 // значения (Δ+0 = дубль, шум). renderNet — мёртвый (net только в тик-панели).
@@ -379,7 +379,7 @@ check('v12.34: thin scrollbar (webkit, 6px)', html.includes('.event-log::-webkit
 const fmtSrc = fs.readFileSync(path.join(root, 'js/formatters.js'), 'utf8');
 check('v12.44: formatters.js — fmtFloor существует', fmtSrc.includes('function fmtFloor(n)') && fmtSrc.includes('String(Math.floor(n))'));
 const btnSrc = fs.readFileSync(path.join(root, 'js/buttons.js'), 'utf8');
-check('v12.44: buttons.js — fmtFloor (literacy/territory/yield/prestige)', btnSrc.includes('fmtFloor(state.literacyCost)') && btnSrc.includes('fmtFloor(territoryCost') && btnSrc.includes('fmtFloor(yieldCost') && btnSrc.includes('fmtFloor(state.runSci)'));
+check('v12.44: buttons.js — fmtFloor (literacy/territory/yield/prestige)', btnSrc.includes('fmtFloor(literacyCost(state.literacyLevel))') && btnSrc.includes('fmtFloor(territoryCost') && btnSrc.includes('fmtFloor(yieldCost') && btnSrc.includes('fmtFloor(state.runSci)'));
 const hintSrc = fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8');
 check('v12.44: hint.js — fmtFloor (people/foodCap)', hintSrc.includes('fmtFloor(state.people)') && hintSrc.includes('fmtFloor(foodCap)'));
 const coreSrc = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8');

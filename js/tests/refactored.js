@@ -1,7 +1,7 @@
 // v7.6: тесты на подфункции T1-T4 — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, donutEls, donutFoodPct, donutWoodPct, donutGradient, logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeBtn, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, donutEls, donutFoodPct, donutWoodPct, donutGradient, logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeBtn, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, literacyCost, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
 const document = API.document; const localStorage = API.localStorage; const __els = API.__els; const __children = API.__children;
 let __rows = API.__rowsData;
 const _origQS = document.querySelector;
@@ -207,8 +207,8 @@ function check(name, cond) {
 {
     API.setState({ ...API.DEFAULT(), people: 100, science: 50, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0, runSci: 0, prestige: 0 });
     API.renderUpgradeButtons(200);
-    check('T3 renderButtonsLiteracy: cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(S().literacyCost) + ' наука → +1% эффективности');
-    check('T3 renderButtonsLiteracy: disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < S().literacyCost));
+    check('T3 renderButtonsLiteracy: cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(API.literacyCost(S().literacyLevel)) + ' наука → +1% эффективности');
+    check('T3 renderButtonsLiteracy: disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < API.literacyCost(S().literacyLevel)));
     API.setState({ ...S(), science: 1e9 });
     API.renderUpgradeButtons(200);
     check('T3 renderButtonsLiteracy: enabled при sci >= cost', __els['btn-literacy'].disabled === false);
@@ -245,10 +245,10 @@ function check(name, cond) {
     // v11.96: renderUpgradeButtons — таблица UPGRADES (3 дубля → loop), все 3 кнопки в одном вызове
     API.setState({ ...API.DEFAULT(), people: 100, science: 50, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0 });
     API.renderUpgradeButtons(200);
-    check('T3 v11.96 renderUpgradeButtons: literacy cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(S().literacyCost) + ' наука → +1% эффективности');
+    check('T3 v11.96 renderUpgradeButtons: literacy cost-текст = floor(literacyCost)', __els['literacy-cost'].textContent === Math.floor(API.literacyCost(S().literacyLevel)) + ' наука → +1% эффективности');
     check('T3 v11.96 renderUpgradeButtons: territory cost-текст (200 → 250 мест)', __els['territory-cost'].textContent === '500 наука → 200 → 250 мест');
     check('T3 v11.96 renderUpgradeButtons: yield cost-текст (200 → 202)', __els['yield-cost'].textContent === Math.floor(100 * Math.pow(1.2, 0)) + ' наука → +1% ёмкости (200 → 202)');
-    check('T3 v11.96 renderUpgradeButtons: literacy disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < S().literacyCost));
+    check('T3 v11.96 renderUpgradeButtons: literacy disabled = sci < cost', __els['btn-literacy'].disabled === (S().science < API.literacyCost(S().literacyLevel)));
 }
 // --- v11.32 (test-renderbuttons): renderButtons unit-тесты — disabled/maxed/prestige-ветки ---
 {
@@ -259,7 +259,7 @@ function check(name, cond) {
 
     // Literacy disabled: science < cost
     const litBase = API.DEFAULT();
-    const litCost = litBase.literacyCost;
+    const litCost = API.literacyCost(0);
     API.setState({ ...litBase, science: Math.floor(litCost) - 1, literacyLevel: 0 });
     API.renderUpgradeButtons(200);
     check('v11.32 renderButtonsLiteracy: disabled при sci < cost', __els['btn-literacy'].disabled === true);
@@ -677,14 +677,14 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 // --- v11.48 (refactor-pct-dup): pct — единая точка (progress/donut/equipment) ---
 {
     // progress.js: fill = pct(science, cost) — bar + almost + % синхронны
-    API.setState({ ...API.DEFAULT(), science: 45, literacyCost: 100, literacyLevel: 0 });
+    API.setState({ ...API.DEFAULT(), science: 45, literacyLevel: 2 });
     API.renderProgress();
     check('v11.48 renderProgress: science 45/100 → bar 45%', __els['progress-bar'].style.width === '45%');
     check('v11.48 renderProgress: 45% → text 45%', __els['progress-pct'].textContent === '45%');
-    API.setState({ ...API.DEFAULT(), science: 95, literacyCost: 100, literacyLevel: 0 });
+    API.setState({ ...API.DEFAULT(), science: 95, literacyLevel: 2 });
     API.renderProgress();
     check('v11.48 renderProgress: 95% → almost ⚡', __els['progress-pct'].textContent === '⚡ 95%');
-    API.setState({ ...API.DEFAULT(), science: 200, literacyCost: 100, literacyLevel: 0 });
+    API.setState({ ...API.DEFAULT(), science: 200, literacyLevel: 2 });
     API.renderProgress();
     check('v11.48 renderProgress: science > cost → clamp 100%', __els['progress-bar'].style.width === '100%');
     // ui.js renderDonut: foodPercent = pct(people, cap)
@@ -700,11 +700,11 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 }
 // --- v11.49 (test-progress-render): renderProgress — значения (label/макс/90%/color) ---
 {
-    API.setState({ ...API.DEFAULT(), science: 45, literacyCost: 100, literacyLevel: 0 });
+    API.setState({ ...API.DEFAULT(), science: 45, literacyLevel: 2 });
     API.renderProgress();
     check('v11.49 renderProgress: label = nextTarget (грамотность)', __els['progress-label'].textContent === 'До 📚 грамотность');
     check('v11.49 renderProgress: <90% → color #888', __els['progress-pct'].style.color === '#888');
-    API.setState({ ...API.DEFAULT(), science: 90, literacyCost: 100, literacyLevel: 0 });
+    API.setState({ ...API.DEFAULT(), science: 90, literacyLevel: 2 });
     API.renderProgress();
     check('v11.49 renderProgress: ровно 90% → ⚡ + #ffaa4a', __els['progress-pct'].textContent === '⚡ 90%' && __els['progress-pct'].style.color === '#ffaa4a');
     API.setState({ ...API.DEFAULT(), science: 50, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });

@@ -118,25 +118,25 @@ function check(name, cond) {
 
 // --- nextTarget: ближайший science-sink по цене, null если все maxed ---
 {
-    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0, literacyCost: 1 });
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0 });
     // lit cost=1 (дешевле yield=100, terr=500)
     const n1 = API.nextTarget();
     check('nextTarget: старт → грамотность (cost 1)', n1 && n1.cost === 1 && n1.maxed === false);
-    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 0, territoryLevel: 0, literacyCost: 1 });
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 0, territoryLevel: 0 });
     const n2 = API.nextTarget();
     check('nextTarget: lit maxed → урожайность (cost 100)', n2 && n2.cost === 100);
-    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 40, territoryLevel: 0, literacyCost: 1 });
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 40, territoryLevel: 0 });
     const n3 = API.nextTarget();
     check('nextTarget: lit+yld maxed → территория (cost 500)', n3 && n3.cost === 500);
-    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10, literacyCost: 1 });
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
     check('nextTarget: все maxed → null', API.nextTarget() === null);
     // сортировка по цене: yield=100 дешевле terr=500
-    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 1, territoryLevel: 0, literacyCost: 1 });
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 1, territoryLevel: 0 });
     const n5 = API.nextTarget();
     check('nextTarget: yld1 cost=120 vs terr 500 → yld', n5 && n5.cost === 120);
     // v11.15 (test-progress): buy-fn + сортировка на втором уровне yield
     check('nextTarget: buy = buyYield (fn)', typeof n5.buy === 'function');
-    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 2, territoryLevel: 0, literacyCost: 1 });
+    API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 2, territoryLevel: 0 });
     const n6 = API.nextTarget();
     const y2 = API.CONFIG().YLD.BASE_COST * Math.pow(API.CONFIG().YLD.COST_MULT, 2);
     check('nextTarget: yld2 cost=144 vs terr 500 → yld', n6 && n6.cost === y2 && typeof n6.buy === 'function');

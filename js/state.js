@@ -5,7 +5,6 @@ const DEFAULT_STATE = {
     yieldLevel: 0,     // v0.12: урожайность (science → foodCap +2%/уровень)
     science: 0,
     literacyLevel: 0,
-    literacyCost: 1,
     priests: 0,
     woodWorkers: 0,
     // v4.0 (B33): sticks (сток) УБРАН — ненакапливающийся ресурс (derived: production/consumption каждый тик)

@@ -1,6 +1,6 @@
 // test-actions: payScience/buyLiteracy/buyYield/expand — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, payScience, maxedLevel, buyLiteracy, buyYield, expandTerritory, yieldCost, territoryCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, payScience, maxedLevel, buyLiteracy, buyYield, expandTerritory, literacyCost, yieldCost, territoryCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
 const localStorage = API.localStorage;
 
 const EPS = API.EPS();
@@ -13,7 +13,7 @@ function check(name, cond) {
 
 // --- payScience: sci < cost → ничего не трогает (не тратит, не apply, не save) ---
 { const before = JSON.stringify(localStorage._d);
-  API.setState({ ...API.DEFAULT(), science: 5, literacyLevel: 0, literacyCost: 10 });
+  API.setState({ ...API.DEFAULT(), science: 5, literacyLevel: 0 });
   let applied = false;
   API.payScience(10, false, () => { applied = true; });
   const s = API.state();
@@ -23,7 +23,7 @@ function check(name, cond) {
 
 // --- payScience: sci >= cost → deduct + apply + save ---
 { const before = JSON.stringify(localStorage._d);
-  API.setState({ ...API.DEFAULT(), science: 15, literacyLevel: 0, literacyCost: 10 });
+  API.setState({ ...API.DEFAULT(), science: 15, literacyLevel: 0 });
   let applied = false;
   API.payScience(10, false, () => { applied = true; });
   const s = API.state();
@@ -39,23 +39,23 @@ function check(name, cond) {
   check('payScience: maxed — apply не вызван', !applied); }
 
 // --- buyLiteracy: покупка (sci 10, cost 1, level 0) ---
-{ API.setState({ ...API.DEFAULT(), science: 10, literacyLevel: 0, literacyCost: 1 });
+{ API.setState({ ...API.DEFAULT(), science: 10, literacyLevel: 0 });
   API.buyLiteracy();
   const s = API.state();
   check('buyLiteracy: level 0→1', s.literacyLevel === 1);
   check('buyLiteracy: sci 10 → 9 (cost 1)', s.science === 9);
-  check('buyLiteracy: cost 1 → 10 (×10)', s.literacyCost === 10); }
+  check('buyLiteracy: cost derived literacyCost(1) = 10', API.literacyCost(1) === 10); }
 
 // --- buyLiteracy: не хватает науки ---
-{ API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 0, literacyCost: 1 });
+{ API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 0 });
   API.buyLiteracy();
   const s = API.state();
   check('buyLiteracy: sci 0 < cost 1 — не покупает (level 0)', s.literacyLevel === 0);
   check('buyLiteracy: sci 0 — sci нетронуто', s.science === 0); }
 
 // --- buyLiteracy: max level → не покупает ---
-{ API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: API.state().literacyLevel || 0, literacyCost: 1 });
-  API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: 400, literacyCost: 1 });
+{ API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: 0 });
+  API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: 400 });
   API.buyLiteracy();
   const s = API.state();
   check('buyLiteracy: level = max (400) — не покупает', s.literacyLevel === 400);
@@ -97,7 +97,9 @@ function check(name, cond) {
   check('buyYield: max — sci нетронуто', s.science === 1e9); }
 
 // --- cost-функции: формулы (CONFIG: TERR 500×1.5^L, YLD 100×1.2^L) ---
-{ check('territoryCost(0) = 500', API.territoryCost(0) === 500);
+{ check('literacyCost(0) = 1 (BASE_COST)', API.literacyCost(0) === 1);
+  check('literacyCost(2) = 100 (1×10²)', API.literacyCost(2) === 100);
+  check('territoryCost(0) = 500', API.territoryCost(0) === 500);
   check('territoryCost(2) = 1125 (500×1.5²)', API.territoryCost(2) === 1125);
   check('yieldCost(0) = 100', API.yieldCost(0) === 100);
   check('yieldCost(2) = 144 (100×1.2²)', Math.abs(API.yieldCost(2) - 144) < EPS);

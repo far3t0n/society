@@ -1,7 +1,7 @@
 // test-costcurve-boundary (v12.46): boundary-тесты yieldCost + territoryCost.
 // Экспоненциальный рост: BASE_COST × COST_MULT^level.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['foodcap.js','territory.js'], '{ state: () => state, setState: s => { state = s; }, yieldCost, territoryCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE, YLD: () => CONFIG.YLD, TERR: () => CONFIG.TERR }');
+const API = makeAPI(['foodcap.js','territory.js'], '{ state: () => state, setState: s => { state = s; }, yieldCost, territoryCost, literacyCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE, YLD: () => CONFIG.YLD, TERR: () => CONFIG.TERR, LIT: () => CONFIG.LIT }');
 
 let failures = 0;
 function check(name, cond) {
@@ -39,5 +39,21 @@ function check(name, cond) {
   }
   check('T5a: yieldCost монотонно растёт (0..10)', yldMono);
   check('T5b: territoryCost монотонно растёт (0..10)', terrMono); }
+
+// --- T6: literacyCost(0) = LIT.BASE_COST (старт) ---
+{ check('T6: literacyCost(0) = LIT.BASE_COST', API.literacyCost(0) === API.LIT().BASE_COST); }
+
+// --- T7: literacyCost экспоненциальный рост ---
+{ const r1 = API.literacyCost(1) / API.literacyCost(0);
+  const r2 = API.literacyCost(3) / API.literacyCost(2);
+  check('T7a: literacyCost ratio = LIT.COST_MULT (0→1)', Math.abs(r1 - API.LIT().COST_MULT) < 1e-9);
+  check('T7b: literacyCost ratio = LIT.COST_MULT (2→3)', Math.abs(r2 - API.LIT().COST_MULT) < 1e-9); }
+
+// --- T8: literacyCost монотонный рост ---
+{ let mono = true;
+  for (let i = 0; i < 10; i++) {
+    if (API.literacyCost(i+1) <= API.literacyCost(i)) mono = false;
+  }
+  check('T8: literacyCost монотонно растёт (0..10)', mono); }
 
 process.exit(failures ? 1 : 0);

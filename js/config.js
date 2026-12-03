@@ -18,6 +18,7 @@ const CONFIG = {
 
     // Литерность
     LIT: {
+        BASE_COST: 1,         // v12.50: literacyCost derived (как TERR/YLD)
         COST_MULT: 10,       // ×10 за уровень (B13: 1, 10, 100, 1000...)
         STEP: 0.01,          // +1% эффективности за уровень
         MAX_LEVEL: 400,      // v0.59: 250→400 (eff 3.50→4.50)
