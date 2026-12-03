@@ -88,19 +88,39 @@ function renderLog() {
 // v0.38: фикс (UI-глобал): clamp-ы ломали monotonic-инвариант conic-gradient —
 // при p >= cap 2-й сегмент рисовался "100% → 50%" (обратная дуга, валиден только в FF).
 // Сейчас: доля от 100% (не 50), сегменты монотонны всегда.
-function renderDonut(foodCap) {
-    // v11.23 (bug-donut-noguard): guard-сilence → throw (CODING_RULES 12) — 5× getElementById молчал
+// v11.83 (refactor-renderdonut-split): 17 строк → 4 подфункции (CODING_RULES 1-2).
+// donutEls — guard: 3 узла, throw-явно (v11.23-поведение 1:1)
+function donutEls() {
     const donut = document.getElementById('donut');
     if (!donut) throw new Error('renderDonut: нет #donut');
     const foodEl = document.getElementById('donut-food');
     if (!foodEl) throw new Error('renderDonut: нет #donut-food');
     const woodEl = document.getElementById('donut-wood');
     if (!woodEl) throw new Error('renderDonut: нет #donut-wood');
-    const foodPercent = pct(state.people, foodCap); // v11.48: pct — единая точка (refactor-pct-dup)
-    // v4.0 (B33): дерево-сегмент = consumption (доля max = people, ненакапливающийся)
-    const woodPercent = Math.min(100 - foodPercent, (stickConsumption() / Math.max(1, state.people)) * 100);
-    donut.style.background =
-        `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
+    return { donut, foodEl, woodEl };
+}
+
+// donutFoodPct — доля еды = people/cap (pct — единая точка, v11.48)
+function donutFoodPct(foodCap) {
+    return pct(state.people, foodCap);
+}
+
+// donutWoodPct — v4.0 (B33): дерево-сегмент = consumption (доля max = people, ненакапливающийся)
+// clamp: сегменты монотонны всегда (v0.38-инвариант)
+function donutWoodPct(foodPercent) {
+    return Math.min(100 - foodPercent, (stickConsumption() / Math.max(1, state.people)) * 100);
+}
+
+// donutGradient — conic-gradient: еда/дерево/фон (математика 1:1 из renderDonut)
+function donutGradient(foodPercent, woodPercent) {
+    return `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
+}
+
+function renderDonut(foodCap) {
+    const { donut, foodEl, woodEl } = donutEls();
+    const foodPercent = donutFoodPct(foodCap);
+    const woodPercent = donutWoodPct(foodPercent);
+    donut.style.background = donutGradient(foodPercent, woodPercent);
     foodEl.textContent = `${Math.floor(state.people)}/${Math.floor(foodCap)}`;
     woodEl.textContent = `${stickProduction()}/${stickConsumption()}`;
 }

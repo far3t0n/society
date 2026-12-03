@@ -17,6 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
+    + 'donutEls, donutFoodPct, donutWoodPct, donutGradient, '
     + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
@@ -386,6 +387,14 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         check('T7 renderDonut: монотонный (f <= f+w <= 100)', segs.length >= 4 && segs[2] <= segs[4] && segs[4] <= 100);
         check('T7 renderDonut: #donut-food = people/cap', foodEl.textContent === '100/' + Math.floor(f.cap));
         check('T7 renderDonut: #donut-wood = prod/cons', woodEl.textContent === (API.stickProduction() + '/' + API.stickConsumption()));
+        // v11.83: подфункции 1:1 (unit)
+        const fp = API.donutFoodPct(f.cap);
+        check('v11.83: donutFoodPct = pct(people, cap)', Math.abs(fp - (100 / f.cap) * 100) < 1e-9);
+        check('v11.83: donutWoodPct <= 100 - foodPct (монотонный)', API.donutWoodPct(fp) <= 100 - fp + 1e-9);
+        const g = API.donutGradient(50, 30);
+        check('v11.83: donutGradient сегменты 50/80/100', g.includes('0% 50%') && g.includes('50% 80%') && g.includes('80% 100%'));
+        const els = API.donutEls();
+        check('v11.83: donutEls → 3 узла', els.donut === donut && els.foodEl === foodEl && els.woodEl === woodEl);
         // p = cap: food-сегмент = 100%, без обратной дуги (v0.38)
         API.setState({ ...API.DEFAULT(), people: 1000, science: 50, woodWorkers: 0, tick: 3 });
         const f2 = API.computeFood();
