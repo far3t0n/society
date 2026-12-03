@@ -3,8 +3,9 @@
 // Не новая сущность: механика на существующей науке (как territory).
 // getFoodSlots() — итоговая ёмкость (territory + yield bonus).
 
+// v12.74 (refactor-sci-cost-unify): yieldCost — обёртка sciCost (единая формула, actions.js).
 function yieldCost(level) {
-    return CONFIG.YLD.BASE_COST * Math.pow(CONFIG.YLD.COST_MULT, level);
+    return sciCost(CONFIG.YLD.BASE_COST, CONFIG.YLD.COST_MULT, level);
 }
 
 // v11.63 (bug-territory-max-cap-dup): territoryCapSlots — ЕДИНАЯ точка territory-cap

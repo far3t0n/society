@@ -32,10 +32,17 @@ function payScience(cost, apply) {
     updateUI();
 }
 
-// v12.50 (refactor-literacy-cost-derived): literacyCost — derived из уровня (как yieldCost/territoryCost).
+// v12.74 (refactor-sci-cost-unify): sciCost — ЕДИНАЯ точка cost-формулы (CODING_RULES 3:
+// одна формула = одно место). Было: BASE*POWER дублировалось в literacyCost/yieldCost/territoryCost.
+// base/mult — из CONFIG (LIT/YLD/TERR) — нет магических чисел (CODING_RULES 10).
+function sciCost(base, mult, level) {
+    return base * Math.pow(mult, level);
+}
+
+// v12.50 (refactor-literacy-cost-derived): literacyCost — derived из уровня (обёртка sciCost).
 // Было: state.literacyCost (мутируемый) — CODING_RULES 3 нарушение.
 function literacyCost(level) {
-    return CONFIG.LIT.BASE_COST * Math.pow(CONFIG.LIT.COST_MULT, level);
+    return sciCost(CONFIG.LIT.BASE_COST, CONFIG.LIT.COST_MULT, level);
 }
 
 function buyLiteracy() {
