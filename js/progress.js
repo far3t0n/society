@@ -46,6 +46,6 @@ function renderProgress() {
     const fill = pct(state.science, next.cost); // v11.48: pct — единая точка (ui.js, refactor-pct-dup)
     progressEl('progress-bar').style.width = fill + '%';
     const almost = fill >= CONFIG.UI.ALMOST_PCT;
-    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + Math.floor(fill) + '%';
+    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + fmtFloor(fill) + '%';
     progressEl('progress-pct').style.color = almost ? CONFIG.UI.COLOR_ACCENT : CONFIG.UI.COLOR_DIM;
 }

@@ -57,6 +57,11 @@ API.setState({ ...baseState(), science: 0.9 });
 r = barState();
 check('P4b: fill=90 → ⚡', r.pct.includes('⚡'));
 
+// P4c: fill дробный <1 (fmtFloor-путь, v12.105) — floor(0.4)=0, не round(0.4)
+API.setState({ ...baseState(), science: 0.004 });
+r = barState();
+check('P4c: fill=0.4 → "0%" (fmtFloor, не round)', r.pct === '0%');
+
 // P5: все maxed → bar 0%, "макс"
 const m = baseState();
 m.literacyLevel = 400;
