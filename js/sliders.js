@@ -69,6 +69,7 @@ function destroySliders() {
 
 // v11.57 (refactor-sliders-dup): WORKERS — единая точка id (было: литералы x3 места)
 const WORKERS = ["food","wood","sci"];
+const WORKER_LABELS = { food: "🌾 еда", wood: "🌲 дерево", sci: "🔬 наука" };
 
 function sliderRowHtml(w, label, pinHtml) {
     const inp = '<input type="range" id="sl-' + w + '" min="0" max="1" step="1">';
@@ -112,9 +113,7 @@ function initSliders(el) {
         '<span class="sl-pin"></span>';
     el.innerHTML =
         '<div class="sl-title">Trud: raspredelenie (summa = p \u00d7 eff)</div>' +
-        sliderRowHtml('food', '\🌾 \u0435\u0434\u0430', pin('food')) +
-        sliderRowHtml('wood', '\🌲 \u0434\u0435\u0440\u0435\u0432\u043e', pin('wood')) +
-        sliderRowHtml('sci', '\🔬 \u043d\u0430\u0443\u043a\u0430', pin('sci'));
+        WORKERS.map(w => sliderRowHtml(w, WORKER_LABELS[w], pin(w))).join("");
     bindSliderListeners();
 }
 
