@@ -63,7 +63,8 @@ function killDeficit(food) {
     const kill = Math.min(Math.floor(deficit), state.people);
     const dist = distributeKill(kill);
     state.people -= dist.people;
-    logMsg(`💀 Голод/перенаселение: -${kill} (дровосеки ${dist.wood}, жрецы ${dist.priests}, еда ${dist.people})`);
+    // v12.2: «перенаселение» убрано (v0.79: perenasselenie-smert' ubrana — tolko golod)
+    logMsg(`💀 Голод: -${kill} (дровосеки ${dist.wood}, жрецы ${dist.priests}, еда ${dist.people})`);
 }
 
 // v11.82 (refactor-killdeficit-split): распределение kill по ролям — 1:1 с inline-кодом v0.25.
