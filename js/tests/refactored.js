@@ -756,4 +756,24 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     setup(99, 100);
     check('v11.97 B5: cost-текст = floor(cost)', __els[COST].textContent === '100 nauka → x');
 })();
+// v12.25 (test-rendercoreequipment): renderCoreEquipment — 4 boundary-теста
+(function() {
+    // E1: p=100, ww=0 → eq=0% (нет палок)
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    API.renderCoreEquipment();
+    check('E1: renderCoreEquipment p=100 ww=0 → eq=0%', __els['stickTicks'].textContent === '0%' && __els['eq-fill'].style.width === '0%');
+    // E2: p=100, ww=10 → eq=40% (cons=min(40,100,120)=40 → 40/100=40%)
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    API.renderCoreEquipment();
+    check('E2: renderCoreEquipment p=100 ww=10 → eq=40%', __els['stickTicks'].textContent === '40%' && __els['eq-fill'].style.width === '40%');
+    // E3: p=1, ww=1 → eq=100% (cons=min(4,1,120)=1 → 1/1=100%)
+    API.setState({ ...API.DEFAULT(), people: 1, woodWorkers: 1, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    API.renderCoreEquipment();
+    check('E3: renderCoreEquipment p=1 ww=1 → eq=100%', __els['stickTicks'].textContent === '100%' && __els['eq-fill'].style.width === '100%');
+    // E4: p=0 → eq=0% (Math.max(1,0) guard, no NaN)
+    API.setState({ ...API.DEFAULT(), people: 0, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    API.renderCoreEquipment();
+    check('E4: renderCoreEquipment p=0 → eq=0% (no NaN)', __els['stickTicks'].textContent === '0%' && !__els['stickTicks'].textContent.includes('NaN'));
+})();
+
 process.exit(failures === 0 ? 0 : 1);
