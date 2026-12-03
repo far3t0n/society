@@ -43,7 +43,7 @@ global.setInterval = () => 0;
 global.confirm = () => true;
 
 const dir = path.join(__dirname, '..');
-const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.js', 'stick.js', 'game.js', 'prestige.js', 'progress.js', 'sliders.js', 'core.js', 'tickdelta.js', 'buttons.js', 'hint.js', 'ui.js'];
+const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.js', 'stick.js', 'game.js', 'prestige.js', 'progress.js', 'sliders.js', 'formatters.js', 'core.js', 'tickdelta.js', 'buttons.js', 'hint.js', 'ui.js']; // v12.97 (bug-fuzz-invariants): +formatters.js (core.js: fmtTick/fmtSigned/pct/set)
 let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const factory = new Function('localStorage', 'document',
     // v11.68 (test-fuzz-scientific): + buyLiteracy/buyYield/expandTerritory/doPrestige — science-покупки в fuzz
