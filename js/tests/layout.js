@@ -41,7 +41,7 @@ check('v5.6: HTML core-people-d node', html.includes('<span class="st-delta" id=
 check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { color: #4aff8a; }') && html.includes('.stat-row .st-delta.neg { color: #ff4a4a; }'));
 check('v5.6: CSS .st-delta.tick-pulse (flash в момент тика)', html.includes('.stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
 check('v5.6+v12.87: ui.js renderCorePeople — people-d = d (из updateUI, tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes("tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick)"));
-check('v5.6+v12.88: updateUI — noTick + d (const, явные) PRED renderCore (глобал noTickRender убран)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('renderCore(food, noTick, d);'));
+check('v5.6+v12.88+v12.146: updateUI — noTick + d (const, явные) → UI_SECTIONS PRED renderCore (глобал noTickRender убран, таблица)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('f => renderCore(f[0], f[1], f[2])') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('for (const s of UI_SECTIONS)'));
 check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("['people-d', 'tick-pulse']"));
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.tick-delta .td-row.td-sci .td-stock {'));
 // media query 720px — 2-col desktop

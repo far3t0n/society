@@ -18,19 +18,24 @@
 // v0.22: surplus — через computeFood() (единая точка, синхронно с game.js).
 // v11.59 (refactor-ui-split): core/tickdelta/buttons/hint → core.js/tickdelta.js/buttons.js/hint.js
 // (CODING_RULES 8: один файл = один модуль). ui.js = форматтеры + оркестратор + balance/log/donut.
+// v12.146 (refactor-updateui-sections): 9 подвызовов → таблица UI_SECTIONS + цикл
+// (паттерн v12.37 flashExternals TARGETS, CODING_RULES 3). Порядок и аргументы 1:1.
+const UI_SECTIONS = [
+    f => renderCore(f[0], f[1], f[2]),
+    () => renderLog(),
+    f => renderTickDelta(f[0], f[2], f[1]),
+    f => renderDonut(f[0].cap),
+    f => renderButtons(f[0].cap),
+    () => renderSliders(),
+    f => renderBalance(f[0]),
+    f => renderHint(f[0].cap),
+    () => renderProgress(),
+];
 function updateUI() {
     const food = computeFood();
     const noTick = state.tick === lastTick.tick; // v11.47: явный параметр (было: глобал noTickRender)
     const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people }; // v12.88: единая точка Δ (CODING_RULES 3)
-    renderCore(food, noTick, d);
-    renderLog();
-    renderTickDelta(food, d, noTick);
-    renderDonut(food.cap);
-    renderButtons(food.cap);
-    renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka). v2.6 (B21): dubl ubran (2-vyzyv)
-    renderBalance(food);
-    renderHint(food.cap);
-    renderProgress();
+    for (const s of UI_SECTIONS) s([food, noTick, d]);
 }
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
