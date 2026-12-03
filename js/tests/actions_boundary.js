@@ -1,7 +1,7 @@
 // v12.52: actions.js boundary-тесты — T1-T6 (maxedLevel/payScience/buyLiteracy/buyYield/expandTerritory).
 // Файл: js/tests/actions_boundary.js
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, maxedLevel, payScience, buyLiteracy, buyYield, expandTerritory, literacyCost, yieldCost, territoryCost, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, maxedLevel, payScience, buyLiteracy, buyYield, expandTerritory, logMsg, log: () => log, literacyCost, yieldCost, territoryCost, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON }');
 const localStorage = API.localStorage;
 const C = API.CONFIG();
 
@@ -69,6 +69,25 @@ function check(name, cond) {
     API.expandTerritory();
     check('T6: expandTerritory maxed — level нетронуто', API.state().territoryLevel === C.TERR.MAX_LEVEL);
     check('T6b: expandTerritory maxed — sci нетронуто', API.state().science === 1e9);
+}
+
+
+// T7: v12.82 — buy maxed → logMsg (CODING_RULES 12: явно, не молча)
+{
+    API.setState({ ...API.DEFAULT(), science: 1e9, literacyLevel: C.LIT.MAX_LEVEL });
+    API.buyLiteracy();
+    const log = API.log();
+    check('T7a: buyLiteracy maxed — log содержит макс', log.length > 0 && log[0].includes('макс'));
+
+    API.setState({ ...API.DEFAULT(), science: 1e9, yieldLevel: C.YLD.MAX_LEVEL });
+    API.buyYield();
+    const log2 = API.log();
+    check('T7b: buyYield maxed — log содержит макс', log2.length > 0 && log2[0].includes('макс'));
+
+    API.setState({ ...API.DEFAULT(), science: 1e9, territoryLevel: C.TERR.MAX_LEVEL });
+    API.expandTerritory();
+    const log3 = API.log();
+    check('T7c: expandTerritory maxed — log содержит макс', log3.length > 0 && log3[0].includes('макс'));
 }
 
 console.log('---');

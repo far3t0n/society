@@ -46,7 +46,7 @@ function literacyCost(level) {
 }
 
 function buyLiteracy() {
-    if (maxedLevel(state.literacyLevel, CONFIG.LIT.MAX_LEVEL)) return; // v12.22: maxedLevel (единая точка)
+    if (maxedLevel(state.literacyLevel, CONFIG.LIT.MAX_LEVEL)) { logMsg('📚 грамотность: макс'); return; } // v12.82: явный (CODING_RULES 12)
     payScience(literacyCost(state.literacyLevel), () => {
         state.literacyLevel += 1;
     });
