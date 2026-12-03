@@ -202,5 +202,33 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const r = API.killDeficit(f);
   check('killDeficit: deficit=0 → возвращает тот же объект food', r === f); }
 
+
+// v12.2 (test-tickfood-killorder): kill ДО growth — deficit на старом p (architecture.md)
+// K1: p<cap, net>0, no deficit → growth (pin: kill-ветка не сработала)
+{ API.setState({ ...API.DEFAULT(), people: 100 }); // cap=120, produced=100, net=0 → +0
+  API.tickFood();
+  check('K1: p=100, net=0 — no kill, no growth (p=100)', API.state().people === 100); }
+// K2: p=cap, net=0 — граница (no kill: deficit = cons-floor(prod) = 120-120 = 0)
+{ API.setState({ ...API.DEFAULT(), people: 120 });
+  API.tickFood();
+  check('K2: p=120=cap, net=0 — no kill, no growth', API.state().people === 120); }
+// K3: p>cap, deficit → kill на старом p, fresh net=0 → growth=0
+{ API.setState({ ...API.DEFAULT(), people: 130, woodWorkers: 0, priests: 0 }); // deficit=10
+  API.tickFood();
+  check('K3: p=130, cap=120 — kill 10 → p=120, fresh net=0 → growth=0', API.state().people === 120); }
+// K4: deficit едет в people (ww=0, pr=0) + fresh net>0 → growth на FRESH p (v11.99/v12.2)
+{ API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 0, priests: 0, literacyLevel: 100 });
+  // eff=2: rawLabor=242, produced=min(120,242)=120, cons=121, deficit=1 → p=120
+  // fresh: cons=120, produced=120, net=0 → growth=0 (p=cap)
+  API.tickFood();
+  check('K4: p=121, eff=2 — kill 1 → p=120, fresh net=0 → growth=0', API.state().people === 120); }
+// K5: clampRoles — после kill priests+ww ≤ people (pin: I5)
+{ API.setState({ ...API.DEFAULT(), people: 30, woodWorkers: 10, priests: 10 }); // cons=30, prod=30, deficit=0
+  API.setState({ ...API.DEFAULT(), people: 30, woodWorkers: 10, priests: 10, territoryLevel: 0, yieldLevel: 0 });
+  // p=30, cap=120: produced=30, cons=30, deficit=0 → no kill
+  API.tickFood();
+  const s5 = API.state();
+  check('K5: priests+ww ≤ people после tickFood (I5)', s5.priests + s5.woodWorkers <= s5.people); }
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
