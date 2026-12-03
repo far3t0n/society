@@ -13,7 +13,8 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.js', 'stick.js', 'game.js', 'prestige.js', 'progress.js', 'sliders.js', 'core.js', 'tickdelta.js', 'buttons.js', 'hint.js', 'ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const API = (new Function('localStorage', 'document',
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, doPrestige, prestigeN, prestigeMult, resetGame, saveState };'))(localStorage, document);
+    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, resetGame, saveState };'))(localStorage, document);
+const EPS = API.EPS();
 
 let failures = 0;
 function check(name, cond) {
@@ -32,7 +33,7 @@ function check(name, cond) {
     const s = API.state();
     check('v11.31: doPrestige — prestige = N (runSci=10000, N=' + nExpected + ')', s.prestige === nExpected);
     check('v11.31: doPrestige — run обнулён (people=100, tick=0, science=0)', s.people === 100 && s.tick === 0 && s.science === 0);
-    check('v11.31: doPrestige — prestigeMult = 1 + N*step', Math.abs(API.prestigeMult() - (1 + nExpected * API.CONFIG().PRESTIGE.MULT_STEP)) < 1e-9);
+    check('v11.31: doPrestige — prestigeMult = 1 + N*step', Math.abs(API.prestigeMult() - (1 + nExpected * API.CONFIG().PRESTIGE.MULT_STEP)) < EPS);
 }
 
 // 2. doPrestige с runSci=0 → ничего не меняется
@@ -128,3 +129,4 @@ if (failures === 0) {
     console.log(failures + ' FAILURES');
     process.exit(1);
 }
+

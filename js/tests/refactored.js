@@ -19,10 +19,11 @@ const factory = new Function('localStorage','document',
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
     + 'donutEls, donutFoodPct, donutWoodPct, donutGradient, '
     + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
-    + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION };');
+    + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
 const S = () => API.state();
+const EPS = API.EPS();
 
 let failures = 0;
 function check(name, cond) {
@@ -74,9 +75,9 @@ function check(name, cond) {
     // v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент tdDeltaCell
     API.setLastTick({ science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 });
     API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
-    API.tdDeltaCell('people-d', 2, 1e-9, false, 'st-delta', false);
+    API.tdDeltaCell('people-d', 2, EPS, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: baseCls=st-delta → className "st-delta pos"', __els['people-d'].className === 'st-delta pos');
-    API.tdDeltaCell('people-d', 0, 1e-9, false, 'st-delta', false);
+    API.tdDeltaCell('people-d', 0, EPS, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: Δ=0 → className "st-delta" (без pos/neg)', __els['people-d'].className === 'st-delta' && __els['people-d'].textContent === '');
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
@@ -318,8 +319,8 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 100, science: 5 });
     const rate = API.scienceRate();
     API.tickScience();
-    check('T6 tickScience: science += rate', Math.abs(S().science - (5 + rate)) < 1e-9);
-    check('T6 tickScience: runSci += rate (gross за run)', Math.abs(S().runSci - rate) < 1e-9);
+    check('T6 tickScience: science += rate', Math.abs(S().science - (5 + rate)) < EPS);
+    check('T6 tickScience: runSci += rate (gross за run)', Math.abs(S().runSci - rate) < EPS);
     check('T6 tickScience: люди не трогается', S().people === 100);
 
     // gameTick = оркестратор: eда + наука + clamp за один тик
@@ -332,7 +333,7 @@ function check(name, cond) {
 {
     API.setState({ ...API.DEFAULT(), people: 100 });
     check('T7 growthPerTick: net=50, p=100 → min(1, 50) = 1', API.growthPerTick(50) === 1);
-    check('T7 growthPerTick: net=0.5, p=100 → min(1, 0.5) = 0.5', Math.abs(API.growthPerTick(0.5) - 0.5) < 1e-9);
+    check('T7 growthPerTick: net=0.5, p=100 → min(1, 0.5) = 0.5', Math.abs(API.growthPerTick(0.5) - 0.5) < EPS);
     check('T7 growthPerTick: net=-5 → 0 (clamp)', API.growthPerTick(-5) === 0);
     API.setState({ ...API.DEFAULT(), people: 200 });
     check('T7 growthPerTick: net=50, p=200 → min(2, 50) = 2', API.growthPerTick(50) === 2);
@@ -389,8 +390,8 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
         check('T7 renderDonut: #donut-wood = prod/cons', woodEl.textContent === (API.stickProduction() + '/' + API.stickConsumption()));
         // v11.83: подфункции 1:1 (unit)
         const fp = API.donutFoodPct(f.cap);
-        check('v11.83: donutFoodPct = pct(people, cap)', Math.abs(fp - (100 / f.cap) * 100) < 1e-9);
-        check('v11.83: donutWoodPct <= 100 - foodPct (монотонный)', API.donutWoodPct(fp) <= 100 - fp + 1e-9);
+        check('v11.83: donutFoodPct = pct(people, cap)', Math.abs(fp - (100 / f.cap) * 100) < EPS);
+        check('v11.83: donutWoodPct <= 100 - foodPct (монотонный)', API.donutWoodPct(fp) <= 100 - fp + EPS);
         const g = API.donutGradient(50, 30);
         check('v11.83: donutGradient сегменты 50/80/100', g.includes('0% 50%') && g.includes('50% 80%') && g.includes('80% 100%'));
         const els = API.donutEls();
@@ -476,21 +477,21 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     document.getElementById = savedGet;
     check('v11.12 set: throw на missing id', threw);
     API.setState({ ...API.DEFAULT(), people: 101, tick: 5 });
-    API.tdDeltaCell('td-d-people', 1, 1e-9, false, null, false);
+    API.tdDeltaCell('td-d-people', 1, EPS, false, null, false);
     check('v11.12 tdDeltaCell: +1 → '+1, __els['td-d-people'].textContent === '+1' && __els['td-d-people'].className === 'td-delta pos');
-    API.tdDeltaCell('td-d-people', -2, 1e-9, false, null, false);
+    API.tdDeltaCell('td-d-people', -2, EPS, false, null, false);
     check('v11.12 tdDeltaCell: -2 → -2 neg', __els['td-d-people'].textContent === '-2' && __els['td-d-people'].className === 'td-delta neg');
-    API.tdDeltaCell('td-d-people', 0, 1e-9, false, null, false);
+    API.tdDeltaCell('td-d-people', 0, EPS, false, null, false);
     check('v11.12 tdDeltaCell: 0 → пусто', __els['td-d-people'].textContent === '');
     // v11.47: noTick — явный параметр (глобал noTickRender убран)
-    API.tdDeltaCell('td-d-people', 5, 1e-9, false, null, true);
+    API.tdDeltaCell('td-d-people', 5, EPS, false, null, true);
     check('v11.47 tdDeltaCell: noTick=true → пусто (Δ скрыт)', __els['td-d-people'].textContent === '' && __els['td-d-people'].className === 'td-delta');
-    API.tdDeltaCell('td-d-people', 5, 1e-9, false, null, false);
+    API.tdDeltaCell('td-d-people', 5, EPS, false, null, false);
     check('v11.47 tdDeltaCell: noTick=false → +5 pos', __els['td-d-people'].textContent === '+5' && __els['td-d-people'].className === 'td-delta pos');
     const savedGet2 = document.getElementById;
     document.getElementById = () => null;
     let threwNTR = false;
-    try { API.tdDeltaCell('td-d-people', 1, 1e-9, false, null, false); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
+    try { API.tdDeltaCell('td-d-people', 1, EPS, false, null, false); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
     document.getElementById = savedGet2;
     check('v11.12 tdDeltaCell: throw на missing id', threwNTR);
 }

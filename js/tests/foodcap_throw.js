@@ -8,7 +8,8 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, foodCapSlots, yieldCost, buyYield, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, foodCapSlots, yieldCost, buyYield, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON };'))(localStorage, document);
+const EPS = API.EPS();
 
 let failures = 0;
 function check(name, cond) {
@@ -21,7 +22,7 @@ const S = () => API.state();
 // yieldCost: base × mult^level (CONFIG: 100 × 1.2^level)
 { check('yieldCost: level 0 → 100', API.yieldCost(0) === 100); }
 { check('yieldCost: level 1 → 120', API.yieldCost(1) === 120); }
-{ check('yieldCost: level 5 → 100×1.2^5 (≈248.832)', Math.abs(API.yieldCost(5) - 100 * Math.pow(1.2, 5)) < 1e-9); }
+{ check('yieldCost: level 5 → 100×1.2^5 (≈248.832)', Math.abs(API.yieldCost(5) - 100 * Math.pow(1.2, 5)) < EPS); }
 { check('yieldCost: монотонно растёт', API.yieldCost(10) > API.yieldCost(5) && API.yieldCost(5) > API.yieldCost(0)); }
 
 // foodCapSlots: (TERRITORY_BASE + terr×STEP) × (1 + yld×STEP)
@@ -34,7 +35,7 @@ const S = () => API.state();
 { API.setState({ ...API.DEFAULT(), territoryLevel: 10, yieldLevel: 40 });
   check('foodCapSlots: terr 10, yld 40 → 620×1.4 = 868', API.foodCapSlots() === 868); }
 { API.setState({ ...API.DEFAULT(), territoryLevel: 1, yieldLevel: 3 });
-  check('foodCapSlots: terr 1, yld 3 → 170×1.03 = 175.1', Math.abs(API.foodCapSlots() - 175.1) < 1e-9); }
+  check('foodCapSlots: terr 1, yld 3 → 170×1.03 = 175.1', Math.abs(API.foodCapSlots() - 175.1) < EPS); }
 
 // buyYield: maxed — early-return (guard), state не меняется
 { API.setState({ ...API.DEFAULT(), yieldLevel: 40, science: 1e9 });
@@ -60,7 +61,7 @@ const S = () => API.state();
 { API.setState({ ...API.DEFAULT(), yieldLevel: 0, science: 1e9 });
   const c0 = API.foodCapSlots();
   API.buyYield();
-  check('buyYield: cap растёт (120→121.2)', c0 === 120 && Math.abs(API.foodCapSlots() - 121.2) < 1e-9); }
+  check('buyYield: cap растёт (120→121.2)', c0 === 120 && Math.abs(API.foodCapSlots() - 121.2) < EPS); }
 
 console.log('---');
 console.log('foodcap_throw.js: ' + (failures === 0 ? 'ALL PASS' : failures + ' FAIL'));

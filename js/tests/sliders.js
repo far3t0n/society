@@ -12,9 +12,10 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, EPS: () => CONFIG.UI.EPSILON };');
 const API = factory(localStorage, document);
 const S = () => API.state();
+const EPS = API.EPS();
 let failures = 0;
 function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name); if (!cond) failures++; }
 
@@ -101,7 +102,7 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // v3.10 (B31): T8/T9 — cap vs labor (tasks/test-sliders.md)
 // T8: lit1 → eff 1.01 (LITERACY_STEP 0.01) → labor = 101. Food max = cap 120 (не режет labor).
 { API.setState({ ...API.DEFAULT(), literacyLevel: 1, literacyCost: 1000 });
-  check('B31 T8: lit1 → labor = 101 (100 × 1.01)', Math.abs(API.laborTotal() - 101) < 1e-9);
+  check('B31 T8: lit1 → labor = 101 (100 × 1.01)', Math.abs(API.laborTotal() - 101) < EPS);
   check('B31 T8: cap = 120 (TERRITORY_BASE)', API.computeFood(false).cap === 120); }
 // T9: p=120 lit2 (eff 1.02, labor=122.4): wood/sci = 1+1. sum = labor (cap 120 не душит).
 { API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 2, literacyCost: 1000 });

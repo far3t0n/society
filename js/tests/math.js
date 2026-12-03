@@ -15,9 +15,10 @@ const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, '
-    + 'scienceRate, getLaborEff, computeFood, clampPrestige, prestigeN, prestigeMult, nextTarget, territoryCost, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP };');
+    + 'scienceRate, getLaborEff, computeFood, clampPrestige, prestigeN, prestigeMult, nextTarget, territoryCost, PRESTIGE_CAP: () => CONFIG.PRESTIGE.CAP, EPS: () => CONFIG.UI.EPSILON };');
 const API = factory(localStorage, document);
 const S = () => API.state();
+const EPS = API.EPS();
 const C = () => API.CONFIG();
 
 let failures = 0;
@@ -44,9 +45,9 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), literacyLevel: 0, prestige: 4 });
     check('getLaborEff: lit=0 → 1 (M не входит, B10)', API.getLaborEff() === 1);
     API.setState({ ...API.DEFAULT(), literacyLevel: 10, prestige: 0 });
-    check('getLaborEff: lit=10 → 1.1', Math.abs(API.getLaborEff() - 1.1) < 1e-9);
+    check('getLaborEff: lit=10 → 1.1', Math.abs(API.getLaborEff() - 1.1) < EPS);
     API.setState({ ...API.DEFAULT(), literacyLevel: 400, prestige: 0 });
-    check('getLaborEff: lit=400 (max) → 5', Math.abs(API.getLaborEff() - 5) < 1e-9);
+    check('getLaborEff: lit=400 (max) → 5', Math.abs(API.getLaborEff() - 5) < EPS);
 }
 
 // --- computeFood: produced = min(cap, p×eff + bonus), cons = p×1, net = produced - cons ---
@@ -67,7 +68,7 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, literacyLevel: 10, territoryLevel: 0, yieldLevel: 0 });
     // eff=1.1, raw=110 < cap=120 → produced=110, net=10
     const f4 = API.computeFood();
-    check('computeFood: lit=10 eff=1.1 → produced=110 net=10', Math.abs(f4.produced - 110) < 1e-9 && Math.abs(f4.netSurplus - 10) < 1e-9);
+    check('computeFood: lit=10 eff=1.1 → produced=110 net=10', Math.abs(f4.produced - 110) < EPS && Math.abs(f4.netSurplus - 10) < EPS);
 }
 
 // --- clampPrestige: min(n, CAP) ---
@@ -91,9 +92,9 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), prestige: 0 });
     check('prestigeMult: N=0 → 1 (поведение 1:1)', API.prestigeMult() === 1);
     API.setState({ ...API.DEFAULT(), prestige: 4 });
-    check('prestigeMult: N=4 → 2', Math.abs(API.prestigeMult() - 2) < 1e-9);
+    check('prestigeMult: N=4 → 2', Math.abs(API.prestigeMult() - 2) < EPS);
     API.setState({ ...API.DEFAULT(), prestige: 40 });
-    check('prestigeMult: N=40 (cap) → 11', Math.abs(API.prestigeMult() - 11) < 1e-9);
+    check('prestigeMult: N=40 (cap) → 11', Math.abs(API.prestigeMult() - 11) < EPS);
 }
 
 // --- territoryCost: base × mult^level ---
