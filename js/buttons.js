@@ -17,7 +17,7 @@ function markMaxed(btn, costEl, text) {
 
 // v11.88 (refactor-buttons-yield-dup): общая структура upgrade-кнопки (3 дубля → 1 helper).
 // maxed → markMaxed; non-maxed → disabled + costText.
-function renderUpgradeBtn(btnId, costId, maxed, maxedText, costText) {
+function renderUpgradeBtn(btnId, costId, maxed, maxedText, cost, txt) {
     const btn = document.getElementById(btnId);
     if (!btn) throw new Error('renderUpgradeBtn: нет #' + btnId);
     const costEl = document.getElementById(costId);
@@ -25,8 +25,8 @@ function renderUpgradeBtn(btnId, costId, maxed, maxedText, costText) {
     if (maxed) {
         markMaxed(btn, costEl, maxedText);
     } else {
-        btn.disabled = state.science < costText.cost;
-        costEl.textContent = costText.txt;
+        btn.disabled = state.science < cost;
+        costEl.textContent = txt;
     }
 }
 
@@ -55,7 +55,7 @@ const UPGRADES = [
 function renderUpgradeButtons(foodCap) {
     for (const u of UPGRADES) {
         renderUpgradeBtn(u.btn, u.costId, u.maxed(), u.maxedText(),
-            { cost: u.costVal(), txt: u.costText(foodCap) });
+            u.costVal(), u.costText(foodCap));
     }
 }
 

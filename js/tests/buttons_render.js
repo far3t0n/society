@@ -102,14 +102,14 @@ API.el('ub-test-btn'); API.el('ub-test-cost');
     const BTN = 'ub-test-btn', COST = 'ub-test-cost';
     const setup = (sci, cost) => {
         API.setState({ ...API.DEFAULT(), science: sci });
-        API.renderUpgradeBtn(BTN, COST, false, 'max', { cost: cost, txt: Math.floor(cost) + ' nauka → x' });
+        API.renderUpgradeBtn(BTN, COST, false, 'max', cost, Math.floor(cost) + ' nauka → x');
     };
     setup(100, 100);
     check('v11.97 B1: sci = cost → enabled', __els[BTN].disabled === false);
     setup(99, 100);
     check('v11.97 B2: sci = cost-1 → disabled', __els[BTN].disabled === true);
     API.setState({ ...API.DEFAULT(), science: 100000 });
-    API.renderUpgradeBtn(BTN, COST, true, 'max 400%', { cost: 1, txt: '1 nauka → x' });
+    API.renderUpgradeBtn(BTN, COST, true, 'max 400%', 1, '1 nauka → x');
     check('v11.97 B3: maxed + sci много → disabled', __els[BTN].disabled === true);
     check('v11.97 B4: maxed-текст содержит %', __els[COST].textContent.includes('%'));
     setup(99, 100);
