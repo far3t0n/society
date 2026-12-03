@@ -494,6 +494,8 @@
         .event-log::-webkit-scrollbar-track, .col-l::-webkit-scrollbar-track, .col-r::-webkit-scrollbar-track { background: transparent; }
         /* font-features: tabular-nums — цифры не «прыгают» (tick-панель, статы) */
         .tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }
+            /* v12.83 (feature-svg-icons): svg.icon — 1em, currentColor (наследуется от текста) */
+        svg.icon { width: 1em; height: 1em; vertical-align: -0.125em; fill: currentColor; }
     </style>
 </head>
 <body>
@@ -522,25 +524,25 @@
         
         <div class="stats">
             <div class="stat-row">
-                <span class="stat-label">Люди</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>Люди</span>
                 <span class="stat-value" id="people">100</span><span class="st-delta" id="people-d"></span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Эффективность</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>Эффективность</span>
                 <span class="stat-value green" id="labor">1.00</span>
             </div>
             <!-- v2.6 (B21): Человеко-дни = p × eff (было смешано в строке Эффективность) -->
             <div class="stat-row">
-                <span class="stat-label">Человеко-дни</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>Человеко-дни</span>
                 <span class="stat-value" id="labor-days">100</span>
             </div>
             <div class="stat-row">
-                <span class="stat-label">Наука</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg>Наука</span>
                 <span class="stat-value purple" id="science">0</span>
             </div>
             <!-- v5.2 (B24): «Палки» → «Оснащённость» (палки ненакапливающиеся — % людей с орудием, eq-bar 0→100%) -->
             <div class="stat-row">
-                <span class="stat-label">🛠 оснащённость</span>
+                <span class="stat-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg>оснащённость</span>
                 <span class="stat-value orange" id="stickTicks">0%</span>
             </div>
             <div class="eq-bar"><div class="eq-fill" id="eq-fill"></div></div>
@@ -559,13 +561,13 @@
             <!-- v3.22 (B25): статичный скелет строк — innerHTML перестройка каждый тик
                  убивала text-selection (версия/строки не выделялись) и дёргала страницу.
                  Теперь renderTickDelta пишет ТОЛЬКО textContent в td-v-*/td-d-* узлы. -->
-            <div class="td-row td-head"><div class="td-row-l">⏱ тик</div><div class="td-row-v" id="td-v-tick">0</div> <span class="td-delta" id="td-d-tick"></span></div>
+            <div class="td-row td-head"><div class="td-row-l"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v6l5 3 1-1.7-4-2.4V7z"/></svg>тик</div><div class="td-row-v" id="td-v-tick">0</div> <span class="td-delta" id="td-d-tick"></span></div>
             <!-- v6.6 (global-UI): td-d-* = DELTA za tik (chto proishlo, vpered); value/stock = fon (dim) -->
-            <div class="td-row td-prod"><div class="td-row-l">🌾 добыча</div><div class="td-row-v" id="td-v-produced">0</div><span class="td-delta td-d-prod" id="td-d-prod"></span><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>
-            <div class="td-row td-cons"><div class="td-row-l">🍽 потребление</div><div class="td-row-v" id="td-v-consumption">0</div><span class="td-delta td-d-cons" id="td-d-cons"></span><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>
-            <div class="td-row td-net zero"><div class="td-row-l">🍞 net</div><div class="td-row-v" id="td-v-net">0</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
-            <div class="td-row td-sci"><div class="td-row-l">🔬 наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
-            <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l">👥 население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
+            <div class="td-row td-prod"><div class="td-row-l"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 4a5.5 5.5 0 0 0-5.2 7.3L4 17.6A2 2 0 1 0 6.4 20l6.3-6.3A5.5 5.5 0 1 0 15.5 4z"/></svg>добыча</div><div class="td-row-v" id="td-v-produced">0</div><span class="td-delta td-d-prod" id="td-d-prod"></span><div class="td-prod-bar"><div class="td-prod-fill" id="td-prod-fill"></div></div></div>
+            <div class="td-row td-cons"><div class="td-row-l"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>потребление</div><div class="td-row-v" id="td-v-consumption">0</div><span class="td-delta td-d-cons" id="td-d-cons"></span><div class="td-cons-bar"><div class="td-cons-fill" id="td-cons-fill"></div></div></div>
+            <div class="td-row td-net zero"><div class="td-row-l"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 5c-5 0-9 1.8-9 4v10h18V9c0-2.2-4-4-9-4z"/></svg>net</div><div class="td-row-v" id="td-v-net">0</div><span class="td-delta" id="td-d-net"></span><div class="td-net-bar"><div class="td-net-fill" id="td-net-fill"></div></div></div>
+            <div class="td-row td-sci"><div class="td-row-l"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg> наука</div><div class="td-row-v td-v-dim" id="td-v-sci">0</div><span class="td-delta td-d-sci" id="td-d-sci"></span><div class="td-sci-bar"><div class="td-sci-fill" id="td-sci-fill"></div></div></div>
+            <div class="td-row td-people zero" data-tdrow="people"><div class="td-row-l"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>население</div><div class="td-row-v" id="td-v-people">0</div><span class="td-delta" id="td-d-people"></span></div>
         </div></div>
         <!-- v0.85: tick-progress — прогресс-бар тика (CSS animation 1s, sync c setInterval 1000ms) -->
         <div id="tick-progress"><div class="tick-bar"></div></div>
@@ -589,23 +591,23 @@
         </div>
         <div class="buttons">
             <button class="btn" id="btn-literacy" onclick="buyLiteracy()">
-                📚 Грамотность
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 0-3 3V4z"/></svg>Грамотность
                 <div class="cost" id="literacy-cost">1 наука → +1% эффективности</div>
             </button>
             <button class="btn" id="btn-yield" onclick="buyYield()">
-                🌾 Урожайность
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M15.5 4a5.5 5.5 0 0 0-5.2 7.3L4 17.6A2 2 0 1 0 6.4 20l6.3-6.3A5.5 5.5 0 1 0 15.5 4z"/></svg>Урожайность
                 <div class="cost" id="yield-cost"></div>
             </button>
             <button class="btn" id="btn-territory" onclick="expandTerritory()">
-                🌍 Расширить территорию
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-8 10h16a8 8 0 0 1-16 0z"/></svg>Расширить территорию
                 <div class="cost" id="territory-cost"></div>
             </button>
             <button class="btn" id="btn-prestige" onclick="askPrestige()" disabled>
-                🌳 Дерево переродилось
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2L5 12h3l-4 6h6v4h4v-4h6l-4-6h3L12 2z"/></svg>Дерево переродилось
                 <div class="cost" id="prestige-cost"></div>
             </button>
             <button class="btn reset" onclick="resetGame()">
-                🔄 Ресет
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>Ресет
             </button>
         </div>
         
@@ -624,6 +626,7 @@
     <script src="js/prestige.js?v=v12.81"></script>
     <script src="js/progress.js?v=v12.81"></script>
     <script src="js/formatters.js?v=v12.81"></script>
+    <script src="js/icons.js?v=v12.81"></script>
     <script src="js/core.js?v=v12.81"></script>
     <script src="js/tickdelta.js?v=v12.81"></script>
     <script src="js/buttons.js?v=v12.81"></script>

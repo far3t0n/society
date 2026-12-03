@@ -165,7 +165,7 @@ check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-b
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
 check('v5.2 (B24): renderCore eq = stickConsumption/people', uiSrc.includes('stickConsumption() / Math.max(1, state.people)'));
 check('v5.2 (B24): renderCore eq-fill width %', uiSrc.includes("eqFill.style.width = eqPct + '%';"));
-check('v5.2 (B24): label «🛠 оснащённость»', html.includes('🛠 оснащённость'));
+check(String.raw`v5.2 (B24): label «оснащённость» (v12.83: SVG-иконка)`, html.includes(String.raw`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg>оснащённость`));
 check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat-label">Палки</.test(html));
 check('v4.5/v4.7+v11.71: stalled = нет тика ИЛИ tickMovement (net>0 ИЛИ люди выросли ИЛИ sci капнуло)', rtd.includes('const stalled = !noTick && !tickMovement(net, d);') && fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('function tickMovement(net, d)'));
 
