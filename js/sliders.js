@@ -205,8 +205,15 @@ function sliderSpecs() {
     const maxOther = Math.max(0, labor - (pinned ? foodUsedAmt : 0));
     return {
         food: { val: foodVal, max: foodMax, pinnedMark: pinned ? '📌' : '📍' },
-        wood: { val: Math.round(state.woodWorkers), max: sliderMaxOther(maxOther, state.priests) },
-        sci:  { val: Math.round(state.priests), max: sliderMaxOther(maxOther, state.woodWorkers) },
+        ...otherSliderSpec(maxOther, state.woodWorkers, state.priests),
+    };
+}
+
+// v12.71 (refactor-slider-specs-dup): wood/sci specs — одна точка (2 симметричных вызова sliderMaxOther в 1 helper).
+function otherSliderSpec(maxOther, ww, pr) {
+    return {
+        wood: { val: Math.round(ww), max: sliderMaxOther(maxOther, pr) },
+        sci:  { val: Math.round(pr), max: sliderMaxOther(maxOther, ww) },
     };
 }
 
