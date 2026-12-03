@@ -1,0 +1,16 @@
+function flashExternals() {
+    // v2.0: hex 🏠 — мигает в момент тика (дом = деревня живёт)
+    // v11.43: getElementById -> throw (CODING_RULES 12)
+    // v12.37 (refactor-flashexternals-table): 4×(getId+throw+pulse) → таблица (CODING_RULES 3)
+    const TARGETS = [
+        ['tick', 'tick-pulse'],
+        ['hex-home', 'tick-pulse'],
+        ['people-d', 'tick-pulse'],
+        ['balance', 'bl-flash'],
+    ];
+    for (const [id, cls] of TARGETS) {
+        const el = document.getElementById(id);
+        if (!el) throw new Error('flashExternals: нет #' + id);
+        pulse(el, cls);
+    }
+}

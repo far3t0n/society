@@ -42,7 +42,7 @@ check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { c
 check('v5.6: CSS .st-delta.tick-pulse (flash в момент тика)', html.includes('.stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
 check('v5.6+v11.47: ui.js renderCorePeople — people-d = Δ (lastTick, tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes("tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick)"));
 check('v5.6+v11.47: updateUI — noTick (const, явный) PRED renderCore (глобал noTickRender убран)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('renderCore(food, noTick);'));
-check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("getElementById('people-d')"));
+check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("['people-d', 'tick-pulse']"));
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.tick-delta .td-row.td-sci .td-stock {'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
@@ -324,7 +324,7 @@ check('v11.90: ui.js — 0 .toFixed(2) (fmtTick на DECIMALS_TICK)', !fs.readFi
 
 // v11.4 (test-hex-grid): hex-grid — скелет (5 hex, #hex-home active) + tickFlash pulse
 check('v11.4: HTML hex-grid — 5×.hex, один #hex-home с .active', (html.match(/<div class="hex( active)?"/g) || []).length === 5 && html.includes('<div class="hex active" id="hex-home">🏠</div>'));
-check('v11.4: main.js tickFlash — pulse #hex-home (дом = деревня живёт)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("pulse(hexEl, 'tick-pulse')"));
+check('v11.4: main.js tickFlash — pulse #hex-home (дом = деревня живёт)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("['hex-home', 'tick-pulse']"));
 check('v11.4: CSS .hex clip-path hexagon (селектор жив)', html.includes('clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);'));
 
 // v11.25 (refactor-foodused-dup): foodUsed — единая точка min(labor, cap)

@@ -25,21 +25,19 @@ function flashTickPanel() {
 }
 function flashExternals() {
     // v2.0: hex 🏠 — мигает в момент тика (дом = деревня живёт)
-    // v11.43: getElementById -> throw (CODING_RULES 12, patrern flashTickPanel v11.9)
-    const tickEl = document.getElementById('tick');
-    if (!tickEl) throw new Error('flashExternals: нет #tick');
-    pulse(tickEl, 'tick-pulse');
-    const hexEl = document.getElementById('hex-home');
-    if (!hexEl) throw new Error('flashExternals: нет #hex-home');
-    pulse(hexEl, 'tick-pulse');
-    // v5.6 (global-UI): core-«Люди» Δ — рядом с панелью
-    const pdEl = document.getElementById('people-d');
-    if (!pdEl) throw new Error('flashExternals: нет #people-d');
-    pulse(pdEl, 'tick-pulse');
-    // v4.7 (global-UI): баланс — marker prod скакнул в момент тика (bl-flash)
-    const balEl = document.getElementById('balance');
-    if (!balEl) throw new Error('flashExternals: нет #balance');
-    pulse(balEl, 'bl-flash');
+    // v11.43: getElementById -> throw (CODING_RULES 12)
+    // v12.37 (refactor-flashexternals-table): 4×(getId+throw+pulse) → таблица (CODING_RULES 3)
+    const TARGETS = [
+        ['tick', 'tick-pulse'],
+        ['hex-home', 'tick-pulse'],
+        ['people-d', 'tick-pulse'],
+        ['balance', 'bl-flash'],
+    ];
+    for (const [id, cls] of TARGETS) {
+        const el = document.getElementById(id);
+        if (!el) throw new Error('flashExternals: нет #' + id);
+        pulse(el, cls);
+    }
 }
 function flashTickBar() {
     // v2.8: tick-bar — вспышка в момент тика (bar = чувство, как проходит тик)

@@ -62,17 +62,17 @@ const html17 = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), '
 check('v3.17: index.html без placeholder (td-row1/+0 sci)', !html17.includes('td-row1') && !html17.includes('+0 sci'));
 
 // v9.1 (refactor-tickflash): все 9+ целей tickFlash на месте (regression)
-check('v9.1: tickFlash — hex-home pulse', main.includes("pulse(hexEl, 'tick-pulse')"));
-check('v9.1: tickFlash — people-d pulse', main.includes("pulse(pdEl, 'tick-pulse')"));
-check('v9.1: tickFlash — balance bl-flash', main.includes("pulse(balEl, 'bl-flash')"));
+check('v9.1: tickFlash — hex-home pulse', main.includes("['hex-home', 'tick-pulse']"));
+check('v9.1: tickFlash — people-d pulse', main.includes("['people-d', 'tick-pulse']"));
+check('v9.1: tickFlash — balance bl-flash', main.includes("['balance', 'bl-flash']"));
 check('v9.1: tickFlash — .td-row forEach pulse', main.includes("el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'))"));
 check('v9.1: main.js без дублей remove→add (всё через pulse)', (main.replace(/function pulse[\s\S]*?\n}/, '').split('classList.remove').length - 1) <= 1);
 
 // v11.43 (refactor-main-throw): flashExternals/flashTickBar/tickFlash - getElementById -> throw (CODING_RULES 12)
-check('v11.43: flashExternals - #tick guard -> throw', main.includes("throw new Error('flashExternals: нет #tick')"));
-check('v11.43: flashExternals - #hex-home guard -> throw', main.includes("throw new Error('flashExternals: нет #hex-home')"));
-check('v11.43: flashExternals - #people-d guard -> throw', main.includes("throw new Error('flashExternals: нет #people-d')"));
-check('v11.43: flashExternals - #balance guard -> throw', main.includes("throw new Error('flashExternals: нет #balance')"));
+check('v11.43: flashExternals - #tick guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['tick', 'tick-pulse']"));
+check('v11.43: flashExternals - #hex-home guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['hex-home', 'tick-pulse']"));
+check('v11.43: flashExternals - #people-d guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['people-d', 'tick-pulse']"));
+check('v11.43: flashExternals - #balance guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['balance', 'bl-flash']"));
 check('v11.43: flashTickBar - guard-silence -> throw', main.includes("throw new Error('flashTickBar: нет #tick-progress .tick-bar')"));
 check('v11.43: tickFlash - #tick-panel guard -> throw', main.includes("throw new Error('tickFlash: нет #tick-panel')"));
 process.exit(failures ? 1 : 0);
