@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal: laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 let failures = 0;
@@ -116,6 +116,43 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('v11.21: sliderMaxOther(maxOther=50, other=50) = 1 (floor)', API.sliderMaxOther(50, 50) === 1);
   check('v11.21: sliderMaxOther(maxOther=100, other=50) = 50', API.sliderMaxOther(100, 50) === 50);
 }
+
+
+
+// v11.77 (refactor-slider-maxval): sliderFoodMax + sliderFoodVal — unit-тесты
+{
+    // sliderFoodMax: Math.max(1, round)
+    const fmax1 = API.sliderFoodMax(0);
+    const fmax2 = API.sliderFoodMax(120.4);
+    const fmax3 = API.sliderFoodMax(0.4);
+    check('v11.77: sliderFoodMax(0) = 1 (Math.max(1,...))', fmax1 === 1);
+    check('v11.77: sliderFoodMax(120.4) = 120 (round)', fmax2 === 120);
+    check('v11.77: sliderFoodMax(0.4) = 1 (round(0.4)=0 → max(1,0)=1)', fmax3 === 1);
+}
+
+{
+    // sliderFoodVal: pinned → labor - ww - priests; no-pin → foodUsedAmt
+    // Setup: p=100, eff=1.0, labor=100, cap=120, foodUsedAmt=100
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
+    const labor = 100; // 100 × 1.0
+    const foodUsedAmt = 100; // min(100, 120)
+    const foodMax = 100;
+    
+    // pinned = false (ww=30, pr=20)
+    const val1 = API.sliderFoodVal(false, labor, foodUsedAmt, foodMax);
+    check('v11.77: sliderFoodVal(no-pin, 100, 100, 100) = 100', val1 === 100);
+    
+    // pinned = true (ww=0, pr=0)
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
+    const val2 = API.sliderFoodVal(true, labor, foodUsedAmt, foodMax);
+    check('v11.77: sliderFoodVal(pinned, 100, 100, 100) = 100 (labor - 0 - 0)', val2 === 100);
+    
+    // pinned = true, ww=30, pr=20 (labor - 50 = 50)
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
+    const val3 = API.sliderFoodVal(true, labor, foodUsedAmt, foodMax);
+    check('v11.77: sliderFoodVal(pinned, 100, 100, 100, ww=30, pr=20) = 50 (labor - 50)', val3 === 50);
+}
+
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);
