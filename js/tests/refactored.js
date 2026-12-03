@@ -703,4 +703,11 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.49 renderProgress: все maxed → label Апгрейды, bar 0%, текст макс',
         __els['progress-label'].textContent === 'Апгрейды' && __els['progress-bar'].style.width === '0%' && __els['progress-pct'].textContent === 'макс');
 }
+// --- v11.77 (refactor-config-version-pin): index.html .version = placeholder (без hardcoded) ---
+{
+    const html = fs.readFileSync(path.join(dir, '..', 'index.html'), 'utf8');
+    const m = html.match(/<div class="version" id="version">(.*?)<\/div>/);
+    check('v11.77: index.html .version — placeholder (пусто, не hardcoded)',
+          m !== null && m[1].trim() === '');
+}
 process.exit(failures === 0 ? 0 : 1);
