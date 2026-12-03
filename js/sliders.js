@@ -81,14 +81,21 @@ function destroySliders() {
 
 // v11.57 (refactor-sliders-dup): WORKERS — единая точка id (было: литералы x3 места)
 const WORKERS = ["food","wood","sci"];
-const WORKER_LABELS = { food: "🌾 еда", wood: "🌲 дерево", sci: "🔬 наука" };
 
-function sliderRowHtml(w, label, pinHtml) {
+// v12.27 (refactor-initSliders-loop): label+pin — внутренняя таблица (CODING_RULES 3, был 3-й аргумент)
+const WORKER_ROW = {
+    food: { label: "🌾 еда", pin: '<button class="sl-pin" id="sl-pin" title="📌 еда = весь труд">📌</button>' },
+    wood: { label: "🌲 дерево", pin: '<span class="sl-pin"></span>' },
+    sci:  { label: "🔬 наука", pin: '<span class="sl-pin"></span>' },
+};
+function sliderRowHtml(w) {
+    const r = WORKER_ROW[w];
+    if (!r) throw new Error('sliderRowHtml: нет ' + w);
     const inp = '<input type="range" id="sl-' + w + '" min="0" max="1" step="1">';
     const btns = '<button class="sl-btn" id="sl-' + w + '-m">\u2212</button>' +
         '<button class="sl-btn" id="sl-' + w + '-p">+</button>';
-    return '<div class="sl-row"><span class="sl-l">' + label + '</span>' +
-        pinHtml + btns + inp +
+    return '<div class="sl-row"><span class="sl-l">' + r.label + '</span>' +
+        r.pin + btns + inp +
         '<span class="sl-v" id="sl-' + w + '-v"></span></div>';
 }
 
@@ -143,13 +150,11 @@ function bindSliderListeners() {
 }
 
 // v10.8 (refactor-initsliders): initSliders 40 \u2192 sliderRowHtml + bindSliderListeners.
+// v12.27 (refactor-initSliders-loop): label+pin → WORKER_ROW (3 аргумента → 1, pin-helper убран).
 function initSliders(el) {
-    const pin = w => w === 'food' ?
-        '<button class="sl-pin" id="sl-pin" title="\📌 \u0435\u0434\u0430 = \u0432\u0435\u0441\u044c \u0442\u0440\u0443\u0434">\📌</button>' :
-        '<span class="sl-pin"></span>';
     el.innerHTML =
         '<div class="sl-title">Trud: raspredelenie (summa = p \u00d7 eff)</div>' +
-        WORKERS.map(w => sliderRowHtml(w, WORKER_LABELS[w], pin(w))).join("");
+        WORKERS.map(w => sliderRowHtml(w)).join("");
     invalidateSliderEls(); // v12.17: кэш stale после re-init (destroy → init)
     bindSliderListeners();
 }

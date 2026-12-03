@@ -267,6 +267,11 @@ check('v9.2: sliders.js syncSliderMaxVals на месте', slidersJs.includes('
 check('v9.2: sliders.js syncSliderBtns на месте', slidersJs.includes('function syncSliderBtns()'));
 check('v9.2: renderSliders = оркестратор (init → maxVals → btns)', slidersJs.includes("if (!document.getElementById('sl-food')) initSliders(el);") && slidersJs.includes('syncSliderMaxVals();') && slidersJs.includes('syncSliderBtns();'));
 check('v9.2: destroySliders жив (re-init, T9)', slidersJs.includes('function destroySliders()'));
+// v12.27 (refactor-initSliders-loop): sliderRowHtml(w) — label+pin из WORKER_ROW, literal-вызовы с аргументами убраны
+check('v12.27: sliderRowHtml(w) без 3-х аргументов (WORKER_ROW таблица)',
+    slidersJs.includes('const WORKER_ROW') && slidersJs.includes('function sliderRowHtml(w)')
+    && !slidersJs.includes('sliderRowHtml(w, ') && !slidersJs.includes('WORKER_LABELS')
+    && !slidersJs.includes('const pin = w =>'));
 // v9.3 (refactor-ui-throw): ui.js guards — явные throw (CODING_RULES 12)
 const ui93 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/core.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8'); // v11.59: split
 check('v9.3: renderBalance throw на missing #balance', ui93.includes("throw new Error('renderBalance: нет #balance')"));
