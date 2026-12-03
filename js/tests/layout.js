@@ -111,11 +111,11 @@ check('v6.0: ui.js renderTickDelta sci-bar width = |d.sci|/scienceRate() (v11.2:
 check('v9.7: ui.js renderTickDelta net-bar = GROWTH (growthPerTick единая точка game.js; v11.2: через pct)', uiSrc.includes("netBar.style.width = pct(growthPerTick(net), share) + '%';"));
 
 check('v6.8: renderTickDelta — set td-v-sci = stok (floor) + td-d-sci = D za tik (td-sci-per-tick ubran v6.8)',
-    uiSrc.includes("set('td-v-sci', fmtTick(state.science));") && uiSrc.includes("set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');") && !uiSrc.includes("set('td-sci-per-tick"));
+    uiSrc.includes("set('td-v-sci', fmtTick(state.science));") && uiSrc.includes("tdDeltaCell('td-d-sci', d.sci, CONFIG.UI.EPSILON, false, null, noTick);") && !uiSrc.includes("set('td-sci-per-tick"));
 check('v11.4: HTML sci-row — td-v-sci (stok, td-v-dim) + td-d-sci (td-sci-per-tick mёртв: static «+1», JS не пиshet — ubran)',
     html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && !html.includes('td-sci-per-tick'));
 check('v6.7: sci-stroka = stok td-v-sci (set) + delta td-d-sci (v10.5: tdDeltaRows-mirror ubran)',
-      uiSrc.includes("set('td-v-sci'") && uiSrc.includes("set('td-d-sci'"))
+      uiSrc.includes("set('td-v-sci'") && uiSrc.includes("tdDeltaCell('td-d-sci'"))
 const rtd = ui22.split('function renderTickDelta(food, d, noTick) {')[1].split(String.fromCharCode(10)+'}')[0];
 check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
     !rtd.includes('.innerHTML ='));
@@ -205,7 +205,7 @@ check('v6.6: CSS .td-v-dim (value/stock na fone)', html.includes('.tick-delta .t
 // v11.14 (refactor-tickdeltafood): td-d-prod/td-d-cons через tdDeltaTxt
 check('v11.14: ui.js — td-d-prod = tdDeltaTxt(noTick, prod - lastTick.prod)', uiSrc.includes("set('td-d-prod', tdDeltaTxt(noTick, food.produced - lastTick.produced));"));
 check('v11.14: ui.js — td-d-cons = tdDeltaTxt(noTick, cons - lastTick.cons)', uiSrc.includes("set('td-d-cons', tdDeltaTxt(noTick, food.consumption - lastTick.consumption));"));
-check('v6.6: ui.js renderTickDelta — set td-d-sci = D za tik', uiSrc.includes("set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');"));
+check('v6.6: ui.js renderTickDelta — set td-d-sci = D za tik', uiSrc.includes("tdDeltaCell('td-d-sci', d.sci, CONFIG.UI.EPSILON, false, null, noTick);"));
 check('v6.6: ui.js prod/cons value = chistoe znachenie (fon)', uiSrc.includes("set('td-v-produced', fmtTick(food.produced));") && uiSrc.includes("set('td-v-consumption', fmtTick(food.consumption));"));
 
 check('v6.6 (history): VERSION was v6.6, now v6.7', 1);

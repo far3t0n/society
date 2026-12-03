@@ -100,7 +100,7 @@ function renderTickDeltaScience(d, noTick) {
     set('td-v-sci', fmtTick(state.science)); // v12.106 (ui-tick-viz): дробный сток (tickScience += rate — дробный)
     // v12.106 (ui-tick-viz): rate — поток науки виден (fmtTick, единый форматтер), noTick — пусто
     set('td-v-sci-rate', (!noTick && rate > 0) ? '/' + fmtTick(rate) : '');
-    set('td-d-sci', (!noTick && d.sci > 0) ? '+' + fmtTick(d.sci) : '');
+    tdDeltaCell('td-d-sci', d.sci, CONFIG.UI.EPSILON, false, null, noTick); // v12.115 (refactor-scidelta-single-point): Δ-ячейка — единая точка tdDeltaCell (pos/zero бейджи v12.93, CODING_RULES 3)
     const sciBar = document.getElementById('td-sci-fill');
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
     sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.UI.EPSILON)) + '%';

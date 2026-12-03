@@ -293,6 +293,20 @@ const EPS = API.EPS();
 }
 
 
+// --- v12.115 (refactor-scidelta-single-point): td-d-sci — tdDeltaCell (pos/zero бейджи, CODING_RULES 3) ---
+{
+    const B1 = { ...API.DEFAULT(), people: 100, science: 5, tick: 1 };
+    API.setState(B1);
+    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    check('v12.115 B1: tick d.sci=1 → td-d-sci = "+1" pos-бейдж', __els['td-d-sci'].textContent === '+1' && __els['td-d-sci'].className === 'td-delta pos');
+    API.renderTickDeltaScience({ sci: 0, people: 0 }, false);
+    check('v12.115 B2: tick d.sci=0 → td-d-sci = "—" zero-бейдж (v12.93 контракт)', __els['td-d-sci'].textContent === '—' && __els['td-d-sci'].className === 'td-delta zero');
+    API.renderTickDeltaScience({ sci: 0, people: 0 }, true);
+    check('v12.115 B3: noTick → td-d-sci пуст без класса', __els['td-d-sci'].textContent === '' && __els['td-d-sci'].className === 'td-delta');
+    API.renderTickDeltaScience({ sci: 0.5, people: 0 }, false);
+    check('v12.115 B4: d.sci=0.5 дробный → "+0.50" (fmtSigned)', __els['td-d-sci'].textContent === '+0.50' && __els['td-d-sci'].className === 'td-delta pos');
+}
+
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 
 process.exit(failures === 0 ? 0 : 1);
