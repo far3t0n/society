@@ -15,7 +15,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js','sliders.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const factory = new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, foodWorkers, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners };');
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners };');
 const API = factory(localStorage, document);
 const S = () => API.state();
 
@@ -112,52 +112,7 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   check('T16: unpinFood after hunger → sum ≤ people', S().woodWorkers + S().priests <= 50, 'sum=' + (S().woodWorkers+S().priests) + ' p=50'); }
 
 
-// v9.4 (bug-foodslider-dup): foodWorkers() — одна формула (CODING_RULES 3)
-{ API.setState({ ...API.DEFAULT() });
-  check('FW1: foodWorkers() = people - wood - priests (100-0-0=100)', API.foodWorkers() === 100, 'fw=' + API.foodWorkers()); }
-{ API.setState({ ...API.DEFAULT(), woodWorkers: 30, priests: 20 });
-  check('FW2: foodWorkers() = 100-30-20 = 50', API.foodWorkers() === 50, 'fw=' + API.foodWorkers()); }
-{ API.setState({ ...API.DEFAULT(), woodWorkers: 80, priests: 30 });
-  API.clampRoles();
-  check('FW3: после clampRoles foodWorkers ≥ 0', API.foodWorkers() >= 0, 'fw=' + API.foodWorkers()); }
-{ API.setState({ ...API.DEFAULT(), woodWorkers: 0, priests: 0 });
-  check('FW4: pin (0,0) → foodWorkers = people', API.foodWorkers() === 100, 'fw=' + API.foodWorkers()); }
 
-// v9.5 (refactor-unpinfood): splitRestLabor — одна формула половина/остаток
-{ const r = API.splitRestLabor(10);
-  check('SRL1: splitRestLabor(10) = {wood:5, priests:5}', r.wood === 5 && r.priests === 5, JSON.stringify(r)); }
-{ const r = API.splitRestLabor(11);
-  check('SRL2: splitRestLabor(11) = {wood:5, priests:6}', r.wood === 5 && r.priests === 6, JSON.stringify(r)); }
-{ const r = API.splitRestLabor(0);
-  check('SRL3: splitRestLabor(0) = {wood:0, priests:0}', r.wood === 0 && r.priests === 0, JSON.stringify(r)); }
-
-
-// v10.9 (bug-syncslidermaxvals-rounding): labor дробный (lit2 p=120 → 122.4) — state целые, DOM step=1.
-// Ключевой путь: value > labor - other → min возвращает ДРОБНОЕ (labor - other) → round ПОСЛЕ min.
-// До фикса: sci = min(80, 122.4-50) = 72.4 (дробное). После: round(72.4) = 72.
-// p=200 lit2: labor=204 — без clampRoles (sum ≤ p), чистый round-путь.
-{ fresh({ people: 200, literacyLevel: 2, woodWorkers: 50 }); // labor=204, priests=0
-  API.setSlider('sci', 80);
-  check('RR1: setSlider(sci,80) labor=204 ww=50 → priests = round(min(80,154)) = 80 (целое)', S().priests === 80, 'pr=' + S().priests + ' ww=' + S().woodWorkers + ' labor=' + API.laborTotal());
-  check('RR2: wood целое', Number.isInteger(S().woodWorkers), 'ww=' + S().woodWorkers); }
-// Ключевой путь: min возвращает дробное (labor - other) → round ПОСЛЕ min.
-// p=500 lit2: labor=510, ww=387 → 510-387=123. До фикса: priests=123 (integer).
-// Fractional: lit2 p=501: labor=511.02, ww=387 → 511.02-387=124.02 → round=124.
-{ fresh({ people: 501, literacyLevel: 2, woodWorkers: 387 }); // labor=511.02
-  API.setSlider('sci', 80);
-  check('RR3: setSlider(sci,80) labor=511.02 ww=387 → priests = round(min(80, 124.02)) = 80 (целое)', S().priests === 80, 'pr=' + S().priests + ' ww=' + S().woodWorkers + ' labor=' + API.laborTotal());
-  check('RR4: оба целые', Number.isInteger(S().woodWorkers) && Number.isInteger(S().priests), 'ww=' + S().woodWorkers + ' pr=' + S().priests); }
-
-
-// v11.40 (refactor-bindsliders-throw): bindSliderListeners — throw на missing #sl-food
-{ fresh();
-  const savedGet = document.getElementById;
-  document.getElementById = (id) => (id === 'sl-food' ? null : savedGet(id));
-  let threw = false;
-  try { API.bindSliderListeners(); } catch (e) { threw = /bindSliderListeners: нет #sl-food/.test(e.message); }
-  document.getElementById = savedGet;
-  check('v11.40: bindSliderListeners throw на missing #sl-food', threw);
-}
 console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

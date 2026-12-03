@@ -52,11 +52,6 @@ function clampRoles() {
     }
 }
 
-// v9.4 (bug-foodslider-dup): остаток труда на еду — одна формула (CODING_RULES 3).
-// Была: sliders.js syncSliderValues (Math.round(labor - ww - priests)) — дубль.
-function foodWorkers() {
-    return Math.max(0, state.people - state.woodWorkers - state.priests);
-}
 
 // v0.25: смерть и рост вынесены из gameTick() (architecture.md: порядок операций,
 // каждый блок — отдельная функция). Поведение 1:1 с v0.24.

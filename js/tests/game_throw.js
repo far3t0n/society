@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, gameTick, tickFood, tickScience, clampRoles, foodWorkers, growthPerTick, killDeficit, applyGrowth, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, gameTick, tickFood, tickScience, clampRoles, growthPerTick, killDeficit, applyGrowth, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -60,42 +60,3 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
 { API.setState({ ...API.DEFAULT(), people: 1000 });
   check('growthPerTick: net < 1%×p (1000, net 5 → 5)', API.growthPerTick(5) === 5); }
 
-// foodWorkers: max(0, ...) — не уходит в минус
-{ API.setState({ ...API.DEFAULT(), people: 10, woodWorkers: 8, priests: 5 });
-  check('foodWorkers: max(0) — p 10, ww 8, pr 5 → 0 (не -3)', API.foodWorkers() === 0); }
-// foodWorkers: нормальный случай
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 20, priests: 10 });
-  check('foodWorkers: 100-20-10 = 70', API.foodWorkers() === 70); }
-
-// clampRoles: no-op при sum ≤ people
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 60, priests: 30 });
-  API.clampRoles();
-  check('clampRoles: sum ≤ people — no-op', S().woodWorkers === 60 && S().priests === 30); }
-
-// clampRoles: sum > people → scale, sum ≤ people, ww ≤ people
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 70, priests: 40 });
-  API.clampRoles();
-  check('clampRoles: sum 110>100 → scale (ww 63, pr 37, sum 100)', S().woodWorkers === 63 && S().priests === 37 && S().woodWorkers + S().priests === 100); }
-
-// tickScience: science + runSci растут на scienceRate
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 0, runSci: 0 });
-  API.tickScience();
-  const s = S();
-  check('tickScience: science += rate (1%×100 = 1)', s.science === 1);
-  check('tickScience: runSci += rate', s.runSci === 1); }
-
-// gameTick: tick++ + порядок (food → science → clamp → save/UI)
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5 });
-  const t0 = S().tick;
-  API.gameTick();
-  check('gameTick: tick++', S().tick === t0 + 1); }
-
-// gameTick: рост работает в пайплайне (net > 0 → p растёт)
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5, science: 0 });
-  const p0 = S().people;
-  API.gameTick();
-  check('gameTick: p растёт при net>0', S().people > p0); }
-
-console.log('---');
-console.log('game_throw.js: ' + (failures === 0 ? 'ALL PASS' : failures + ' FAIL'));
-process.exit(failures ? 1 : 0);

@@ -1,4 +1,4 @@
-// test-game-core: killDeficit/applyGrowth/clampRoles/foodWorkers — unit-тесты ядра тика (v11.50).
+// test-game-core: killDeficit/applyGrowth/clampRoles — unit-тесты ядра тика (v11.50).
 // CODING_RULES 4: тест на каждую функцию. Headless, eval js в одном scope (паттерн smoke.js).
 const fs = require('fs'), path = require('path');
 const localStorage = { _d:{}, getItem(k){return this._d[k]||null}, setItem(k,v){this._d[k]=v} };
@@ -9,7 +9,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, killDeficit, applyGrowth, clampRoles, foodWorkers, computeFood, DEFAULT: () => DEFAULT_STATE, log: () => log };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, killDeficit, applyGrowth, clampRoles, computeFood, DEFAULT: () => DEFAULT_STATE, log: () => log };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -85,11 +85,6 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const s = API.state();
   check('clampRoles: floor(ww×scale) + priests = people', s.woodWorkers === 50 && s.priests === 51 && s.woodWorkers + s.priests === 101); }
 
-// foodWorkers: p - ww - priests, floor 0
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
-  check('foodWorkers: 100-30-20 = 50', API.foodWorkers() === 50); }
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 60, priests: 50 });
-  check('foodWorkers: 100-60-50 → 0 (floor)', API.foodWorkers() === 0); }
 
-console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
+console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
