@@ -1,6 +1,6 @@
 // v11.31: prestige + resetGame — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, resetGame, saveState }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, askPrestige, resetGame, saveState }');
 
 const EPS = API.EPS();
 
@@ -133,6 +133,31 @@ for (let seed = 1; seed <= NUM_FUZZ_SEEDS; seed++) {
 }
 
 check('v11.31: fuzz 200×10 (tick/prestige/reset) — 0 violations', fuzzViolations === 0);
+
+
+// v12.20 (test-askprestige-branches): askPrestige — 3 ветки (единственная без покрытия)
+{
+    const def = API.DEFAULT();
+    // A1: canPrestige=false (runSci=0) → no-op, state нетронут
+    API.setState({ ...def, runSci: 0, prestige: 5, people: 123 });
+    API.__setConfirm(true);
+    API.askPrestige();
+    let s = API.state();
+    check('A1: askPrestige(runSci=0) — no-op (prestige=5, people=123, runSci=0)', s.prestige === 5 && s.people === 123 && s.runSci === 0);
+    // A2: N=2, confirm=false → doPrestige не вызывается
+    API.setState({ ...def, runSci: 10000, prestige: 0 });
+    API.__setConfirm(false);
+    API.askPrestige();
+    s = API.state();
+    check('A2: askPrestige(confirm=false) — prestige=0 (doPrestige не вызван)', s.prestige === 0 && s.runSci === 10000);
+    // A3: N=2, confirm=true → doPrestige: prestige += N, run обнулён
+    API.setState({ ...def, runSci: 10000, prestige: 1 });
+    API.__setConfirm(true);
+    API.askPrestige();
+    s = API.state();
+    check('A3: askPrestige(confirm=true) — prestige=1+2=3, run обнулён (p=100, tick=0, science=0)',
+        s.prestige === 3 && s.people === 100 && s.tick === 0 && s.science === 0);
+}
 
 console.log('');
 if (failures === 0) {
