@@ -2,7 +2,7 @@
 // Файл: js/tests/tickdelta_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, renderTickDelta, tdDeltaCell, tdDeltaTxt, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaRows, tdDeltaRow, TD_ROWS, renderTickDeltaPanel, renderTickDelta, tdDeltaCell, tdDeltaTxt, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -24,13 +24,13 @@ const EPS = API.EPS();
     // Делаем 1 тик чтобы lastTick был, потом проверяем рендер.
     API.tick();
     const food = API.computeFood();
-    API.renderTickDeltaFood(food, { sci: 0, people: 0 }, false); // v11.37: (food, d, noTick)
+    API.tdDeltaRows(food, { sci: 0, people: 0 }, false); // v12.129: tdDeltaRows
     check('T1 renderTickDeltaFood: td-v-produced = fmtTick(prod)', String(__els['td-v-produced'].textContent) === API.fmtTick(food.produced));
     check('T1 renderTickDeltaFood: td-v-net со знаком', /(^-?\+?)/.test(__els['td-v-net'].textContent) && String(__els['td-v-net'].textContent) === (food.netSurplus > 0 ? '+' : '') + API.fmtTick(food.netSurplus));
-    API.renderTickDeltaTick(false); // v11.19: tick-строка — отдельная функция (не renderTickDeltaScience)
+    // v12.129: tick-строка — в tdDeltaRows (TD_ROWS[0])
     check('T1 v11.19 renderTickDeltaTick: td-v-tick = #tick', __els['td-v-tick'].textContent === '#6');
     check('T1 v11.19 renderTickDeltaTick: td-d-tick = +1 pos', __els['td-d-tick'].textContent === '+1' && __els['td-d-tick'].className === 'td-delta pos');
-    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('T1 renderTickDeltaScience: td-d-sci = +Δ', __els['td-d-sci'].textContent === '+' + API.fmtTick(1));
     API.renderTickDeltaPanel(food, { sci: 1, people: 0 }, false);
     check('T1 renderTickDeltaPanel: не падает (td-rows в mock)', true);
@@ -48,10 +48,10 @@ const EPS = API.EPS();
     API.renderTickDeltaPanel({ netSurplus: 5 }, { people: 2, sci: 1 }, false);
     check('v11.13 renderTickDeltaPanel: noTick=false → prod pos, cons neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod pos' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons neg');
     check('v11.13 renderTickDeltaPanel: net>0 → td-net pos', __rows['#tick-delta .td-net'].className === 'td-row td-net pos');
-    check('v11.13 renderTickDeltaPanel: d.people>0 → td-people pos', __rows['#tick-delta [data-tdrow="people"]'].className === 'td-row  pos');
+    check('v11.13 renderTickDeltaPanel: d.people>0 → td-people pos', __rows['#tick-delta .td-people'].className === 'td-row td-people pos');
     __rows = {};
     API.renderTickDeltaPanel({ netSurplus: -3 }, { people: -1, sci: 0 }, false);
-    check('v11.13 renderTickDeltaPanel: net<0 → td-net neg; people<0 → neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg' && __rows['#tick-delta [data-tdrow="people"]'].className === 'td-row  neg');
+    check('v11.13 renderTickDeltaPanel: net<0 → td-net neg; people<0 → neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg' && __rows['#tick-delta .td-people'].className === 'td-row td-people neg');
     __rows = {};
     API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true);
     check('v11.13 renderTickDeltaPanel: noTick → prod/cons без pos/neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod zero' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons zero' && __rows['#tick-delta .td-net'].className === 'td-row td-net zero');
@@ -266,28 +266,28 @@ const EPS = API.EPS();
     const S1 = { ...API.DEFAULT(), people: 100, science: 5.25, tick: 1 };
     API.setState(S1);
     // S1: нет тика (noTick) — сток дробный fmtTick, sci-rate пуст
-    API.renderTickDeltaScience({ sci: 0, people: 0 }, true);
+    API.tdDeltaRows(API.computeFood(), { sci: 0, people: 0 }, true); // v12.129
     check('S1: noTick → td-v-sci = fmtTick(5.25) = "5.25"', String(__els['td-v-sci'].textContent) === '5.25');
     check('S1: noTick → td-v-sci-rate = "" (поток не показываем)', String(__els['td-v-sci-rate'].textContent) === '');
     check('S1: noTick → td-d-sci = ""', String(__els['td-d-sci'].textContent) === '');
     // S2: rate = 1 (p=100) — sci-rate "/1"
-    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('S2: noTick=false, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
     check('S2: td-d-sci = "+1"', String(__els['td-d-sci'].textContent) === '+1');
     // S3: дробный сток (fmtTick 2dp) + rate=1 (B10: M/lit НЕ на 1%×p)
     API.setState({ ...API.DEFAULT(), people: 100, science: 7.775, tick: 1 });
-    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('S3: science=7.775 → td-v-sci = "7.78" (fmtTick 2dp)', String(__els['td-v-sci'].textContent) === '7.78');
     check('S3: p=100, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
     check('S3: td-d-sci = "+1"', String(__els['td-d-sci'].textContent) === '+1');
     // S4: rate=0 (p=0) — sci-rate пусто
     API.setState({ ...API.DEFAULT(), people: 0, science: 0, tick: 1 });
-    API.renderTickDeltaScience({ sci: 0, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 0, people: 0 }, false); // v12.129
     check('S4: p=0, rate=0 → td-v-sci-rate = ""', String(__els['td-v-sci-rate'].textContent) === '');
     check('S4: sci=0 → td-v-sci = "0"', String(__els['td-v-sci'].textContent) === '0');
     // S5: priests — rate = 1%×p + pr (p=0, pr=3 → rate 3)
     API.setState({ ...API.DEFAULT(), people: 0, priests: 3, science: 2, tick: 1 });
-    API.renderTickDeltaScience({ sci: 3, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 3, people: 0 }, false); // v12.129
     check('S5: p=0 pr=3 → td-v-sci-rate = "/3"', String(__els['td-v-sci-rate'].textContent) === '/3');
     check('S5: sci=2 → td-v-sci = "2"', String(__els['td-v-sci'].textContent) === '2');
 }
@@ -297,13 +297,13 @@ const EPS = API.EPS();
 {
     const B1 = { ...API.DEFAULT(), people: 100, science: 5, tick: 1 };
     API.setState(B1);
-    API.renderTickDeltaScience({ sci: 1, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('v12.115 B1: tick d.sci=1 → td-d-sci = "+1" pos-бейдж', __els['td-d-sci'].textContent === '+1' && __els['td-d-sci'].className === 'td-delta pos');
-    API.renderTickDeltaScience({ sci: 0, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 0, people: 0 }, false); // v12.129
     check('v12.115 B2: tick d.sci=0 → td-d-sci = "—" zero-бейдж (v12.93 контракт)', __els['td-d-sci'].textContent === '—' && __els['td-d-sci'].className === 'td-delta zero');
-    API.renderTickDeltaScience({ sci: 0, people: 0 }, true);
+    API.tdDeltaRows(API.computeFood(), { sci: 0, people: 0 }, true); // v12.129
     check('v12.115 B3: noTick → td-d-sci пуст без класса', __els['td-d-sci'].textContent === '' && __els['td-d-sci'].className === 'td-delta');
-    API.renderTickDeltaScience({ sci: 0.5, people: 0 }, false);
+    API.tdDeltaRows(API.computeFood(), { sci: 0.5, people: 0 }, false); // v12.129
     check('v12.115 B4: d.sci=0.5 дробный → "+0.50" (fmtSigned)', __els['td-d-sci'].textContent === '+0.50' && __els['td-d-sci'].className === 'td-delta pos');
 }
 

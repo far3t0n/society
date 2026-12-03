@@ -1,7 +1,7 @@
 // test-ui-throw-audit: ui.js throw-пути ключевых render-функций — unit-тесты (v11.52).
 // CODING_RULES 4: тест на каждый throw. v12.17: фабрика из test_env.js (был свой mkEl/document/files).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ updateUI, renderCore, renderCoreResources, renderTickDelta, renderTickDeltaFood, renderTickDeltaPeople, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
+const API = makeAPI(null, '{ updateUI, renderCore, renderCoreResources, renderTickDelta, tdDeltaRows, tdDeltaRow, TD_ROWS, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
 
 let failures = 0;
 function check(name, cond) {
@@ -32,15 +32,15 @@ check('throw: renderCoreResources нет #eq-fill', hide('eq-fill', () => threw(
 check('throw: renderCoreResources нет #prestige', hide('prestige', () => threw(() => API.renderCoreResources(food), 'нет #prestige')));
 check('throw: renderCoreResources нет #version', hide('version', () => threw(() => API.renderCoreResources(food), 'нет #version')));
 
-check('throw: renderTickDeltaFood нет #td-cons-fill', hide('td-cons-fill', () => threw(() => API.renderTickDeltaFood(food, {}, true), 'нет #td-cons-fill')));
-check('throw: renderTickDeltaFood нет #td-net-fill', hide('td-net-fill', () => threw(() => API.renderTickDeltaFood(food, {}, true), 'нет #td-net-fill')));
+check('throw: tdDeltaRows нет #td-cons-fill', hide('td-cons-fill', () => threw(() => API.tdDeltaRows(food, {}, false), 'нет #td-cons-fill'))); // v12.129: noTick=false (bars)
+check('throw: tdDeltaRows нет #td-net-fill', hide('td-net-fill', () => threw(() => API.tdDeltaRows(food, {}, true), 'нет #td-net-fill')));
 
-check('throw: renderTickDeltaPeople нет #td-d-people', hide('td-d-people', () => threw(() => API.renderTickDeltaPeople({people: 1, sci: 0}, false), 'нет #td-d-people')));
+check('throw: tdDeltaRows нет #td-d-people', hide('td-d-people', () => threw(() => API.tdDeltaRows(food, {people: 1, sci: 0}, false), 'нет #td-d-people')));
 
 check('throw: renderBalance нет #balance', hide('balance', () => threw(() => API.renderBalance(food), 'нет #balance')));
 
 check('throw: renderTickDelta нет #tick-panel', hide('tick-panel', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #tick-panel')));
-check('throw: renderTickDelta нет #td-prod-fill', hide('td-prod-fill', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #td-prod-fill')));
+check('throw: renderTickDelta нет #td-prod-fill', hide('td-prod-fill', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #td-prod-fill'))); // v12.129: renderTickDeltaBars
 check('throw: renderTickDelta нет #td-sci-fill', hide('td-sci-fill', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #td-sci-fill')));
 
 check('throw: renderButtons нет #btn-literacy', hide('btn-literacy', () => threw(() => API.renderButtons(120), 'нет #btn-literacy')));

@@ -2,7 +2,7 @@
 // Файл: js/tests/core_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaTxt, renderTickDeltaFood, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, renderButtonsPrestige, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaTxt, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, renderButtonsPrestige, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -217,9 +217,9 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     API.setLastTick({ science: 0, people: 100, net: 0, produced: 90, consumption: 100, tick: 0 });
     const food = API.computeFood();
     const dFood = { sci: 0, people: 0 }; // v11.37: renderTickDeltaFood(food, d, noTick) — d-сигнатура
-    API.renderTickDeltaFood(food, dFood, false);
-    check('v11.14 renderTickDeltaFood: td-d-prod через tdDeltaTxt (prod 100 vs 90 → +10)', __els['td-d-prod'].textContent === '+10');
-    check('v11.14 renderTickDeltaFood: td-d-cons = — (v12.93: zero-бейдж)', __els['td-d-cons'].textContent === '—');
+    API.tdDeltaRows(food, dFood, false); // v12.129: tdDeltaRows (было renderTickDeltaFood)
+    check('v11.14 renderTickDeltaFood: td-d-prod через tdDeltaTxt (prod 100 vs 90 → +10)', __els['td-d-produced'].textContent === '+10');
+    check('v11.14 renderTickDeltaFood: td-d-cons = — (v12.93: zero-бейдж)', __els['td-d-consumption'].textContent === '—');
 }
 // --- v11.23 (test-coresubfns): renderCoreScience/Equipment/Prestige/Tick/Version — 0 юнит-тестов → +8 ---
 {

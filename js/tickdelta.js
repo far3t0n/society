@@ -17,21 +17,14 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
     return on;
 }
 
-// v11.5: td-v-people + td-d-people (было в renderTickDelta — 28 строк, >20 лимита).
-function renderTickDeltaPeople(d, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
-    set('td-v-people', fmtTick(state.people)); // v12.92: дробный people (fmtTick)
-    tdDeltaCell('td-d-people', d.people, CONFIG.UI.EPSILON, false, null, noTick);
-}
+
 
 function renderTickDelta(food, d, noTick) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
     // v12.87: d + noTick — из updateUI (единая точка), snapshot в конце.
     const net = food.netSurplus;
-    renderTickDeltaFood(food, d, noTick);
-    renderTickDeltaScience(d, noTick);
-    renderTickDeltaTick(noTick);
-    renderTickDeltaPeople(d, noTick);
+    tdDeltaRows(food, d, noTick); // v12.129 (refactor-tdrows): 4 подфункции строк → tdDeltaRow × таблица TD_ROWS
     const stalled = !noTick && !tickMovement(net, d);
     const panelEl = document.getElementById('tick-panel');
     if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
@@ -64,53 +57,63 @@ function tdRowCls(cls, v) {
     return 'td-row ' + cls + ' ' + (v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero'));
 }
 
-// v6.9: строки еды — добыча/потребление/net + flow-полосы (prod/cons + net=growth).
-function renderTickDeltaFood(food, d, noTick) { // v11.37: (food, d, noTick) — v11.15 вызов с 3 аргументами, 2-й (noTick) был в d
-    set('td-v-produced', fmtTick(food.produced));
-    set('td-d-prod', tdDeltaTxt(noTick, food.produced - lastTick.produced));
-    set('td-v-consumption', fmtTick(food.consumption));
-    set('td-d-cons', tdDeltaTxt(noTick, food.consumption - lastTick.consumption));
-    const net = food.netSurplus;
-    set('td-v-net', fmtSigned(net));
-    set('td-d-net', tdDeltaTxt(noTick, net - lastTick.net));
+// v12.129 (refactor-tdrows): строки тик-панели — единая точка (было: 4 подфункции с дублями set+Δ, CODING_RULES 3).
+// Каждая строка = свой вызов tdDeltaRow; bars/специфика — opts в строке (posOnly/signed/bar/rate).
+const TD_ROWS = [
+    { id: 'tick',        cls: 'td-head', v: c => '#' + c.state.tick,             d: () => 1,                       posOnly: true },
+    { id: 'produced', cls: 'td-prod', barId: 'prod',  v: c => c.food.produced,   d: c => c.food.produced - c.lastTick.produced, bar: true },
+    { id: 'consumption', cls: 'td-cons', barId: 'cons', v: c => c.food.consumption, d: c => c.food.consumption - c.lastTick.consumption, bar: true },
+    { id: 'net',         cls: 'td-net', v: c => c.food.netSurplus, signed: true, d: c => c.food.netSurplus - c.lastTick.net, bar: true },
+    { id: 'sci',         cls: 'td-sci', v: c => c.state.science,                d: c => c.d.sci, bar: true, rate: true },
+    { id: 'people',      cls: 'td-people', v: c => c.state.people,              d: c => c.d.people },
+];
+function tdDeltaRow(row, ctx, v, dv, noTick) {
+    // v12.129: строковое v (tick '#N') — без fmtTick (fmtTick('#1') = NaN)
+    set('td-v-' + row.id, typeof v === 'string' ? v : (row.signed ? fmtSigned(v) : fmtTick(v)));
+    // v12.129: Δ-клетка — tdDeltaCell (pos/neg/zero бейджи v12.93); tick — posOnly (v11.19)
+    tdDeltaCell('td-d-' + row.id, dv, CONFIG.UI.EPSILON, !!row.posOnly, null, noTick);
+    // v12.106 (ui-tick-viz): sci-rate — поток науки (fmtTick, noTick — пусто)
+    if (row.rate) set('td-v-sci-rate', (!noTick && scienceRate() > 0) ? '/' + fmtTick(scienceRate()) : '');
+    if (row.bar) renderTickDeltaBars(row.barId || row.id, ctx);
+}
+function tdDeltaRows(food, d, noTick) {
+    const ctx = { state: state, lastTick: lastTick, d: d, noTick: noTick, food: food };
+    for (const row of TD_ROWS) {
+        tdDeltaRow(row, ctx, row.v(ctx), row.d(ctx), noTick); // v12.129: v/d локальные (ctx.d — общий Δ, не переписывать)
+    }
+}
+
+// v12.129 (refactor-tdrows): flow-полоса строки (prod/cons/net) — из renderTickDeltaFood (строки → tdDeltaRow).
+function renderTickDeltaBars(rowId, ctx) {
+    const food = ctx.food;
     // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);
-    const prodBar = document.getElementById('td-prod-fill');
-    if (!prodBar) throw new Error('renderTickDeltaFood: нет #td-prod-fill'); // v9.3: явный (CODING_RULES 12)
-    prodBar.style.width = pct(food.produced, flowShare) + '%';
-    const consBar = document.getElementById('td-cons-fill');
-    if (!consBar) throw new Error('renderTickDeltaFood: нет #td-cons-fill');
-    consBar.style.width = pct(food.consumption, flowShare) + '%';
-    // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
-    const share = Math.max(growthPerTick(net), CONFIG.UI.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
-    const netBar = document.getElementById('td-net-fill');
-    if (!netBar) throw new Error('renderTickDeltaFood: нет #td-net-fill'); // v9.3: явный (CODING_RULES 12)
-    netBar.style.width = pct(growthPerTick(net), share) + '%';
+    const bar = document.getElementById('td-' + rowId + '-fill');
+    if (!bar) throw new Error('renderTickDeltaBars: нет #td-' + rowId + '-fill'); // v9.3: явный (CODING_RULES 12)
+    if (rowId === 'net') {
+        // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
+        const share = Math.max(growthPerTick(food.netSurplus), CONFIG.UI.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
+        bar.style.width = pct(growthPerTick(food.netSurplus), share) + '%';
+    } else {
+        bar.style.width = pct(rowId === 'produced' ? food.produced : food.consumption, flowShare) + '%';
+    }
 }
 
-// v11.19 (refactor-tickdelta-tickrow): тик-строка — td-v-tick + td-d-tick (не наука; CODING_RULES 8: функция = одна задача).
-function renderTickDeltaTick(noTick) {
-    set('td-v-tick', '#' + state.tick);
-    tdDeltaCell('td-d-tick', 1, CONFIG.UI.EPSILON, true, null, noTick); // Δ = +1 за прошедший тик
-}
 
-// v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
-function renderTickDeltaScience(d, noTick) {
-    const rate = scienceRate();
-    set('td-v-sci', fmtTick(state.science)); // v12.106 (ui-tick-viz): дробный сток (tickScience += rate — дробный)
-    // v12.106 (ui-tick-viz): rate — поток науки виден (fmtTick, единый форматтер), noTick — пусто
-    set('td-v-sci-rate', (!noTick && rate > 0) ? '/' + fmtTick(rate) : '');
-    tdDeltaCell('td-d-sci', d.sci, CONFIG.UI.EPSILON, false, null, noTick); // v12.115 (refactor-scidelta-single-point): Δ-ячейка — единая точка tdDeltaCell (pos/zero бейджи v12.93, CODING_RULES 3)
-    const sciBar = document.getElementById('td-sci-fill');
-    if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
-    sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.UI.EPSILON)) + '%';
-}
 
-// v11.20 (refactor-tickdelta-panel-dup): кассы строк (pos/neg/zero) — tdRowCls (CODING_RULES 3).
+
+
+
+// v12.129 (refactor-tdrows): кассы строк — таблица TD_ROWS (id↔cls), не 4 отдельных вызова (CODING_RULES 3).
 function renderTickDeltaPanel(food, d, noTick) {
     const rowCls = (sel, cls) => { const r = document.querySelector(sel); if (!r) throw new Error('renderTickDeltaPanel: нет ' + sel); r.className = cls; }; // v9.3: явный (CODING_RULES 12)
-    rowCls('#tick-delta .td-prod', tdRowCls('td-prod', !noTick ? 1 : 0));
-    rowCls('#tick-delta .td-cons', tdRowCls('td-cons', !noTick ? -1 : 0));
-    rowCls('#tick-delta .td-net', tdRowCls('td-net', food.netSurplus));
-    rowCls('#tick-delta [data-tdrow="people"]', tdRowCls('', d.people)); // v12.90: data-attr (class td-people перетирается)
+    for (const row of TD_ROWS) rowCls('#tick-delta .' + row.cls, tdRowCls(row.cls, rowVal(row, food, d, noTick)));
 }
+function rowVal(row, food, d, noTick) {
+    if (row.id === 'tick' || row.id === 'produced') return noTick ? 0 : 1;
+    if (row.id === 'consumption') return noTick ? 0 : -1;
+    if (row.id === 'net') return food.netSurplus;
+    if (row.id === 'sci') return d.sci;
+    return d.people; // people
+}
+
