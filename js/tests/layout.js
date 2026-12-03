@@ -418,4 +418,19 @@ mainSrc = fs.readFileSync(path.join(root, 'js/main.js'),'utf8');
 check('v12.132: main.js flashExternals — donut tick-pulse', mainSrc.includes("['donut', 'tick-pulse']"));
 check('v12.132: main.js flashExternals — eq-fill eq-pulse-tick', mainSrc.includes("['eq-fill', 'eq-pulse-tick']"));
 
+
+// v12.133 (fix-statlabel-svg-regression): v12.83 (SVG-иконки) — class="stat-label" выпало
+// из 4 строк stat-панели (Люди/Эффективность/Человеко-дни/Наука): остался </span> без
+// открывающего <span> → CSS .stat-label не применялся (метки белые, не серые), HTML-разметка
+// битая (span balance 18/22). Фикс: восстановить <span class="stat-label"> перед SVG.
+// span balance (body без script/style):
+const bodyHtml = html.slice(html.indexOf('<body>'));
+const spanOpens = (bodyHtml.match(/<span\b/g) || []).length;
+const spanCloses = (bodyHtml.match(/<\/span>/g) || []).length;
+check('v12.133: span balance index.html ' + spanOpens + '/' + spanCloses, spanOpens === spanCloses);
+// 4 строки: <span class="stat-label"><svg ...>label</span>
+check('v12.133: HTML stat-label Люди (span перед SVG)', html.includes('<span class="stat-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>Люди</span>'));
+check('v12.133: HTML stat-label Эффективность (span перед SVG)', html.includes('<span class="stat-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>Эффективность</span>'));
+check('v12.133: HTML stat-label Человеко-дни (span перед SVG)', html.includes('<span class="stat-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>Человеко-дни</span>'));
+check('v12.133: HTML stat-label Наука (span перед SVG)', html.includes('<span class="stat-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg>Наука</span>'));
 process.exit(failures ? 1 : 0);
