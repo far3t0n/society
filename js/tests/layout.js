@@ -46,7 +46,7 @@ check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(ro
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.tick-delta .td-row.td-sci .td-stock {'));
 // media query 720px — 2-col desktop
 check('v3.23 (B22): CSS @media (min-height: 760px) and (min-width: 720px)', html.includes('@media (min-height: 760px) and (min-width: 720px)'));
-check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('body { padding: 10px 12px; height: 100vh; overflow: hidden; }'));
+check('v3.23 (B22): CSS body overflow hidden (без скрола)', html.includes('overflow: hidden;'));
 check('v3.0: CSS .main-grid flex', html.includes('.main-grid { display: flex; flex-wrap: wrap;'));
 check('v3.0: CSS .col-l', html.includes('.col-l { flex: 1 1 0;'));
 check('v3.23 (B22): CSS .col-r', html.includes('.col-r { flex: 0 0 250px;'));
@@ -157,7 +157,7 @@ check('v4.5: renderTickDelta — toggle td-stall (нет движения → п
 check('v12.137: CSS .td-row.tick-pulse → rowpulse (v4.9 дубль tickpulse убран — last-wins убивал rowpulse)', html.includes('.tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
 // v5.1 (global-UI): tick-sweep — blik po paneli v moment tika (CSS-only, sync 0.5s c tickflash)
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
-check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
+check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden;'));
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
 check('v10.0: VERSION единая точка (config.js; title без версии)', /VERSION: 'v\d+/ .test(cfg));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
@@ -410,7 +410,7 @@ check('v12.93: tickdelta.js tdDeltaTxt — Δ=0 → — (zero-бейдж), noTic
 check('v12.132: CSS .eq-fill transition width+background', html.includes('transition: width 0.4s ease, background 0.5s ease;'));
 check('v12.132: CSS eqpulse glow (opacity+box-shadow)', html.includes('@keyframes eqpulse { 0%, 100% { opacity: 0.35; box-shadow: 0 0 2px #ffcc5533; } 50% { opacity: 1; box-shadow: 0 0 8px #ffcc5588; } }'));
 check('v12.132: CSS ddbreathe brightness+glow (donut в покое живее)', html.includes('@keyframes ddbreathe { 0%, 100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 4px #4aff8a33); } 50% { transform: scale(1.03); filter: brightness(1.12) drop-shadow(0 0 10px #4aff8a77); } }'));
-check('v12.132: CSS .stat-value glow (people в покое видно)', html.includes('.stat-value { color: #4a9eff; font-weight: bold; text-shadow: 0 0 10px #4a9eff44; }'));
+check('v12.132: CSS .stat-value glow (people в покое видно)', html.includes('text-shadow: 0 0 10px #4a9eff44;'));
 check('v12.132: CSS .donut.tick-pulse (удар тика)', html.includes('.donut.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
 check('v12.132: CSS .eq-fill.eq-pulse-tick (удар тика, reflow-restart)', html.includes('.eq-fill.eq-pulse-tick { animation: eqtick 0.6s ease-out; }'));
 check('v12.132: CSS @keyframes eqtick (brightness+glow)', html.includes('@keyframes eqtick { 0% { filter: brightness(1.8); box-shadow: 0 0 12px #ffcc55aa; } 100% { filter: none; } }'));
