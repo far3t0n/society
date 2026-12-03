@@ -27,7 +27,7 @@ function nextTarget() {
 
 // Progress-бар: label (nextTarget, единая точка) + width % + % текст. "почти готово" при >=90%.
 // v0.69: label — из nextTarget() (было hardcoded "До следующего апгрейда" — не называл цель).
-// v11.28 (refactor-progress-inline): guard-silence → throw (CODING_RULES 12, паттерн v11.8).
+// v11.28 / v12.109 (refactor-progress-inline): guard-throw (CODING_RULES 12) + ≤12 строк.
 function progressEl(id) {
     const el = document.getElementById(id);
     if (!el) throw new Error('renderProgress: нет #' + id);
@@ -37,14 +37,9 @@ function progressEl(id) {
 function renderProgress() {
     const next = nextTarget();
     progressEl('progress-label').textContent = next ? 'До ' + next.name : 'Апгрейды';
-    if (!next) {
-        // Все maxed — бар пуст (деревня живёт сама).
-        progressEl('progress-bar').style.width = '0%';
-        progressEl('progress-pct').textContent = 'макс';
-        return;
-    }
-    const fill = pct(state.science, next.cost); // v11.48: pct — единая точка (ui.js, refactor-pct-dup)
+    const fill = next ? pct(state.science, next.cost) : 0; // v11.48: pct — единая точка (formatters.js)
     progressEl('progress-bar').style.width = fill + '%';
+    if (!next) { progressEl('progress-pct').textContent = 'макс'; return; } // все maxed — бар пуст
     const almost = fill >= CONFIG.UI.ALMOST_PCT;
     progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + fmtFloor(fill) + '%';
     progressEl('progress-pct').style.color = almost ? CONFIG.UI.COLOR_ACCENT : CONFIG.UI.COLOR_DIM;
