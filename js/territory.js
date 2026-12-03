@@ -6,6 +6,6 @@ function territoryCost(level) {
 }
 
 function expandTerritory() { // v0.49: payScience (общая точка science-покупок)
-    if (state.territoryLevel >= CONFIG.TERR.MAX_LEVEL) return;
+    if (maxedLevel(state.territoryLevel, CONFIG.TERR.MAX_LEVEL)) return; // v12.22: maxedLevel
     payScience(territoryCost(state.territoryLevel), false, () => { state.territoryLevel += 1; });
 }
