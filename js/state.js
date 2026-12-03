@@ -21,7 +21,7 @@ let log = [];
 // v0.25: переименован logEvent → logMsg (refactor: state.js владеет log, game.js не трогает)
 function logMsg(msg) {
     log.unshift(`[${state.tick}] ${msg}`);
-    if (log.length > CONFIG.LOG_LIMIT) log.pop();
+    if (log.length > CONFIG.UI.LOG_LIMIT) log.pop();
 }
 
 function loadState() {
@@ -64,8 +64,8 @@ function scienceRate() {
     // v0.72: ×prestigeMult() — meta-loop (без очков M=1, поведение 1:1)
     // v0.76 (B10): M НЕ на 1%×p (rules.md: "Доход: 1%/тик" — фикс, B6 v0.74).
     // M только на priests (specialists — meta-scaling), не на base population.
-    const base = CONFIG.SCIENCE_BASE + state.people * CONFIG.SCIENCE_PER_CAP;
-    const specialists = state.priests * CONFIG.SCIENCE_PRIEST_MULT * prestigeMult();
+    const base = CONFIG.SCI.BASE + state.people * CONFIG.SCI.PER_CAP;
+    const specialists = state.priests * CONFIG.SCI.PRIEST_MULT * prestigeMult();
     return base + specialists;
 }
 
@@ -75,7 +75,7 @@ function getLaborEff() {
     // v0.76 (B10): M НЕ на literacy-eff — food-математика не меняется от prestige.
     // v4.0 (B33): hasSticks/+0.5 eff УБРАН (сток мёртв) — бонус палок = bonus_labor,
     // не множитель eff (sticks-v4.md: bonus_labor = consumed × 1/3 × eff).
-    return 1.0 + state.literacyLevel * CONFIG.LITERACY_STEP;
+    return 1.0 + state.literacyLevel * CONFIG.LIT.STEP;
 }
 
 // v0.22: единая точка расчёта еды (было дублирование в game.js + ui.js —
@@ -92,7 +92,7 @@ function computeFood() {
     // cap ограничивает ВЕСЬ harvest (B15/B26: wall = cap).
     const rawLabor = state.people * eff + stickBonusLabor();
     const produced = Math.min(cap, rawLabor);  // v3.2 (B26): изначальная схема — cap БЕЗ eff. eff-буст поверх cap (v2.6) убран: wall = cap, рост только через territory/yield (upgrade, не snowball).
-    const consumption = state.people * CONFIG.CONSUMPTION_PER;
+    const consumption = state.people * CONFIG.FOOD.CONSUMPTION_PER;
     // v0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
     const netSurplus = produced - consumption;
     return {

@@ -13,7 +13,7 @@ function renderCorePeople(noTick) { // v11.47: noTick — явный парам�
     if (!pEl) throw new Error('renderCorePeople: нет #people'); // v9.3: явный (CODING_RULES 12)
     pEl.textContent = state.people;
     // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
-    tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.EPSILON, false, 'st-delta', noTick);
+    tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick);
     // v1.7 (B18): труд = p × eff (было: только eff)
     // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
     const labEl = document.getElementById('labor');

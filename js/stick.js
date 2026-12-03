@@ -9,7 +9,7 @@
 
 // T1 (B33): production = min(ww × 4, people)
 function stickProduction() {
-    return Math.min(state.woodWorkers * CONFIG.STICKS_PER_WORKER, state.people);
+    return Math.min(state.woodWorkers * CONFIG.STICK.PER_WORKER, state.people);
 }
 // T2 (B33): consumption = min(production, people, foodCap) — автос (max)
 function stickConsumption() {
@@ -17,6 +17,6 @@ function stickConsumption() {
 }
 // Bonus в человеко-днях: consumed × 1/3 × eff (TЗ: умножаем на эффективность)
 function stickBonusLabor() {
-    return stickConsumption() * CONFIG.STICK_BONUS_FRACTION * getLaborEff();
+    return stickConsumption() * CONFIG.STICK.BONUS_FRACTION * getLaborEff();
 }
 // v4.0: stickTick() убран — derived, тик в game.js (production → consumption → bonus → food)

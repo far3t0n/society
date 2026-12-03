@@ -22,8 +22,8 @@ function renderButtonsLiteracy() {
     if (!btn) throw new Error('renderButtonsLiteracy: нет #btn-literacy'); // v11.24: guard (CODING_RULES 12)
     const costEl = document.getElementById('literacy-cost');
     if (!costEl) throw new Error('renderButtonsLiteracy: нет #literacy-cost');
-    if (state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL) {
-        markMaxed(btn, costEl, 'максимальный уровень (+' + CONFIG.LITERACY_MAX_LEVEL + '% эффективности)');
+    if (state.literacyLevel >= CONFIG.LIT.MAX_LEVEL) {
+        markMaxed(btn, costEl, 'максимальный уровень (+' + CONFIG.LIT.MAX_LEVEL + '% эффективности)');
     } else {
         btn.disabled = state.science < state.literacyCost;
         costEl.textContent = `${Math.floor(state.literacyCost)} наука → +1% эффективности`; // v0.32: целая цена
@@ -35,12 +35,12 @@ function renderButtonsTerritory(foodCap) {
     if (!tBtn) throw new Error('renderButtonsTerritory: нет #btn-territory'); // v11.24: guard (CODING_RULES 12)
     const tCost = document.getElementById('territory-cost');
     if (!tCost) throw new Error('renderButtonsTerritory: нет #territory-cost');
-    if (state.territoryLevel >= CONFIG.TERRITORY_MAX_LEVEL) {
-        markMaxed(tBtn, tCost, 'максимальный уровень (' + territoryCapSlots(CONFIG.TERRITORY_MAX_LEVEL) + ' мест)');
+    if (state.territoryLevel >= CONFIG.TERR.MAX_LEVEL) {
+        markMaxed(tBtn, tCost, 'максимальный уровень (' + territoryCapSlots(CONFIG.TERR.MAX_LEVEL) + ' мест)');
     } else {
         const cost = territoryCost(state.territoryLevel);
         tBtn.disabled = state.science < cost;
-        tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERRITORY_STEP) + ' мест'; // v0.37: +25 → CONFIG.TERRITORY_STEP
+        tCost.textContent = Math.floor(cost) + ' наука → ' + Math.floor(foodCap) + ' → ' + (Math.floor(foodCap) + CONFIG.TERR.STEP) + ' мест'; // v0.37: +25 → CONFIG.TERR.STEP
     }
 }
 
@@ -63,11 +63,11 @@ function renderButtonsYield(foodCap) {
     if (!yBtn) throw new Error('renderButtonsYield: нет #btn-yield'); // v11.24: guard (CODING_RULES 12)
     const yCost = document.getElementById('yield-cost');
     if (!yCost) throw new Error('renderButtonsYield: нет #yield-cost');
-    if (state.yieldLevel >= CONFIG.YIELD_MAX_LEVEL) {
-        markMaxed(yBtn, yCost, 'максимальный уровень (+' + Math.round(CONFIG.YIELD_MAX_LEVEL * CONFIG.YIELD_STEP * 100) + '% ёмкости)');
+    if (state.yieldLevel >= CONFIG.YLD.MAX_LEVEL) {
+        markMaxed(yBtn, yCost, 'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)');
     } else {
         const cost = yieldCost(state.yieldLevel);
         yBtn.disabled = state.science < cost;
-        yCost.textContent = Math.floor(cost) + ' наука → +' + Math.round(CONFIG.YIELD_STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YIELD_STEP)) + ')'; // v0.32: целая цена; v2.2: +1% из CONFIG.YIELD_STEP
+        yCost.textContent = Math.floor(cost) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + Math.floor(foodCap) + ' → ' + Math.floor(foodCap * (1 + CONFIG.YLD.STEP)) + ')'; // v0.32: целая цена; v2.2: +1% из CONFIG.YLD.STEP
     }
 }

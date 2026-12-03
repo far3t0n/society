@@ -17,7 +17,7 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
 // v11.5: td-v-people + td-d-people (было в renderTickDelta — 28 строк, >20 лимита).
 function renderTickDeltaPeople(d, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
     set('td-v-people', String(state.people));
-    tdDeltaCell('td-d-people', d.people, CONFIG.EPSILON, false, null, noTick);
+    tdDeltaCell('td-d-people', d.people, CONFIG.UI.EPSILON, false, null, noTick);
 }
 
 function renderTickDelta(food) {
@@ -42,7 +42,7 @@ function renderTickDelta(food) {
 
 // v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).
 function tdDeltaTxt(noTick, d) {
-    return (!noTick && Math.abs(d) > CONFIG.EPSILON) ? fmtSigned(d) : '';
+    return (!noTick && Math.abs(d) > CONFIG.UI.EPSILON) ? fmtSigned(d) : '';
 }
 
 // v11.16 (refactor-deltapd): Δ-класс — одна формула (CODING_RULES 3).
@@ -80,7 +80,7 @@ function renderTickDeltaFood(food, d, noTick) { // v11.37: (food, d, noTick) —
     if (!consBar) throw new Error('renderTickDeltaFood: нет #td-cons-fill');
     consBar.style.width = pct(food.consumption, flowShare) + '%';
     // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
-    const share = Math.max(growthPerTick(net), CONFIG.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
+    const share = Math.max(growthPerTick(net), CONFIG.UI.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
     const netBar = document.getElementById('td-net-fill');
     if (!netBar) throw new Error('renderTickDeltaFood: нет #td-net-fill'); // v9.3: явный (CODING_RULES 12)
     netBar.style.width = pct(growthPerTick(net), share) + '%';
@@ -89,7 +89,7 @@ function renderTickDeltaFood(food, d, noTick) { // v11.37: (food, d, noTick) —
 // v11.19 (refactor-tickdelta-tickrow): тик-строка — td-v-tick + td-d-tick (не наука; CODING_RULES 8: функция = одна задача).
 function renderTickDeltaTick(noTick) {
     set('td-v-tick', '#' + state.tick);
-    tdDeltaCell('td-d-tick', 1, CONFIG.EPSILON, true, null, noTick); // Δ = +1 за прошедший тик
+    tdDeltaCell('td-d-tick', 1, CONFIG.UI.EPSILON, true, null, noTick); // Δ = +1 за прошедший тик
 }
 
 // v6.9: строка науки — value = сток (dim), td-d-sci = Δ за тик, sci-bar = Δ/rate.
@@ -99,7 +99,7 @@ function renderTickDeltaScience(d, noTick) {
     const rate = scienceRate();
     const sciBar = document.getElementById('td-sci-fill');
     if (!sciBar) throw new Error('renderTickDeltaScience: нет #td-sci-fill'); // v9.3: явный (CODING_RULES 12)
-    sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.EPSILON)) + '%';
+    sciBar.style.width = pct(Math.abs(d.sci), Math.max(rate, CONFIG.UI.EPSILON)) + '%';
 }
 
 // v11.20 (refactor-tickdelta-panel-dup): кассы строк (pos/neg/zero) — tdRowCls (CODING_RULES 3).

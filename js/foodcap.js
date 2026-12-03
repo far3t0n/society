@@ -4,20 +4,20 @@
 // getFoodSlots() — итоговая ёмкость (territory + yield bonus).
 
 function yieldCost(level) {
-    return CONFIG.YIELD_BASE_COST * Math.pow(CONFIG.YIELD_COST_MULT, level);
+    return CONFIG.YLD.BASE_COST * Math.pow(CONFIG.YLD.COST_MULT, level);
 }
 
 // v11.63 (bug-territory-max-cap-dup): territoryCapSlots — ЕДИНАЯ точка territory-cap
 // (было: дубль в foodCapSlots + 100+... в buttons.js renderButtonsTerritory — 100 ≠ TERRITORY_BASE 120)
 function territoryCapSlots(level) {
-    return CONFIG.TERRITORY_BASE + level * CONFIG.TERRITORY_STEP;
+    return CONFIG.TERR.BASE + level * CONFIG.TERR.STEP;
 }
 
 function foodCapSlots() {
-    return territoryCapSlots(state.territoryLevel) * (1 + state.yieldLevel * CONFIG.YIELD_STEP);
+    return territoryCapSlots(state.territoryLevel) * (1 + state.yieldLevel * CONFIG.YLD.STEP);
 }
 
 function buyYield() { // v0.49: payScience (общая точка science-покупок)
-    if (state.yieldLevel >= CONFIG.YIELD_MAX_LEVEL) return;
+    if (state.yieldLevel >= CONFIG.YLD.MAX_LEVEL) return;
     payScience(yieldCost(state.yieldLevel), false, () => { state.yieldLevel += 1; });
 }

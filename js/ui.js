@@ -33,7 +33,7 @@ function updateUI() {
 }
 
 // v0.89: fmtTick — дробные значения «за тик» (p/4: 17.50; net: 0.7). Математика 1:1, только формат.
-function fmtTick(n) { return Math.abs(n % 1) > CONFIG.EPSILON ? n.toFixed(2) : String(Math.floor(n)); }
+function fmtTick(n) { return Math.abs(n % 1) > CONFIG.UI.EPSILON ? n.toFixed(2) : String(Math.floor(n)); }
 // v11.30 (refactor-signedfmt-dup): signed format — одна формула (CODING_RULES 3): 4 дубля → 1.
 function fmtSigned(n) { return (n > 0 ? '+' : '') + fmtTick(n); }
 // v11.64 (refactor-fmtmult): множители (eff/xmult) — одна точка (CODING_RULES 3/10: .toFixed(2) x7 -> 1)

@@ -85,9 +85,9 @@ function check(name, cond) {
 // --- yieldCost: base × mult^level ---
 {
     API.setState({ ...API.DEFAULT(), yieldLevel: 0 });
-    const base = C().YIELD_BASE_COST;
+    const base = C().YLD.BASE_COST;
     check('yieldCost: level=0 → base', API.yieldCost(0) === base);
-    const mult = C().YIELD_COST_MULT;
+    const mult = C().YLD.COST_MULT;
     check('yieldCost: level=1 → base×mult', Math.abs(API.yieldCost(1) - base*mult) < 0.001);
 }
 

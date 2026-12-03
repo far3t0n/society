@@ -67,8 +67,8 @@ function check(name, cond) {
 
 // v0.94 B14 (tasks/bug-yield-step.md): YIELD_STEP = 0.01 — +1% ёмкости за уровень.
 { const cap0 = 120; // territoryLevel 0, base 120 (v0.91)
-  const c1 = cap0 * (1 + 1 * API.cfg.YIELD_STEP);
-  const c2 = cap0 * (1 + 2 * API.cfg.YIELD_STEP);
-  check('v0.94 B14: YIELD_STEP = 0.01 — cap 120 -> 121.2 -> 122.4 (+1%/lvl)', API.cfg.YIELD_STEP === 0.01 && c1 === 121.2 && c2 === 122.4, 'y1=' + c1 + ' y2=' + c2); }
+  const c1 = cap0 * (1 + 1 * API.cfg.YLD.STEP);
+  const c2 = cap0 * (1 + 2 * API.cfg.YLD.STEP);
+  check('v0.94 B14: YIELD_STEP = 0.01 — cap 120 -> 121.2 -> 122.4 (+1%/lvl)', API.cfg.YLD.STEP === 0.01 && c1 === 121.2 && c2 === 122.4, 'y1=' + c1 + ' y2=' + c2); }
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

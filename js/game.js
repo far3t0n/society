@@ -82,7 +82,7 @@ function killDeficit(food) {
 // v9.7 (refactor-growth-single): growthPerTick — ЕДИНАЯ точка growth (CODING_RULES 3).
 // min(1%×p, net) — было: 3 места (applyGrowth, ui.js growthPerTick, ui.js net-bar inline).
 function growthPerTick(net) {
-    return Math.max(0, Math.min(state.people * CONFIG.GROWTH_RATE, net));
+    return Math.max(0, Math.min(state.people * CONFIG.FOOD.GROWTH_RATE, net));
 }
 
 function applyGrowth(food) {

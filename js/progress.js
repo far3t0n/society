@@ -11,13 +11,13 @@
 // Возвращает { name, cost, maxed, buy } или null (все maxed).
 function nextTarget() {
     const options = [];
-    if (state.literacyLevel < CONFIG.LITERACY_MAX_LEVEL) {
+    if (state.literacyLevel < CONFIG.LIT.MAX_LEVEL) {
         options.push({ name: '📚 грамотность', cost: state.literacyCost, maxed: false, buy: buyLiteracy });
     }
-    if (state.yieldLevel < CONFIG.YIELD_MAX_LEVEL) {
+    if (state.yieldLevel < CONFIG.YLD.MAX_LEVEL) {
         options.push({ name: '🌾 урожайность', cost: yieldCost(state.yieldLevel), maxed: false, buy: buyYield });
     }
-    if (state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL) {
+    if (state.territoryLevel < CONFIG.TERR.MAX_LEVEL) {
         options.push({ name: '🌍 территория', cost: territoryCost(state.territoryLevel), maxed: false, buy: expandTerritory });
     }
     if (options.length === 0) return null;

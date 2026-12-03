@@ -11,10 +11,10 @@ function payScience(cost, maxed, apply) {
 }
 
 function buyLiteracy() {
-    if (state.literacyLevel >= CONFIG.LITERACY_MAX_LEVEL) return; // v0.17: потолок
+    if (state.literacyLevel >= CONFIG.LIT.MAX_LEVEL) return; // v0.17: потолок
     payScience(state.literacyCost, false, () => {
         state.literacyLevel += 1;
-        state.literacyCost *= CONFIG.LITERACY_COST_MULT;
+        state.literacyCost *= CONFIG.LIT.COST_MULT;
     });
 }
 

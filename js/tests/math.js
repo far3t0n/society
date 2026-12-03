@@ -98,7 +98,7 @@ function check(name, cond) {
 
 // --- territoryCost: base × mult^level ---
 {
-    const base = C().TERRITORY_BASE_COST, mult = C().TERRITORY_COST_MULT;
+    const base = C().TERR.BASE_COST, mult = C().TERR.COST_MULT;
     check('territoryCost: 0 → base(500)', API.territoryCost(0) === base);
     check('territoryCost: 1 → base×mult', Math.abs(API.territoryCost(1) - base*mult) < 0.001);
     check('territoryCost: 10 → base×mult^10', Math.abs(API.territoryCost(10) - base*Math.pow(mult,10)) < 1);
@@ -126,7 +126,7 @@ function check(name, cond) {
     check('nextTarget: buy = buyYield (fn)', typeof n5.buy === 'function');
     API.setState({ ...API.DEFAULT(), science: 0, literacyLevel: 400, yieldLevel: 2, territoryLevel: 0, literacyCost: 1 });
     const n6 = API.nextTarget();
-    const y2 = API.CONFIG().YIELD_BASE_COST * Math.pow(API.CONFIG().YIELD_COST_MULT, 2);
+    const y2 = API.CONFIG().YLD.BASE_COST * Math.pow(API.CONFIG().YLD.COST_MULT, 2);
     check('nextTarget: yld2 cost=144 vs terr 500 → yld', n6 && n6.cost === y2 && typeof n6.buy === 'function');
 }
 

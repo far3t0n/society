@@ -20,7 +20,7 @@ function renderHint(foodCap) {
     let hint = '';
     const next = nextTarget();
     if (next === null) {
-        hint = state.people > foodCap && state.territoryLevel < CONFIG.TERRITORY_MAX_LEVEL
+        hint = state.people > foodCap && state.territoryLevel < CONFIG.TERR.MAX_LEVEL
             ? hintCapReached(foodCap) : hintMaxedAll();
     } else {
         hint = hintReady(next); // v11.20: hintEta мёртвая (science>=cost всегда)
