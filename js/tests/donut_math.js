@@ -1,7 +1,7 @@
 // test-donut-math: donutFoodPct/donutWoodPct/donutGradient — 5 boundary-тестов.
 // Чистая математика (ui.js), DOM не нужен. v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, donutFoodPct, donutWoodPct, donutGradient }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, donutFoodPct, donutWoodPct, donutGradient, EPS: () => CONFIG.UI.EPSILON }');
 
 let failures = 0;
 function check(name, cond, detail='') { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name + (detail ? ' [' + detail + ']' : '')); if (!cond) failures++; }
@@ -22,7 +22,7 @@ function check(name, cond, detail='') { console.log((cond ? 'PASS' : 'FAIL') + '
   // foodPct = 10/120 ≈ 8.33 → clamp: woodPct = 100 - 8.33
   const fp = API.donutFoodPct(120);
   const wp = API.donutWoodPct(fp);
-  check('D3: cons=people → woodPct = 100-foodPct (clamp)', Math.abs(wp - (100 - fp)) < 1e-9, 'wp=' + wp + ' fp=' + fp); }
+  check('D3: cons=people → woodPct = 100-foodPct (clamp)', Math.abs(wp - (100 - fp)) < API.EPS(), 'wp=' + wp + ' fp=' + fp); }
 
 // D4: people=0, woodWorkers>0 → woodPct=0 (Math.max(1,people) guard, no NaN)
 { API.setState({ ...API.DEFAULT(), people: 0, woodWorkers: 5 });

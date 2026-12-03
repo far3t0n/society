@@ -10,7 +10,7 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-const set = (people, ww, pr, extra) => API.setState(Object.assign(API.DEFAULT(), { people, woodWorkers: ww, priests: pr }, extra || {}));
+const set = (people, ww, pr, extra) => API.setState(Object.assign({}, API.DEFAULT(), { people, woodWorkers: ww, priests: pr }, extra || {}));
 // deficit(p, ww, pr, terr): cap=120+50t, raw=p+ww×4/3, prod=min(cap, raw), d=max(0, p-floor(prod))
 const deficit = (p, ww, pr, terr) => {
     const cap = 120 + 50 * (terr || 0);

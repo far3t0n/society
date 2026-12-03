@@ -110,13 +110,13 @@ function check(name, cond) {
 {
     // yieldCost: геометрия base × mult^level (3 уровня)
     const base = C().YLD.BASE_COST, mult = C().YLD.COST_MULT;
-    check('yieldCost(2) = base×mult²', Math.abs(API.yieldCost(2) - base*Math.pow(mult,2)) < 1e-9);
-    check('yieldCost(10) = base×mult¹⁰', Math.abs(API.yieldCost(10) - base*Math.pow(mult,10)) < 1e-6);
+    check('yieldCost(2) = base×mult²', Math.abs(API.yieldCost(2) - base*Math.pow(mult,2)) < API.EPS());
+    check('yieldCost(10) = base×mult¹⁰', Math.abs(API.yieldCost(10) - base*Math.pow(mult,10)) < API.EPS());
 
     // foodCapSlots: точная формула terr × (1 + yield × STEP)
     API.setState({ ...API.DEFAULT(), territoryLevel: 3, yieldLevel: 7 });
     const expect = C().TERR.BASE + 3*C().TERR.STEP;
-    check('foodCapSlots: terr=3 yield=7 → ' + expect + '×1.07', Math.abs(API.foodCapSlots() - expect*1.07) < 1e-9);
+    check('foodCapSlots: terr=3 yield=7 → ' + expect + '×1.07', Math.abs(API.foodCapSlots() - expect*1.07) < API.EPS());
 
     // buyYield: maxed → no-op (science не тратится, level не растёт)
     const maxed = C().YLD.MAX_LEVEL;
@@ -152,7 +152,7 @@ function check(name, cond) {
     // T4: bonus-точно: consumed=170 (cap), eff = 1 + lit*STEP
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 50, priests: 0, territoryLevel: 1, yieldLevel: 0, literacyLevel: 4, science: 0 });
     const expected = 170 * C().STICK.BONUS_FRACTION * (1 + 4 * C().LIT.STEP);
-    check('stick T4: bonus = 170 x 1/3 x eff(lit=4)', Math.abs(API.stickBonusLabor() - expected) < 1e-9);
+    check('stick T4: bonus = 170 x 1/3 x eff(lit=4)', Math.abs(API.stickBonusLabor() - expected) < API.EPS());
 }
 
 console.log(failures ? (failures + ' FAIL') : 'ALL PASS');

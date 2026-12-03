@@ -10,7 +10,7 @@ function check(name, cond) {
     console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
-const EPS = 1e-6; // v12.125: 1e-6 — float64 drift (13.33333333 = 40/3, не exact binary)
+const EPS = (() => { const P = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); return P.EPS(); })(); // v12.131: EPS из CONFIG (единая точка; v12.125: 1e-6 float64 drift)
 const approx = (a, b) => Math.abs(a - b) < EPS;
 
 // T1: territoryCapSlots — 120 + 50×terr (120, 170, 220, 600 @terr10)
@@ -59,8 +59,8 @@ const approx = (a, b) => Math.abs(a - b) < EPS;
     // terr1: cap=170. p=120 ww=10: consumed=40, bonus=13.33 → rawLabor=133.33 < 170 → produced=133.33, net=+13.33
     API.setState({ ...API.state(), territoryLevel: 1 });
     f = API.computeFood();
-    check('T4c: terr1 p=120 ww=10 → produced=133.33 (bonus под cap 170)', approx(f.produced, 133.33333333));
-    check('T4d: terr1 → net=+13.33', approx(f.netSurplus, 13.33333333));
+    check('T4c: terr1 p=120 ww=10 → produced=133.33 (bonus под cap 170)', approx(f.produced, 120 + 40/3));
+    check('T4d: terr1 → net=+13.33', approx(f.netSurplus, 40/3));
     // p=170 terr1 ww=10: consumed=min(40,170,170)=40, bonus=13.33 → rawLabor=183.33 > 170 → produced=170, net=0
     API.setState({ ...API.state(), people: 170 });
     f = API.computeFood();

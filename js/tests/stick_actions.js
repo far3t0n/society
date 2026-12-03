@@ -6,7 +6,8 @@ function check(name, cond) {
     console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
-function approx(a, b) { return Math.abs(a - b) < 1e-9; }
+const _E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); // v12.131: EPS из CONFIG (единая точка)
+function approx(a, b) { return Math.abs(a - b) < _E.EPS(); }
 
 // S1: stickBonusLabor = consumed × 1/3 × eff — consumed = min(production, people, cap).
 // p=100, ww=25 → production = min(100,100)=100 → consumed=100 → 100 × 1/3 × 1.1 (lit10 = eff 1.1)

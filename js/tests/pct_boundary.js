@@ -1,6 +1,6 @@
 // test-pct-boundary: pct(v, max) — clamp 0..100, дробные, отрицательные, max=0 (NaN-защита).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ pct }');
+const API = makeAPI(null, '{ pct, EPS: () => CONFIG.UI.EPSILON }');
 
 let failures = 0;
 function check(name, cond) {
@@ -24,7 +24,7 @@ check('pct: -1e6/1 → 0 (clamp bottom, огромный -v)', API.pct(-1e6, 1) 
 check('pct: -0.01/100 → 0 (clamp bottom, малое -)', API.pct(-0.01, 100) === 0);
 
 // дробные
-check('pct: 1/3 → 33.33…', Math.abs(API.pct(1, 3) - 100 / 3) < 1e-9);
+check('pct: 1/3 → 33.33…', Math.abs(API.pct(1, 3) - 100 / 3) < API.EPS());
 check('pct: 0.5/2 → 25', API.pct(0.5, 2) === 25);
 check('pct: 33.33/100 → 33.33 (дробное v)', API.pct(33.33, 100) === 33.33);
 

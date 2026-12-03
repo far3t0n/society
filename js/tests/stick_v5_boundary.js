@@ -8,7 +8,7 @@ function check(name, cond) {
     console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
-const EPS = 1e-9;
+const EPS = API.EPS(); // v12.131: EPS из CONFIG (единая точка)
 
 // T1: stickProduction — wall по people (min-ветка)
 // ww×PER_WORKER == people (ровно wall) и ww×PER_WORKER > people (wall-ветка)

@@ -16,7 +16,7 @@ function check(name, cond) {
     console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
-const EPS = 1e-9;
+const EPS = (() => { const P = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); return P.EPS(); })(); // v12.131: EPS из CONFIG.UI.EPSILON (единая точка, CODING_RULES 3)
 
 // realPlayer pattern (sim_env.js): 10% priests + клик-дешёвый апгрейд (lit/yld/terr).
 function makeRunner() {

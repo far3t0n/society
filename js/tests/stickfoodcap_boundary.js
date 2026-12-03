@@ -13,7 +13,8 @@ function check(name, cond) {
     console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
-const approx = (a, b, eps) => Math.abs(a - b) < (eps || 1e-6);
+const _EPS = (() => { const P = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); return P.EPS(); })(); // v12.131: EPS из CONFIG (единая точка)
+const approx = (a, b, eps) => Math.abs(a - b) < (eps || _EPS);
 const set = (p, ww, extra) => API.setState(Object.assign({}, API.DEFAULT(), { people: p, woodWorkers: ww, priests: 0 }, extra || {}));
 
 // F1: bonus-потолок — при каком consumed cap=120 (terr0) пробивается (p=100, eff=1).
@@ -49,7 +50,7 @@ const set = (p, ww, extra) => API.setState(Object.assign({}, API.DEFAULT(), { pe
     check('F2c: p=120 ww=25 (max) → net=0 (140 > 120)', API.computeFood().netSurplus === 0);
     // terr1 (cap=170): тот же p=120, ww=10 → bonus 13.33 ПОД cap → net=+13.33
     set(120, 10, { territoryLevel: 1 });
-    check('F2d: terr1 p=120 ww=10 → net=+13.33 (bonus под cap 170)', approx(API.computeFood().netSurplus, 13.33333333));
+    check('F2d: terr1 p=120 ww=10 → net=+13.33 (bonus под cap 170)', approx(API.computeFood().netSurplus, 40/3));
 }
 
 // F3: frac produced → floor-deficit bridge (kill = floor(cons − floor(prod))).

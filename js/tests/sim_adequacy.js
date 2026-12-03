@@ -8,6 +8,7 @@
 // АДЕКВАТНОСТЬ (B7 суть): p НЕ растёт бесконечно — сходится к wall/cap.
 const { API, S, fresh, check } = require('./sim_env.js');
 const { makeAPI } = require('./test_env.js');
+const _E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); // v12.131: EPS из CONFIG (единая точка)
 
 // --- A1: p=100, нет literacy, 100 тиков → p не растёт (нет surplus без усилий) ---
 { fresh({ people: 100, woodWorkers: 0, priests: 0, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0 });
@@ -19,7 +20,7 @@ const { makeAPI } = require('./test_env.js');
   A2.setState({ ...A2.DEFAULT(), people: 100, priests: 0, woodWorkers: 0 });
   const rate = A2.scienceRate();
   check('A2: scienceRate(100, pr=0) = 1.0 (1% от населения, got ' + rate + ')',
-      Math.abs(rate - 100 * A2.PER_CAP()) < 1e-9); }
+      Math.abs(rate - 100 * A2.PER_CAP()) < _E.EPS()); }
 
 // --- A3: p=100, literacy=1 (eff 1.01), 100 тиков → p ≤ cap 120 (ОГРАНИЧЕННЫЙ рост, не бесконечный) ---
 { fresh({ people: 100, woodWorkers: 0, priests: 0, literacyLevel: 1 });
@@ -40,4 +41,4 @@ const { makeAPI } = require('./test_env.js');
 { fresh({ people: 100, woodWorkers: 0, priests: 0 });
   for (let i = 0; i < 10; i++) API.tick();
   check('A5: sci после 10 тиков (p=100) = 10 (1/тик, не экспоненциально, got ' + S().science + ')',
-      Math.abs(S().science - 10) < 1e-9); }
+      Math.abs(S().science - 10) < _E.EPS()); }

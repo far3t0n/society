@@ -47,7 +47,7 @@ const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.j
 let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const factory = new Function('localStorage', 'document',
     // v11.68 (test-fuzz-scientific): + buyLiteracy/buyYield/expandTerritory/doPrestige — science-покупки в fuzz
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, foodCapSlots, scienceRate, getLaborEff, stickProduction, stickConsumption, stickBonusLabor, clampRoles, killDeficit, applyGrowth, buyLiteracy, buyYield, expandTerritory, doPrestige, prestigeInfo, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, log: () => log };');
+    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, foodCapSlots, scienceRate, getLaborEff, stickProduction, stickConsumption, stickBonusLabor, clampRoles, killDeficit, applyGrowth, buyLiteracy, buyYield, expandTerritory, doPrestige, prestigeInfo, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, log: () => log };');
 const API = factory(localStorage, document);
 
 // ─── PRNG (deterministic, seeded) ──────────────────────────────────────────
@@ -67,23 +67,23 @@ function checkInvariants(s, tick, seed, violations, isStart) {
 
     const checks = [
         ['I1: people >= 0', s.people >= 0],
-        ['I2: people <= cap', s.people <= cap + 1e-9 || isStart], // v11.17: до первого killDeficit — не баг
+        ['I2: people <= cap', s.people <= cap + API.EPS() || isStart], // v11.17: до первого killDeficit — не баг
         ['I3: priests >= 0', s.priests >= 0],
         ['I4: woodWorkers >= 0', s.woodWorkers >= 0],
-        ['I5: priests + ww <= people', s.priests + s.woodWorkers <= s.people + 1e-9],
+        ['I5: priests + ww <= people', s.priests + s.woodWorkers <= s.people + API.EPS()],
         ['I6: science >= 0', s.science >= 0],
         ['I7: no NaN/Infinity', isFinite(s.people) && isFinite(s.priests) && isFinite(s.woodWorkers) && isFinite(s.science) && isFinite(s.tick)],
         ['I8: tick > 0', s.tick > 0 || isStart],
-        ['I9: produced <= cap', food.produced <= cap + 1e-9],
+        ['I9: produced <= cap', food.produced <= cap + API.EPS()],
         ['I10: consumption >= 0', food.consumption >= 0],
-        ['I11: netSurplus = produced - consumption', Math.abs(food.netSurplus - (food.produced - food.consumption)) < 1e-9],
+        ['I11: netSurplus = produced - consumption', Math.abs(food.netSurplus - (food.produced - food.consumption)) < API.EPS()],
         ['I12: literacyLevel >= 0', s.literacyLevel >= 0],
         ['I13: territoryLevel >= 0', s.territoryLevel >= 0],
         ['I14: yieldLevel >= 0', s.yieldLevel >= 0],
         ['I15: stickProduction >= 0', API.stickProduction() >= 0],
         ['I16: stickConsumption >= 0', API.stickConsumption() >= 0],
-        ['I17: stickCons <= stickProd', API.stickConsumption() <= API.stickProduction() + 1e-9],
-        ['I18: stickCons <= people', API.stickConsumption() <= s.people + 1e-9],
+        ['I17: stickCons <= stickProd', API.stickConsumption() <= API.stickProduction() + API.EPS()],
+        ['I18: stickCons <= people', API.stickConsumption() <= s.people + API.EPS()],
         ['I19: stickBonusLabor >= 0', API.stickBonusLabor() >= 0],
         ['I20: scienceRate >= 0', API.scienceRate() >= 0],
     ];
