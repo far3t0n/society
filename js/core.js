@@ -27,11 +27,11 @@ function renderCoreResources(food) {
     renderCoreEquipment();
     renderCoreMeta();
 }
-// v8.2: renderCoreScience — наука (floor — дробная наука не читается)
+// v12.110: renderCoreScience — дробный сток fmtTick (was fmtFloor: остаток <1 скрывался)
 function renderCoreScience() {
     const sciEl = document.getElementById('science');
     if (!sciEl) throw new Error('renderCoreScience: нет #science'); // v9.3: явный (CODING_RULES 12)
-    sciEl.textContent = fmtFloor(state.science);
+    sciEl.textContent = fmtTick(state.science); // v12.110 (ui-science-stock-fmt): дробный сток (tickScience += rate — дробный, паттерн v12.106 td-v-sci)
 }
 // v11.12: renderCoreRoles УБРАН — узлы #priests/#woodworkers закомментированы в index.html
 // (v1.8 B19: роли = доля труда в ползунках, статик-значения, не данные) — мёртвый код.

@@ -243,7 +243,7 @@ check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud
 check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.includes('function renderCoreResources(food)') && ui70.includes("document.getElementById('stickTicks')"));
 check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
-check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('fmtFloor(state.science)'));
+check('v12.110: renderCoreScience — fmtTick science (был fmtFloor v8.2)', ui70.includes('function renderCoreScience()') && ui70.includes('fmtTick(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
 check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
 check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
@@ -383,7 +383,7 @@ check('v12.44: buttons.js — fmtFloor (literacy/territory/yield/prestige)', btn
 const hintSrc = fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8');
 check('v12.44: hint.js — fmtFloor (people/foodCap)', hintSrc.includes('fmtFloor(state.people)') && hintSrc.includes('fmtFloor(foodCap)'));
 const coreSrc = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8');
-check('v12.44: core.js — fmtFloor (science)', coreSrc.includes('fmtFloor(state.science)'));
+check('v12.110: core.js — fmtTick (science, дробный сток)', coreSrc.includes('fmtTick(state.science)'));
 const tdSrc = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
 check('v12.106: tickdelta.js — fmtTick (td-v-sci, дробный сток) + td-v-sci-rate (поток)', tdSrc.includes("fmtTick(state.science)") && tdSrc.includes("set('td-v-sci-rate', (!noTick && rate > 0) ? '/' + fmtTick(rate) : '');"));
 

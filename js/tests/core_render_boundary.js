@@ -35,7 +35,7 @@ const BASE_LT = { science: 0, people: 0, net: 0, produced: 0, consumption: 0, ti
 {
     API.setState({ ...API.DEFAULT(), science: 77.9, tick: 9 });
     API.renderCoreResources({ produced: 0, consumption: 0, netSurplus: 0 });
-    check('P2 renderCoreResources: #science = floor(77.9) = "77"', String(API.__els['science'].textContent) === '77');
+    check('P2 renderCoreResources: #science = 77.9 → "77.90" (fmtTick, v12.110)', String(API.__els['science'].textContent) === '77.90');
     check('P2 renderCoreResources: #tick = 9', String(API.__els['tick'].textContent) === '9');
 }
 

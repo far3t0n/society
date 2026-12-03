@@ -23,7 +23,7 @@ const EPS = API.EPS();
     check('T2 renderCorePeople: #people = 123', __els['people'].textContent === 123 || __els['people'].textContent === '123');
     check('T2 renderCorePeople: #labor = eff', String(__els['labor'].textContent) === API.fmtMult(1 + 2 * 0.01));
     API.renderCoreResources(food0());
-    check('T2 renderCoreResources: #science = floor(77.9) = 77', String(__els['science'].textContent) === '77');
+    check('T2 renderCoreResources: #science = 77.9 → "77.90" (fmtTick, v12.110)', String(__els['science'].textContent) === '77.90');
     check('T2 renderCoreResources: #tick = 9', String(__els['tick'].textContent) === '9');
     check('T2 renderCoreResources: #stickTicks — % оснащённости', /%$/.test(__els['stickTicks'].textContent));
     function food0(){ return API.computeFood(); }
@@ -228,7 +228,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     // renderCoreScience: floor (наука дробная → читается целая)
     API.setState({ ...API.DEFAULT(), science: 5.7 });
     API.renderCoreScience();
-    check('v11.23 renderCoreScience: floor(5.7) = 5', String(__els['science'].textContent) === '5');
+    check('v11.23 renderCoreScience: 5.7 → "5.70" (fmtTick, v12.110)', String(__els['science'].textContent) === '5.70');
 
     // renderCoreEquipment: eqPct = stickConsumption/people, text + width (ww=10, p=200, cap=120 → cons=min(40,200,120)=40 → 20%)
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 10, territoryLevel: 0, yieldLevel: 0 });
@@ -291,7 +291,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     // v11.41 (test-cores-throw): 4 unit-теста — people/labor (above) + science/stickTicks через renderCore (цепочка updateUI)
     API.setState({ ...API.DEFAULT(), science: 84.9 });
     API.renderCore(API.computeFood(), false, {people: 0, sci: 0});
-    check('v11.41 renderCore: #science = floor(84.9) = 84', String(__els['science'].textContent) === '84');
+    check('v11.41 renderCore: #science = 84.9 → "84.90" (fmtTick, v12.110)', String(__els['science'].textContent) === '84.90');
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 20, territoryLevel: 0, yieldLevel: 0 });
     API.renderCore(API.computeFood(), false, {people: 0, sci: 0});
     check('v11.41 renderCore: #stickTicks = 40% (80/200)', __els['stickTicks'].textContent === '40%');
@@ -334,6 +334,18 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v12.93 tdDeltaCell: Δ<0 → baseCls + neg (бейдж)', __els['td-d-prod'].className === 'td-delta td-d-prod neg');
     API.tdDeltaCell('td-d-cons', -50, API.EPS(), false, 'td-delta td-d-cons', true);
     check('v12.93 tdDeltaCell: noTick → baseCls (бейдж скрыт)', __els['td-d-cons'].className === 'td-delta td-d-cons' && __els['td-d-cons'].textContent === '');
+}
+// --- v12.110 (ui-science-stock-fmt): science-сток fmtTick (дробный, паттерн v12.106) ---
+{
+    API.setState({ ...API.DEFAULT(), science: 100.5 });
+    API.renderCoreScience();
+    check('v12.110 #science: 100.5 → "100.50" (дробный сток)', __els['science'].textContent === '100.50');
+    API.setState({ ...API.DEFAULT(), science: 100 });
+    API.renderCoreScience();
+    check('v12.110 #science: 100 → "100" (целое — без дробей)', __els['science'].textContent === '100');
+    API.setState({ ...API.DEFAULT(), science: 0.49 });
+    API.renderCoreScience();
+    check('v12.110 #science: 0.49 → "0.49" (<1 видно — fmtFloor давал "0")', __els['science'].textContent === '0.49');
 }
 // --- v11.49 (test-progress-render): renderProgress — значения (label/макс/90%/color) ---
 {
