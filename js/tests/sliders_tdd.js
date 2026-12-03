@@ -1,6 +1,6 @@
 // v3.6: invariant-тесты food+wood+sci = labor — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, laborTotal, setSlider, pinFood, unpinFood, clampRoles, splitRestLabor, resetLastTick: () => { lastTick = { science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick }; }, DEFAULT: () => DEFAULT_STATE, foodCap: foodCapSlots, bindSliderListeners, CONFIG: () => CONFIG }');
 const localStorage = API.localStorage;
 
 const S = () => API.state();
@@ -14,7 +14,8 @@ function check(name, cond, detail='') {
 // food = pinned = labor - wood - sci (единая точка: UI renderSliders так считает).
 // Invariant: food + wood + sci === laborTotal (в пределах 1e-6, labor dробный).
 const foodVal = () => Math.max(0, API.laborTotal() - S().woodWorkers - S().priests);
-const sumOk = (eps=1e-6) => Math.abs(foodVal() + S().woodWorkers + S().priests - API.laborTotal()) < eps;
+const EPS = API.CONFIG().UI.EPSILON; // v12.135: EPS из CONFIG (единая точка)
+const sumOk = (eps=EPS) => Math.abs(foodVal() + S().woodWorkers + S().priests - API.laborTotal()) < eps;
 
 function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.resetLastTick(); }
 

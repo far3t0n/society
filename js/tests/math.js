@@ -71,7 +71,7 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
     // stick: prod=min(40,100)=40, cons=min(40,100,120)=40, bonus=40×1/3×1=13.33; raw=113.33 → produced=113.33
     const f2 = API.computeFood();
-    check('computeFood: ww=10 → produced=113.33 (sticks bonus)', Math.abs(f2.produced - 113.3333333) < 0.001 && f2.netSurplus > 13);
+    check('computeFood: ww=10 → produced=113.33 (sticks bonus)', Math.abs(f2.produced - (100 + 40 / 3)) < EPS && f2.netSurplus > 13);
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
     // p > cap: produced = cap = 120, net = 120-200 = -80
     const f3 = API.computeFood();
@@ -112,7 +112,7 @@ function check(name, cond) {
 {
     const base = C().TERR.BASE_COST, mult = C().TERR.COST_MULT;
     check('territoryCost: 0 → base(500)', API.territoryCost(0) === base);
-    check('territoryCost: 1 → base×mult', Math.abs(API.territoryCost(1) - base*mult) < 0.001);
+    check('territoryCost: 1 → base×mult', Math.abs(API.territoryCost(1) - base*mult) < EPS);
     check('territoryCost: 10 → base×mult^10', Math.abs(API.territoryCost(10) - base*Math.pow(mult,10)) < 1);
 }
 

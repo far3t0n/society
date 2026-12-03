@@ -2,6 +2,7 @@
 const { API, S, t, tdHtml, __set, fresh, check, passive, greedy, wood10, click, realPlayer, els, dir } = require('./sim_env.js');
 const fs = require('fs'), path = require('path');
 
+const EPS = API.CONFIG.UI.EPSILON; // v12.135: EPS из CONFIG (единая точка)
 console.log('=== v0.64 sim ===');
 for (const [name, fn] of [['passive',passive],['greedy',greedy],['wood10',wood10],['click',click],['realPlayer',realPlayer]]) {
     console.log(`\n--- ${name} ---`);
@@ -65,7 +66,7 @@ console.log('\n--- checks ---');
       return nums ? parseFloat(nums[nums.length-1]) : 0;
   });
   let mono = true;
-  for (let i=1;i<segs.length;i++) if (segs[i] < segs[i-1] - 0.001) mono = false;
+  for (let i=1;i<segs.length;i++) if (segs[i] < segs[i-1] - EPS) mono = false;
   check('v0.38: donut conic-gradient monoton at p > cap (UI)', mono); }
 
 // v0.64: LATE WALL baseline — real player 8000 тиков.
@@ -85,7 +86,7 @@ console.log('\n--- checks ---');
 
 // v3.16: старейшины удалены, жрец = +1/тик
 { fresh({ people: 500 });
-  check('v1.4 B17: sciRate(500) = 5 (1%×p, без elders)', Math.abs(API.sciRate() - 5) < 0.001); }
+  check('v1.4 B17: sciRate(500) = 5 (1%×p, без elders)', Math.abs(API.sciRate() - 5) < EPS); }
 
 // v0.68: nextTarget — progress-видимость
 { fresh();
@@ -155,9 +156,9 @@ console.log('\n--- checks ---');
     }
     {
         fresh({ people: 500, priests: 30 });
-        check('v1.4 B17: scienceRate(500, pr30) = 5+30 = 35 (жрец=+1, v3.16, без elders)', Math.abs(API.sciRate() - 35) < 0.001);
+        check('v1.4 B17: scienceRate(500, pr30) = 5+30 = 35 (жрец=+1, v3.16, без elders)', Math.abs(API.sciRate() - 35) < EPS);
         fresh({ people: 70, priests: 0 });
-        check('S7: scienceRate(70, pr0) = 0.7', Math.abs(API.sciRate() - 0.7) < 0.001);
+        check('S7: scienceRate(70, pr0) = 0.7', Math.abs(API.sciRate() - 0.7) < EPS);
     }
     {
         fresh({ science: 1e9 });
@@ -179,8 +180,8 @@ console.log('\n--- checks ---');
     {
         fresh({ people: 100, literacyLevel: 1 });
         const f = API.computeFood(false);
-        check('S3: p=100 eff=1.01 cap=120 -> produced=101 (got ' + f.produced + ')', Math.abs(f.produced - 101) < 0.001);
-        check('S3: net = produced - cons = 1 (got ' + f.netSurplus + ')', Math.abs(f.netSurplus - 1) < 0.001);
+        check('S3: p=100 eff=1.01 cap=120 -> produced=101 (got ' + f.produced + ')', Math.abs(f.produced - 101) < EPS);
+        check('S3: net = produced - cons = 1 (got ' + f.netSurplus + ')', Math.abs(f.netSurplus - 1) < EPS);
     }
     {
         fresh({ people: 100, priests: 10, woodWorkers: 15 });
@@ -197,10 +198,10 @@ console.log('\n--- checks ---');
   check('B33 T1: p=100 ww=10 → produced = 114.33 (base 100 + bonus 40/3×eff, got ' + f.produced.toFixed(2) + ')', Math.abs(f.produced - 114.3333) < 0.01);
   fresh({ people: 100, woodWorkers: 0 });
   const f3 = API.computeFood();
-  check('B33 T3: ww=0 → produced = 100 (base, no bonus, got ' + f3.produced.toFixed(2) + ')', Math.abs(f3.produced - 100) < 0.001);
+  check('B33 T3: ww=0 → produced = 100 (base, no bonus, got ' + f3.produced.toFixed(2) + ')', Math.abs(f3.produced - 100) < EPS);
   fresh({ people: 120, woodWorkers: 10 });
   const f2 = API.computeFood();
-  check('B33 T2: p=120 ww=10 → produced = 120 (wall=cap, bonus над cap, got ' + f2.produced.toFixed(2) + ')', Math.abs(f2.produced - 120) < 0.001);
+  check('B33 T2: p=120 ww=10 → produced = 120 (wall=cap, bonus над cap, got ' + f2.produced.toFixed(2) + ')', Math.abs(f2.produced - 120) < EPS);
   fresh({ people: 100, woodWorkers: 10 });
   for (let t = 1; t <= 10; t++) API.tick();
   check('B33 T4: 10 тиков — state.sticks undefined (no accumulation, got ' + String(S().sticks) + ')', S().sticks === undefined);
@@ -235,7 +236,7 @@ console.log('\n--- checks ---');
     check('v0.72: prestigeN(0)=0, 5000=1, 9999=1, 15000=3',
         API.prestigeN(0)===0 && API.prestigeN(5000)===1 && API.prestigeN(9999)===1 && API.prestigeN(15000)===3);
     fresh();
-    check('v0.72: M=1 без очков (поведение 1:1)', Math.abs(API.prestigeMult() - 1) < 0.001);
+    check('v0.72: M=1 без очков (поведение 1:1)', Math.abs(API.prestigeMult() - 1) < EPS);
     for (let t = 1; t <= 600; t++) { realPlayer(t); API.tick(); }
     const runSci = S().runSci;
     const n = API.prestigeN(runSci);
@@ -305,7 +306,7 @@ console.log('\n--- checks ---');
   check("v0.75: 2nd doPrestige stays at cap", S().prestige === 40);
   fresh({ science: 1000000, runSci: 1000000 });
   const inf = API.prestigeInfo();
-  check("v0.75: prestigeInfo.capped=true, nextMult=11.00", inf.capped === true && Math.abs(inf.nextMult - 11) < 0.001);
+  check("v0.75: prestigeInfo.capped=true, nextMult=11.00", inf.capped === true && Math.abs(inf.nextMult - 11) < EPS);
 }
 
 // v0.73: B5/B7 — adequacy-тесты
@@ -334,22 +335,22 @@ console.log('\n--- checks ---');
 // v0.76 (B10): prestige M НЕ на 1%×p
 {
     fresh({ people: 100 });
-    check('B10a: sciRate(p=100, M=1) = 1 (1%×100, без elders, rules.md)', Math.abs(API.sciRate() - 1) < 0.001);
+    check('B10a: sciRate(p=100, M=1) = 1 (1%×100, без elders, rules.md)', Math.abs(API.sciRate() - 1) < EPS);
     fresh({ people: 100, priests: 10, prestige: 40 });
     const expected = 1 + 11 * (10 * 1);
     check('B10b: sciRate(p=100, pr=10, M=11) = 111 (M НЕ на 1%×p, жрец=+1, got ' + API.sciRate() + ')',
-        Math.abs(API.sciRate() - expected) < 0.001);
+        Math.abs(API.sciRate() - expected) < EPS);
     fresh({ people: 100, literacyLevel: 10, prestige: 40 });
     const f = API.computeFood(false);
     check('B10c: eff(p=100, lit=10, M=11) = 1.10 (M НЕ на literacy-eff, got ' + f.eff + ')',
-        Math.abs(f.eff - 1.10) < 0.001);
+        Math.abs(f.eff - 1.10) < EPS);
     fresh({ people: 70, literacyLevel: 1 });
     const pBefore = S().people;
     API.tick();
     check('B10d: growth net=0.7 → p не растёт (floor(0.007)=0, v0.79 got ' + S().people + ')',
         S().people === pBefore);
     fresh({ people: 100 });
-    check('B10e: M=1 regression — sciRate(p=100) = 1', Math.abs(API.sciRate() - 1) < 0.001);
+    check('B10e: M=1 regression — sciRate(p=100) = 1', Math.abs(API.sciRate() - 1) < EPS);
 }
 
 // v0.80: tick-delta — «последний тик»
@@ -512,9 +513,9 @@ console.log('\n--- checks ---');
 // v0.91 (B11): старт 100, cap 120, net>0 с literacy
 { fresh();
   check('B11: старт p=100', S().people === 100);
-  check('B11: cap=120 (territory base)', Math.abs(API.cap() - 120) < 0.001);
+  check('B11: cap=120 (territory base)', Math.abs(API.cap() - 120) < EPS);
   const f = API.computeFood(false);
-  check('B11: p=100 lit0 — net=0 (p<cap, no surplus)', Math.abs(f.netSurplus) < 0.001);
+  check('B11: p=100 lit0 — net=0 (p<cap, no surplus)', Math.abs(f.netSurplus) < EPS);
   __set({ literacyLevel: 1 });
   const f1 = API.computeFood(false);
   check('B11: p=100 lit1 — net>0 (got ' + f1.netSurplus + ')', f1.netSurplus > 0);

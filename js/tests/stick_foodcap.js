@@ -92,7 +92,7 @@ function check(name, cond) {
     const base = C().YLD.BASE_COST;
     check('yieldCost: level=0 → base', API.yieldCost(0) === base);
     const mult = C().YLD.COST_MULT;
-    check('yieldCost: level=1 → base×mult', Math.abs(API.yieldCost(1) - base*mult) < 0.001);
+    check('yieldCost: level=1 → base×mult', Math.abs(API.yieldCost(1) - base*mult) < API.EPS());
 }
 
 // --- buyYield: science → yieldLevel+1 ---
