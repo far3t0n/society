@@ -306,7 +306,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.48 renderProgress: 45% → text 45%', __els['progress-pct'].textContent === '45%');
     API.setState({ ...API.DEFAULT(), science: 95, literacyLevel: 2 });
     API.renderProgress();
-    check('v11.48 renderProgress: 95% → almost ⚡', __els['progress-pct'].textContent === '⚡ 95%');
+    check('v11.48 renderProgress: 95% → "95%" (без ⚡, v12.113)', __els['progress-pct'].textContent === '95%');
     API.setState({ ...API.DEFAULT(), science: 200, literacyLevel: 2 });
     API.renderProgress();
     check('v11.48 renderProgress: science > cost → clamp 100%', __els['progress-bar'].style.width === '100%');
@@ -355,7 +355,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.49 renderProgress: <90% → color #888', __els['progress-pct'].style.color === '#888');
     API.setState({ ...API.DEFAULT(), science: 90, literacyLevel: 2 });
     API.renderProgress();
-    check('v11.49 renderProgress: ровно 90% → ⚡ + #ffaa4a', __els['progress-pct'].textContent === '⚡ 90%' && __els['progress-pct'].style.color === '#ffaa4a');
+    check('v11.49 renderProgress: ровно 90% → "90%" + #888 (v12.113)', __els['progress-pct'].textContent === '90%' && __els['progress-pct'].style.color === '#888');
     API.setState({ ...API.DEFAULT(), science: 50, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
     API.renderProgress();
     check('v11.49 renderProgress: все maxed → label Апгрейды, bar 0%, текст макс',

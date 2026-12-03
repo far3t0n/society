@@ -2,10 +2,11 @@
 // CC-style: Legacy-бар "до следующего апгрейда". Дешёвая доработка (ui.js),
 // не ломает баланс. Кнопки уже показывают цену; сейчас добавляем PROGRESS:
 //   - progress-бар (width % science/cost) + % под каждым science-кнопкой
-//   - "почти готово" (>=90%) — визуальный cue, что клик вот-вот станет возможным
 // Поведение 1:1: только UI (progress-бары + %), баланс не трогать.
 // v0.68: nextTarget() — единая точка "ближайший science-sink" (было в renderHint —
 // дублирование логики выбора). renderHint + renderProgress используют одну точку.
+// v12.113 (refactor-progress-almost): «почти готово» убрано — fill растёт линейно
+// каждый тик (science += rate), >=90% не порожек действия; cue действия = hint «готова».
 
 // Ближайший science-sink (lit/yld/terr), отсортированный по цене.
 // Возвращает { name, cost, maxed, buy } или null (все maxed).
@@ -25,7 +26,7 @@ function nextTarget() {
     return options[0];
 }
 
-// Progress-бар: label (nextTarget, единая точка) + width % + % текст. "почти готово" при >=90%.
+// Progress-бар: label (nextTarget, единая точка) + width % + % текст.
 // v0.69: label — из nextTarget() (было hardcoded "До следующего апгрейда" — не называл цель).
 // v11.28 / v12.109 (refactor-progress-inline): guard-throw (CODING_RULES 12) + ≤12 строк.
 function progressEl(id) {
@@ -40,7 +41,6 @@ function renderProgress() {
     const fill = next ? pct(state.science, next.cost) : 0; // v11.48: pct — единая точка (formatters.js)
     progressEl('progress-bar').style.width = fill + '%';
     if (!next) { progressEl('progress-pct').textContent = 'макс'; return; } // все maxed — бар пуст
-    const almost = fill >= CONFIG.UI.ALMOST_PCT;
-    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + fmtFloor(fill) + '%';
-    progressEl('progress-pct').style.color = almost ? CONFIG.UI.COLOR_ACCENT : CONFIG.UI.COLOR_DIM;
+    progressEl('progress-pct').textContent = fmtFloor(fill) + '%';
+    progressEl('progress-pct').style.color = CONFIG.UI.COLOR_DIM;
 }

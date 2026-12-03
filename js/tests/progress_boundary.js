@@ -32,18 +32,19 @@ let r = barState();
 check('P1: science 0 → width 0%', r.width === '0%');
 check('P1: science 0 → pct "0%"', r.pct === '0%');
 
-// P2: science = cost → width 100%, ⚡, accent
+// v12.113: «почти готово» (⚡/accent) убрано — cue действия = hint «готова к покупке».
+// P2: science = cost → width 100%, "100%", dim
 API.setState({ ...baseState(), science: 1 });
 r = barState();
 check('P2: science=cost → width 100%', r.width === '100%');
-check('P2: science=cost → ⚡', r.pct.includes('⚡'));
-check('P2: science=cost → color accent', r.color === API.CONFIG.UI.COLOR_ACCENT);
+check('P2: science=cost → "100%" (без ⚡, v12.113)', r.pct === '100%');
+check('P2: science=cost → color dim', r.color === API.CONFIG.UI.COLOR_DIM);
 
 // P3: science > cost → width 100% (pct cap)
 API.setState({ ...baseState(), science: 5 });
 r = barState();
 check('P3: science>cost → width 100% (cap)', r.width === '100%');
-check('P3: science>cost → pct "100%"', r.pct === '⚡ 100%');
+check('P3: science>cost → pct "100%"', r.pct === '100%');
 
 // P4: fill = ALMOST_PCT − 1 (89) → без ⚡, dim
 API.setState({ ...baseState(), science: 0.89 });
@@ -52,10 +53,10 @@ check('P4: fill=89 → без ⚡', !r.pct.includes('⚡'));
 check('P4: fill=89 → "89%"', r.pct === '89%');
 check('P4: fill=89 → color dim', r.color === API.CONFIG.UI.COLOR_DIM);
 
-// P4b: fill = ALMOST_PCT (90) → ⚡ (граница включена)
+// v12.113: fill=90 — без ⚡ (almost убран), "90%", dim
 API.setState({ ...baseState(), science: 0.9 });
 r = barState();
-check('P4b: fill=90 → ⚡', r.pct.includes('⚡'));
+check('P4b: fill=90 → "90%" (без ⚡, v12.113)', r.pct === '90%');
 
 // P4c: fill дробный <1 (fmtFloor-путь, v12.105) — floor(0.4)=0, не round(0.4)
 API.setState({ ...baseState(), science: 0.004 });
