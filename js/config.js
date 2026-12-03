@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.34',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v12.35',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {
@@ -44,6 +44,12 @@ const CONFIG = {
     STICK: {
         PER_WORKER: 4,        // v7.3: палки на дровосека/тик (было 4 в stick.js)
         BONUS_FRACTION: 1 / 3, // v7.3: доля consumed палок -> bonus_labor
+    },
+
+    // Ползунки труда (v12.35: из sliders.js — магические числа, CODING_RULES 10)
+    SLIDER: {
+        MIN_MAX: 1,           // v12.35: min max-value ползунка (sliderMaxOther/sliderFoodMax)
+        SPLIT_FRACTION: 0.5,  // v12.35: доля для wood в splitRestLabor (rest = priests)
     },
 
     // Prestige (v11.10: из prestige.js — config.js = все константы)

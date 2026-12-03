@@ -49,7 +49,7 @@ function pinFood() {
 
 // v9.5 (refactor-unpinfood): половина/остаток — одна формула (CODING_RULES 3).
 function splitRestLabor(labor) {
-    const half = Math.floor(labor / 2);
+    const half = Math.floor(labor * CONFIG.SLIDER.SPLIT_FRACTION); // v12.35: /2 → CONFIG.SLIDER.SPLIT_FRACTION
     return { wood: half, priests: Math.max(0, labor - half) };
 }
 
@@ -162,7 +162,7 @@ function initSliders(el) {
 // value/pin/max — каждый render (input-ы живые, не пересоздаются)
 // v11.21: sliderMaxOther — единая точка max для wood/sci (2 дубля Math.max(1, round(maxOther-X)) → 1)
 function sliderMaxOther(maxOther, other) {
-    return Math.max(1, Math.round(maxOther - other));
+    return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(maxOther - other)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
 }
 
 // v11.25 (refactor-foodused-dup): foodUsed — единая точка min(labor, cap) (было: 2 дубля в syncSliderMaxVals)
@@ -183,7 +183,7 @@ function syncSlider(w, val, max, pinnedMark) {
 // v3.10 (B31 T9): pinned food = остаток после wood/sci (cap = предел добычи, не назначения;
 // eff>1 → labor>cap → sum = labor). v3.26 (B34): food max = min(labor, cap).
 function sliderFoodMax(foodUsedAmt) {
-    return Math.max(1, Math.round(foodUsedAmt));
+    return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(foodUsedAmt)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
 }
 
 // v3.10: pinned → labor - ww - priests; no-pin → foodUsedAmt.
