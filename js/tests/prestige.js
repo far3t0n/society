@@ -13,7 +13,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.js', 'stick.js', 'game.js', 'prestige.js', 'progress.js', 'sliders.js', 'core.js', 'tickdelta.js', 'buttons.js', 'hint.js', 'ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const API = (new Function('localStorage', 'document',
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, resetGame, saveState };'))(localStorage, document);
+    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, resetGame, saveState };'))(localStorage, document);
 const EPS = API.EPS();
 
 let failures = 0;
@@ -55,6 +55,31 @@ function check(name, cond) {
     const s = API.state();
     check('v11.31: resetGame — prestige = 0 (полный сброс)', s.prestige === 0);
     check('v11.31: resetGame — все поля = DEFAULT', s.people === 100 && s.tick === 0 && s.science === 0 && s.runSci === 0 && s.literacyLevel === 0);
+}
+
+// ─── v12.9: clampPrestige / prestigeN / prestigeInfo (CAP-ветки, v0.75) ──────
+{
+    const CAP = API.CONFIG().PRESTIGE.CAP;       // 40
+    const DIV = API.CONFIG().PRESTIGE.SCIENCE_DIV; // 5000
+    // clampPrestige: min(n, CAP)
+    check('v12.9: clampPrestige(0) = 0', API.clampPrestige(0) === 0);
+    check('v12.9: clampPrestige(40) = 40 (граница)', API.clampPrestige(CAP) === CAP);
+    check('v12.9: clampPrestige(41) = 40 (clamp)', API.clampPrestige(CAP + 1) === CAP);
+    // prestigeN: floor(runSci / DIV)
+    check('v12.9: prestigeN(0) = 0', API.prestigeN(0) === 0);
+    check('v12.9: prestigeN(' + (DIV-1) + ') = 0 (< DIV)', API.prestigeN(DIV - 1) === 0);
+    check('v12.9: prestigeN(' + DIV + ') = 1 (граница)', API.prestigeN(DIV) === 1);
+    check('v12.9: prestigeN(10000) = 2', API.prestigeN(10000) === 2);
+    // prestigeInfo: n=0 → canPrestige=false, nextMult = currentMult
+    API.setState({ ...API.DEFAULT(), prestige: 0, runSci: 0 });
+    const info0 = API.prestigeInfo();
+    check('v12.9: prestigeInfo(n=0) — canPrestige=false', info0.canPrestige === false);
+    check('v12.9: prestigeInfo(n=0) — nextMult = currentMult (1)', info0.nextMult === 1 && info0.currentMult === 1);
+    // prestigeInfo: total > CAP → capped=true, nextMult = M_max = 11
+    API.setState({ ...API.DEFAULT(), prestige: 39, runSci: DIV * 5 }); // n=5, total=44 > 40
+    const infoC = API.prestigeInfo();
+    check('v12.9: prestigeInfo(total=44>40) — capped=true', infoC.capped === true);
+    check('v12.9: prestigeInfo — nextMult = M_max (11)', infoC.nextMult === 1 + CAP * API.CONFIG().PRESTIGE.MULT_STEP);
 }
 
 // ─── Fuzz: prestige в fuzz-цикле ──────────────────────────────────────────
