@@ -6,6 +6,8 @@ function fmtTick(n) { return Math.abs(n % 1) > CONFIG.UI.EPSILON ? n.toFixed(CON
 function fmtSigned(n) { return (n > 0 ? '+' : '') + fmtTick(n); }
 // v11.64 (refactor-fmtmult): множители (eff/xmult) — одна точка (CODING_RULES 3/10: toFixed x7 -> 1)
 function fmtMult(n) { return n.toFixed(CONFIG.UI.DECIMALS_MULT); }
+// v12.40 (refactor-fmt-net-log): net-лог — одна точка (было: .toFixed(DECIMALS_NET) в game.js, CODING_RULES 3/8)
+function fmtNet(n) { return n.toFixed(CONFIG.UI.DECIMALS_NET); }
 
 // v11.2 (refactor-balance-inline-pct): clamp-pct — одна формула (CODING_RULES 3): 6 мест (blScale ×2, tick-delta ×4)
 const pct = (v, max) => Math.max(0, Math.min(100, (v / max) * 100));

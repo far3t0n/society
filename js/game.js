@@ -105,5 +105,5 @@ function applyGrowth(food) {
     if (growth < 1) return;
     const n = Math.floor(growth);
     state.people += n;
-    logMsg(`👶 +${n} (net ${food.netSurplus.toFixed(CONFIG.UI.DECIMALS_NET)})`); // v11.64: DECIMALS_NET
+    logMsg(`👶 +${n} (net ${fmtNet(food.netSurplus)})`); // v12.40: fmtNet (formatters.js, была .toFixed(DECIMALS_NET))
 }

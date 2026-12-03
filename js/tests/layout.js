@@ -320,6 +320,11 @@ check('v11.64: prestige.js — 0 .toFixed(2) (fmtMult)', !_prSrc.includes('.toFi
 check('v11.64: game.js — 0 .toFixed(1) (DECIMALS_NET)', !_gameSrc.includes('.toFixed(1)'));
 check('v11.64: ui.js fmtMult = toFixed(DECIMALS_MULT)', uiSrc.includes('function fmtMult(n) { return n.toFixed(CONFIG.UI.DECIMALS_MULT); }'));
 check('v11.90: ui.js — 0 .toFixed(2) (fmtTick на DECIMALS_TICK)', !fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('.toFixed(2)'));
+// v12.40 (refactor-fmt-net-log): .toFixed(DECIMALS_NET) — только в formatters.js (fmtNet); 0 в game.js
+const _fmtSrc = fs.readFileSync(path.join(root, 'js/formatters.js'), 'utf8');
+check('v12.40: game.js — 0 .toFixed(DECIMALS_NET) (fmtNet)', !_gameSrc.includes('.toFixed(CONFIG.UI.DECIMALS_NET)'));
+check('v12.40: formatters.js — fmtNet = toFixed(DECIMALS_NET)', _fmtSrc.includes('function fmtNet(n) { return n.toFixed(CONFIG.UI.DECIMALS_NET); }'));
+check('v12.40: game.js applyGrowth — через fmtNet', _gameSrc.includes('fmtNet(food.netSurplus)'));
 
 
 // v11.4 (test-hex-grid): hex-grid — скелет (5 hex, #hex-home active) + tickFlash pulse
