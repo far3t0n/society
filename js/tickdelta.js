@@ -11,7 +11,9 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
     const on = !noTick && Math.abs(v) > eps && (!posOnly || v > 0);
     // v12.92 (bug-donut-static): Δ=0 — '—' (тире), не пустота: UI живёт
     el.textContent = on ? fmtSigned(v) : (noTick ? '' : '—');
-    el.className = on ? cls + ' ' + deltaCls(v) : cls;
+    // v12.93 (feature-ui-visual): Δ=0 — бейдж zero (серый bg), не пустой span (UI живёт)
+    const state = on ? deltaCls(v) : (noTick ? '' : 'zero');
+    el.className = cls + (state ? ' ' + state : '');
     return on;
 }
 
@@ -40,7 +42,9 @@ function renderTickDelta(food, d, noTick) {
 
 // v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).
 function tdDeltaTxt(noTick, d) {
-    return (!noTick && Math.abs(d) > CONFIG.UI.EPSILON) ? fmtSigned(d) : '';
+    // v12.93 (feature-ui-visual): Δ-бейдж — +N/-N/— (zero=серый бейдж), не пустота (UI живёт)
+    if (noTick) return '';
+    return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';
 }
 
 // v11.16 (refactor-deltapd): Δ-класс — одна формула (CODING_RULES 3).

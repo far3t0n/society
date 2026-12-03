@@ -48,7 +48,7 @@ const EPS = API.EPS();
         API.setLastTick({ science: 0, people: 120, net: 0, produced: 120, consumption: 120, tick: 9 });
         API.setState({ ...API.DEFAULT(), people: 120, tick: 9 });
         API.tick();
-        check('v11.13 renderCorePeople: Δ=0 (gameTick, net 0) → — (v12.92)', __els['people-d'].textContent === '—' && __els['people-d'].className === 'st-delta');
+        check('v11.13 renderCorePeople: Δ=0 (gameTick, net 0) → — + zero-бейдж (v12.93)', __els['people-d'].textContent === '—' && __els['people-d'].className === 'st-delta zero');
     }
     // v9.3 (refactor-ui-throw): render* — throw на missing-узлы (CODING_RULES 12)
     const savedGet = document.getElementById;
@@ -63,7 +63,7 @@ const EPS = API.EPS();
     API.tdDeltaCell('people-d', 2, EPS, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: baseCls=st-delta → className "st-delta pos"', __els['people-d'].className === 'st-delta pos');
     API.tdDeltaCell('people-d', 0, EPS, false, 'st-delta', false);
-    check('v11.44 tdDeltaCell: Δ=0 → className "st-delta" (без pos/neg), text — (v12.92)', __els['people-d'].className === 'st-delta' && __els['people-d'].textContent === '—');
+    check('v11.44 tdDeltaCell: Δ=0 → className "st-delta zero" + text — (v12.93: zero-бейдж)', __els['people-d'].className === 'st-delta zero' && __els['people-d'].textContent === '—');
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
     threw = false;
@@ -210,7 +210,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 // --- v11.14 (refactor-tickdeltafood): tdDeltaTxt — одна формула Δ-текста (3 дубля → 1) ---
 {
     check('v11.14 tdDeltaTxt: noTick=true → пусто', API.tdDeltaTxt(true, 5) === '');
-    check('v11.14 tdDeltaTxt: |d| <= EPSILON → пусто', API.tdDeltaTxt(false, 0) === '');
+    check('v11.14 tdDeltaTxt: |d| <= EPSILON → — (v12.93: zero-бейдж)', API.tdDeltaTxt(false, 0) === '—');
     check('v11.14 tdDeltaTxt: d>0 → +N', API.tdDeltaTxt(false, 1.5) === '+1.50');
     check('v11.14 tdDeltaTxt: d<0 → -N', API.tdDeltaTxt(false, -2) === '-2');
     API.setState({ ...API.DEFAULT(), people: 100, tick: 0 });
@@ -219,7 +219,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     const dFood = { sci: 0, people: 0 }; // v11.37: renderTickDeltaFood(food, d, noTick) — d-сигнатура
     API.renderTickDeltaFood(food, dFood, false);
     check('v11.14 renderTickDeltaFood: td-d-prod через tdDeltaTxt (prod 100 vs 90 → +10)', __els['td-d-prod'].textContent === '+10');
-    check('v11.14 renderTickDeltaFood: td-d-cons = пусто (0)', __els['td-d-cons'].textContent === '');
+    check('v11.14 renderTickDeltaFood: td-d-cons = — (v12.93: zero-бейдж)', __els['td-d-cons'].textContent === '—');
 }
 // --- v11.23 (test-coresubfns): renderCoreScience/Equipment/Prestige/Tick/Version — 0 юнит-тестов → +8 ---
 {
@@ -320,6 +320,20 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     const st0 = __els['stickTicks'].textContent;
     API.renderCoreEquipment();
     check('v11.48 renderCoreEquipment: eq% — число с %', /\d+%/.test(__els['stickTicks'].textContent));
+}
+// --- v12.93 (feature-ui-visual): Δ-бейджи — zero-класс на td-d-* (tdDeltaCell) ---
+{
+    API.tdDeltaCell('td-d-prod', 100, API.EPS(), false, 'td-delta td-d-prod', false);
+    check('v12.93 tdDeltaCell: Δ>0 → baseCls + pos (бейдж)', __els['td-d-prod'].className === 'td-delta td-d-prod pos');
+    API.tdDeltaCell('td-d-cons', 0, API.EPS(), false, 'td-delta td-d-cons', false);
+    check('v12.93 tdDeltaCell: Δ=0 → baseCls + zero (бейдж)', __els['td-d-cons'].className === 'td-delta td-d-cons zero');
+    API.tdDeltaCell('td-d-net', 0, API.EPS(), false, 'td-delta', false);
+    check('v12.93 tdDeltaCell: Δ=0 → "td-delta zero"', __els['td-d-net'].className === 'td-delta zero');
+    check('v12.93 tdDeltaCell: Δ=0 text = — (zero-бейдж)', __els['td-d-net'].textContent === '—');
+    API.tdDeltaCell('td-d-prod', -50, API.EPS(), false, 'td-delta td-d-prod', false);
+    check('v12.93 tdDeltaCell: Δ<0 → baseCls + neg (бейдж)', __els['td-d-prod'].className === 'td-delta td-d-prod neg');
+    API.tdDeltaCell('td-d-cons', -50, API.EPS(), false, 'td-delta td-d-cons', true);
+    check('v12.93 tdDeltaCell: noTick → baseCls (бейдж скрыт)', __els['td-d-cons'].className === 'td-delta td-d-cons' && __els['td-d-cons'].textContent === '');
 }
 // --- v11.49 (test-progress-render): renderProgress — значения (label/макс/90%/color) ---
 {

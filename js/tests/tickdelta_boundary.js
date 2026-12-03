@@ -15,7 +15,7 @@ const eps = API.EPS();
     const el = API.el('td-test-1');
     API.tdDeltaCell('td-test-1', 0, eps, false, null, false);
     check('T1: v=0 → textContent=— (v12.92)', el.textContent === '—');
-    check('T1: v=0 → class="td-delta"', el.className === 'td-delta');
+    check('T1: v=0 → class="td-delta zero" (v12.93: zero-бейдж)', el.className === 'td-delta zero');
 }
 
 // T2: v=eps → |v| не > eps → ''
@@ -23,7 +23,7 @@ const eps = API.EPS();
     const el = API.el('td-test-2');
     API.tdDeltaCell('td-test-2', eps, eps, false, null, false);
     check('T2: v=eps → textContent=— (v12.92)', el.textContent === '—');
-    check('T2: v=eps → class="td-delta"', el.className === 'td-delta');
+    check('T2: v=eps → class="td-delta zero" (v12.93: zero-бейдж)', el.className === 'td-delta zero');
 }
 
 // T3: v=1, posOnly=true → '+1', pos
@@ -39,7 +39,7 @@ const eps = API.EPS();
     const el = API.el('td-test-4');
     API.tdDeltaCell('td-test-4', -1, eps, true, null, false);
     check('T4: v=-1 posOnly → textContent=— (v12.92)', el.textContent === '—');
-    check('T4: v=-1 posOnly → class="td-delta"', el.className === 'td-delta');
+    check('T4: v=-1 posOnly → class="td-delta zero" (v12.93: zero-бейдж)', el.className === 'td-delta zero');
 }
 
 // T5: v=-1, posOnly=false → '-1', neg
@@ -70,7 +70,7 @@ const eps = API.EPS();
 
 // T9: tdDeltaTxt noTick=false, d=0 → '' (|d| не > eps)
 {
-    check('T9: tdDeltaTxt d=0 → ""', API.tdDeltaTxt(false, 0) === '');
+    check('T9: tdDeltaTxt d=0 → — (v12.93: zero-бейдж)', API.tdDeltaTxt(false, 0) === '—');
 }
 
 // T10: deltaCls(0) → ''

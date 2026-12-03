@@ -387,4 +387,23 @@ check('v12.44: core.js — fmtFloor (science)', coreSrc.includes('fmtFloor(state
 const tdSrc = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
 check('v12.44: tickdelta.js — fmtFloor (td-v-sci)', tdSrc.includes("fmtFloor(state.science)"));
 
+// v12.93 (feature-ui-visual): Δ-бейджи (цветной bg), row border-left, net 22px+glow,
+// gradient-полосы, log slideIn, donut glow. CSS-only + tdDeltaCell/tdDeltaTxt zero-бейдж.
+check('v12.93: CSS .td-delta.pos bg (зелёный бейдж, rounded)', html.includes('.td-delta.pos, .st-delta.pos { background: #4aff8a22; border-radius: 6px; padding: 1px 7px; }'));
+check('v12.93: CSS .td-delta.neg bg (красный бейдж)', html.includes('.td-delta.neg, .st-delta.neg { background: #ff4a4a22; border-radius: 6px; padding: 1px 7px; }'));
+check('v12.93: CSS .td-delta.zero bg (серый бейдж)', html.includes('.td-delta.zero, .st-delta.zero { background: #88888822; border-radius: 6px; padding: 1px 7px; }'));
+check('v12.93: CSS .td-delta inline-block (bg/padding рисуются)', html.includes('.td-delta, .st-delta { display: inline-block; line-height: 1.5; }'));
+check('v12.93: CSS .td-row border-left 3px (pos=green, neg=red, zero=transparent)', html.includes('.tick-delta .td-row { padding-left: 8px; border-left: 3px solid transparent; transition: border-color 0.2s, color 0.2s; }') && html.includes('.tick-delta .td-row.pos { border-left-color: #4aff8a; }') && html.includes('.tick-delta .td-row.neg { border-left-color: #ff4a4a; }'));
+check('v12.93: CSS .td-net 22px (сердце тика, desktop)', html.includes('.tick-delta .td-row.td-net { font-size: 22px; }'));
+check('v12.93: CSS .td-net.pos glow (text-shadow 12px)', html.includes('.tick-delta .td-row.td-net.pos { text-shadow: 0 0 12px #4aff8a88; }'));
+check('v12.93: CSS flow-полосы gradient (net/prod/cons/sci fill)', html.includes('.tick-delta .td-net-fill { background: linear-gradient(90deg, #2a6a3a, #4aff8a); }') && html.includes('.tick-delta .td-prod-fill { background: linear-gradient(90deg, #2a6a3a, #4aff8a); }') && html.includes('.tick-delta .td-cons-fill { background: linear-gradient(90deg, #6a4a2a, #ffaa4a); }') && html.includes('.tick-delta .td-sci-fill { background: linear-gradient(90deg, #3a2a6a, #b09aff); }'));
+check('v12.93: CSS .eq-fill glow (osnashchennost zhyva)', html.includes('.eq-bar .eq-fill { box-shadow: 0 0 8px #ffcc5544; }'));
+check('v12.93: CSS log slideIn (translateY 8px→0, opacity 0→1, 0.3s)', html.includes('@keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }') && html.includes('.event-log div { animation: slideIn 0.3s ease-out; }'));
+check('v12.93: CSS .event-log smooth scroll', html.includes('.event-log { scroll-behavior: smooth; }'));
+check('v12.93: CSS .donut outer glow (glavnyy geroi)', html.includes('.donut { box-shadow: 0 0 16px #4aff8a33; }'));
+check('v12.93: CSS slider track gradient (dim→bright)', html.includes('::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }') && html.includes('::-moz-range-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }'));
+const td93 = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
+check('v12.93: tickdelta.js tdDeltaCell — Δ=0 → zero-бейдж (cls + zero)', td93.includes("const state = on ? deltaCls(v) : (noTick ? '' : 'zero');") && td93.includes("el.className = cls + (state ? ' ' + state : '');"));
+check('v12.93: tickdelta.js tdDeltaTxt — Δ=0 → — (zero-бейдж), noTick → пусто', td93.includes("if (noTick) return '';") && td93.includes("return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';"));
+
 process.exit(failures ? 1 : 0);

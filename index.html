@@ -504,6 +504,41 @@
         .tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }
             /* v12.83 (feature-svg-icons): svg.icon — 1em, currentColor (наследуется от текста) */
         svg.icon { width: 1em; height: 1em; vertical-align: -0.125em; fill: currentColor; }
+        /* ══ v12.93 (feature-ui-visual): визуальный язык — Δ-бейджи, row-border, net-glow, log slideIn ══
+           CSS-only (кроме className Δ-клеток, уже в JS). Без смены DOM-скелета (B25-инвариант). */
+        /* Δ-бейджи: цветной bg (rounded) — не просто текст. pos=зелёный, neg=красный, zero=серый */
+        .td-delta.pos, .st-delta.pos { background: #4aff8a22; border-radius: 6px; padding: 1px 7px; }
+        .td-delta.neg, .st-delta.neg { background: #ff4a4a22; border-radius: 6px; padding: 1px 7px; }
+        .td-delta.zero, .st-delta.zero { background: #88888822; border-radius: 6px; padding: 1px 7px; }
+        /* Δ-бейдж — inline-block: background/padding работают (span inline не рисует bg красиво) */
+        .td-delta, .st-delta { display: inline-block; line-height: 1.5; }
+        /* тик-панель: Δ-бейдж крупнее (строки 14px → бейдж 13px) */
+        .tick-delta .td-delta { font-size: 13px; }
+        /* строки: border-left 3px (pos=green, neg=red, zero=transparent) — визуальный акцент */
+        .tick-delta .td-row { padding-left: 8px; border-left: 3px solid transparent; transition: border-color 0.2s, color 0.2s; }
+        .tick-delta .td-row.pos { border-left-color: #4aff8a; }
+        .tick-delta .td-row.neg { border-left-color: #ff4a4a; }
+        /* net = сердце тика: 22px + glow (desktop; mobile 22px уже есть в @media) */
+        .tick-delta .td-row.td-net { font-size: 22px; }
+        .tick-delta .td-row.td-net.pos { text-shadow: 0 0 12px #4aff8a88; }
+        /* flow-полосы: gradient (не плоский цвет) */
+        .tick-delta .td-net-fill { background: linear-gradient(90deg, #2a6a3a, #4aff8a); }
+        .tick-delta .td-row.td-net.neg .td-net-fill { background: linear-gradient(90deg, #6a2a2a, #ff4a4a); }
+        .tick-delta .td-prod-fill { background: linear-gradient(90deg, #2a6a3a, #4aff8a); }
+        .tick-delta .td-cons-fill { background: linear-gradient(90deg, #6a4a2a, #ffaa4a); }
+        .tick-delta .td-sci-fill { background: linear-gradient(90deg, #3a2a6a, #b09aff); }
+        /* eq-bar: glow (оснащённость — живой ресурс) */
+        .eq-bar .eq-fill { box-shadow: 0 0 8px #ffcc5544; }
+        /* log: новые строки — slideIn (translateY 8px→0, opacity 0→1, 0.3s) */
+        @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .event-log div { animation: slideIn 0.3s ease-out; }
+        /* log — плавный скролл */
+        .event-log { scroll-behavior: smooth; }
+        /* donut: outer glow (глубина, «главный герой») */
+        .donut { box-shadow: 0 0 16px #4aff8a33; }
+        /* слайдер track — gradient (dim→bright) */
+        .sliders input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }
+        .sliders input[type=range]::-moz-range-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }
     </style>
 </head>
 <body>
@@ -624,23 +659,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.92"></script>
-    <script src="js/state.js?v=v12.92"></script>
-    <script src="js/actions.js?v=v12.92"></script>
-    <script src="js/foodcap.js?v=v12.92"></script>
-    <script src="js/territory.js?v=v12.92"></script>
-    <script src="js/stick.js?v=v12.92"></script>
-    <script src="js/game.js?v=v12.92"></script>
-    <script src="js/prestige.js?v=v12.92"></script>
-    <script src="js/progress.js?v=v12.92"></script>
-    <script src="js/formatters.js?v=v12.92"></script>
-    <script src="js/icons.js?v=v12.92"></script>
-    <script src="js/core.js?v=v12.92"></script>
-    <script src="js/tickdelta.js?v=v12.92"></script>
-    <script src="js/buttons.js?v=v12.92"></script>
-    <script src="js/hint.js?v=v12.92"></script>
-    <script src="js/sliders.js?v=v12.92"></script>
-    <script src="js/ui.js?v=v12.92"></script>
-    <script src="js/main.js?v=v12.92"></script>
+    <script src="js/config.js?v=v12.93"></script>
+    <script src="js/state.js?v=v12.93"></script>
+    <script src="js/actions.js?v=v12.93"></script>
+    <script src="js/foodcap.js?v=v12.93"></script>
+    <script src="js/territory.js?v=v12.93"></script>
+    <script src="js/stick.js?v=v12.93"></script>
+    <script src="js/game.js?v=v12.93"></script>
+    <script src="js/prestige.js?v=v12.93"></script>
+    <script src="js/progress.js?v=v12.93"></script>
+    <script src="js/formatters.js?v=v12.93"></script>
+    <script src="js/icons.js?v=v12.93"></script>
+    <script src="js/core.js?v=v12.93"></script>
+    <script src="js/tickdelta.js?v=v12.93"></script>
+    <script src="js/buttons.js?v=v12.93"></script>
+    <script src="js/hint.js?v=v12.93"></script>
+    <script src="js/sliders.js?v=v12.93"></script>
+    <script src="js/ui.js?v=v12.93"></script>
+    <script src="js/main.js?v=v12.93"></script>
 </body>
 </html>

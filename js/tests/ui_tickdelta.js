@@ -62,7 +62,7 @@ else console.log('ALL PASS');
     API.setState({ ...API.DEFAULT(), people: 100 });
     API.updateUI();
     check('B1: net=0: td-v-net = "0"', __els['td-v-net'].textContent === '0');
-    check('B1: net=0: td-d-net пуст (нет +0)', __els['td-d-net'].textContent === '');
+    check('B1: net=0: td-d-net — (v12.93: zero-бейдж, нет +0)', __els['td-d-net'].textContent === '—');
 }
 
 // B2: negative net — p=130 > cap=120 → produced=120, cons=130, net=-10
