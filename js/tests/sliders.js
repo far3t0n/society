@@ -194,8 +194,8 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // C3: setSlider clamps к labor ДО round — wood целое, priests = labor - wood
 { API.setState({ ...API.DEFAULT(), people: 10.7, woodWorkers: 0, priests: 0 });
   API.setSlider('wood', 11);
-  check('C3: setSlider(wood,11) labor=10.7 — wood целое, priests = 10.7-10 (clampRoles)',
-        S().woodWorkers === 10 && Math.abs(S().priests - 0.7) < 1e-9); }
+  check('C3: setSlider(wood,11) labor=10.7 — wood=11, priests=0 (v12.117: clampRoles round → целое)',
+        S().woodWorkers === 11 && S().priests === 0); }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);

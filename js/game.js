@@ -46,7 +46,8 @@ function clampRoles() {
     if (state.priests + state.woodWorkers > state.people) {
         const total = state.priests + state.woodWorkers;
         const scale = state.people / total;
-        state.woodWorkers = Math.floor(state.woodWorkers * scale);
+        // v12.117 (bug-clamproles-fractional): round, не floor — p дробный (v12.92) → priests = p−floor(...) было дробным (50.5) → slider DOM ≠ state
+        state.woodWorkers = Math.round(state.woodWorkers * scale);
         state.priests = Math.max(0, state.people - state.woodWorkers);
     }
 }

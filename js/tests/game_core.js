@@ -72,11 +72,11 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const s = API.state();
   check('clampRoles: sum 80 ≤ 100 — не меняется', s.woodWorkers === 40 && s.priests === 40); }
 
-// clampRoles: floor — priests добирает остаток
-{ API.setState({ ...API.DEFAULT(), people: 101, woodWorkers: 67, priests: 67 }); // sum 134, scale = 101/134 = 0.7537 → ww = floor(67×0.7537) = 50, priests = 101-50 = 51
+// clampRoles: round — priests добирает остаток (v12.117: floor → round)
+{ API.setState({ ...API.DEFAULT(), people: 101, woodWorkers: 67, priests: 67 }); // sum 134, scale = 101/134 = 0.7537 → ww = round(67×0.7537) = round(50.5) = 51, priests = 101-51 = 50
   API.clampRoles();
   const s = API.state();
-  check('clampRoles: floor(ww×scale) + priests = people', s.woodWorkers === 50 && s.priests === 51 && s.woodWorkers + s.priests === 101); }
+  check('clampRoles: round(ww×scale) + priests = people', s.woodWorkers === 51 && s.priests === 50 && s.woodWorkers + s.priests === 101); }
 
 
 // v11.90 (test-clamproles-boundary): границы — CODING_RULES 4
@@ -89,7 +89,7 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 50, priests: 50.5 });
   API.clampRoles();
   const s = API.state();
-  check('clampRoles T2: sum 100.5 > 100 → ww=49, priests=51, sum ≤ people', s.woodWorkers === 49 && s.priests === 51 && s.woodWorkers + s.priests === 100); }
+  check('clampRoles T2: sum 100.5 > 100 → ww=50, priests=50, sum = people (v12.117: round)', s.woodWorkers === 50 && s.priests === 50 && s.woodWorkers + s.priests === 100); }
 // T3: people = 0 — все умерли, без NaN
 { API.setState({ ...API.DEFAULT(), people: 0, woodWorkers: 50, priests: 50 });
   API.clampRoles();
@@ -113,28 +113,28 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 60, priests: 50 }); // sum 110, scale 10/11
   API.clampRoles();
   const s = API.state();
-  check('clampRoles S1: scaling 110→100 — ww=54, priests=46, sum === people', s.woodWorkers === 54 && s.priests === 46 && s.woodWorkers + s.priests === 100); }
-// S2: floor bias — остаток уходит priestам (ww floor-first)
+  check('clampRoles S1: scaling 110→100 — ww=55, priests=45, sum === people (v12.117: round)', s.woodWorkers === 55 && s.priests === 45 && s.woodWorkers + s.priests === 100); }
+// S2: round bias — остаток уходит priestам (ww round-first)
 { API.setState({ ...API.DEFAULT(), people: 10, woodWorkers: 9, priests: 9 }); // scale 10/18, ww=floor(5)=5
   API.clampRoles();
   const s = API.state();
-  check('clampRoles S2: floor — ww=5, priests=5, sum 10 (остаток priestам)', s.woodWorkers === 5 && s.priests === 5 && s.woodWorkers + s.priests === 10); }
-// S3: экстремальный floor — ww=2, priests=2, p=3 → ww=1, priests=2
-{ API.setState({ ...API.DEFAULT(), people: 3, woodWorkers: 2, priests: 2 }); // scale 3/4, ww=floor(1.5)=1
+  check('clampRoles S2: round — ww=5, priests=5, sum 10 (остаток priestам)', s.woodWorkers === 5 && s.priests === 5 && s.woodWorkers + s.priests === 10); }
+// S3: экстремальный round — ww=2, priests=2, p=3 → ww=round(1.5)=2, priests=1
+{ API.setState({ ...API.DEFAULT(), people: 3, woodWorkers: 2, priests: 2 }); // scale 3/4, ww=round(1.5)=2
   API.clampRoles();
   const s = API.state();
-  check('clampRoles S3: p=3, ww=2, pr=2 → ww=1, priests=2, sum 3', s.woodWorkers === 1 && s.priests === 2 && s.woodWorkers + s.priests === 3); }
+  check('clampRoles S3: p=3, ww=2, pr=2 → ww=2, priests=1, sum 3 (v12.117: round)', s.woodWorkers === 2 && s.priests === 1 && s.woodWorkers + s.priests === 3); }
 // S4: один из нулей — другой забирает всё (floor не даёт NaN)
 { API.setState({ ...API.DEFAULT(), people: 42, woodWorkers: 0, priests: 100 });
   API.clampRoles();
   const s = API.state();
   check('clampRoles S4: ww=0, pr=100>42 → ww=0, priests=42', s.woodWorkers === 0 && s.priests === 42); }
-// S5: пропорциональность — ratio ww/(ww+pr) ≈ исходный (±1 на floor)
-{ API.setState({ ...API.DEFAULT(), people: 7, woodWorkers: 4, priests: 4 }); // scale 7/8, ww=floor(3.5)=3
+// S5: пропорциональность — ratio ww/(ww+pr) ≈ исходный (±1 на round)
+{ API.setState({ ...API.DEFAULT(), people: 7, woodWorkers: 4, priests: 4 }); // scale 7/8, ww=round(3.5)=4
   API.clampRoles();
   const s = API.state();
   const ratio = s.woodWorkers / (s.woodWorkers + s.priests);
-  check('clampRoles S5: ratio 3/7 ∈ [0.35, 0.55] (исх. 0.5, ±floor)', ratio >= 0.35 && ratio <= 0.55 && s.woodWorkers + s.priests === 7); }
+  check('clampRoles S5: ratio 4/7 ∈ [0.4, 0.6] (исх. 0.5, ±round)', ratio >= 0.4 && ratio <= 0.6 && s.woodWorkers + s.priests === 7); }
 
 // v11.99 (bug-growth-stale-food): tickFood — applyGrowth на FRESH food (после killDeficit)
 // G1: перенаселение p>cap — kill ДО growth; fresh net = 0 (p=cap) → роста нет

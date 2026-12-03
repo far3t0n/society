@@ -26,9 +26,9 @@ function check(name, cond) {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 61.2, woodWorkers: 60 });
     API.clampRoles();
     const ww = API.state().woodWorkers, pr = API.state().priests;
-    // scale = 100/121.2 = 0.824...; ww = floor(60×0.8249) = floor(49.49) = 49
-    check('T2a: scale — ww=floor(60×100/121.2)=49', ww === 49);
-    check('T2b: scale — pr=max(0, p-ww)=51', pr === 51);
+    // scale = 100/121.2 = 0.824...; ww = round(60×0.8249) = round(49.49) = 50 (v12.117: floor → round)
+    check('T2a: scale — ww=round(60×100/121.2)=50', ww === 50);
+    check('T2b: scale — pr=max(0, p-ww)=50', pr === 50);
     check('T2c: scale — sum(ww+pr)=p (100)', ww + pr === 100);
 }
 
@@ -69,15 +69,15 @@ function check(name, cond) {
     check('T6b: idempotent — sum=p', ww1 + pr1 === 100);
 }
 
-// T7: точность floor — ww×scale дробный → floor (не round)
+// T7: точность round — ww×scale дробный → round (v12.117: floor → round)
 {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 0, woodWorkers: 99 });
     // sum=99 < 100 → no-op. Берём overflow: pr=1, ww=99 → sum=100 no-op.
     API.setState({ ...API.DEFAULT(), people: 99, priests: 1, woodWorkers: 99 });
-    // sum=100 > 99; scale=99/100; ww=floor(99×0.99)=floor(98.01)=98; pr=99-98=1
+    // sum=100 > 99; scale=99/100; ww=round(99×0.99)=round(98.01)=98; pr=99-98=1
     API.clampRoles();
-    check('T7a: floor — ww=floor(99×99/100)=98', API.state().woodWorkers === 98);
-    check('T7b: floor — pr=p-ww=1', API.state().priests === 1);
+    check('T7a: round — ww=round(99×99/100)=98', API.state().woodWorkers === 98);
+    check('T7b: round — pr=p-ww=1', API.state().priests === 1);
 }
 
 process.exit(failures ? 1 : 0);
