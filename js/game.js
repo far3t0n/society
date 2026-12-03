@@ -62,11 +62,17 @@ function clampRoles() {
 function killDeficit(food) {
     const deficit = Math.max(0, food.consumption - Math.floor(food.produced));
     if (deficit <= 0) return food;
-    const kill = Math.min(Math.floor(deficit), state.people);
+    // v12.6 (bug-killdeficit-log-mismatch): kill ограничен ДОСТУПНЫМИ людьми (people - ww - priests),
+    // не state.people — иначе distributeKill: people = kill - wood - priests > доступных → state.people < 0.
+    // Edge: state.people < ww + priests (state повреждён/edge после growth+clamp).
+    const available = Math.max(0, state.people - state.woodWorkers - state.priests);
+    const kill = Math.min(Math.floor(deficit), available);
+    if (kill <= 0) return food; // некого убить (все рабочие) — без пересчёта
     const dist = distributeKill(kill);
     state.people -= dist.people;
+    const killed = dist.wood + dist.priests + dist.people; // v12.6: реально убито (log = sum, не kill)
     // v12.2: «перенаселение» убрано (v0.79: perenasselenie-smert' ubrana — tolko golod)
-    logMsg(`💀 Голод: -${kill} (дровосеки ${dist.wood}, жрецы ${dist.priests}, еда ${dist.people})`);
+    logMsg(`💀 Голод: -${killed} (дровосеки ${dist.wood}, жрецы ${dist.priests}, еда ${dist.people})`);
     return computeFood();
 }
 

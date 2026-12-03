@@ -111,6 +111,47 @@ function check(name, cond) {
     check('killDeficit log: НЕ содержит «перенаселение» (v0.79)',
         !lastLog.includes('перенаселение'));
 }
+
+// --- v12.6 (bug-killdeficit-log-mismatch): kill ограничен доступными (people - ww - priests) ---
+{
+    // p=50, ww=30, pr=20, cap=120: produced=min(120, 50+13.33)=63.33, cons=50, deficit=0.
+    // Нужно deficit > 0: p > cap. p=200, ww=100, pr=100 (ww+pr=200 = p, available=0).
+    // produced=min(120, 200+40)=120, cons=200, deficit=80. available=200-100-100=0 → kill=0 → no-op.
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 100, priests: 100, territoryLevel: 0, yieldLevel: 0 });
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v12.6 K1: available=0 (ww+pr=p) → никто не умирает (p=200, ww=100, pr=100)',
+        s.people === 200 && s.woodWorkers === 100 && s.priests === 100);
+}
+
+// --- v12.6: kill > available → kill ограничен, people не уходит < 0 ---
+{
+    // p=130, ww=50, pr=40 (available=40), cap=120: produced=120, cons=130, deficit=10.
+    // kill=min(10, 40)=10: wood=min(50,10)=10, rem=0, priests=0, people=0. p=130, ww=40, pr=40.
+    // Edge: deficit=80, available=40 → kill=40 (не 80). ww=50,pr=40,p=130: available=40.
+    // produced=120, cons=130, deficit=10. kill=10. OK.
+    // Для kill > available: p=200, ww=100, pr=90 (available=10), cap=120.
+    // produced=min(120, 200+40)=120, cons=200, deficit=80. kill=min(80,10)=10.
+    // wood=min(100,10)=10, rem=0, priests=0, people=0. p=200, ww=90, pr=90.
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 100, priests: 90, territoryLevel: 0, yieldLevel: 0 });
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    check('v12.6 K2: kill=80 > available=10 → kill=10 (p=200, ww=90, pr=90, people>=0)',
+        s.people === 200 && s.woodWorkers === 90 && s.priests === 90 && s.people >= 0);
+}
+
+// --- v12.6: log пишет реально убито (sum dist), не kill ---
+{
+    // p=200, ww=30, pr=10 (available=160), cap=120: produced=120, cons=200, deficit=80.
+    // kill=min(80,160)=80: wood=30, rem=50, priests=10, people=40. sum=80=kill. p=160.
+    // log: «-80 (дровосеки 30, жрецы 10, еда 40)».
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 30, priests: 10, territoryLevel: 0, yieldLevel: 0 });
+    API.killDeficit(API.computeFood());
+    const s = API.state();
+    const lastLog = API.log()[0] || '';
+    check('v12.6 K3: log = реально убито (sum=80=kill) — «-80» в log',
+        s.people === 160 && lastLog.includes('Голод') && lastLog.includes('-80'));
+}
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
 
