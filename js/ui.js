@@ -34,7 +34,7 @@ const UI_SECTIONS = [
 function updateUI() {
     const food = computeFood();
     const noTick = state.tick === lastTick.tick; // v11.47: явный параметр (было: глобал noTickRender)
-    const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people }; // v12.88: единая точка Δ (CODING_RULES 3)
+    const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people, tick: state.tick - lastTick.tick }; // v12.88: единая точка Δ (CODING_RULES 3); v12.148: tick
     for (const s of UI_SECTIONS) s([food, noTick, d]);
 }
 

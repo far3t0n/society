@@ -29,7 +29,8 @@ const EPS = API.EPS();
     check('T1 renderTickDeltaFood: td-v-net со знаком', /(^-?\+?)/.test(__els['td-v-net'].textContent) && String(__els['td-v-net'].textContent) === (food.netSurplus > 0 ? '+' : '') + API.fmtTick(food.netSurplus));
     // v12.129: tick-строка — в tdDeltaRows (TD_ROWS[0])
     check('T1 v11.19 renderTickDeltaTick: td-v-tick = #tick', __els['td-v-tick'].textContent === '#6');
-    check('T1 v11.19 renderTickDeltaTick: td-d-tick = +1 pos', __els['td-d-tick'].textContent === '+1' && __els['td-d-tick'].className === 'td-delta pos');
+    // v12.148: Δ = state.tick − lastTick.tick (паттерн td-d-people) — lastTick = state перед рендером → Δ = 0 → '—'
+    check('T1 v11.19 renderTickDeltaTick: td-d-tick = — (Δ=0, lastTick = state)', __els['td-d-tick'].textContent === '—' && __els['td-d-tick'].className === 'td-delta zero');
     API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('T1 renderTickDeltaScience: td-d-sci = +Δ', __els['td-d-sci'].textContent === '+' + API.fmtTick(1));
     API.renderTickDeltaPanel(food, { sci: 1, people: 0 }, false);

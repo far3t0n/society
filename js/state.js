@@ -146,10 +146,10 @@ function computeFood() {
 // v2.1: snapshot() — единая точка (было дублирование в noTick/tick-ветках).
 // v3.0: snapshot(food) — полные значения (дельты = изменение за тик).
 // v12.72 (bug-lasttick-reset): init + reset — одна формула (CODING_RULES 3, было: литерал x2).
-const freshLastTick = () => ({ science: 0, people: state.people, net: 0, produced: 0, consumption: 0, tick: state.tick });
+const freshLastTick = () => ({ science: 0, people: state.people, tick: state.tick, net: 0, produced: 0, consumption: 0 }); // v12.148: tick ДО net/produced/consumption (Δ-контракт d.tick, паттерн people/science)
 let lastTick = freshLastTick();
 // v12.72: сброс после resetState (prestige/resetGame) — lastTick = состояние нового state.
 function resetLastTick() {
     lastTick = freshLastTick();
 }
-const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });
+const snapshot = (food) => ({ science: state.science, people: state.people, tick: state.tick, net: food.netSurplus, produced: food.produced, consumption: food.consumption }); // v12.148: tick ДО net/produced/consumption (Δ-контракт d.tick, паттерн people/science)

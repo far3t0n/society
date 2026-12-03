@@ -60,7 +60,7 @@ function tdRowCls(cls, v) {
 // v12.129 (refactor-tdrows): строки тик-панели — единая точка (было: 4 подфункции с дублями set+Δ, CODING_RULES 3).
 // Каждая строка = свой вызов tdDeltaRow; bars/специфика — opts в строке (posOnly/signed/bar/rate).
 const TD_ROWS = [
-    { id: 'tick',        cls: 'td-head', v: c => '#' + c.state.tick,             d: () => 1,                       posOnly: true },
+    { id: 'tick',        cls: 'td-head', v: c => '#' + c.state.tick,             d: c => c.state.tick - c.lastTick.tick, posOnly: true }, // v12.148: Δ = разность (паттерн td-d-people; было () => 1)
     { id: 'produced', cls: 'td-prod', barId: 'prod',  v: c => c.food.produced,   d: c => c.food.produced - c.lastTick.produced, bar: true },
     { id: 'consumption', cls: 'td-cons', barId: 'cons', v: c => c.food.consumption, d: c => c.food.consumption - c.lastTick.consumption, bar: true },
     { id: 'net',         cls: 'td-net', v: c => c.food.netSurplus, signed: true, d: c => c.food.netSurplus - c.lastTick.net, bar: true },

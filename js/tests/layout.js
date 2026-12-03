@@ -293,7 +293,7 @@ check('v11.12: renderCoreRoles guards-комментарий удалён (фу�
 const stateJs = fs.readFileSync(path.join(root, 'js/state.js'), 'utf8');
 const uiJs103 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8');
 check('v10.3: lastTick в state.js (v12.72: freshLastTick init)', stateJs.includes('let lastTick = freshLastTick();'));
-check('v10.3: snapshot в state.js', stateJs.includes('const snapshot = (food) => ({ science: state.science, people: state.people, net: food.netSurplus, produced: food.produced, consumption: food.consumption, tick: state.tick });'));
+check('v10.3: snapshot в state.js', stateJs.includes('const snapshot = (food) => ({ science: state.science, people: state.people, tick: state.tick, net: food.netSurplus, produced: food.produced, consumption: food.consumption });'));
 check('v10.3: lastTick/snapshot НЕ в ui.js/core.js/tickdelta.js (v11.59: split)', !uiJs103.includes('let lastTick') && !uiJs103.includes('const snapshot') && !fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes('let lastTick') && !fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('let lastTick'));
 
 const stateJs104 = fs.readFileSync(path.join(root, 'js/state.js'), 'utf8');

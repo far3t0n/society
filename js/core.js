@@ -60,11 +60,13 @@ function renderCorePrestige() {
     if (!prEl) throw new Error('renderCorePrestige: нет #prestige'); // v9.3: явный (CODING_RULES 12)
     prEl.textContent = '×' + fmtMult(prestigeMult()) + ' (N=' + (state.prestige||0) + ')'; // v11.64: fmtMult
 }
-// v11.4: renderCoreTick — номер тика
-function renderCoreTick() {
+// v11.4: renderCoreTick — номер тика + Δ-бейдж (v12.148 ui-tick-delta-signals, паттерн renderCorePeople):
+// #tick = tdDeltaCell (Δ=1 pos-бейдж — сигнал тика v11.19, noTick → ''), номер тика = state.tick (fmtTick).
+function renderCoreTick(noTick) {
     const tickEl = document.getElementById('tick');
     if (!tickEl) throw new Error('renderCoreTick: нет #tick');
-    tickEl.textContent = state.tick;
+    tdDeltaCell('tick', 1, CONFIG.UI.EPSILON, true, 'st-delta', noTick);
+    tickEl.textContent = fmtTick(state.tick);
 }
 // v11.4: renderCoreVersion — версия: title + #version (одна точка, v0.66: CONFIG.VERSION)
 // v11.72 (refactor-coreversion-title): title — через setTitle (pattern CODING_RULES 12:
