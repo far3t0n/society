@@ -101,5 +101,33 @@ function check(name, cond) {
     check('buyYield: science потрачена', S().science < cost + 10);
 }
 
+
+// --- v12.8 (test-foodcap): coverage yieldCost/territoryCapSlots/foodCapSlots/buyYield ---
+{
+    // yieldCost: геометрия base × mult^level (3 уровня)
+    const base = C().YLD.BASE_COST, mult = C().YLD.COST_MULT;
+    check('yieldCost(2) = base×mult²', Math.abs(API.yieldCost(2) - base*Math.pow(mult,2)) < 1e-9);
+    check('yieldCost(10) = base×mult¹⁰', Math.abs(API.yieldCost(10) - base*Math.pow(mult,10)) < 1e-6);
+
+    // foodCapSlots: точная формула terr × (1 + yield × STEP)
+    API.setState({ ...API.DEFAULT(), territoryLevel: 3, yieldLevel: 7 });
+    const expect = C().TERR.BASE + 3*C().TERR.STEP;
+    check('foodCapSlots: terr=3 yield=7 → ' + expect + '×1.07', Math.abs(API.foodCapSlots() - expect*1.07) < 1e-9);
+
+    // buyYield: maxed → no-op (science не тратится, level не растёт)
+    const maxed = C().YLD.MAX_LEVEL;
+    API.setState({ ...API.DEFAULT(), yieldLevel: maxed, science: 1e9 });
+    API.buyYield();
+    check('buyYield: maxed → level не растёт', S().yieldLevel === maxed);
+    check('buyYield: maxed → science не тратится', S().science === 1e9);
+
+    // buyYield: science < cost → no-op
+    const cost = API.yieldCost(0);
+    API.setState({ ...API.DEFAULT(), yieldLevel: 0, science: cost - 1 });
+    API.buyYield();
+    check('buyYield: science < cost → no-op', S().yieldLevel === 0 && S().science === cost - 1);
+}
+
+
 console.log(failures ? (failures + ' FAIL') : 'ALL PASS');
 process.exit(failures ? 1 : 0);
