@@ -132,6 +132,21 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   check('B5: setSlider(food) НЕ разпинывает (wood не меняется)', S().woodWorkers === pinnedWood, 'wood=' + S().woodWorkers); }
 
 console.log('---');
+
+// --- v12.2: splitRestLabor — half/floor/остаток priests (tаска test-splitrestlabor) ---
+{ const r = API.splitRestLabor(0);
+  check('S1: labor=0 → wood=0, priests=0', r.wood === 0 && r.priests === 0); }
+{ const r = API.splitRestLabor(1);
+  check('S2: labor=1 → wood=0, priests=1 (floor(0.5)=0)', r.wood === 0 && r.priests === 1); }
+{ const r = API.splitRestLabor(2);
+  check('S3: labor=2 → wood=1, priests=1', r.wood === 1 && r.priests === 1); }
+{ const r = API.splitRestLabor(3);
+  check('S4: labor=3 → wood=1, priests=2 (остаток priests)', r.wood === 1 && r.priests === 2); }
+{ const r = API.splitRestLabor(122.4);
+  check('S5: labor=122.4 → wood=61, priests=61.4 (priests = labor - half, НЕ floor — дробный labor)', r.wood === 61 && Math.abs(r.priests - 61.4) < 1e-9); }
+{ const r = API.splitRestLabor(122.4);
+  check('S6: sum = labor (priests = labor - half — тождество)', Math.abs(r.wood + r.priests - 122.4) < 1e-9); }
+
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
 
