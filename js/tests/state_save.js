@@ -104,3 +104,21 @@ else console.log('ALL PASS');
   API.saveState();
   const s = API.loadState();
   check('loadState: finite values — round-trip (42/7)', s.science === 42 && s.tick === 7); }
+
+// v11.89 (bug-loadstate-unknown-keys): whitelist + type-safety
+{ localStorage._d = {};
+  localStorage.setItem(API.SAVE_KEY(), JSON.stringify({ people: 55, tick: 99, extraJunk: 42, __proto__: null }));
+  const s = API.loadState();
+  check('v11.89 loadState: unknown keys — выбрасываются (whitelist)', s.extraJunk === undefined && s.people === 55 && Object.keys(s).length === Object.keys(API.DEFAULT()).length); }
+{ localStorage._d = {};
+  localStorage.setItem(API.SAVE_KEY(), JSON.stringify({ people: "100", tick: 5 }));
+  const s = API.loadState();
+  check('v11.89 loadState: people="100" (string) → 0 (typeof !== number)', s.people === 0 && typeof s.people === 'number'); }
+{ localStorage._d = {};
+  localStorage.setItem(API.SAVE_KEY(), JSON.stringify({ people: true, priests: "5" }));
+  const s = API.loadState();
+  check('v11.89 loadState: people=true (boolean) → 0; priests="5" → 0', s.people === 0 && s.priests === 0); }
+{ localStorage._d = {};
+  localStorage.setItem(API.SAVE_KEY(), JSON.stringify({ people: null, science: null }));
+  const s = API.loadState();
+  check('v11.89 loadState: null-значения → 0 (v11.76-поведение)', s.people === 0 && s.science === 0); }

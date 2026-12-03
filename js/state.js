@@ -24,19 +24,22 @@ function logMsg(msg) {
     if (log.length > CONFIG.UI.LOG_LIMIT) log.pop();
 }
 
+// v11.89 (bug-loadstate-unknown-keys): whitelist — только ключи DEFAULT_STATE (extra keys из
+// чужого/старого save не уезжают в state). Sanitize: не-число/non-finite → 0 (JSON не хранит Infinity/NaN).
+function sanitizeState(parsed) {
+    const s = {};
+    for (const k of Object.keys(DEFAULT_STATE)) {
+        const v = parsed[k] !== undefined ? parsed[k] : DEFAULT_STATE[k];
+        s[k] = (typeof v === 'number' && isFinite(v)) ? v : 0;
+    }
+    return s;
+}
+
 function loadState() {
     try {
         const saved = localStorage.getItem(CONFIG.SAVE_KEY);
         if (saved) {
-            const parsed = JSON.parse(saved);
-            // v11.76 (bug-save-nonfinite): JSON.stringify(Infinity)='null' → parsed null → type coercion.
-            // Sanitize: null/non-finite числа → 0 (JSON не хранит Infinity/NaN).
-            const s = { ...DEFAULT_STATE, ...parsed };
-            for (const k of Object.keys(s)) {
-                const v = s[k];
-                if (v === null || (typeof v === 'number' && !isFinite(v))) s[k] = 0;
-            }
-            return s;
+            return sanitizeState(JSON.parse(saved));
         }
     } catch (e) {
         console.warn('Save corrupted, using defaults');
