@@ -1,3 +1,10 @@
 .gitignore
 __pycache__/
 js/tests/bug-report.json
+node_modules/
+logs/
+p4.js
+package.json
+package-lock.json
+scripts/cron_wrapper.sh
+scripts/gpu_check.sh
