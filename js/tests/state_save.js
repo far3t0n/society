@@ -170,3 +170,31 @@ else console.log('ALL PASS');
 // v12.13 (refactor-save-key-version): SAVE_KEY вычисляется из CONFIG.VERSION (мажор) — единая точка
 { check('SAVE_KEY: из VERSION (v12.8 → society_save_v12)', API.SAVE_KEY() === 'society_save_v12');
   check('SAVE_KEY: формат society_save_v<major>', /^society_save_v\d+$/.test(API.SAVE_KEY())); }
+// v12.32 (test-savestate-roundtrip): 3 gap-теста — sanitize, idempotency, partial shape
+// T1: sanitizeState — чужие ключи не уезжают в state (whitelist DEFAULT_STATE)
+{ const s = API.sanitize({ people: 5, tick: 3, unknown_key: 999 });
+  check('T1: sanitize — unknown keys отброшены (whitelist)', !('unknown_key' in s) && s.people === 5 && s.tick === 3);
+  check('T1: sanitize — отсутствующие = DEFAULT (merge)', s.prestige === API.DEFAULT().prestige && s.priests === API.DEFAULT().priests); }
+// T1b: sanitize — non-finite → 0 (JSON не хранит Infinity/NaN)
+{ const s2 = API.sanitize({ people: Infinity, science: -Infinity, tick: 42 });
+  check('T1b: sanitize — Infinity/NaN → 0, finite сохраняется', s2.people === 0 && s2.science === 0 && s2.tick === 42); }
+
+// T2: save→load→save идемпотентность (два save при неизменном state → равные JSON)
+{ API.setState({ ...API.DEFAULT(), people: 33, science: 7, tick: 15 });
+  API.saveState();
+  const raw1 = localStorage.getItem(API.SAVE_KEY());
+  API.saveState();
+  const raw2 = localStorage.getItem(API.SAVE_KEY());
+  check('T2: save→load→save идемпотентно (JSON равен)', raw1 === raw2);
+  // T2b: load возвращает то же, что было
+  const s = API.loadState();
+  check('T2b: load после save — state равен', s.people === 33 && s.science === 7 && s.tick === 15); }
+
+// T3: loadState с partial object — merge (не replace), только ключи save override
+{ localStorage._d = {};
+  localStorage._d[API.SAVE_KEY()] = JSON.stringify({ people: 42 });
+  const s = API.loadState();
+  check('T3: partial save — только people override, остальное = DEFAULT',
+        s.people === 42 && s.tick === API.DEFAULT().tick && s.prestige === API.DEFAULT().prestige && s.priests === API.DEFAULT().priests);
+  check('T3: partial save — все ключи DEFAULT_STATE присутствуют',
+        Object.keys(API.DEFAULT()).every(k => k in s)); }
