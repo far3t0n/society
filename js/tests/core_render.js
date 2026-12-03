@@ -19,7 +19,7 @@ const EPS = API.EPS();
 // --- T2: renderCorePeople / renderCoreResources ---
 {
     API.setState({ ...API.DEFAULT(), people: 123, literacyLevel: 2, science: 77.9, priests: 1, woodWorkers: 2, tick: 9, prestige: 0 });
-    API.renderCorePeople();
+    API.renderCorePeople(false, {people: 0, sci: 0});
     check('T2 renderCorePeople: #people = 123', __els['people'].textContent === 123 || __els['people'].textContent === '123');
     check('T2 renderCorePeople: #labor = eff', String(__els['labor'].textContent) === API.fmtMult(1 + 2 * 0.01));
     API.renderCoreResources(food0());
@@ -33,11 +33,11 @@ const EPS = API.EPS();
         const baseLT = { science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 };
         API.setLastTick({ ...baseLT });
         API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
-        API.renderCorePeople();
+        API.renderCorePeople(false, {people: 2, sci: 0});
         check('v11.13 renderCorePeople: Δ>0 → +2 pos (125 vs lastTick 123)', __els['people-d'].textContent === '+2' && __els['people-d'].className === 'st-delta pos');
         API.setLastTick({ ...baseLT });
         API.setState({ ...API.DEFAULT(), people: 121, tick: 9 });
-        API.renderCorePeople();
+        API.renderCorePeople(false, {people: -2, sci: 0});
         check('v11.13 renderCorePeople: Δ<0 → -2 neg (121 vs 123)', __els['people-d'].textContent === '-2' && __els['people-d'].className === 'st-delta neg');
         // noTick: tick=9 = lastTick.tick → updateUI (v5.6: noTickRender PRED renderCore) → Δ пустой
         API.setLastTick({ ...baseLT });
@@ -54,7 +54,7 @@ const EPS = API.EPS();
     const savedGet = document.getElementById;
     document.getElementById = (id) => (id === 'people-d' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(); } catch (e) { threw = /tdDeltaCell: нет #people-d/.test(e.message); } // v11.44: Δ через tdDeltaCell
+    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /tdDeltaCell: нет #people-d/.test(e.message); } // v11.44: Δ через tdDeltaCell
     document.getElementById = savedGet;
     check('T2 v9.3: renderCorePeople throw на missing #people-d (через tdDeltaCell)', threw);
     // v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент tdDeltaCell
@@ -67,17 +67,17 @@ const EPS = API.EPS();
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #people/.test(e.message); }
+    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /renderCorePeople: нет #people/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 renderCorePeople throw на missing #people', threw);
     document.getElementById = (id) => (id === 'labor' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #labor/.test(e.message); }
+    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /renderCorePeople: нет #labor/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 renderCorePeople throw на missing #labor', threw);
     document.getElementById = (id) => (id === 'labor-days' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(); } catch (e) { threw = /renderCorePeople: нет #labor-days/.test(e.message); }
+    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /renderCorePeople: нет #labor-days/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 renderCorePeople throw на missing #labor-days', threw);
     document.getElementById = (id) => (id === 'science' ? null : savedGet(id));
@@ -285,15 +285,15 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 {
     // labor = eff.toFixed(2) (literacy 3 → 1.03), labor-days = p × eff = 123.60
     API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 3 });
-    API.renderCorePeople();
+    API.renderCorePeople(false, {people: 0, sci: 0});
     check('v11.41 renderCorePeople: #labor = 1.03 (eff lit3)', String(__els['labor'].textContent) === '1.03');
     check('v11.41 renderCorePeople: #labor-days = 123.60 (120 × 1.03)', String(__els['labor-days'].textContent) === '123.60');
     // v11.41 (test-cores-throw): 4 unit-теста — people/labor (above) + science/stickTicks через renderCore (цепочка updateUI)
     API.setState({ ...API.DEFAULT(), science: 84.9 });
-    API.renderCore(API.computeFood());
+    API.renderCore(API.computeFood(), false, {people: 0, sci: 0});
     check('v11.41 renderCore: #science = floor(84.9) = 84', String(__els['science'].textContent) === '84');
     API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 20, territoryLevel: 0, yieldLevel: 0 });
-    API.renderCore(API.computeFood());
+    API.renderCore(API.computeFood(), false, {people: 0, sci: 0});
     check('v11.41 renderCore: #stickTicks = 40% (80/200)', __els['stickTicks'].textContent === '40%');
 }
 

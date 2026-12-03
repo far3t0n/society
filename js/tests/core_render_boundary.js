@@ -16,7 +16,7 @@ const BASE_LT = { science: 0, people: 0, net: 0, produced: 0, consumption: 0, ti
 {
     API.setLastTick({ ...BASE_LT, people: 0 });
     API.setState({ ...API.DEFAULT(), people: 0, literacyLevel: 0, tick: 0 });
-    API.renderCorePeople();
+    API.renderCorePeople(false, {people: 0, sci: 0});
     check('P1 renderCorePeople: people=0 → #people "0"', String(API.__els['people'].textContent) === '0');
     check('P1 renderCorePeople: labor-days = 0×1.00 = "0"', String(API.__els['labor-days'].textContent) === '0');
     check('P1 renderCorePeople: Δ=0 → пусто', API.__els['people-d'].textContent === '');
@@ -26,7 +26,7 @@ const BASE_LT = { science: 0, people: 0, net: 0, produced: 0, consumption: 0, ti
 {
     API.setLastTick({ ...BASE_LT, people: 50 });
     API.setState({ ...API.DEFAULT(), people: 50, literacyLevel: 1, tick: 0 });
-    API.renderCorePeople();
+    API.renderCorePeople(false, {people: 0, sci: 0});
     check('P1b renderCorePeople: #labor = fmtMult(1.01) = "1.01"', String(API.__els['labor'].textContent) === API.fmtMult(1 + 1 * C.LIT.STEP));
     check('P1b renderCorePeople: labor-days = 50×1.01 = "50.50"', String(API.__els['labor-days'].textContent) === '50.50');
 }

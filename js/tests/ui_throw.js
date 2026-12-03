@@ -23,9 +23,9 @@ function hide(id, fn) {
 API.setState({ ...API.DEFAULT(), people: 100 });
 const food = { produced: 40, consumption: 30, netSurplus: 10 };
 
-check('throw: renderCore нет #people', hide('people', () => threw(() => API.renderCore(food), 'нет #people')));
-check('throw: renderCore нет #labor', hide('labor', () => threw(() => API.renderCore(food), 'нет #labor')));
-check('throw: renderCore нет #science', hide('science', () => threw(() => API.renderCore(food), 'нет #science')));
+check('throw: renderCore нет #people', hide('people', () => threw(() => API.renderCore(food, false, {people: 0, sci: 0}), 'нет #people')));
+check('throw: renderCore нет #labor', hide('labor', () => threw(() => API.renderCore(food, false, {people: 0, sci: 0}), 'нет #labor')));
+check('throw: renderCore нет #science', hide('science', () => threw(() => API.renderCore(food, false, {people: 0, sci: 0}), 'нет #science')));
 
 check('throw: renderCoreResources нет #stickTicks', hide('stickTicks', () => threw(() => API.renderCoreResources(food), 'нет #stickTicks')));
 check('throw: renderCoreResources нет #eq-fill', hide('eq-fill', () => threw(() => API.renderCoreResources(food), 'нет #eq-fill')));
@@ -39,9 +39,9 @@ check('throw: renderTickDeltaPeople нет #td-d-people', hide('td-d-people', ()
 
 check('throw: renderBalance нет #balance', hide('balance', () => threw(() => API.renderBalance(food), 'нет #balance')));
 
-check('throw: renderTickDelta нет #tick-panel', hide('tick-panel', () => threw(() => API.renderTickDelta(food), 'нет #tick-panel')));
-check('throw: renderTickDelta нет #td-prod-fill', hide('td-prod-fill', () => threw(() => API.renderTickDelta(food), 'нет #td-prod-fill')));
-check('throw: renderTickDelta нет #td-sci-fill', hide('td-sci-fill', () => threw(() => API.renderTickDelta(food), 'нет #td-sci-fill')));
+check('throw: renderTickDelta нет #tick-panel', hide('tick-panel', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #tick-panel')));
+check('throw: renderTickDelta нет #td-prod-fill', hide('td-prod-fill', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #td-prod-fill')));
+check('throw: renderTickDelta нет #td-sci-fill', hide('td-sci-fill', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #td-sci-fill')));
 
 check('throw: renderButtons нет #btn-literacy', hide('btn-literacy', () => threw(() => API.renderButtons(120), 'нет #btn-literacy')));
 check('throw: renderButtons нет #btn-prestige', hide('btn-prestige', () => threw(() => API.renderButtons(120), 'нет #btn-prestige')));

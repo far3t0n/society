@@ -21,9 +21,10 @@
 function updateUI() {
     const food = computeFood();
     const noTick = state.tick === lastTick.tick; // v11.47: явный параметр (было: глобал noTickRender)
-    renderCore(food, noTick);
+    const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people }; // v12.88: единая точка Δ (CODING_RULES 3)
+    renderCore(food, noTick, d);
     renderLog();
-    renderTickDelta(food);
+    renderTickDelta(food, d, noTick);
     renderDonut(food.cap);
     renderButtons(food.cap);
     renderSliders(); // v1.8 (B19): polzunki truda (eda/derevo/nauka). v2.6 (B21): dubl ubran (2-vyzyv)

@@ -1,26 +1,23 @@
 // v11.59 (refactor-ui-split): core-рендер из ui.js (CODING_RULES 8: один файл = один модуль).
 // renderCore + 7 подфункций — перенос дословный, поведение 1:1.
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
-function renderCore(food, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
-    renderCorePeople(noTick);
+function renderCore(food, noTick, d) { // v12.87: d = Δ за тик (единая точка, updateUI)
+    renderCorePeople(noTick, d);
     renderCoreResources(food);
 }
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
-// v11.44: Δ — через tdDeltaCell (единая точка, baseCls 'st-delta') — дубль убран (CODING_RULES 3).
-function renderCorePeople(noTick) { // v11.47: noTick — явный параметр (было: глобал noTickRender)
+// v12.87: d — из updateUI (единая точка), не lastTick (stale).
+function renderCorePeople(noTick, d) {
     const pEl = document.getElementById('people');
-    if (!pEl) throw new Error('renderCorePeople: нет #people'); // v9.3: явный (CODING_RULES 12)
+    if (!pEl) throw new Error('renderCorePeople: нет #people');
     pEl.textContent = state.people;
-    // v5.6 (global-UI): core-«Люди» — Δ за тик вперёд (tick-panel = детали, core = что произошло)
-    tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick);
-    // v1.7 (B18): труд = p × eff (было: только eff)
-    // v2.6 (B21): Эффективность = множитель (1.01), Человек-дни = p × eff (121.20).
+    tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick);
     const labEl = document.getElementById('labor');
-    if (!labEl) throw new Error('renderCorePeople: нет #labor'); // v9.3: явный (CODING_RULES 12)
-    labEl.textContent = fmtMult(getLaborEff()); // v11.64: fmtMult
+    if (!labEl) throw new Error('renderCorePeople: нет #labor');
+    labEl.textContent = fmtMult(getLaborEff());
     const ldEl = document.getElementById('labor-days');
-    if (!ldEl) throw new Error('renderCorePeople: нет #labor-days'); // v9.3: явный (CODING_RULES 12)
+    if (!ldEl) throw new Error('renderCorePeople: нет #labor-days');
     ldEl.textContent = fmtTick(state.people * getLaborEff());
 }
 

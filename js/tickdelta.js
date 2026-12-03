@@ -20,24 +20,21 @@ function renderTickDeltaPeople(d, noTick) { // v11.47: noTick — явный (б
     tdDeltaCell('td-d-people', d.people, CONFIG.UI.EPSILON, false, null, noTick);
 }
 
-function renderTickDelta(food) {
+function renderTickDelta(food, d, noTick) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
-    const noTick = state.tick === lastTick.tick;
-    const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people };
+    // v12.87: d + noTick — из updateUI (единая точка), snapshot в конце.
     const net = food.netSurplus;
     renderTickDeltaFood(food, d, noTick);
     renderTickDeltaScience(d, noTick);
     renderTickDeltaTick(noTick);
     renderTickDeltaPeople(d, noTick);
-    // v4.7: tik proshel, no dvizheniya net. v11.71: tickMovement — edinaya tochka
-    // "dvizhenie za tik" (bylo: inline formulа v renderTickDelta; CODING_RULES 3).
     const stalled = !noTick && !tickMovement(net, d);
     const panelEl = document.getElementById('tick-panel');
     if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
     panelEl.classList.toggle('td-stall', stalled);
-    renderTickDeltaPanel(food, d, noTick); // v11.53: food (объект), не net (число) — food.netSurplus
-    lastTick = snapshot(food); // snapshot для следующего тика
+    renderTickDeltaPanel(food, d, noTick);
+    lastTick = snapshot(food); // v12.87: snapshot в КОНЦЕ (lastTick = state для следующего тика)
 }
 
 // v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).

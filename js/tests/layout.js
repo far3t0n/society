@@ -40,8 +40,8 @@ check('v9.1: main.js tickFlash tick-sync restart (pulse)', fs.readFileSync(path.
 check('v5.6: HTML core-people-d node', html.includes('<span class="st-delta" id="people-d"></span>'));
 check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { color: #4aff8a; }') && html.includes('.stat-row .st-delta.neg { color: #ff4a4a; }'));
 check('v5.6: CSS .st-delta.tick-pulse (flash в момент тика)', html.includes('.stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
-check('v5.6+v11.47: ui.js renderCorePeople — people-d = Δ (lastTick, tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes("tdDeltaCell('people-d', state.people - lastTick.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick)"));
-check('v5.6+v11.47: updateUI — noTick (const, явный) PRED renderCore (глобал noTickRender убран)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('renderCore(food, noTick);'));
+check('v5.6+v12.87: ui.js renderCorePeople — people-d = d (из updateUI, tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes("tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick)"));
+check('v5.6+v12.88: updateUI — noTick + d (const, явные) PRED renderCore (глобал noTickRender убран)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('renderCore(food, noTick, d);'));
 check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("['people-d', 'tick-pulse']"));
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.tick-delta .td-row.td-sci .td-stock {'));
 // media query 720px — 2-col desktop
@@ -98,7 +98,7 @@ check('v6.7: HTML sci-stroka — value = stok (td-v-dim) + td-d-sci (delta vpere
 check('v3.22: HTML td-d-people (дельта населения)', html.includes('id="td-d-people"'));
 const ui22 = require('fs').readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8'); // v11.59: tickdelta.js (было ui.js)
 check('v3.22: ui.js renderTickDelta БЕЗ innerHTML перестройки (B25 — текст/selection не сбивается)',
-    !ui22.split('function renderTickDelta(food)')[1].split('}')[0].includes('.innerHTML ='));
+    !ui22.split('function renderTickDelta(food, d, noTick)')[1].split('}')[0].includes('.innerHTML ='));
 // — DOM пересоздавался, v3.22-обещание нарушено, selection убивалось). + td-d-people — свой узел (Δ населения не
 // влезало в td-v-people как экранированный <span>-текст).
 const uiSrc = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/core.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/formatters.js'), 'utf8'); // v11.59: split, v12.38: formatters.js
@@ -116,7 +116,7 @@ check('v11.4: HTML sci-row — td-v-sci (stok, td-v-dim) + td-d-sci (td-sci-per-
     html.includes('id="td-v-sci"') && html.includes('id="td-d-sci"') && !html.includes('td-sci-per-tick'));
 check('v6.7: sci-stroka = stok td-v-sci (set) + delta td-d-sci (v10.5: tdDeltaRows-mirror ubran)',
       uiSrc.includes("set('td-v-sci'") && uiSrc.includes("set('td-d-sci'"))
-const rtd = ui22.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0];
+const rtd = ui22.split('function renderTickDelta(food, d, noTick) {')[1].split(String.fromCharCode(10)+'}')[0];
 check('v3.24: renderTickDelta — НЕТ innerHTML= в теле (статичный скелет, textContent only)',
     !rtd.includes('.innerHTML ='));
 // v11.5: tdDeltaCell — единая точка Δ-клетки (4 дубля → 1)
@@ -227,7 +227,7 @@ check('v9.7: VERSION number (history → git log)', /VERSION: 'v\d+/ .test(cfg))
 
 // v6.9: renderTickDelta split — 4 функции + growthPerTick (таска refactor-tickdelta)
 const ui69 = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8'); // v11.59: tickdelta.js (было ui.js)
-check('v6.9: ui.js renderTickDelta ≤ 25 строк (было 124)', (ui69.split('function renderTickDelta(food) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 25);
+check('v6.9: ui.js renderTickDelta ≤ 25 строк (было 124)', (ui69.split('function renderTickDelta(food, d, noTick) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 25);
 check('v11.37: ui.js renderTickDeltaFood — строки еды (food, d, noTick)', ui69.includes('function renderTickDeltaFood(food, d, noTick)'));
 check('v6.9: ui.js renderTickDeltaScience — строка науки', ui69.includes('function renderTickDeltaScience(d, noTick)'));
 check('v6.9: ui.js renderTickDeltaPanel — кассы строк', ui69.includes('function renderTickDeltaPanel('));
@@ -238,10 +238,10 @@ check('v11.5+v11.47: renderTickDeltaPeople — отдельная функция
 
 // v7.0: renderCore split — 2 подфункции (таска refactor-core)
 const ui70 = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8'); // v11.59: core.js (было ui.js)
-check('v7.0+v11.47: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food, noTick) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
-check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud (noTick явный)', ui70.includes('function renderCorePeople(noTick)') && ui70.includes("tdDeltaCell('people-d'"));
+check('v7.0+v12.87: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food, noTick, d) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
+check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud (noTick явный)', ui70.includes('function renderCorePeople(noTick, d)') && ui70.includes("tdDeltaCell('people-d'"));
 check('v7.0: ui.js renderCoreResources — eda/nauka/osnashchennost', ui70.includes('function renderCoreResources(food)') && ui70.includes("document.getElementById('stickTicks')"));
-check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick);') && ui70.includes('renderCoreResources(food);'));
+check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
 check('v8.2: renderCoreScience — floor science', ui70.includes('function renderCoreScience()') && ui70.includes('fmtFloor(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)

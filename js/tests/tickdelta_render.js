@@ -229,21 +229,21 @@ const EPS = API.EPS();
     API.setLastTick({ ...ltStall });
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 0, tick: 5 });
     toggleCalls = [];
-    API.renderTickDelta(API.computeFood());
+    API.renderTickDelta(API.computeFood(), {people: 0, sci: 0}, false);
     check('v11.18 stalled: нет движения (net 0, Dp 0, Dsci 0) -> td-stall true', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === true));
 
     // 2. stalled=false: тик прошёл, движение есть (sci +10, net>0)
     API.setLastTick({ ...ltMove });
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 10, tick: 5 });
     toggleCalls = [];
-    API.renderTickDelta(API.computeFood());
+    API.renderTickDelta(API.computeFood(), {people: 0, sci: 10}, false);
     check('v11.18 stalled: движение (Dsci +10, net>0) -> td-stall false', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === false));
 
     // 3. noTick -> не stalled (условие !noTick; tick=4 = lastTick.tick)
     API.setLastTick({ ...ltStall });
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, science: 0, tick: 4 });
     toggleCalls = [];
-    API.renderTickDelta(API.computeFood());
+    API.renderTickDelta(API.computeFood(), {people: 0, sci: 0}, true);
     check('v11.18 stalled: noTick (tick=lastTick) -> td-stall false', toggleCalls.some(c => c[0] === 'td-stall' && c[1] === false));
 }
 
