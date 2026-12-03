@@ -167,7 +167,7 @@ check('v5.2 (B24): renderCore eq = stickConsumption/people', uiSrc.includes('sti
 check('v5.2 (B24): renderCore eq-fill width %', uiSrc.includes("eqFill.style.width = eqPct + '%';"));
 check('v5.2 (B24): label «🛠 оснащённость»', html.includes('🛠 оснащённость'));
 check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat-label">Палки</.test(html));
-check('v4.5/v4.7: stalled = нет тика ИЛИ net>0 ИЛИ люди выросли ИЛИ sci капнуло', rtd.includes('const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;'));
+check('v4.5/v4.7+v11.71: stalled = нет тика ИЛИ tickMovement (net>0 ИЛИ люди выросли ИЛИ sci капнуло)', rtd.includes('const stalled = !noTick && !tickMovement(net, d);') && fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('function tickMovement(net, d)'));
 
 // v6.2 (global-UI): net-flow = GROWTH bar + td-d-net delta + pulses
 check('v9.7: CONFIG VERSION = v9.7', cfg.includes("VERSION: 'v11.69'"));

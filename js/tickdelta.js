@@ -30,8 +30,9 @@ function renderTickDelta(food) {
     renderTickDeltaScience(d, noTick);
     renderTickDeltaTick(noTick);
     renderTickDeltaPeople(d, noTick);
-    // v4.7: tik proshel, no dvizheniya net
-    const stalled = !noTick && net <= 0 && d.people <= 0 && d.sci <= 0;
+    // v4.7: tik proshel, no dvizheniya net. v11.71: tickMovement — edinaya tochka
+    // "dvizhenie za tik" (bylo: inline formulа v renderTickDelta; CODING_RULES 3).
+    const stalled = !noTick && !tickMovement(net, d);
     const panelEl = document.getElementById('tick-panel');
     if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
     panelEl.classList.toggle('td-stall', stalled);
@@ -48,6 +49,12 @@ function tdDeltaTxt(noTick, d) {
 // tdDeltaCell и renderCorePeople (people-d) — дублировали pos/neg/zero.
 function deltaCls(v) {
     return v > 0 ? 'pos' : (v < 0 ? 'neg' : '');
+}
+
+// v11.71 (refactor-stall-dup): dvizhenie za tik — odna tochka (CODING_RULES 3).
+// 3 komponenta: net > 0, lyudi vyrosli, sci kapnulo (sci mozhet lagat' pri edge-state).
+function tickMovement(net, d) {
+    return net > 0 || d.people > 0 || d.sci > 0;
 }
 
 // v11.20 (refactor-tickdelta-panel-dup): row cls — одна формула (CODING_RULES 3): 4 дубля → 1.

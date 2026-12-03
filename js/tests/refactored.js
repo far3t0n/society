@@ -17,7 +17,7 @@ const factory = new Function('localStorage','document',
     js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, reset: () => { state = { ...DEFAULT_STATE }; }, DEFAULT: () => DEFAULT_STATE, '
     + 'fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
-    + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, renderTickDelta, '
+    + 'logMsg, setLog: l => { log = l; }, renderCore, renderButtonsLiteracy, renderButtonsTerritory, renderButtonsPrestige, renderButtonsYield, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, VERSION: () => CONFIG.VERSION };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -526,6 +526,15 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.16 deltaCls: v>0 → pos', API.deltaCls(2) === 'pos');
     check('v11.16 deltaCls: v<0 → neg', API.deltaCls(-3) === 'neg');
     check('v11.16 deltaCls: v=0 → пуст', API.deltaCls(0) === '');
+}
+
+// --- v11.71 (refactor-stall-dup): tickMovement — одна точка «движение за тик» ---
+{
+    check('v11.71 tickMovement: net>0 → true', API.tickMovement(5, { people: 0, sci: 0 }) === true);
+    check('v11.71 tickMovement: d.people>0 → true', API.tickMovement(0, { people: 1, sci: 0 }) === true);
+    check('v11.71 tickMovement: d.sci>0 → true', API.tickMovement(0, { people: 0, sci: 2 }) === true);
+    check('v11.71 tickMovement: нет движения → false', API.tickMovement(0, { people: 0, sci: 0 }) === false);
+    check('v11.71 tickMovement: всё ≤0 → false', API.tickMovement(-1, { people: 0, sci: -1 }) === false);
 }
 
 
