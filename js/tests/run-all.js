@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const files = ['smoke.js','sim.js','sliders.js','sliders_buttons.js','sliders_tdd.js','layout.js','tickflash.js','refactored.js','stick_foodcap.js','math.js','prestige.js','game_core.js','actions.js','state_save.js','main_tickflash.js','sliders_throw.js','progress_throw.js','progress_boundary.js','ui_throw.js','game_throw.js','foodcap_throw.js','fmt_ui.js','main_init.js','killdeficit.js','ui_tickdelta.js','tickmovement_boundary.js','fmttick_boundary.js','resetgame.js','hint_branches.js','clamproles_growth_seq.js'];
+const files = ['smoke.js','sim.js','sliders.js','sliders_buttons.js','sliders_tdd.js','layout.js','tickflash.js','refactored.js','stick_foodcap.js','math.js','prestige.js','game_core.js','actions.js','state_save.js','main_tickflash.js','sliders_throw.js','progress_throw.js','progress_boundary.js','ui_throw.js','game_throw.js','foodcap_throw.js','fmt_ui.js','main_init.js','killdeficit.js','ui_tickdelta.js','ui_not_updating.js','tickmovement_boundary.js','fmttick_boundary.js','resetgame.js','hint_branches.js','clamproles_growth_seq.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
