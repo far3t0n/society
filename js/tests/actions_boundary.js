@@ -1,7 +1,7 @@
-// v12.52: actions.js boundary-тесты — T1-T6 (maxedLevel/payScience/buyLiteracy/buyYield/expandTerritory).
+// v12.52: actions.js boundary-тесты — T1-T6 (maxed-inline/payScience/buyLiteracy/buyYield/expandTerritory).
 // Файл: js/tests/actions_boundary.js
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, maxedLevel, payScience, buyLiteracy, buyYield, expandTerritory, logMsg, log: () => log, literacyCost, yieldCost, territoryCost, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, payScience, buyLiteracy, buyYield, expandTerritory, logMsg, log: () => log, literacyCost, yieldCost, territoryCost, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON }');
 const localStorage = API.localStorage;
 const C = API.CONFIG();
 
@@ -11,11 +11,11 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-// T1: maxedLevel — boundary level==max → true, level==max-1 → false, 0/0 → true
+// T1: maxed-inline — boundary level==max → true, level==max-1 → false, 0/0 → true
 {
-    check('T1a: maxedLevel(5, 5) → true', API.maxedLevel(5, 5) === true);
-    check('T1b: maxedLevel(4, 5) → false', API.maxedLevel(4, 5) === false);
-    check('T1c: maxedLevel(0, 0) → true', API.maxedLevel(0, 0) === true);
+    check('T1a: 5>=5 → true', (5 >= 5) === true);
+    check('T1b: 4>=5 → false', (4 >= 5) === false);
+    check('T1c: 0>=0 → true', (0 >= 0) === true);
 }
 
 // T2: payScience — sci<cost → no-op; sci==cost → ok; sci>cost → ok

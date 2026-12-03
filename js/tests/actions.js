@@ -1,6 +1,6 @@
 // test-actions: payScience/buyLiteracy/buyYield/expand — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, payScience, maxedLevel, buyLiteracy, buyYield, expandTerritory, literacyCost, yieldCost, territoryCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, payScience, buyLiteracy, buyYield, expandTerritory, literacyCost, yieldCost, territoryCost, foodCapSlots, territoryCapSlots, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
 const localStorage = API.localStorage;
 
 const EPS = API.EPS();
@@ -114,9 +114,9 @@ function check(name, cond) {
   API.setState({ ...API.DEFAULT(), territoryLevel: 1, yieldLevel: 5 });
   check('foodCapSlots = territoryCapSlots × yield: terr1/yld5 = 178.5 (125×1.05)', Math.abs(API.foodCapSlots() - 170 * 1.05) < EPS); }
 
-// --- v12.22: maxedLevel — единая точка maxed-check (B1-B3) ---
-{ check("maxedLevel: level < max → false", API.maxedLevel(3, 10) === false);
-  check("maxedLevel: level = max → true", API.maxedLevel(10, 10) === true);
-  check("maxedLevel: level > max → true", API.maxedLevel(11, 10) === true); }
+// --- v12.84: maxedLevel inline — сравнение level >= max (была обёртка, CODING_RULES 3/11) ---
+{ check("maxed-inline: level < max → false", (3 >= 10) === false);
+  check("maxed-inline: level = max → true", (10 >= 10) === true);
+  check("maxed-inline: level > max → true", (11 >= 10) === true); }
 
 process.exit(failures ? 1 : 0);

@@ -2,11 +2,6 @@
 // v0.49: payScience — общая точка science-покупок (refactor-глобал: дублирование).
 // Было: max-check + cost + deduct + save/UI повторялись в buyLiteracy/buyYield/expandTerritory.
 // apply — мутация state после оплаты (bump уровня, cost и т.п.).
-// v12.22 (refactor-payscience-dup): maxedLevel — ЕДИНАЯ точка maxed-check
-// (было: level >= MAX трижды в buyLiteracy/buyYield/expandTerritory, CODING_RULES 3).
-function maxedLevel(level, max) {
-    return level >= max;
-}
 
 // v12.68 (refactor-confirm-logic): confirmAction — ЕДИНАЯ точка confirm
 // (было: inline confirm в askPrestige + confirmReset — CODING_RULES 3).
@@ -46,7 +41,7 @@ function literacyCost(level) {
 }
 
 function buyLiteracy() {
-    if (maxedLevel(state.literacyLevel, CONFIG.LIT.MAX_LEVEL)) { logMsg('📚 грамотность: макс'); return; } // v12.82: явный (CODING_RULES 12)
+    if (state.literacyLevel >= CONFIG.LIT.MAX_LEVEL) { logMsg('📚 грамотность: макс'); return; } // v12.82: явный (CODING_RULES 12)
     payScience(literacyCost(state.literacyLevel), () => {
         state.literacyLevel += 1;
     });
