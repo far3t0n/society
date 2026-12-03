@@ -37,7 +37,7 @@ function sanitizeState(parsed) {
 
 function loadState() {
     try {
-        const saved = localStorage.getItem(CONFIG.SAVE_KEY);
+        const saved = localStorage.getItem(CONFIG.SAVE_KEY());
         if (saved) {
             return sanitizeState(JSON.parse(saved));
         }
@@ -48,7 +48,7 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(CONFIG.SAVE_KEY(), JSON.stringify(state));
 }
 
 // v0.56: фикс — было state = loadState(): loadState читает localStorage, где уже

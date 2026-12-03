@@ -22,7 +22,7 @@ let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const API = (new Function('localStorage','document',
   js + '\nreturn { state: () => state, setState: s => { state = s; }, resetGame, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG };'))(localStorage, document);
 const S = () => API.state();
-const KEY = API.CONFIG().SAVE_KEY;
+const KEY = API.CONFIG().SAVE_KEY();
 
 let failures = 0;
 function check(name, cond) {

@@ -11,7 +11,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY };'))(localStorage, document);
+  js + '\nreturn { state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -160,3 +160,7 @@ else console.log('ALL PASS');
   const s3 = API.snapshot(f);
   check('L3: tick 9→10 → snapshot.tick 9→10 (дельта 1)', snap.tick === 9 && s3.tick === 10);
 }
+
+// v12.13 (refactor-save-key-version): SAVE_KEY вычисляется из CONFIG.VERSION (мажор) — единая точка
+{ check('SAVE_KEY: из VERSION (v12.8 → society_save_v12)', API.SAVE_KEY() === 'society_save_v12');
+  check('SAVE_KEY: формат society_save_v<major>', /^society_save_v\d+$/.test(API.SAVE_KEY())); }

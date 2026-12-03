@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.8',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v12.13',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {
@@ -71,5 +71,6 @@ const CONFIG = {
     START_PEOPLE: 100,       // v0.91 (B11): старт 100 (headroom до cap 120)
 
     // Сейв: ключ localStorage (единая точка — был дубль в loadState/saveState)
-    SAVE_KEY: 'society_save_v12',
+    // v12.13: привязка к VERSION (мажор) — при v13 старый save игнорируется (fresh), не sanitize-0
+    SAVE_KEY: () => 'society_save_v' + CONFIG.VERSION.match(/^v(\d+)/)[1],
 };
