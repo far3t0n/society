@@ -19,7 +19,7 @@ const dir = path.join(__dirname, '..');
 const files = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','sliders.js','core.js','tickdelta.js','buttons.js','hint.js','ui.js'];
 let js = files.map(f => fs.readFileSync(path.join(dir, f),'utf8')).join('\n');
 const API = (new Function('localStorage','document',
-  js + '\nreturn { renderCore, renderBalance, renderTickDelta, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
+  js + '\nreturn { renderCore, renderCoreResources, renderTickDelta, renderTickDeltaFood, renderTickDeltaPeople, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE };'))(localStorage, document);
 
 let failures = 0;
 function check(name, cond) {
@@ -42,6 +42,16 @@ const food = { produced: 40, consumption: 30, netSurplus: 10 };
 check('throw: renderCore нет #people', hide('people', () => threw(() => API.renderCore(food), 'нет #people')));
 check('throw: renderCore нет #labor', hide('labor', () => threw(() => API.renderCore(food), 'нет #labor')));
 check('throw: renderCore нет #science', hide('science', () => threw(() => API.renderCore(food), 'нет #science')));
+// renderCoreResources (v11.79: throw-guard audit)
+check('throw: renderCoreResources нет #stickTicks', hide('stickTicks', () => threw(() => API.renderCoreResources(food), 'нет #stickTicks')));
+check('throw: renderCoreResources нет #eq-fill', hide('eq-fill', () => threw(() => API.renderCoreResources(food), 'нет #eq-fill')));
+check('throw: renderCoreResources нет #prestige', hide('prestige', () => threw(() => API.renderCoreResources(food), 'нет #prestige')));
+check('throw: renderCoreResources нет #version', hide('version', () => threw(() => API.renderCoreResources(food), 'нет #version')));
+// renderTickDeltaFood (v11.79: throw-guard audit)
+check('throw: renderTickDeltaFood нет #td-cons-fill', hide('td-cons-fill', () => threw(() => API.renderTickDeltaFood(food, {}, true), 'нет #td-cons-fill')));
+check('throw: renderTickDeltaFood нет #td-net-fill', hide('td-net-fill', () => threw(() => API.renderTickDeltaFood(food, {}, true), 'нет #td-net-fill')));
+// renderTickDeltaPeople (v11.79: throw-guard audit)
+check('throw: renderTickDeltaPeople нет #td-d-people', hide('td-d-people', () => threw(() => API.renderTickDeltaPeople({people: 1, sci: 0}, false), 'нет #td-d-people')));
 // renderBalance
 check('throw: renderBalance нет #balance', hide('balance', () => threw(() => API.renderBalance(food), 'нет #balance')));
 // renderTickDelta
