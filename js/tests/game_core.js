@@ -229,6 +229,15 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   API.tickFood();
   const s5 = API.state();
   check('K5: priests+ww ≤ people после tickFood (I5)', s5.priests + s5.woodWorkers <= s5.people); }
+// v12.10 (test-tickfood-killorder): K6 — KILL в tickFood (deficit>0) + clampRoles после,
+// pin: kill-порядок ww→pr (B2/B3), priests+ww ≤ people. p=140, ww=50: deficit=20 → kill 20 из ww.
+{ API.setState({ ...API.DEFAULT(), people: 140, woodWorkers: 50, priests: 50 });
+  // cap=120: prod=120, cons=140, deficit=20 → kill 20: ww=30, pr=50, p=140
+  API.tickFood();
+  API.clampRoles();
+  const s6 = API.state();
+  check('K6: kill-порядок ww→pr — ww=30, pr=50, p=140', s6.woodWorkers === 30 && s6.priests === 50 && s6.people === 140);
+  check('K6b: priests+ww ≤ people после kill+clampRoles', s6.priests + s6.woodWorkers <= s6.people); }
 
 // v12.5 (test-growtick-boundary G6-G10): growthPerTick — формула, v0.76 floor
 {
