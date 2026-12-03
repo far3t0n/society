@@ -154,7 +154,7 @@ check('v5.3: CSS .tick-delta gap 3px (строки дышат, было 2px v4.4
 check('v4.5: CSS .td-stall opacity 0.55 (палка — нет движения)', html.includes('.tick-delta.td-stall { opacity: 0.55; }'));
 check('v4.5: renderTickDelta — toggle td-stall (нет движения → панель гаснет)', rtd.includes("classList.toggle('td-stall', stalled);"));
 // v4.9 (global-UI): flash на СТРОКАХ тик-панели (было: animation на обёртке #tick-delta — строки не светились)
-check('v4.9: CSS .td-row.tick-pulse → tickpulse (flash на строчках, sync 0.6s c tickbar)', html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
+check('v12.137: CSS .td-row.tick-pulse → rowpulse (v4.9 дубль tickpulse убран — last-wins убивал rowpulse)', html.includes('.tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
 // v5.1 (global-UI): tick-sweep — blik po paneli v moment tika (CSS-only, sync 0.5s c tickflash)
 check('v5.1: CSS #tick-panel.tick-flash::after — ticksweep 0.5s', html.includes('#tick-panel.tick-flash::after {') && html.includes('animation: ticksweep 0.5s ease-out;') && html.includes('@keyframes ticksweep'));
 check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', html.includes('position: relative; overflow: hidden; /* v5.1'));
@@ -417,6 +417,16 @@ check('v12.132: CSS @keyframes eqtick (brightness+glow)', html.includes('@keyfra
 mainSrc = fs.readFileSync(path.join(root, 'js/main.js'),'utf8');
 check('v12.132: main.js flashExternals — donut tick-pulse', mainSrc.includes("['donut', 'tick-pulse']"));
 check('v12.132: main.js flashExternals — eq-fill eq-pulse-tick', mainSrc.includes("['eq-fill', 'eq-pulse-tick']"));
+
+
+// v12.137 (fix-tdrow-dup-pulse): CSS-дубль .tick-delta .td-row.tick-pulse (v4.9, строка 384)
+// — идентичный селектор rowpulse (v0.97, строка 311): CSS last-wins → строки тика мигали
+// tickpulse (color #ffcc55 + glow) вместо rowpulse (только glow, v3.12: без дёрганья).
+// Фикс: дубль убран (паттерн v11.46 dead-dup CSS) → rowpulse живёт.
+check('v12.137: CSS .td-row.tick-pulse → rowpulse (v0.97, живой)', html.includes('.tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
+check('v12.137: дубль .td-row.tick-pulse → tickpulse УБРАН (last-wins убивал rowpulse)', !html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
+check('v12.137: @keyframes rowpulse — только glow (нет color/translateX, v3.12)', html.includes('@keyframes rowpulse {\n            0% { text-shadow: 0 0 12px #ffcc55; }\n            100% { text-shadow: none; }\n        }'));
+check('v12.137: main.js flashTickPanel — pulse на все .td-row', mainSrc.includes("el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'))"));
 
 
 // v12.133 (fix-statlabel-svg-regression): v12.83 (SVG-иконки) — class="stat-label" выпало
