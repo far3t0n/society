@@ -18,7 +18,7 @@ const factory = new Function('localStorage','document',
     + 'fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, '
     + 'renderCorePeople, renderCoreResources, renderTickDeltaFood, renderTickDeltaTick, renderTickDeltaScience, renderTickDeltaPanel, set, tdDeltaCell, tdDeltaTxt, lastTick: () => lastTick, '
     + 'donutEls, donutFoodPct, donutWoodPct, donutGradient, '
-    + 'logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
+    + 'logMsg, setLog: l => { log = l; }, renderCore, renderUpgradeBtn, renderUpgradeButtons, renderButtonsPrestige, renderHint, hintReady, hintCapReached, hintMaxedAll, markMaxed, tickFood, tickScience, scienceRate, renderBalance, blScale, blNums, renderLog, growthPerTick, renderDonut, renderProgress, progressEl, stickProduction, stickConsumption, syncSlider, syncSliderBtns, bindSliderListeners, renderSliders, destroySliders, pct, deltaCls, tdRowCls, tickMovement, renderTickDelta, '
     + 'renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON };');
 const API = factory(localStorage, document);
 const pct = API.pct; // v11.2: pct — константа (не function), для проверки
@@ -753,5 +753,23 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     document.title = '';
     API.setTitle('Test Title');
     check('v11.87 setTitle: document есть → title set', document.title === 'Test Title');
+})();
+// v11.97 (test-upgradebtn-boundary): renderUpgradeBtn — 5 граничных тестов
+(function() {
+    const BTN = 'ub-test-btn', COST = 'ub-test-cost';
+    const setup = (sci, cost) => {
+        API.setState({ ...API.DEFAULT(), science: sci });
+        API.renderUpgradeBtn(BTN, COST, false, 'max', { cost: cost, txt: Math.floor(cost) + ' nauka → x' });
+    };
+    setup(100, 100);
+    check('v11.97 B1: sci = cost → enabled', __els[BTN].disabled === false);
+    setup(99, 100);
+    check('v11.97 B2: sci = cost-1 → disabled', __els[BTN].disabled === true);
+    API.setState({ ...API.DEFAULT(), science: 100000 });
+    API.renderUpgradeBtn(BTN, COST, true, 'max 400%', { cost: 1, txt: '1 nauka → x' });
+    check('v11.97 B3: maxed + sci много → disabled', __els[BTN].disabled === true);
+    check('v11.97 B4: maxed-текст содержит %', __els[COST].textContent.includes('%'));
+    setup(99, 100);
+    check('v11.97 B5: cost-текст = floor(cost)', __els[COST].textContent === '100 nauka → x');
 })();
 process.exit(failures === 0 ? 0 : 1);
