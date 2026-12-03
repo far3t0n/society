@@ -4,7 +4,7 @@ set -e
 cd /home/u/society
 
 # 1. Bump версии в config.js (последняя цифра)
-VER=$(grep -oP "VERSION:\s*'v[0-9]+\.[0-9]+'" js/config.js | grep -oP 'v[0-9.]+')
+VER=$(grep -oP "VERSION:\s*'v[0-9]+\.[0-9]+'" js/config.js | grep -oP '[0-9]+\.[0-9]+')
 MAJOR=$(echo "$VER" | cut -d. -f1)
 MINOR=$(echo "$VER" | cut -d. -f2)
 NEW_MINOR=$((MINOR + 1))
