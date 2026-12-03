@@ -58,6 +58,23 @@ function check(name, cond) {
     // Проверим что формула корректна: min(50, 50, 120) = 50
     check('stickConsumption: cap не ограничивает (120 > 50)', API.stickConsumption() === 50);
 }
+// --- v12.24 (test-stickconsumption-cap): cap-ветка min(production, people, cap) — cap < production ---
+{
+    // C1: production = min(ww*4, p) = 40; people = 35; cap = 45 → min(40, 35, 45) = 35 (people min)
+    API.setState({ ...API.DEFAULT(), people: 35, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 2500 });
+    check('stickConsumption C1: prod=40 p=35 cap=45 → 35 (people min)', API.stickConsumption() === 35);
+    // C2: production = 40; people = 50; cap = 45 → min(40, 50, 45) = 40 (production min)
+    API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 2500 });
+    check('stickConsumption C2: prod=40 p=50 cap=45 → 40 (production min)', API.stickConsumption() === 40);
+    // C3: cap минимальный — cap < prod и cap < people: ww=10 p=100 cap=45 → min(40, 100, 45) = 40
+    // cap-минимум при terr0 = 120 (BASE 120, step 0.01) — cap=45 невозможен.
+    // Проверим cap-ветку: min(prod, people, cap) — cap = 120, prod = 200 (ww=50, p=200), people=200
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 50, priests: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('stickConsumption C3: prod=200 p=200 cap=120 → 120 (cap min)', API.stickConsumption() === 120);
+    // C4: cap-ветка с yield: terr0 yld2500 → cap = 120 * 26 = 3120; ww=10 → prod=40; p=50 → min(40,50,3120)=40
+    API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 2500 });
+    check('stickConsumption C4: prod=40 p=50 cap=3120 → 40', API.stickConsumption() === 40);
+}
 
 // --- foodCapSlots: territory × (1 + yield × 0.01) ---
 {
