@@ -161,7 +161,7 @@ check('v5.1: .tick-delta position:relative overflow:hidden (sweep ::after)', htm
 // v5.2 (B24): eq-bar — osnashchennost 0->100% (stikConsumption/people, tasks/feature-equipment-bar.md)
 check('v10.0: VERSION единая точка (config.js; title без версии)', /VERSION: 'v\d+/ .test(cfg));
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
-check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease;'));
+check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease, background 0.5s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
 check('v5.2 (B24): renderCore eq = stickConsumption/people', uiSrc.includes('stickConsumption() / Math.max(1, state.people)'));
 check('v5.2 (B24): renderCore eq-fill width %', uiSrc.includes("eqFill.style.width = eqPct + '%';"));
@@ -405,5 +405,17 @@ check('v12.93: CSS slider track gradient (dim→bright)', html.includes('::-webk
 const td93 = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
 check('v12.93: tickdelta.js tdDeltaCell — Δ=0 → zero-бейдж (cls + zero)', td93.includes("const state = on ? deltaCls(v) : (noTick ? '' : 'zero');") && td93.includes("el.className = cls + (state ? ' ' + state : '');"));
 check('v12.93: tickdelta.js tdDeltaTxt — Δ=0 → — (zero-бейдж), noTick → пусто', td93.includes("if (noTick) return '';") && td93.includes("return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';"));
+
+// v12.132 (bug-donut-static-P0): donut/eq-fill в покое — живые (pulse + glow + transition)
+check('v12.132: CSS .eq-fill transition width+background', html.includes('transition: width 0.4s ease, background 0.5s ease;'));
+check('v12.132: CSS eqpulse glow (opacity+box-shadow)', html.includes('@keyframes eqpulse { 0%, 100% { opacity: 0.35; box-shadow: 0 0 2px #ffcc5533; } 50% { opacity: 1; box-shadow: 0 0 8px #ffcc5588; } }'));
+check('v12.132: CSS ddbreathe brightness+glow (donut в покое живее)', html.includes('@keyframes ddbreathe { 0%, 100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 4px #4aff8a33); } 50% { transform: scale(1.03); filter: brightness(1.12) drop-shadow(0 0 10px #4aff8a77); } }'));
+check('v12.132: CSS .stat-value glow (people в покое видно)', html.includes('.stat-value { color: #4a9eff; font-weight: bold; text-shadow: 0 0 10px #4a9eff44; }'));
+check('v12.132: CSS .donut.tick-pulse (удар тика)', html.includes('.donut.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
+check('v12.132: CSS .eq-fill.eq-pulse-tick (удар тика, reflow-restart)', html.includes('.eq-fill.eq-pulse-tick { animation: eqtick 0.6s ease-out; }'));
+check('v12.132: CSS @keyframes eqtick (brightness+glow)', html.includes('@keyframes eqtick { 0% { filter: brightness(1.8); box-shadow: 0 0 12px #ffcc55aa; } 100% { filter: none; } }'));
+mainSrc = fs.readFileSync(path.join(root, 'js/main.js'),'utf8');
+check('v12.132: main.js flashExternals — donut tick-pulse', mainSrc.includes("['donut', 'tick-pulse']"));
+check('v12.132: main.js flashExternals — eq-fill eq-pulse-tick', mainSrc.includes("['eq-fill', 'eq-pulse-tick']"));
 
 process.exit(failures ? 1 : 0);

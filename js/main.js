@@ -31,6 +31,10 @@ function flashExternals() {
         ['tick', 'tick-pulse'],
         ['hex-home', 'tick-pulse'],
         ['people-d', 'tick-pulse'],
+        // v12.132 (bug-donut-static-P0): donut/eq-fill — мигают В МОМЕНТ тика (в покое
+        // dd-still/eq-0 pulse — idle-пульс; tick-pulse — удар тика, reflow-restart паттерн pulse()).
+        ['donut', 'tick-pulse'],
+        ['eq-fill', 'eq-pulse-tick'],
         ['balance', 'bl-flash'],
     ];
     for (const [id, cls] of TARGETS) {

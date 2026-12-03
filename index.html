@@ -66,7 +66,7 @@
             margin: 3px 0;
         }
         .stat-label { color: #888; }
-        .stat-value { color: #4a9eff; font-weight: bold; }
+        .stat-value { color: #4a9eff; font-weight: bold; text-shadow: 0 0 10px #4a9eff44; }
         .stat-value.green { color: #4aff8a; }
         .stat-value.orange { color: #ffaa4a; }
         .stat-value.purple { color: #aa4aff; }
@@ -119,7 +119,9 @@
         /* v12.92 (bug-donut-static): dd-still — дуга дышит в покое (ww=0: статичная константа people/cap)
            (dd-breathe: лёгкая пульсация масштаба+glow, 1 цикл = 1 тик = 1s) */
         .donut.dd-still { animation: ddbreathe 1s ease-in-out infinite; }
-        @keyframes ddbreathe { 0%, 100% { transform: scale(1); filter: none; } 50% { transform: scale(1.03); filter: drop-shadow(0 0 8px #4aff8a55); } }
+        /* v12.132 (bug-donut-static-P0): donut — удар тика (reflow-restart, flashExternals). */
+        .donut.tick-pulse { animation: tickpulse 0.6s ease-out; }
+        @keyframes ddbreathe { 0%, 100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 4px #4aff8a33); } 50% { transform: scale(1.03); filter: brightness(1.12) drop-shadow(0 0 10px #4aff8a77); } }
 /* v6.8 (B22): .legend* CSS ubran (HTML legend zakommentirovan v3.23 — CSS-only dubl) */
         .progress-section {
             margin-bottom: 8px;
@@ -407,10 +409,13 @@
         /* v5.2 (B24): eq-bar — оснащённость 0→100% (сколько людей с орудием труда).
            fill = stickConsumption()/people; transition 0.4s. UI-only. */
         .eq-bar { height: 5px; width: 100%; background: #2a2a3a; border-radius: 3px; overflow: hidden; margin-top: 2px; }
-        .eq-bar .eq-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); border-radius: 3px; transition: width 0.4s ease; }
+        .eq-bar .eq-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8a6a2a, #ffcc55); border-radius: 3px; transition: width 0.4s ease, background 0.5s ease; }
         /* v12.92 (bug-donut-static): eq-0 — тонкая пульсирующая линия при 0% (не мёртвая полоса) */
         .eq-bar .eq-fill.eq-0 { min-width: 4px; animation: eqpulse 1s ease-in-out infinite; }
-        @keyframes eqpulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+        @keyframes eqpulse { 0%, 100% { opacity: 0.35; box-shadow: 0 0 2px #ffcc5533; } 50% { opacity: 1; box-shadow: 0 0 8px #ffcc5588; } }
+        /* v12.132 (bug-donut-static-P0): eq-pulse-tick — удар тика на eq-fill (reflow-restart, main.js flashExternals). */
+        .eq-fill.eq-pulse-tick { animation: eqtick 0.6s ease-out; }
+        @keyframes eqtick { 0% { filter: brightness(1.8); box-shadow: 0 0 12px #ffcc55aa; } 100% { filter: none; } }
         /* v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
            Shkala 0 → 2×cons: centr = consumption, levoe = gologod (krasnoe dim),
            pravoje = surplus (zelyonoje, podsvечeno), marker = produced. UI-only. */
@@ -661,23 +666,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.131"></script>
-    <script src="js/state.js?v=v12.131"></script>
-    <script src="js/actions.js?v=v12.131"></script>
-    <script src="js/foodcap.js?v=v12.131"></script>
-    <script src="js/territory.js?v=v12.131"></script>
-    <script src="js/stick.js?v=v12.131"></script>
-    <script src="js/game.js?v=v12.131"></script>
-    <script src="js/prestige.js?v=v12.131"></script>
-    <script src="js/progress.js?v=v12.131"></script>
-    <script src="js/formatters.js?v=v12.131"></script>
-    <script src="js/icons.js?v=v12.131"></script>
-    <script src="js/core.js?v=v12.131"></script>
-    <script src="js/tickdelta.js?v=v12.131"></script>
-    <script src="js/buttons.js?v=v12.131"></script>
-    <script src="js/hint.js?v=v12.131"></script>
-    <script src="js/sliders.js?v=v12.131"></script>
-    <script src="js/ui.js?v=v12.131"></script>
-    <script src="js/main.js?v=v12.131"></script>
+    <script src="js/config.js?v=v12.132"></script>
+    <script src="js/state.js?v=v12.132"></script>
+    <script src="js/actions.js?v=v12.132"></script>
+    <script src="js/foodcap.js?v=v12.132"></script>
+    <script src="js/territory.js?v=v12.132"></script>
+    <script src="js/stick.js?v=v12.132"></script>
+    <script src="js/game.js?v=v12.132"></script>
+    <script src="js/prestige.js?v=v12.132"></script>
+    <script src="js/progress.js?v=v12.132"></script>
+    <script src="js/formatters.js?v=v12.132"></script>
+    <script src="js/icons.js?v=v12.132"></script>
+    <script src="js/core.js?v=v12.132"></script>
+    <script src="js/tickdelta.js?v=v12.132"></script>
+    <script src="js/buttons.js?v=v12.132"></script>
+    <script src="js/hint.js?v=v12.132"></script>
+    <script src="js/sliders.js?v=v12.132"></script>
+    <script src="js/ui.js?v=v12.132"></script>
+    <script src="js/main.js?v=v12.132"></script>
 </body>
 </html>
