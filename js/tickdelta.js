@@ -60,6 +60,8 @@ function tdRowCls(cls, v) {
 
 // v12.129 (refactor-tdrows): строки тик-панели — единая точка (было: 4 подфункции с дублями set+Δ, CODING_RULES 3).
 // Каждая строка = свой вызов tdDeltaRow; bars/специфика — opts в строке (posOnly/signed/bar/rate).
+// v12.200 (refactor-tickflash-delta-ids): TD_ROWS — единая точка и для flashTickPanel (main.js):
+// Δ-id выводятся из таблицы (tdDeltaIds), не hardcoded список.
 const TD_ROWS = [
     { id: 'tick',        cls: 'td-head', v: c => '#' + c.state.tick,             d: c => c.state.tick - c.lastTick.tick, posOnly: true }, // v12.148: Δ = разность (паттерн td-d-people; было () => 1)
     { id: 'produced', cls: 'td-prod', barId: 'prod',  v: c => c.food.produced,   d: c => c.food.produced - c.lastTick.produced, bar: true },
@@ -68,6 +70,11 @@ const TD_ROWS = [
     { id: 'sci',         cls: 'td-sci', v: c => c.state.science,                d: c => c.d.sci, bar: true, rate: true },
     { id: 'people',      cls: 'td-people', v: c => c.state.people,              d: c => c.d.people },
 ];
+// v12.200 (refactor-tickflash-delta-ids): Δ-id тик-панели — единая точка из TD_ROWS
+// (CODING_RULES 3: flashTickPanel больше не держит hardcoded список — добавление строки
+// в TD_ROWS автоматически попадает в pulse-таргеты).
+const tdDeltaIds = () => TD_ROWS.map(row => 'td-d-' + row.id);
+
 function tdDeltaRow(row, ctx, v, dv, noTick) {
     // v12.129: строковое v (tick '#N') — без fmtTick (fmtTick('#1') = NaN)
     set('td-v-' + row.id, typeof v === 'string' ? v : (row.signed ? fmtSigned(v) : fmtTick(v)));

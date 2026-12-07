@@ -184,7 +184,7 @@ check('v11.14: tickdelta.js renderTickDeltaFood — td-d-net = tdDeltaTxt(net - 
 // v11.5: Infinity -> net (магическое число, CODING_RULES 10; min(1%p,net)<=net, net<=0 -> 0)
 check('v11.5: tickdelta.js net-bar share = growthPerTick(net) (нет Infinity; v11.59)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('const share = Math.max(growthPerTick(food.netSurplus), CONFIG.UI.EPSILON);'));
 check('v9.7: game.js growthPerTick — единая точка growth (min(1%*p, net))', fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('function growthPerTick(net)') && fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('Math.max(0, Math.min(state.people * CONFIG.FOOD.GROWTH_RATE, net))'));
-check('v9.1: main.js tickFlash — pulse Δ-цели (net/people/prod/cons/sci)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("'td-d-net', 'td-d-people', 'td-d-produced'"));
+check('v9.1: main.js tickFlash — pulse Δ-цели (v12.200: из tdDeltaIds/TD_ROWS)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("for (const id of tdDeltaIds())"));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
 check('v6.4 (history): VERSION was v6.4, now v6.5', 1);
 check('v6.4->v6.5 (history): title was v6.4, now v6.5', 1);

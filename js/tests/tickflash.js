@@ -15,7 +15,7 @@ check('v10.0: title БЕЗ версии (renderCoreMeta из CONFIG.VERSION)', !
 check('v9.1: main.js tickFlash — pulse() хелпер (единая точка remove→reflow→add)', main.includes('function pulse(el, cls)') && main.includes('void el.offsetWidth'));
 check('v11.9: main.js parses without SyntaxError', (function() { try { new Function(main); return true; } catch(e) { console.log('  parse error:', e.message); return false; } })());
 check('v11.9: main.js — function tickFlash declared (not orphaned body)', /function tickFlash\s*\(/.test(main));
-check('v9.1: main.js tickFlash — все 5 Δ-целей в цикле (net/people/prod/cons/sci)', main.includes("for (const id of ['td-d-net', 'td-d-people', 'td-d-produced', 'td-d-consumption', 'td-d-sci']"));
+check('v9.1: main.js tickFlash — все Δ-цели в цикле (v12.200: tdDeltaIds из TD_ROWS)', main.includes("for (const id of tdDeltaIds())"));
 // net-color in tick panel
 check('v5.7: CSS .td-net.pos + .td-row.pos (green)', html.includes('.tick-delta .td-row.td-net.pos, .tick-delta .td-row.pos { color: #4aff8a; }'));
 check('v2.8: CSS .td-net.neg (red)', html.includes('.tick-delta .td-row.td-net.neg { color: #ff4a4a; }'));

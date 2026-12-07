@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Макет A2: Часы (минимализм)</title>
+<style>
+body { background: #1a1a2e; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+.clock { width: 200px; height: 200px; }
+</style>
+</head>
+<body>
+<svg class="clock" viewBox="0 0 200 200">
+  <!-- Круг циферблата -->
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#4a9eff" stroke-width="3" opacity="0.6"/>
+  
+  <!-- 12 засечек (без цифр) -->
+  <g stroke="#4a9eff" stroke-width="2">
+    <line x1="100" y1="15" x2="100" y2="25"/>
+    <line x1="145" y1="27" x2="140" y2="35"/>
+    <line x1="173" y1="55" x2="165" y2="60"/>
+    <line x1="185" y1="100" x2="175" y2="100"/>
+    <line x1="173" y1="145" x2="165" y2="140"/>
+    <line x1="145" y1="173" x2="140" y2="165"/>
+    <line x1="100" y1="185" x2="100" y2="175"/>
+    <line x1="55" y1="173" x2="60" y2="165"/>
+    <line x1="27" y1="145" x2="35" y2="140"/>
+    <line x1="15" y1="100" x2="25" y2="100"/>
+    <line x1="27" y1="55" x2="35" y2="60"/>
+    <line x1="55" y1="27" x2="60" y2="35"/>
+  </g>
+  
+  <!-- Часовая стрелка -->
+  <line x1="100" y1="100" x2="100" y2="40" stroke="#ffcc55" stroke-width="4" stroke-linecap="round">
+    <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="4s" repeatCount="indefinite"/>
+  </line>
+  
+  <!-- Центральная точка -->
+  <circle cx="100" cy="100" r="5" fill="#ffcc55"/>
+</svg>
+</body>
+</html>

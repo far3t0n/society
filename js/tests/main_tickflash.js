@@ -16,14 +16,15 @@ function threw(fn, msgPart) {
     catch (e) { return e.message.includes(msgPart); }
 }
 
-// flashTickPanel: pulse #tick-delta + 2× .td-row + 5 Δ-id
+// flashTickPanel: pulse #tick-delta + 2× .td-row + 6 Δ-id (v12.200: из TD_ROWS)
 { API.flashTickPanel();
   check('flashTickPanel: #tick-delta pulse tick-flash', __els['tick-delta'].added.includes('tick-flash'));
   check('flashTickPanel: .td-row ×2 pulse tick-pulse',
     __els['tick-delta'].querySelectorAll().every(r => r.added.includes('tick-pulse')));
-  const ok5 = ['td-d-net','td-d-people','td-d-produced','td-d-consumption','td-d-sci'].every(
+  // v12.200 (refactor-tickflash-delta-ids): Δ-id из TD_ROWS — 6 узлов (tick + 5 resource)
+  const ok6 = ['td-d-tick','td-d-net','td-d-people','td-d-produced','td-d-consumption','td-d-sci'].every(
     id => __els['tick-delta'].querySelector('#' + id).added.includes('tick-pulse'));
-  check('flashTickPanel: 5 Δ-узлов pulse tick-pulse', ok5); }
+  check('flashTickPanel: 6 Δ-узлов pulse tick-pulse (из TD_ROWS)', ok6); }
 
 // flashExternals: pulse ×6 (tick/hex-home/people-d/balance + donut/eq-fill v12.132)
 { API.flashExternals();
