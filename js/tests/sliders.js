@@ -128,16 +128,9 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 
 
 
-// v11.77 (refactor-slider-maxval): sliderFoodMax + sliderFoodVal — unit-тесты
-{
-    // sliderFoodMax: Math.max(1, round)
-    const fmax1 = API.sliderFoodMax(0);
-    const fmax2 = API.sliderFoodMax(120.4);
-    const fmax3 = API.sliderFoodMax(0.4);
-    check('v11.77: sliderFoodMax(0) = 1 (Math.max(1,...))', fmax1 === 1);
-    check('v11.77: sliderFoodMax(120.4) = 120 (round)', fmax2 === 120);
-    check('v11.77: sliderFoodMax(0.4) = 1 (round(0.4)=0 → max(1,0)=1)', fmax3 === 1);
-}
+// v12.291 (refactor-sliderfoodmax-round-contract): v11.77 sliderFoodMax блок УДАЛЁН —
+// дубль slider_foodval_boundary.js F1 (0→MIN_MAX, 0.4→MIN_MAX, round дробного).
+// sliderFoodVal блок оставлен (другой контракт, не дубль).
 
 {
     // sliderFoodVal: pinned → labor - ww - priests; no-pin → v12.286 остаток (labor - ww - pr)
