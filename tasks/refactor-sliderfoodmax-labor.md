@@ -1,7 +1,7 @@
 # refactor-sliderfoodmax-labor
 
 ## Приоритет 3 (структура)
-## Статус: [ ] active
+## Статус: [x] done v12.296
 
 ## Описание
 sliderFoodMax() в js/sliders.js использует foodUsedAmt вместо labor для max-значения.
