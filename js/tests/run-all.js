@@ -45,7 +45,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.221 (test-hint-functions-boundary): hintMaxedAll/hintReady/hintCapReached — прямые unit-тесты B1-B10
 'hint_functions_boundary.js',
 // v12.222 (test-distributep-kill-boundary): distributeKill() edge-случаи D1-D10
-'test_distributep_kill_boundary.js']
+'test_distributep_kill_boundary.js',
+// v12.223 (test-splitrestlabor-boundary): splitRestLabor() — прямые unit-тесты S1-S8
+'splitrestlabor_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
