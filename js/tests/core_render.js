@@ -2,7 +2,7 @@
 // Файл: js/tests/core_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaTxt, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, renderButtonsPrestige, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaTxt, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -128,19 +128,15 @@ const EPS = API.EPS();
     try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-wood/.test(e.message); }
     document.getElementById = savedGet;
     check('T2 v11.23: renderDonut throw на missing #donut-wood', threw);
-    // v11.24 (bug-log-buttons-noguard): renderButtons* 8 узлов → throw (CODING_RULES 12)
-    const btnIds = ['btn-literacy', 'literacy-cost', 'btn-territory', 'territory-cost', 'btn-prestige', 'prestige-cost', 'btn-yield', 'yield-cost'];
+    // v11.24 (bug-log-buttons-noguard): renderButtons* 6 узлов → throw (CODING_RULES 12)
+    // v12.187 (refactor-dead-prestige-render): prestige render удалён — btn-prestige/prestige-cost исключены
+    const btnIds = ['btn-literacy', 'literacy-cost', 'btn-territory', 'territory-cost', 'btn-yield', 'yield-cost'];
     // v11.88: renderUpgradeBtn — единая точка (3 дубля → 1 helper). Error message: renderUpgradeBtn.
-    // v11.96: upgrade-кнопки — единый throw из renderUpgradeBtn (таблица UPGRADES); prestige — свой
-    const isPrestige = (id) => id === 'btn-prestige' || id === 'prestige-cost';
+    // v11.96: upgrade-кнопки — единый throw из renderUpgradeBtn (таблица UPGRADES)
     for (const id of btnIds) {
         document.getElementById = (i) => (i === id ? null : savedGet(i));
         threw = false;
-        if (isPrestige(id)) {
-            try { API.renderButtonsPrestige(); } catch (e) { threw = e.message.includes('нет #' + id); }
-        } else {
-            try { API.renderUpgradeButtons(200); } catch (e) { threw = e.message.includes('нет #' + id); }
-        }
+        try { API.renderUpgradeButtons(200); } catch (e) { threw = e.message.includes('нет #' + id); }
         document.getElementById = savedGet;
         check('T2 v11.24: throw на missing #' + id, threw);
     }
@@ -236,10 +232,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.23 renderCoreEquipment: #stickTicks = 20% (40/200)', __els['stickTicks'].textContent === '20%');
     check('v11.23 renderCoreEquipment: #eq-fill width 20%', __els['eq-fill'].style.width === '20%');
 
-    // renderCorePrestige: ×mult (N=n), mult = 1 + N*0.25 (prestige=4 → ×2.00)
-    API.setState({ ...API.DEFAULT(), prestige: 4 });
-    API.renderCorePrestige();
-    check('v11.23 renderCorePrestige: prestige 4 → ×2.00 (N=4)', __els['prestige'].textContent === '×2.00 (N=4)');
+    // v12.187 (refactor-dead-prestige-render): renderCorePrestige удалён — проверка исключена
 
     // renderCoreTick: state.tick
     API.setState({ ...API.DEFAULT(), tick: 42 });
@@ -252,14 +245,10 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.23 renderCoreVersion: document.title синхронен', document.title === 'Society ' + API.VERSION());
 
     // throw-тесты (CODING_RULES 12)
-    document.getElementById = (id) => (id === 'prestige' ? null : savedGet(id));
-    let threw = false;
-    try { API.renderCorePrestige(); } catch (e) { threw = /renderCorePrestige: нет #prestige/.test(e.message); }
-    document.getElementById = savedGet;
-    check('v11.23 renderCorePrestige: throw на missing #prestige', threw);
+    // v12.187 (refactor-dead-prestige-render): renderCorePrestige throw-тест исключён (функция удалена)
 
     document.getElementById = (id) => (id === 'version' ? null : savedGet(id));
-    threw = false;
+    let threw = false;
     try { API.renderCoreVersion(); } catch (e) { threw = /renderCoreVersion: нет #version/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.23 renderCoreVersion: throw на missing #version', threw);

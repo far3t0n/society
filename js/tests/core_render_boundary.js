@@ -1,7 +1,7 @@
 // v12.58: core.js renderCore* boundary-тесты — P1-P6 (people/resources/equipment/prestige/tick/version).
 // Файл: js/tests/core_render_boundary.js
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCorePrestige, renderCoreTick, renderCoreVersion, fmtMult, getLaborEff, prestigeMult, CONFIG: () => CONFIG }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, fmtMult, getLaborEff, prestigeMult, CONFIG: () => CONFIG }');
 const C = API.CONFIG();
 
 let failures = 0;
@@ -63,15 +63,7 @@ const BASE_LT = { science: 0, people: 0, net: 0, produced: 0, consumption: 0, ti
     check('P3b renderCoreEquipment: eq-fill width == stickTicks', API.__els['eq-fill'].style.width === eq);
 }
 
-// P4: renderCorePrestige — N=0 → ×1.00 (N=0), N=2 → ×1.50 (N=2)
-{
-    API.setState({ ...API.DEFAULT(), prestige: 0 });
-    API.renderCorePrestige();
-    check('P4 renderCorePrestige: N=0 → "×1.00 (N=0)"', String(API.__els['prestige'].textContent) === '×' + API.fmtMult(1) + ' (N=0)');
-    API.setState({ ...API.DEFAULT(), prestige: 2 });
-    API.renderCorePrestige();
-    check('P4 renderCorePrestige: N=2 → "×1.50 (N=2)"', String(API.__els['prestige'].textContent) === '×' + API.fmtMult(1 + 2 * C.PRESTIGE.MULT_STEP) + ' (N=2)');
-}
+// P4: renderCorePrestige — v12.187 (refactor-dead-prestige-render): функция удалена (мёртвый код, CODING_RULES 11)
 
 // P5: renderCoreVersion — #version = "Society v..."
 {

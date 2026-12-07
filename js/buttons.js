@@ -59,16 +59,3 @@ function renderUpgradeButtons(foodCap) {
             u.costVal(), u.costText(foodCap));
     }
 }
-
-// v0.72: prestige — кнопка активна при N>=1 (CC-style: прогноз, игрок решает сам)
-function renderButtonsPrestige() {
-    const pBtn = document.getElementById('btn-prestige');
-    if (!pBtn) throw new Error('renderButtonsPrestige: нет #btn-prestige'); // v11.24: guard (CODING_RULES 12)
-    const pCost = document.getElementById('prestige-cost');
-    if (!pCost) throw new Error('renderButtonsPrestige: нет #prestige-cost');
-    const info = prestigeInfo();
-    pBtn.disabled = !info.canPrestige;
-    pCost.textContent = info.canPrestige
-        ? fmtFloor(state.runSci) + ' за run → +' + info.n + ' (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + (info.capped ? ' (макс)' : '') + ' навсегда)'
-        : fmtFloor(state.runSci) + '/' + CONFIG.PRESTIGE.SCIENCE_DIV + ' науки за run (потом)';
-}

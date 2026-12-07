@@ -253,10 +253,11 @@ check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфун
 { const ui = fs.readFileSync(path.join(root, 'js/buttons.js'),'utf8'); // v11.59: buttons.js (было ui.js)
 check('v7.1: renderButtons <= 12 строк (оркестратор)',
     ui.split('function renderButtons(foodCap) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length <= 12);
-// v11.96: 3 upgrade-подфункции → таблица UPGRADES + loop (renderUpgradeButtons); prestige отдельно (иная логика)
-check('v11.96: UPGRADES таблица + renderUpgradeButtons (3 дубля → loop), prestige отдельно',
+// v11.96: 3 upgrade-подфункции → таблица UPGRADES + loop (renderUpgradeButtons)
+// v12.187 (refactor-dead-prestige-render): renderButtonsPrestige удалён (мёртвый код, CODING_RULES 11)
+check('v11.96+v12.187: UPGRADES таблица + renderUpgradeButtons (3 дубля → loop), prestige render удалён',
     ui.includes('const UPGRADES') && ui.includes('function renderUpgradeButtons(foodCap)')
-    && ui.includes('function renderButtonsPrestige') && ui.includes('for (const u of UPGRADES)'));
+    && !ui.includes('function renderButtonsPrestige') && ui.includes('for (const u of UPGRADES)'));
 }
 
 
@@ -277,7 +278,7 @@ const ui93 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + fs.readFileS
 check('v9.3: renderBalance throw на missing #balance', ui93.includes("throw new Error('renderBalance: нет #balance')"));
 check('v9.3: renderCorePeople throw на missing #people-d (v11.44: через tdDeltaCell)', ui93.includes("throw new Error('tdDeltaCell: нет #'"));
 check('v9.3: renderCoreEquipment throw на missing #eq-fill', ui93.includes("throw new Error('renderCoreEquipment: нет #eq-fill')"));
-check('v11.4: renderCoreMeta throw ×3 (prestige/tick/version) — 3 подфункции', ui93.includes("throw new Error('renderCorePrestige: нет #prestige')") && ui93.includes("throw new Error('renderCoreTick: нет #tick')") && ui93.includes("throw new Error('renderCoreVersion: нет #version')"));
+check('v11.4+v12.187: renderCoreMeta throw ×2 (tick/version) — prestige удалён', ui93.includes("throw new Error('renderCoreTick: нет #tick')") && ui93.includes("throw new Error('renderCoreVersion: нет #version')"));
 // v11.5: td-d-people throw переехал в tdDeltaCell (единая точка)
 check('v11.5: tdDeltaCell throw + renderTickDelta throw (tick-panel)', ui93.includes("throw new Error('tdDeltaCell: нет #'") && ui93.includes("throw new Error('renderTickDelta: нет #tick-panel')"));
 check('v9.3: set() throw на missing id', ui93.includes("throw new Error('set: нет #' + id)"));
@@ -379,7 +380,7 @@ check('v12.34: thin scrollbar (webkit, 6px)', html.includes('.event-log::-webkit
 const fmtSrc = fs.readFileSync(path.join(root, 'js/formatters.js'), 'utf8');
 check('v12.44: formatters.js — fmtFloor существует', fmtSrc.includes('function fmtFloor(n)') && fmtSrc.includes('String(Math.floor(n))'));
 const btnSrc = fs.readFileSync(path.join(root, 'js/buttons.js'), 'utf8');
-check('v12.44: buttons.js — fmtFloor (literacy/territory/yield/prestige)', btnSrc.includes('fmtFloor(literacyCost(state.literacyLevel))') && btnSrc.includes('fmtFloor(territoryCost') && btnSrc.includes('fmtFloor(yieldCost') && btnSrc.includes('fmtFloor(state.runSci)'));
+check('v12.44+v12.187: buttons.js — fmtFloor (literacy/territory/yield)', btnSrc.includes('fmtFloor(literacyCost(state.literacyLevel))') && btnSrc.includes('fmtFloor(territoryCost') && btnSrc.includes('fmtFloor(yieldCost'));
 const hintSrc = fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8');
 check('v12.44: hint.js — fmtFloor (people/foodCap)', hintSrc.includes('fmtFloor(state.people)') && hintSrc.includes('fmtFloor(foodCap)'));
 const coreSrc = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8');

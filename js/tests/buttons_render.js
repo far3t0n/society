@@ -2,7 +2,7 @@
 // Файл: js/tests/buttons_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, scienceRate, literacyCost, renderUpgradeBtn, renderUpgradeButtons, renderButtonsPrestige, markMaxed }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, scienceRate, literacyCost, renderUpgradeBtn, renderUpgradeButtons, markMaxed }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -36,9 +36,7 @@ function check(name, cond) {
     API.renderUpgradeButtons(200);
     check('T3 renderButtonsTerritory: max — disabled + текст', __els['btn-territory'].disabled === true && __els['territory-cost'].textContent.includes('максимальный'));
 
-    API.setState({ ...API.DEFAULT(), runSci: 5, prestige: 0 });
-    API.renderButtonsPrestige();
-    check('T3 renderButtonsPrestige: N=0 — disabled', __els['btn-prestige'].disabled === true);
+    // v12.187 (refactor-dead-prestige-render): renderButtonsPrestige удалён — T3 prestige-exclude
 
     API.setState({ ...API.DEFAULT(), science: 50, yieldLevel: 0 });
     API.renderUpgradeButtons(200);
@@ -86,15 +84,7 @@ function check(name, cond) {
     API.renderUpgradeButtons(500);
     check('v11.32 renderButtonsYield: maxed — текст содержит % ёмкости', __els['yield-cost'].textContent.includes('% ёмкости') && __els['btn-yield'].disabled === true);
 
-    // Prestige N>0: текст содержит '→ +'
-    API.setState({ ...litBase, runSci: 6000, prestige: 0 });
-    API.renderButtonsPrestige();
-    check('v11.32 renderButtonsPrestige: N>0 — текст содержит → +', __els['prestige-cost'].textContent.includes('→ +') && __els['btn-prestige'].disabled === false);
-
-    // Prestige capped: текст содержит 'макс' (total > CAP: 41+1=42)
-    API.setState({ ...litBase, runSci: 6000, prestige: 41 });
-    API.renderButtonsPrestige();
-    check('v11.32 renderButtonsPrestige: capped — текст содержит (макс)', __els['prestige-cost'].textContent.includes('(макс)'));
+    // v12.187 (refactor-dead-prestige-render): renderButtonsPrestige удалён — v11.32 prestige-exclude
 }
 API.el('ub-test-btn'); API.el('ub-test-cost');
 // v11.97 (test-upgradebtn-boundary): renderUpgradeBtn — 5 граничных тестов
