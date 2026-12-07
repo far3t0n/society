@@ -74,8 +74,9 @@ function check(name, cond) {
   check('sliderSpecs pinned: food.val = 100 (labor)', s.food.val === 100);
   check('sliderSpecs pinned: food.max = 100 (foodUsed = min(labor,cap))', s.food.max === 100);
   check('sliderSpecs pinned: food.pin = pin-mark', s.food.pinnedMark === '📌');
-  check('sliderSpecs pinned: wood.max = 1 (labor - foodUsed = 0 → MIN_MAX)', s.wood.max === 1);
-  check('sliderSpecs pinned: sci.max = 1 (MIN_MAX)', s.sci.max === 1); }
+  // v12.205 (ui-sliders-broken): pinned → wood/sci max = labor (drag wood освобождает еду)
+  check('sliderSpecs pinned: wood.max = labor (v12.205: drag wood освобождает еду)', s.wood.max === 100);
+  check('sliderSpecs pinned: sci.max = labor (v12.205)', s.sci.max === 100); }
 
 // --- sliderSpecs: T2 no-pin (ww=30, pr=10) — foodVal = foodUsed, maxOther = labor ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 30, priests: 10, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });

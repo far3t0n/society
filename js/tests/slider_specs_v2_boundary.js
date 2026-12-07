@@ -21,13 +21,14 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('S2: dробный pr=99.6 — wood.max = MIN_MAX (1, round(0.4)=0)', s.wood.max === 1);
   check('S2: dробный pr=99.6 — sci.max = round(100-0) = 100', s.sci.max === 100); }
 
-// --- S3: pinned cap-wall — p=200, lit=0: labor 200 > cap 120 → foodUsed 120, wood.max = 80 ---
+// --- S3: pinned cap-wall — p=200, lit=0: labor 200 > cap 120 → foodUsed 120 ---
+// v12.205: pinned → wood/sci max = labor (drag wood освобождает еду: food = остаток)
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0 });
   const s = API.sliderSpecs();
   check('S3: cap-wall pinned — food.val = cap (120)', s.food.val === 120);
   check('S3: cap-wall pinned — food.max = 120', s.food.max === 120);
-  check('S3: cap-wall pinned — wood.max = labor - foodUsed (80)', s.wood.max === 80);
-  check('S3: cap-wall pinned — sci.max = 80', s.sci.max === 80); }
+  check('S3: cap-wall pinned — wood.max = labor (v12.205: 200)', s.wood.max === 200);
+  check('S3: cap-wall pinned — sci.max = labor (v12.205: 200)', s.sci.max === 200); }
 
 // --- S4: no-pin — wood.max + sci.max = labor (maxOther без pinned-вычета) ---
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 25, priests: 30 });
@@ -60,11 +61,12 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('S8: cap-wall no-pin — wood.max = round(200-30) = 170', s.wood.max === 170); }
 
 // --- S9: eff-буст — lit=3, p=100: labor = 103, cap 120 → foodUsed 103 (round 103) ---
+// v12.205: pinned → wood/sci max = labor (drag wood освобождает еду)
 { API.setState({ ...API.DEFAULT(), people: 100, literacyLevel: 3 });
   const s = API.sliderSpecs();
   check('S9: lit=3 — labor = 103', Math.round(API.laborTotal()) === 103);
   check('S9: lit=3 pinned — food.val = 103', s.food.val === 103);
-  check('S9: lit=3 pinned — wood.max = round(max(0, 103-103)=0) → MIN_MAX (1)', s.wood.max === 1); }
+  check('S9: lit=3 pinned — wood.max = labor (v12.205: 103)', s.wood.max === 103); }
 
 // --- S10: fuzz invariant — p=0..300, lit=0..5: 0 ≤ val ≤ max для всех слайдеров ---
 { let ok = true, n = 0;

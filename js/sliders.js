@@ -19,17 +19,22 @@ function sliderFields(which) {
 
 // v12.3: clamp значения ползунка — 0 ≤ v ≤ labor (1 функция: NaN-guard + min/max)
 // v12.7: round ПОСЛЕ min — min(labor=10.7, 11)=10.7 → round=11 целое (было: дробное в state)
+// v12.205 (ui-sliders-broken): Number.isFinite НЕ коэрсит строки — DOM input.value = string → 0.
+// Фикс: Number(value) перед проверкой (string '50' → 50 → finite).
 function clampSliderValue(value, labor) {
-    if (!Number.isFinite(value)) value = 0; // v11.93 (B3): NaN/Infinity из DOM → 0
-    return Math.max(0, Math.round(Math.min(labor, value)));
+    const n = Number(value); // v12.205: коэрсия строки → число (DOM input.value = string)
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.round(Math.min(labor, n)));
 }
 
 // v12.204 (refactor-slider-validation): clamp значения роли с учётом другой роли — единая точка
 // v12.7: round ПОСЛЕ min — целое в state (labor дробный при eff>1)
 // v12.204: убран дубль inline-клампа в setSlider (CODING_RULES 3)
+// v12.205 (ui-sliders-broken): Number.isFinite НЕ коэрсит строки — DOM input.value = string → 0.
 function clampRoleValue(value, labor, otherValue) {
-    if (!Number.isFinite(value)) value = 0; // v11.93: NaN/Infinity из DOM → 0
-    return Math.max(0, Math.round(Math.min(value, Math.max(0, labor - otherValue))));
+    const n = Number(value); // v12.205: коэрсия строки → число
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.round(Math.min(n, Math.max(0, labor - otherValue))));
 }
 
 // v12.185 (refactor-setslider-unpin): pinned-ветка → splitRestLabor (единая точка v12.9,
@@ -42,20 +47,31 @@ function unpinAndSetFood(value, labor) {
 
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 // v3.5 (B21): свой ползунок = value (rest в другой). v10.9: round ПОСЛЕ min (labor дробный).
+// v12.205 (ui-sliders-broken): B27 pin semantics — food фиксирован при pin, wood/sci делят остаток.
 function setSlider(which, value) {
     const labor = laborTotal();
+    const pinned = state.woodWorkers === 0 && state.priests === 0;
     value = clampSliderValue(value, labor);
-    if (which !== 'food') {
-        const { mine, other } = sliderFields(which);
-        state[mine] = clampRoleValue(value, labor, state[other]); // v12.204: clampRoleValue — единая точка
+    
+    if (which === 'food') {
+        if (pinned) {
+            // B27c: при pin food фиксирован, drag food → unpin с новым food
+            if (value < labor) unpinAndSetFood(value, labor);
+        }
+        // else: no-op (food = остаток, вычисляется)
     } else {
-        // v12.180 (bug-ui-slider-state-sync): setSlider('food', N) при pinned=true должен мутировать state.
-        // pinned = ww===0 && pr===0; food-labor = labor (весь труд на еду).
-        // v12.185: unpin-логика → unpinAndSetFood (splitRestLabor единая точка)
-        const pinned = state.woodWorkers === 0 && state.priests === 0;
-        if (pinned && value < labor) unpinAndSetFood(value, labor);
+        const { mine, other } = sliderFields(which);
+        if (pinned) {
+            // B27c: при pin food фиксирован = labor, wood/sci делят остаток (0 до drag)
+            // Первый drag wood/sci: food становится labor - value, other = 0
+            state[mine] = clampRoleValue(value, labor, 0);
+            state[other] = 0;
+        } else {
+            // B27d: no pin — все три свободны, увеличение одного уменьшает другие
+            state[mine] = clampRoleValue(value, labor, state[other]);
+        }
     }
-    // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
+    
     clampRoles();
     saveState();
     updateUI();
@@ -227,14 +243,17 @@ function sliderFoodVal(pinned, labor, foodUsedAmt, foodMax) {
 // v11.77 (refactor-slider-maxval): syncSliderMaxVals → оркестратор (CODING_RULES 1/2).
 // v11.92 (refactor-syncslider-maxvals): 3 дубля syncSlider → loop over WORKERS (CODING_RULES 3).
 // value/max — вычисленные поля sliderSpecs() (формулы не дублируются).
+// v12.205 (ui-sliders-broken): pinned → wood/sci max = labor (drag wood освобождает еду: food = остаток).
+// Было: maxOther = labor - foodUsedAmt = 0 при pinned → max=1 (MIN_MAX) → drag клампится на 1 («DOM прыгает на 0»).
 function sliderSpecs() {
     const labor = laborTotal();
     const foodUsedAmt = foodUsed(labor, foodCapSlots());
     const pinned = state.woodWorkers === 0 && state.priests === 0;
     const foodMax = sliderFoodMax(foodUsedAmt);
     const foodVal = sliderFoodVal(pinned, labor, foodUsedAmt, foodMax);
-    // v3.9 (B29/B26): wood/sci max = labor - food (pinned: food=used; no-pin: food=0).
-    const maxOther = Math.max(0, labor - (pinned ? foodUsedAmt : 0));
+    // v12.205: pinned → maxOther = labor (wood/sci могут взять весь труд, food = остаток)
+    // no-pin → maxOther = labor (как было: food не учитывается в max wood/sci)
+    const maxOther = labor;
     return {
         food: { val: foodVal, max: foodMax, pinnedMark: pinned ? '📌' : '📍' },
         ...otherSliderSpec(maxOther, state.woodWorkers, state.priests),

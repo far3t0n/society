@@ -336,7 +336,7 @@ check('v11.4: CSS .hex clip-path hexagon (селектор жив)', html.includ
 // v11.25 (refactor-foodused-dup): foodUsed — единая точка min(labor, cap)
 const slidersJs1125 = fs.readFileSync(path.join(root, 'js/sliders.js'), 'utf8');
 check('v11.25: foodUsed(labor, cap) объявлена в sliders.js', slidersJs1125.includes('function foodUsed(labor, cap)'));
-check('v11.27: syncSliderMaxVals использует foodUsed (не Math.min(labor, cap) напрямую)', slidersJs1125.includes('const foodUsedAmt = foodUsed(labor, foodCapSlots());') && slidersJs1125.includes('const maxOther = Math.max(0, labor - (pinned ? foodUsedAmt : 0));'));
+check('v11.27: syncSliderMaxVals использует foodUsed (не Math.min(labor, cap) напрямую)', slidersJs1125.includes('const foodUsedAmt = foodUsed(labor, foodCapSlots());') && slidersJs1125.includes('const maxOther = labor;'));
 check('v11.27: syncSlider — одна точка value/max/label (3 слайдера → 1 helper)', slidersJs1125.includes('function syncSlider(w, val, max, pinnedMark)') && slidersJs1125.includes('for (const w of WORKERS) syncSlider'));
 // v11.92 (refactor-syncslider-maxvals): 3 вызова syncSlider → loop over WORKERS
 check('v11.92: syncSliderMaxVals — loop over WORKERS (3 дубля → 1)', slidersJs1125.includes('function sliderSpecs()') && slidersJs1125.includes('for (const w of WORKERS) syncSlider'));
