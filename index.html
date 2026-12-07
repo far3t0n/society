@@ -669,6 +669,29 @@
         #tick-progress { background: #241d14; }
         .version { color: #7a6a4a; }
         .hint { color: #ffb34a; }
+        /* ══ v12.276 (ui-improve-aesthetics P1): полировка aesthetics — шрифт, spacing, анимации ══
+           CSS-only (append-паттерн: специфичность выше), DOM/JS не тронуты. */
+        /* 1. Шрифт: системный стек вместо 'Segoe UI' (Segoe нет на Linux/macOS → fallback) */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.5;
+        }
+        /* 2. Заголовки/метки: letter-spacing для читаемости */
+        .stat-label { letter-spacing: 0.3px; }
+        .td-row-l { letter-spacing: 0.2px; }
+        /* 3. Числа: tabular-nums уже есть (v564), добавим font-weight контраст */
+        .stat-value { letter-spacing: 0.5px; }
+        .tick-delta .td-row-v { letter-spacing: 0.4px; }
+        /* 4. Hover-переходы: плавность для всех интерактивных элементов */
+        .btn, .sliders .sl-btn, .sliders .sl-pin { transition: all 0.2s ease; }
+        /* 5. Progress-bar: gradient вместо плоского цвета */
+        .progress-bar { background: linear-gradient(90deg, #4a9eff, #6ab0ff); }
+        /* 6. Event-log: border-left акцент */
+        .event-log { border-left: 3px solid #4a9eff33; }
+        /* 7. Version: opacity вместо цвета (мягче) */
+        .version { opacity: 0.6; }
+        /* 8. Donut: hover-эффект (scale) */
+        .donut:hover { transform: scale(1.05); transition: transform 0.3s ease; }
     </style>
 </head>
 <body>
@@ -815,24 +838,24 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.275"></script>
-    <script src="js/state.js?v=v12.275"></script>
-    <script src="js/actions.js?v=v12.275"></script>
-    <script src="js/foodcap.js?v=v12.275"></script>
-    <script src="js/territory.js?v=v12.275"></script>
-    <script src="js/stick.js?v=v12.275"></script>
-    <script src="js/game.js?v=v12.275"></script>
-    <script src="js/prestige.js?v=v12.275"></script>
-    <script src="js/progress.js?v=v12.275"></script>
-    <script src="js/formatters.js?v=v12.275"></script>
-    <script src="js/icons.js?v=v12.275"></script>
-    <script src="js/tick-cycle.js?v=v12.275"></script>
-    <script src="js/core.js?v=v12.275"></script>
-    <script src="js/tickdelta.js?v=v12.275"></script>
-    <script src="js/buttons.js?v=v12.275"></script>
-    <script src="js/hint.js?v=v12.275"></script>
-    <script src="js/sliders.js?v=v12.275"></script>
-    <script src="js/ui.js?v=v12.275"></script>
-    <script src="js/main.js?v=v12.275"></script>
+    <script src="js/config.js?v=v12.276"></script>
+    <script src="js/state.js?v=v12.276"></script>
+    <script src="js/actions.js?v=v12.276"></script>
+    <script src="js/foodcap.js?v=v12.276"></script>
+    <script src="js/territory.js?v=v12.276"></script>
+    <script src="js/stick.js?v=v12.276"></script>
+    <script src="js/game.js?v=v12.276"></script>
+    <script src="js/prestige.js?v=v12.276"></script>
+    <script src="js/progress.js?v=v12.276"></script>
+    <script src="js/formatters.js?v=v12.276"></script>
+    <script src="js/icons.js?v=v12.276"></script>
+    <script src="js/tick-cycle.js?v=v12.276"></script>
+    <script src="js/core.js?v=v12.276"></script>
+    <script src="js/tickdelta.js?v=v12.276"></script>
+    <script src="js/buttons.js?v=v12.276"></script>
+    <script src="js/hint.js?v=v12.276"></script>
+    <script src="js/sliders.js?v=v12.276"></script>
+    <script src="js/ui.js?v=v12.276"></script>
+    <script src="js/main.js?v=v12.276"></script>
 </body>
 </html>
