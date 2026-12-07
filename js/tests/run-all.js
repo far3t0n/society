@@ -65,7 +65,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.230 (test-resetgame-integration-boundary): resetGame() пайплайн I1-I11 (confirm→applyReset→destroySliders→updateUI)
 'resetgame_integration_boundary.js',
 // v12.234 (test-sliderlabel-btn-boundary): sliderLabelEl/sliderBtnEl happy-path + idempotency B1-B11
-'sliderlabelbtn_boundary.js','tickflash_cycle_integration.js']
+'sliderlabelbtn_boundary.js','tickflash_cycle_integration.js',
+// v12.237 (test-render-tickdelta-contract): renderTickDelta() orchestration — stalled DOM-контракт + lastTick=snapshot
+'test_render_tickdelta_contract.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
