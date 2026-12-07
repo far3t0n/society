@@ -85,27 +85,11 @@
         .stat-row .st-delta.neg { color: #ff4a4a; }
         .stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }
         /* v12.181 (feature-village-svg-cycle): tick-cycle — солнце/луна на орбите.
-           CSS animation rotate, 1 цикл = 1 тик. Layout stable: fixed viewBox. */
-        .tick-cycle-container {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 4px;
-            flex-shrink: 0;
-        }
-        #tick-cycle {
-            width: 120px;
-            height: 120px;
-        }
-        #cycle-sun {
-            animation: cycleRotate 4s linear infinite;
-        }
-        #cycle-moon {
-            animation: cycleRotate 4s linear infinite;
-        }
-        @keyframes cycleRotate {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
+           v12.192 (ui-tick-cycle-confusion P0): УБРАН — пользователь: «зачем вращаются планеты непонятно».
+           Орбитальные CSS-анимации удалены (не залипательный цикл тика, а декор-шум). */
+        .tick-cycle-container { display: none; }
+        #tick-cycle { display: none; }
+        #cycle-sun, #cycle-moon { animation: none; }
         
         .donut-container {
             display: flex;
@@ -655,9 +639,9 @@
             <div class="hex">🌲</div>
         </div>
         
-        <!-- v12.181 (feature-village-svg-cycle): tick-cycle SVG — солнце/луна на круговом пути.
-           CSS animation rotate, 1 цикл = 4 сек. Layout stable: fixed viewBox. -->
-        <div class="tick-cycle-container">
+        <!-- v12.192 (ui-tick-cycle-confusion P0): УБРАН — display:none через CSS.
+           v12.181 (feature-village-svg-cycle): SVG солнце/луна на орбите удалён (декор-шум, пользователь не понимал зачем). -->
+        <div class="tick-cycle-container" style="display:none">
             <svg id="tick-cycle" viewBox="0 0 200 200" aria-hidden="true">
                 <!-- Орбита -->
                 <circle cx="100" cy="100" r="70" fill="none" stroke="#2a2a3e" stroke-width="2" opacity="0.5"/>
@@ -780,23 +764,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.191"></script>
-    <script src="js/state.js?v=v12.191"></script>
-    <script src="js/actions.js?v=v12.191"></script>
-    <script src="js/foodcap.js?v=v12.191"></script>
-    <script src="js/territory.js?v=v12.191"></script>
-    <script src="js/stick.js?v=v12.191"></script>
-    <script src="js/game.js?v=v12.191"></script>
-    <script src="js/prestige.js?v=v12.191"></script>
-    <script src="js/progress.js?v=v12.191"></script>
-    <script src="js/formatters.js?v=v12.191"></script>
-    <script src="js/icons.js?v=v12.191"></script>
-    <script src="js/core.js?v=v12.191"></script>
-    <script src="js/tickdelta.js?v=v12.191"></script>
-    <script src="js/buttons.js?v=v12.191"></script>
-    <script src="js/hint.js?v=v12.191"></script>
-    <script src="js/sliders.js?v=v12.191"></script>
-    <script src="js/ui.js?v=v12.191"></script>
-    <script src="js/main.js?v=v12.191"></script>
+    <script src="js/config.js?v=v12.192"></script>
+    <script src="js/state.js?v=v12.192"></script>
+    <script src="js/actions.js?v=v12.192"></script>
+    <script src="js/foodcap.js?v=v12.192"></script>
+    <script src="js/territory.js?v=v12.192"></script>
+    <script src="js/stick.js?v=v12.192"></script>
+    <script src="js/game.js?v=v12.192"></script>
+    <script src="js/prestige.js?v=v12.192"></script>
+    <script src="js/progress.js?v=v12.192"></script>
+    <script src="js/formatters.js?v=v12.192"></script>
+    <script src="js/icons.js?v=v12.192"></script>
+    <script src="js/core.js?v=v12.192"></script>
+    <script src="js/tickdelta.js?v=v12.192"></script>
+    <script src="js/buttons.js?v=v12.192"></script>
+    <script src="js/hint.js?v=v12.192"></script>
+    <script src="js/sliders.js?v=v12.192"></script>
+    <script src="js/ui.js?v=v12.192"></script>
+    <script src="js/main.js?v=v12.192"></script>
 </body>
 </html>
