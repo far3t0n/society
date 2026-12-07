@@ -1,5 +1,8 @@
 .gitignore
 __pycache__/
+*.png
+*.jpg
+*.jpeg
 js/tests/bug-report.json
 node_modules/
 logs/
