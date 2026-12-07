@@ -47,7 +47,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.222 (test-distributep-kill-boundary): distributeKill() edge-случаи D1-D10
 'test_distributep_kill_boundary.js',
 // v12.223 (test-splitrestlabor-boundary): splitRestLabor() — прямые unit-тесты S1-S8
-'splitrestlabor_boundary.js']
+'splitrestlabor_boundary.js',
+// v12.224 (test-gameflow-pipeline-boundary): gameTick-пайплайн — applyGrowth/killDeficit/tickScience edge-случаи
+'gameflow_pipeline_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
