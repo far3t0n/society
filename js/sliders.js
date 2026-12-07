@@ -24,6 +24,14 @@ function clampSliderValue(value, labor) {
     return Math.max(0, Math.round(Math.min(labor, value)));
 }
 
+// v12.204 (refactor-slider-validation): clamp значения роли с учётом другой роли — единая точка
+// v12.7: round ПОСЛЕ min — целое в state (labor дробный при eff>1)
+// v12.204: убран дубль inline-клампа в setSlider (CODING_RULES 3)
+function clampRoleValue(value, labor, otherValue) {
+    if (!Number.isFinite(value)) value = 0; // v11.93: NaN/Infinity из DOM → 0
+    return Math.max(0, Math.round(Math.min(value, Math.max(0, labor - otherValue))));
+}
+
 // v12.185 (refactor-setslider-unpin): pinned-ветка → splitRestLabor (единая точка v12.9,
 // CODING_RULES 3: half/ceil-формула была продублирована inline). Поведение 1:1.
 function unpinAndSetFood(value, labor) {
@@ -39,7 +47,7 @@ function setSlider(which, value) {
     value = clampSliderValue(value, labor);
     if (which !== 'food') {
         const { mine, other } = sliderFields(which);
-        state[mine] = Math.round(Math.min(value, Math.max(0, labor - state[other])));
+        state[mine] = clampRoleValue(value, labor, state[other]); // v12.204: clampRoleValue — единая точка
     } else {
         // v12.180 (bug-ui-slider-state-sync): setSlider('food', N) при pinned=true должен мутировать state.
         // pinned = ww===0 && pr===0; food-labor = labor (весь труд на еду).

@@ -19,7 +19,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.201 (test-tickdelta-deltacell-boundary): tdDeltaCell() boundary tests
 'tickdelta_deltacell_boundary.js',
 // v12.202 (ui-tick-cycle-implement): часы с покраской круга — init/reset/wiring
-'tick_cycle_boundary.js']
+'tick_cycle_boundary.js',
+// v12.204 (refactor-slider-validation): clampRoleValue() единая точка клампа ролей
+'clamprolevalue_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
