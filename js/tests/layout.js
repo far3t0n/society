@@ -419,6 +419,15 @@ mainSrc = fs.readFileSync(path.join(root, 'js/main.js'),'utf8');
 check('v12.132: main.js flashExternals — donut tick-pulse', mainSrc.includes("['donut', 'tick-pulse']"));
 check('v12.132: main.js flashExternals — eq-fill eq-pulse-tick', mainSrc.includes("['eq-fill', 'eq-pulse-tick']"));
 
+// v12.216 (bug-donut-wood-contrast): «Палки» текст невидим на тёплой теме v12.159.
+// .donut-value.wood #2a4a2a (1.2:1 на #191510) → append-override #c9a878 (7.3:1, AA).
+check('v12.216: CSS .donut-value.wood override #c9a878 (контраст 7.3:1 на #191510)',
+    html.includes('.donut-value.wood { color: #c9a878; }'));
+check('v12.216: override ПОСЛЕ warm-палитры v12.159 (append-паттерн, last-wins)',
+    html.indexOf('.donut-value.wood { color: #c9a878; }') > html.indexOf('.donut-inner { background: #191510; }'));
+check('v12.216: CSS .donut-value.food #4aff8a не тронут (10.7:1)',
+    html.includes('.donut-value.food { color: #4aff8a; }'));
+
 
 // v12.137 (fix-tdrow-dup-pulse): CSS-дубль .tick-delta .td-row.tick-pulse (v4.9, строка 384)
 // — идентичный селектор rowpulse (v0.97, строка 311): CSS last-wins → строки тика мигали
