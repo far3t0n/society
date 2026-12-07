@@ -25,12 +25,15 @@ function threw(fn, msgPart) {
     id => __els['tick-delta'].querySelector('#' + id).added.includes('tick-pulse'));
   check('flashTickPanel: 5 Δ-узлов pulse tick-pulse', ok5); }
 
-// flashExternals: pulse ×4 (tick/hex-home/people-d/balance)
+// flashExternals: pulse ×6 (tick/hex-home/people-d/balance + donut/eq-fill v12.132)
 { API.flashExternals();
   check('flashExternals: #tick pulse', __els['tick'].added.includes('tick-pulse'));
   check('flashExternals: #hex-home pulse', __els['hex-home'].added.includes('tick-pulse'));
   check('flashExternals: #people-d pulse', __els['people-d'].added.includes('tick-pulse'));
-  check('flashExternals: #balance bl-flash', __els['balance'].added.includes('bl-flash')); }
+  check('flashExternals: #balance bl-flash', __els['balance'].added.includes('bl-flash'));
+  // v12.132 (bug-donut-static-P0): donut/eq-fill — TARGETS расширены, но не покрыты
+  check('flashExternals: #donut tick-pulse', __els['donut'].added.includes('tick-pulse'));
+  check('flashExternals: #eq-fill eq-pulse-tick', __els['eq-fill'].added.includes('eq-pulse-tick')); }
 
 // flashTickBar: pulse ×2 (tick-pulse + tick-sync)
 { API.flashTickBar();
