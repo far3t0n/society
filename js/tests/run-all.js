@@ -105,6 +105,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tickflashbar_boundary.js',
 // v12.267 (test-growthpertick-edge-boundary): growthPerTick() edge E1-E12
 'growthpertick_edge_boundary.js', 'config_constants_boundary.js',
+// v12.278 (test-scicelpercap-boundary): CONFIG.SCI.PER_CAP edge-случаи B1-B12
+'scicelpercap_boundary.js',
 // v12.271 (test-coreels-cache-boundary): coreEls() ленивый кэш — E1-E10 (cache lifecycle/throw/stability)
 'coreels_cache_boundary.js',
 // v12.273 (test-pinfood-boundary): pinFood() direct boundary B1-B8 (0 direct unit-покрытия)
