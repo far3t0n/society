@@ -13,7 +13,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.183 (test-renderdonut-boundary): renderDonut DOM-рендер
 'renderdonut_boundary.js','renderlog_boundary.js',
 // v12.191 (test-unpinandsetfood-boundary): unpinAndSetFood() boundary tests
-'unpinandsetfood_boundary.js']
+'unpinandsetfood_boundary.js',
+// v12.195 (test-sliderfields-boundary): sliderFields() direct unit-coverage
+'sliderfields_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
