@@ -120,7 +120,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.280 (test-icons-dead-code-cleanup): ICON_PATHS структура/типы/immutable B1-B7
 'icons_boundary.js',
 // v12.282 (test-foodcapslots-boundary): foodCapSlots() прямые unit-тесты F1-F12
-'foodcapslots_boundary.js']
+'foodcapslots_boundary.js','territorycap_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
