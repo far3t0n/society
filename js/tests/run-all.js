@@ -116,7 +116,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.275 (bug-slider-sum-exceed-labor): regression T1-T8 — sum<=labor invariant при people=120 (task-repro)
 'slider_sum_boundary.js',
 // v12.277 (bug-slider-sum-exceed-labor): regression T1-T6 — food.max=labor при cap<labor (B27)
-'slider_sum_caplabor_boundary.js']
+'slider_sum_caplabor_boundary.js',
+// v12.280 (test-icons-dead-code-cleanup): ICON_PATHS структура/типы/immutable B1-B7
+'icons_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
