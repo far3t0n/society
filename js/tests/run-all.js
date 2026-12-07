@@ -57,7 +57,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.228 (test-donutels-boundary): donutEls() — прямой unit-coverage guard-хелпера renderDonut E1-E7
 'donutels_boundary.js',
 // v12.229 (test-initsliders-direct-boundary): initSliders() — прямые unit-тесты I1-I8
-'initSliders_boundary.js']
+'initSliders_boundary.js',
+// v12.230 (test-resetgame-integration-boundary): resetGame() пайплайн I1-I11 (confirm→applyReset→destroySliders→updateUI)
+'resetgame_integration_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
