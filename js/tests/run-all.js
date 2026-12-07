@@ -51,7 +51,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.224 (test-gameflow-pipeline-boundary): gameTick-пайплайн — applyGrowth/killDeficit/tickScience edge-случаи
 'gameflow_pipeline_boundary.js',
 // v12.225 (test-tickdelta-panel-boundary): renderTickDeltaPanel() + inline rowCls — прямые boundary-тесты P1-P7
-'tickdelta_panel_boundary.js']
+'tickdelta_panel_boundary.js','syncsliderval_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
