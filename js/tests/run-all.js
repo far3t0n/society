@@ -80,6 +80,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'confirm_boundary.js','logmsg_edge_boundary.js','sanitizestate_boundary.js',
 // v12.245 (test-savekey-usage-boundary): SAVE_KEY() usage-contract — save↔load round-trip через единую точку ключа (S1-S10)
 'savekey_usage_boundary.js',
+// v12.253 (test-loadstate-boundary): loadState() edge-случаи L1-L10 (empty/corrupted/partial/extra/NaN/null/negative/idempotent/roundtrip)
+'loadstate_boundary.js',
 // v12.246 (test-progresslabel-boundary): renderProgress() label-логика — B1-B10 (next/null/idempotent/throw)
 'progresslabel_boundary.js',
 // v12.247 (test-logmsg-content-boundary): logMsg() — [tick]-префикс + 7 prod-текстов сообщений (C1-C7)
