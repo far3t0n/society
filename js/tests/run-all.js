@@ -141,7 +141,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   // v12.290 (test-pulse-guard): pulse() throw-ветка + happy-path (CODING_RULES 12)
   'test_pulse_guard.js',
   // v12.289 (test-sliderfields-edge-boundary): sliderFields() edge-случаи E1-E12
-  'sliderfields_edge_boundary.js']
+  'sliderfields_edge_boundary.js',
+  // v12.300 (test-upgrades-structure-boundary): UPGRADES структура таблицы S1-S12
+  'upgrades_structure_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
