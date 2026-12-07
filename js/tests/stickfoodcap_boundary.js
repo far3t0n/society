@@ -75,17 +75,16 @@ const set = (p, ww, extra) => API.setState(Object.assign({}, API.DEFAULT(), { pe
     for (let i = 0; i < 20; i++) API.tick();
     check('F4a: 20 тиков → p=120 (wall стабилен)', API.state().people === 120);
     check('F4b: 20 тиков → ww=10 (clamp: нет overflow)', API.state().woodWorkers === 10);
-    // terr1: p=120, ww=10, net=+13.33 → growth=min(1%×p, 13.33)=1.2/тик, пока p<cap.
-    // Tail: у wall growth→0 (net = cap − p), p ПЛАВНО приближается к cap=170,
-    // но НЕ доходит (growth < 1 → applyGrowth нет; 169.99... < 170).
+    // terr1: p=120, ww=10, net=+13.33 → growth=min(1%×p, 13.33), пока p<cap.
+    // v12.179 (fix-people-fractional): целые people (floor) → p достигает cap 170.
     set(120, 10, { territoryLevel: 1 });
     for (let i = 0; i < 60; i++) API.tick();
-    check('F4c: terr1 60 тиков → p ∈ [169, 170) (frac tail, не дошёл до cap)', API.state().people >= 169 && API.state().people < 170);
-    check('F4d: terr1 tail: net>0 (не wall, growth→0)', API.computeFood().netSurplus > 0);
+    check('F4c: terr1 60 тиков → p=170 (v12.179: целые people достигают cap)', API.state().people === 170);
+    check('F4d: terr1 60 тиков → net=0 (wall, p=cap)', API.computeFood().netSurplus === 0);
     check('F4e: terr1 tail: ww=10 сохранён (clamp: roles ≤ p)', API.state().woodWorkers === 10);
-    // ещё 60 тиков → p НЕ прыгает в 170 (tail асимптота)
+    // ещё 60 тиков → p стабилен на 170 (wall)
     for (let i = 0; i < 60; i++) API.tick();
-    check('F4f: +60 тиков → p < 170 (tail асимптота)', API.state().people < 170);
+    check('F4f: +60 тиков → p=170 (wall стабилен)', API.state().people === 170);
 }
 
 process.exit(failures === 0 ? 0 : 1);

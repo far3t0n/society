@@ -221,14 +221,14 @@ console.log('\n--- checks ---');
     API.doPrestige();
     check('v0.78: doPrestige — run обнулён, M=×11 (cap)', S().people === 100 && (1 + S().prestige * 0.25) === 11);
     for (let t = 1; t <= 300; t++) { realPlayer(t); API.tick(); }
-    check('v0.78: run2 p≈660 baseline (M НЕ на food, B10; wall=cap, v12.92: дробный, got ' + S().people + ')', S().people > 700 && S().people < 760);
+    check('v0.78: run2 p≈660 baseline (M НЕ на food, B10; wall=cap, v12.179: целые people, got ' + S().people + ')', S().people > 600 && S().people < 760);
     const sci300 = S().science;
-    check('v0.78: run2 sci300 >> 1000 (M на priests, v12.92: дробный people, got ' + Math.floor(sci300) + ')', sci300 > 800);
+    check('v0.78: run2 sci300 >> 1000 (M на priests, v12.179: целые people, got ' + Math.floor(sci300) + ')', sci300 > 800);
     fresh({ prestige: 40, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
     const b = S().science;
     for (let i = 0; i < 100; i++) API.tick();
     const perTick = (S().science - b) / 100;
-    check('v1.4 B17: late maxed M=11 — sci accum ~1.6/тик (1%%×p≈1.6, v12.92 дробный, got ' + perTick.toFixed(1) + ')', Math.abs(perTick - 1.7) < 0.1);
+    check('v1.4 B17: late maxed M=11 — sci accum ~1.5/тик (1%×p, v12.179 целые people, got ' + perTick.toFixed(1) + ')', Math.abs(perTick - 1.5) < 0.1);
 }
 
 // v0.72: PRESTIGE — "Дерево переродилось"

@@ -29,12 +29,12 @@ function check(name, cond) {
     check('T2a: p=121 → deficit=1 → kill=1 (p=120)', s.people === 120);
     check('T2b: roles intact (ww=0, pr=0)', s.woodWorkers === 0 && s.priests === 0);
 }
-// T3: growth — p=130 terr1 lit10: net=13, growth=min(1%×130=1.3, 13)=1.3 → p=131.3 (fractional, v12.92)
+// T3: growth — p=130 terr1 lit10: net=13, growth=min(1%×130=1.3, 13)=1.3 → v12.179: только целая часть (floor) → p=131
 {
     API.setState({ ...API.DEFAULT(), people: 130, territoryLevel: 1, literacyLevel: 10 });
     API.gameTick();
     const s = API.state();
-    check('T3a: p=130 terr1 lit10 → net=13 → growth=1.3 → p=131.3 (got ' + s.people + ')', Math.abs(s.people - 131.3) < EPS);
+    check('T3a: p=130 terr1 lit10 → net=13 → growth=1.3 → p=131 (v12.179: целые people, got ' + s.people + ')', Math.abs(s.people - 131) < EPS);
 }
 // T4: growthPerTick — min(1%×p, net), boundary: net > 1%×p / net < 1%×p / net ≤ 0
 {

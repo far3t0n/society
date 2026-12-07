@@ -180,8 +180,8 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   check('applyGrowth A3: p=119 → +1 → 120 (cap), дальше net=0 → wall', a3 === 120 && API.state().people === 120); }
 // A4: дробный growth — floor
 { API.setState({ ...API.DEFAULT(), people: 150 });
-  API.applyGrowth(food(152, 150)); // v12.92: net = 2 > 0, min(1.5,2)=1.5 → дробный people 151.5 (floor не копится, дуга ползёт)
-  check('applyGrowth A4: дробный 1.5 → people=151.5 (v12.92: нет копления, дробный people)', API.state().people === 151.5); }
+  API.applyGrowth(food(152, 150)); // v12.179: net = 2 > 0, min(1.5,2)=1.5 → только целая часть (floor) → 151
+  check('applyGrowth A4: дробный 1.5 → people=151 (v12.179: целые people, floor)', API.state().people === 151); }
 
 // killDeficit: возвращает FRESH food (v12.2: 1 computeFood за тик)
 { API.setState({ ...API.DEFAULT(), people: 130, woodWorkers: 50, priests: 0, territoryLevel: 0, yieldLevel: 0 });

@@ -68,9 +68,9 @@ const rate = API.CONFIG.FOOD.GROWTH_RATE; // 0.01
 }
 {
     API.setState({ ...API.DEFAULT(), people: 200 });
-    // 1%×200 = 2; net=1.9 > 0 → growth=1.9 → v12.92: дробный people 201.9 (floor не копится)
+    // 1%×200 = 2; net=1.9 > 0 → growth=1.9 → v12.179: только целая часть (floor) → +1 → 201
     API.applyGrowth({ netSurplus: 1.9 });
-    check('applyGrowth T5: growth=1.9 → п=201.9 (v12.92: дробный, нет копления)', API.state().people === 201.9);
+    check('applyGrowth T5: growth=1.9 → п=201 (v12.179: целые people, floor)', API.state().people === 201);
 }
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURES`);

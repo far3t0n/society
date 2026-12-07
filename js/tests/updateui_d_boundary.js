@@ -77,12 +77,12 @@ const isZero = (txt) => txt === '' || txt === '—';
     check('T5 noTick: d.sci=0 (td-d-sci)', els['td-d-sci'].textContent === '');
 }
 
-// T6: d.people дробный (v12.92 bug-donut-static: growth≈1.1 → floor 1 + остаток → p≈111.1).
+// T6: d.people integer (v12.179 fix-people-fractional: growth≈1.1 → floor 1 → p=111).
 {
     API.setState({ ...API.DEFAULT(), people: 110, literacyLevel: 10 });
     API.ui(); // snapshot = state
     API.tick();
-    check('T6: people дробный (setup, ≈111.1)', Math.abs(API.state().people - 111.1) < 0.01);
+    check('T6: people integer (setup, =111)', API.state().people === 111);
     const dPeople = API.state().people - 110;
     check('T6: d.people = ' + dPeople + ' → td-d-people = ' + fmt(dPeople), els['td-d-people'].textContent === fmt(dPeople));
 }

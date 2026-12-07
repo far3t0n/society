@@ -104,11 +104,10 @@ function applyGrowth(food) {
     // v0.92 (B12): min(1%×p, net) — floor(net×0.01) убивал малые net (tasks/bug-growth-surge.md).
     const growth = growthPerTick(food.netSurplus);
     if (growth < 1) return;
-    // v12.92 (bug-donut-static): дробные people — дуга donut ползёт (119.5/120).
-    // Целая часть — floor (поведение B12/B26: +1/тик у wall); остаток <1 остаётся в
-    // people (не копится, не прибавляется) — UI fmtTick, wall-математика 1:1.
+    // v12.179 (fix-people-fractional): целые people — плавность дуги через CSS transition.
+    // БЫЛО v12.92: дробные people (остаток <1 копился) — «костыль для дуги кольца».
+    // Фикс: только целая часть (floor), UI показывает целые числа.
     const n = Math.floor(growth);
     state.people += n;
-    state.people += growth - n;
     logMsg(`👶 +${n} (net ${fmtNet(food.netSurplus)})`); // v12.40: fmtNet (formatters.js, была .toFixed(DECIMALS_NET))
 }
