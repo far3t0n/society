@@ -21,7 +21,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.202 (ui-tick-cycle-implement): часы с покраской круга — init/reset/wiring
 'tick_cycle_boundary.js',
 // v12.204 (refactor-slider-validation): clampRoleValue() единая точка клампа ролей
-'clamprolevalue_boundary.js']
+'clamprolevalue_boundary.js',
+// v12.208 (test-sliderclamp-boundary): clampSliderValue() unit-тесты (пара к clamprolevalue)
+'clampperslider_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
