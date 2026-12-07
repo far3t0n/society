@@ -83,7 +83,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.246 (test-progresslabel-boundary): renderProgress() label-логика — B1-B10 (next/null/idempotent/throw)
 'progresslabel_boundary.js',
 // v12.247 (test-logmsg-content-boundary): logMsg() — [tick]-префикс + 7 prod-текстов сообщений (C1-C7)
-'logmsg_content_boundary.js']
+'logmsg_content_boundary.js',
+// v12.248 (test-freshlasttick-keys-boundary): freshLastTick() — структура ключей/порядок (K1-K6)
+'freshlasttick_keys_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
