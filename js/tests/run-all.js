@@ -89,7 +89,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.248 (test-freshlasttick-keys-boundary): freshLastTick() — структура ключей/порядок (K1-K6)
 'freshlasttick_keys_boundary.js',
 // v12.249 (test-tdrows-ctx-boundary): tdDeltaRows() ctx-контракт K1-K8 — прямые unit-тесты
-'tdrows_ctx_boundary.js']
+'tdrows_ctx_boundary.js',
+// v12.255 (test-gameflow-killgrowth-chain-boundary): gameTick-пайплайн killDeficit → applyGrowth chain
+'gameflow_killgrowth_chain_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
