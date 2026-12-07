@@ -243,9 +243,13 @@ function sliderFoodMax(foodUsedAmt) {
 }
 
 // v3.10: pinned → labor - ww - priests; no-pin → foodUsedAmt.
+// v12.286 (playtest-compare-rules): no-pin → residual (labor - ww - pr), не foodUsedAmt.
+// Баг: при cap < labor foodUsedAmt = cap (644), но sum = cap + ww + pr = 1288 > labor (676).
+// Правило B27: sum слайдеров = labor ВСЕГДА. no-pin: food = остаток после wood/sci.
 function sliderFoodVal(pinned, labor, foodUsedAmt, foodMax) {
     if (pinned) return Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax);
-    return Math.min(Math.round(foodUsedAmt), foodMax);
+    // v12.286: no-pin → residual (не production cap, а allocation residual)
+    return Math.max(0, Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax));
 }
 
 // v11.77 (refactor-slider-maxval): syncSliderMaxVals → оркестратор (CODING_RULES 1/2).

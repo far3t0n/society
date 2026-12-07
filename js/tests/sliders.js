@@ -140,16 +140,16 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 }
 
 {
-    // sliderFoodVal: pinned → labor - ww - priests; no-pin → foodUsedAmt
+    // sliderFoodVal: pinned → labor - ww - priests; no-pin → v12.286 остаток (labor - ww - pr)
     // Setup: p=100, eff=1.0, labor=100, cap=120, foodUsedAmt=100
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
     const labor = 100; // 100 × 1.0
     const foodUsedAmt = 100; // min(100, 120)
     const foodMax = 100;
     
-    // pinned = false (ww=30, pr=20)
+    // v12.286: no-pin → остаток = labor - ww - pr = 100 - 30 - 20 = 50 (было foodUsed=100, ломал B27)
     const val1 = API.sliderFoodVal(false, labor, foodUsedAmt, foodMax);
-    check('v11.77: sliderFoodVal(no-pin, 100, 100, 100) = 100', val1 === 100);
+    check('v12.286: sliderFoodVal(no-pin, ww=30, pr=20) = 50 (остаток)', val1 === 50);
     
     // pinned = true (ww=0, pr=0)
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });

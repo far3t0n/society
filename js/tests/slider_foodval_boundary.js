@@ -21,13 +21,22 @@ function check(name, cond, detail='') {
     check('F1: sliderFoodMax(99.4) = 99 (round)', API.sliderFoodMax(99.4) === 99, String(API.sliderFoodMax(99.4)));
 }
 
-// --- F2: sliderFoodVal no-pin — min(round(foodUsed), max) ---
+// --- F2: sliderFoodVal no-pin — v12.286: residual (labor − ww − pr), не foodUsedAmt ---
+// Бывший контракт min(round(foodUsed), max) ломал B27 при cap < labor (sum=1288 > labor=676).
 {
-    check('F2: no-pin foodUsed=100 max=100 → 100', API.sliderFoodVal(false, 100, 100, 100) === 100, String(API.sliderFoodVal(false, 100, 100, 100)));
-    check('F2: no-pin foodUsed=150 max=120 → 120 (кламп max)', API.sliderFoodVal(false, 150, 150, 120) === 120, String(API.sliderFoodVal(false, 150, 150, 120)));
-    check('F2: no-pin foodUsed=99.6 max=100 → 100 (round)', API.sliderFoodVal(false, 121.2, 99.6, 100) === 100, String(API.sliderFoodVal(false, 121.2, 99.6, 100)));
-    check('F2: no-pin foodUsed=0.4 max=1 → 1 (round(0.4)=0 → min(0,1)=0... ФАКТ: min(round, max))',
-        API.sliderFoodVal(false, 100, 0.4, 1) === 0, String(API.sliderFoodVal(false, 100, 0.4, 1)));
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
+    check('F2: no-pin ww=pr=0 labor=100 max=100 → 100 (остаток)', API.sliderFoodVal(false, 100, 100, 100) === 100, String(API.sliderFoodVal(false, 100, 100, 100)));
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 40, priests: 20 });
+    check('F2: no-pin labor=100 ww=40 pr=20 → 40 (остаток, не cap)', API.sliderFoodVal(false, 100, 120, 100) === 40, String(API.sliderFoodVal(false, 100, 120, 100)));
+    API.setState({ ...API.DEFAULT(), people: 644, woodWorkers: 426, priests: 218, territoryLevel: 9, yieldLevel: 13, literacyLevel: 5 });
+    // labor=676.2, ww+pr=644 → остаток=32.2 → round=32 (баг sum=1288 закрыт)
+    check('F2: no-pin cap<labor репро (644/426/218) → 32 (остаток, B27)', API.sliderFoodVal(false, 676.2, 644.1, 676) === 32, String(API.sliderFoodVal(false, 676.2, 644.1, 676)));
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 100, priests: 0 });
+    check('F2: no-pin ww=labor → 0 (остаток=0)', API.sliderFoodVal(false, 100, 100, 100) === 0, String(API.sliderFoodVal(false, 100, 100, 100)));
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 60, priests: 60 });
+    check('F2: no-pin ww+pr>labor → 0 (0-кламп, не отрицательный)', API.sliderFoodVal(false, 100, 100, 100) === 0, String(API.sliderFoodVal(false, 100, 100, 100)));
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 1 });
+    check('F2: no-pin labor дробный 110 ww=pr=0 → 110 (round)', API.sliderFoodVal(false, 110, 110, 110) === 110, String(API.sliderFoodVal(false, 110, 110, 110)));
 }
 
 // --- F3: sliderFoodVal pinned — min(round(labor−ww−pr), max), state-зависимая ---

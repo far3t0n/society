@@ -78,11 +78,11 @@ function check(name, cond) {
   check('sliderSpecs pinned: wood.max = labor (v12.205: drag wood освобождает еду)', s.wood.max === 100);
   check('sliderSpecs pinned: sci.max = labor (v12.205)', s.sci.max === 100); }
 
-// --- sliderSpecs: T2 no-pin (ww=30, pr=10) — foodVal = foodUsed, maxOther = labor ---
+// --- sliderSpecs: T2 no-pin (ww=30, pr=10) — v12.286: foodVal = остаток (labor−ww−pr), maxOther = labor ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 30, priests: 10, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
   const s = API.sliderSpecs();
-  check('sliderSpecs no-pin: food.val = 100 (foodUsed)', s.food.val === 100);
-  check('sliderSpecs no-pin: food.max = 100 (foodUsed)', s.food.max === 100);
+  check('sliderSpecs no-pin: food.val = 60 (остаток labor−ww−pr, v12.286)', s.food.val === 60);
+  check('sliderSpecs no-pin: food.max = 100 (labor, v12.277)', s.food.max === 100);
   check('sliderSpecs no-pin: food.pin = non-pin mark', s.food.pinnedMark === '📍');
   check('sliderSpecs no-pin: wood.max = 90 (labor - priests)', s.wood.max === 90);
   check('sliderSpecs no-pin: sci.max = 70 (labor - ww)', s.sci.max === 70);
@@ -103,10 +103,10 @@ function check(name, cond) {
   check('sliderSpecs eff>1 pinned: food.val = 101 (labor)', s.food.val === 101);
   check('sliderSpecs eff>1 pinned: food.max = 101 (foodUsed)', s.food.max === 101); }
 
-// --- sliderSpecs: T5 cap < labor (no-pin) — v12.277 (B27): food.max = labor, food.val = foodUsed ---
+// --- sliderSpecs: T5 cap < labor (no-pin) — v12.286: food.val = остаток (labor−ww−pr) ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 40, priests: 0, literacyLevel: 100, territoryLevel: 0, yieldLevel: 0 });
   const s = API.sliderSpecs();
-  check('sliderSpecs cap<labor no-pin: food.val = 120 (foodUsed, cap душит добычу)', s.food.val === 120);
+  check('sliderSpecs cap<labor no-pin: food.val = 160 (остаток 200−40, v12.286)', s.food.val === 160);
   check('sliderSpecs cap<labor no-pin: food.max = labor (v12.277 B27: 200)', s.food.max === 200);
   check('sliderSpecs cap<labor no-pin: wood.max = 200 (labor)', s.wood.max === 200); }
 

@@ -15,11 +15,11 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('T1: pinned — wood.max = labor (v12.205: drag wood освобождает еду)', s.wood.max === 100);
   check('T1: pinned — sci.max = labor (v12.205)', s.sci.max === 100); }
 
-// --- T2: no-pin — food.max = foodUsed, wood/sci max = labor ---
+// --- T2: no-pin — v12.286: food.val = остаток (labor−ww−pr), food.max = labor ---
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
   const s = API.sliderSpecs();
-  check('T2: no-pin — food.max = foodUsed (100)', s.food.max === 100);
-  check('T2: no-pin — food.val = foodUsed (100, НЕ labor-ww-pr=50)', s.food.val === 100);
+  check('T2: no-pin — food.max = labor (100, v12.277)', s.food.max === 100);
+  check('T2: no-pin — food.val = остаток (50 = labor-ww-pr, v12.286)', s.food.val === 50);
   check('T2: no-pin — wood.max = labor - pr (80)', s.wood.max === 80);
   check('T2: no-pin — sci.max = labor - ww (70)', s.sci.max === 70);
   check('T2: no-pin — wood.val = ww (30)', s.wood.val === 30); }
