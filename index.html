@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body {
             height: 100vh;
-            overflow: hidden;
+            overflow: hidden; /* v12.303: mobile override ниже (overflow:visible) */
         }
         body {
             background: #0a0a0f;
@@ -25,7 +25,7 @@
             height: 100%;
             display: flex;
             flex-direction: column;
-            overflow: clip; /* v12.176: clip вместо hidden — не создаёт scroll-контейнер, focus не скроллит */
+            overflow-y: auto; /* v12.303: clip→auto — контент не обрезается, есть скролл */
         }
         /* v3.23 (B22): bez skrolla na kome (min-height 760px = tipovoy ekran s browserom).
            Kolumki — flex-column s gap (bylo margin-bottom 12px u kazdogo blokа). */
@@ -838,24 +838,24 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.302"></script>
-    <script src="js/state.js?v=v12.302"></script>
-    <script src="js/actions.js?v=v12.302"></script>
-    <script src="js/foodcap.js?v=v12.302"></script>
-    <script src="js/territory.js?v=v12.302"></script>
-    <script src="js/stick.js?v=v12.302"></script>
-    <script src="js/game.js?v=v12.302"></script>
-    <script src="js/prestige.js?v=v12.302"></script>
-    <script src="js/progress.js?v=v12.302"></script>
-    <script src="js/formatters.js?v=v12.302"></script>
-    <script src="js/icons.js?v=v12.302"></script>
-    <script src="js/tick-cycle.js?v=v12.302"></script>
-    <script src="js/core.js?v=v12.302"></script>
-    <script src="js/tickdelta.js?v=v12.302"></script>
-    <script src="js/buttons.js?v=v12.302"></script>
-    <script src="js/hint.js?v=v12.302"></script>
-    <script src="js/sliders.js?v=v12.302"></script>
-    <script src="js/ui.js?v=v12.302"></script>
-    <script src="js/main.js?v=v12.302"></script>
+    <script src="js/config.js?v=v12.303"></script>
+    <script src="js/state.js?v=v12.303"></script>
+    <script src="js/actions.js?v=v12.303"></script>
+    <script src="js/foodcap.js?v=v12.303"></script>
+    <script src="js/territory.js?v=v12.303"></script>
+    <script src="js/stick.js?v=v12.303"></script>
+    <script src="js/game.js?v=v12.303"></script>
+    <script src="js/prestige.js?v=v12.303"></script>
+    <script src="js/progress.js?v=v12.303"></script>
+    <script src="js/formatters.js?v=v12.303"></script>
+    <script src="js/icons.js?v=v12.303"></script>
+    <script src="js/tick-cycle.js?v=v12.303"></script>
+    <script src="js/core.js?v=v12.303"></script>
+    <script src="js/tickdelta.js?v=v12.303"></script>
+    <script src="js/buttons.js?v=v12.303"></script>
+    <script src="js/hint.js?v=v12.303"></script>
+    <script src="js/sliders.js?v=v12.303"></script>
+    <script src="js/ui.js?v=v12.303"></script>
+    <script src="js/main.js?v=v12.303"></script>
 </body>
 </html>
