@@ -24,6 +24,14 @@ function clampSliderValue(value, labor) {
     return Math.max(0, Math.round(Math.min(labor, value)));
 }
 
+// v12.185 (refactor-setslider-unpin): pinned-ветка → splitRestLabor (единая точка v12.9,
+// CODING_RULES 3: half/ceil-формула была продублирована inline). Поведение 1:1.
+function unpinAndSetFood(value, labor) {
+    const { wood, priests } = splitRestLabor(Math.max(0, labor - value)); // food=value, остаток wood/sci
+    state.woodWorkers = wood;
+    state.priests = priests;
+}
+
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 // v3.5 (B21): свой ползунок = value (rest в другой). v10.9: round ПОСЛЕ min (labor дробный).
 function setSlider(which, value) {
@@ -35,16 +43,9 @@ function setSlider(which, value) {
     } else {
         // v12.180 (bug-ui-slider-state-sync): setSlider('food', N) при pinned=true должен мутировать state.
         // pinned = ww===0 && pr===0; food-labor = labor (весь труд на еду).
-        // БЫЛО: food-ветка ничего не делала → setSlider('food', 50) при pinned → no-op.
-        // ФИКС: при pinned, value < labor → unpin + установить wood/sci proportionally.
+        // v12.185: unpin-логика → unpinAndSetFood (splitRestLabor единая точка)
         const pinned = state.woodWorkers === 0 && state.priests === 0;
-        if (pinned && value < labor) {
-            // Unpin и распределить: food=value, остаток поровну wood/sci
-            const rest = Math.max(0, labor - value);
-            const half = Math.floor(rest * CONFIG.SLIDER.SPLIT_FRACTION);
-            state.woodWorkers = half;
-            state.priests = Math.max(0, Math.ceil(rest - half));
-        }
+        if (pinned && value < labor) unpinAndSetFood(value, labor);
     }
     // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
     clampRoles();
