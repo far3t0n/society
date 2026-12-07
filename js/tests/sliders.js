@@ -21,11 +21,13 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('B19: старт — pinned (wood=0, sci=0)', S().woodWorkers === 0 && S().priests === 0);
   check('B19: laborTotal = p × eff (100 × 1.00 = 100)', API.laborTotal() === 100); }
 
-// 2. unpin: остаток делится поровну
+// 2. unpin: food остаётся на текущем значении, остаток делится wood/sci (v12.203, bug-ui-pin-button-broken)
 { API.setState({ ...API.DEFAULT() });
   API.unpinFood();
-  check('B19: unpin — дерево+наука = labor (50+50 = 100)', S().woodWorkers + S().priests === 100);
-  check('B19: unpin — поровну (wood=50, sci=50)', S().woodWorkers === 50 && S().priests === 50); }
+  check('B19: unpin pinned-state — food остаётся (ww=0, pr=0, sum=0)', S().woodWorkers === 0 && S().priests === 0);
+  API.setState({ ...API.DEFAULT(), woodWorkers: 30, priests: 10 }); // food=60, остаток 40
+  API.unpinFood();
+  check('B19: unpin food=60 → wood=20, priests=20 (остаток 40 поровну)', S().woodWorkers === 20 && S().priests === 20); }
 
 // 3. setSlider wood: освобождаем от еды, сумма = labor
 { API.setState({ ...API.DEFAULT() });

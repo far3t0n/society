@@ -61,6 +61,8 @@ function pinFood() {
     updateUI();
 }
 
+// v12.203 (bug-ui-pin-button-broken): unpinFood — food остаётся на текущем значении,
+// остаток делится wood/sci (было: весь labor пополам → slider=100, wood/sci=50/50, сумма 200).
 // v9.5 (refactor-unpinfood): половина/остаток — одна формула (CODING_RULES 3).
 function splitRestLabor(labor) {
     const half = Math.floor(labor * CONFIG.SLIDER.SPLIT_FRACTION); // v12.35: /2 → CONFIG.SLIDER.SPLIT_FRACTION
@@ -69,8 +71,14 @@ function splitRestLabor(labor) {
     return { wood: half, priests: Math.max(0, Math.ceil(labor - half)) };
 }
 
+// v12.203: еда = остаток после wood/sci (единая точка, тот же контракт что sliderFoodVal при pinned).
+function foodVal() {
+    return Math.max(0, Math.round(laborTotal() - state.woodWorkers - state.priests));
+}
+
 function unpinFood() {
-    const { wood, priests } = splitRestLabor(laborTotal());
+    const food = foodVal(); // v12.203: food остаётся на текущем значении (не весь labor)
+    const { wood, priests } = splitRestLabor(Math.max(0, laborTotal() - food));
     state.woodWorkers = wood;
     state.priests = priests;
     clampRoles(); // v9.3: был clampLabor (обёртка) → напрямую

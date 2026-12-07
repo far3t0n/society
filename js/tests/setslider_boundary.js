@@ -72,35 +72,37 @@ const S = () => API.state();
   check('T6: pinFood: priests=0', S().priests === 0);
   check('T6: pinFood: people=100 (не трогает)', S().people === 100); }
 
-// --- T7: unpinFood: splitRestLabor — wood=floor(labor/2), priests=остаток ---
+// --- T7 (v12.203, bug-ui-pin-button-broken): unpinFood: food остаётся на текущем
+// значении (slider=100 → food=100, wood=0, priests=0; остаток labor−food=0 → 0/0).
+// БЫЛ баг: splitRestLabor(laborTotal()) без food → 50/50 при food=100, сумма 200.
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
+  API.pinFood(); // slider food = 100 (весь labor)
   API.unpinFood();
-  check('T7: unpinFood: wood=50 (floor(100/2))', S().woodWorkers === 50);
-  check('T7: unpinFood: priests=50 (rest)', S().priests === 50); }
+  check('T7: unpinFood pinned: wood=0, priests=0 (food=100 остаётся)', S().woodWorkers === 0 && S().priests === 0); }
 
-// --- T7.5: unpinFood: odd labor — priests получает остаток +1 ---
-{ API.setState({ ...API.DEFAULT(), people: 101, woodWorkers: 0, priests: 0 });
+// --- T7.5 (v12.203): unpinFood: food=60 (ww=40,pr=0) → остаток 40 → wood=20, priests=20
+{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 40, priests: 0 });
   API.unpinFood();
-  check('T7.5: unpinFood odd labor=101: wood=50, priests=51', S().woodWorkers === 50 && S().priests === 51); }
+  check('T7.5: unpinFood food=60: wood=20, priests=20 (остаток 40 поровну)', S().woodWorkers === 20 && S().priests === 20); }
 
-// --- T7.6: unpinFood: people=0 → 0/0 ---
+// --- T7.6: unpinFood: people=0 → 0/0 (clampRoles)
 { API.setState({ ...API.DEFAULT(), people: 0, woodWorkers: 10, priests: 10 });
   API.unpinFood();
   check('T7.6: unpinFood people=0: wood=0, priests=0', S().woodWorkers === 0 && S().priests === 0); }
 
-// --- T7.7: unpinFood: invariant sum ≤ people ---
+// --- T7.7: unpinFood: invariant sum ≤ people (food=100, ww=0, pr=0, people=99 → clamp)
 { API.setState({ ...API.DEFAULT(), people: 99, woodWorkers: 0, priests: 0 });
   API.unpinFood();
-  check('T7.7: unpinFood sum=labor ≤ people', S().woodWorkers + S().priests === 99); }
+  check('T7.7: unpinFood sum ≤ people', S().woodWorkers + S().priests <= S().people); }
 
 console.log('---');
-// --- T7.8: unpinFood: дробный labor (eff>1) — priests ЦЕЛОЕ (v12.116: ceil остатка) ---
-// p=120 lit1: labor=121.2, wood=floor(60.6)=59, priests=ceil(61.2)=61 (было: 61.2 дробное)
+// --- T7.8 (v12.203): unpinFood: дробный labor (eff>1), food-остаток делится ЦЕЛО
+// p=120 lit1: labor=121.2, ww=0 pr=0 → food=121 (round(121.2)), остаток 0.2 → wood=0, priests=1 (ceil)
 { API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 0, priests: 0 });
   API.unpinFood();
-  check('T7.8: unpinFood labor=121.2: wood=59 (floor(60.6), IEEE754)', S().woodWorkers === 59);
-  check('T7.8: unpinFood labor=121.2: priests=61 (ceil остаток, целое)', S().priests === 61 && Number.isInteger(S().priests));
-  check('T7.8: sum ≤ labor', S().woodWorkers + S().priests <= 121.2); }
+  check('T7.8: unpinFood labor=121.2 pinned: wood=0, priests=1 (ceil 0.2)', S().woodWorkers === 0 && S().priests === 1);
+  check('T7.8: sum ≤ labor', S().woodWorkers + S().priests <= 121.2);
+  check('T7.8: целые', Number.isInteger(S().woodWorkers) && Number.isInteger(S().priests)); }
 
 // --- T7.9: setSlider + DOM: дробный labor → state и slider DOM целые и равны (v12.116) ---
 { API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 60, priests: 61 });
@@ -112,21 +114,3 @@ console.log('---');
 
 console.log(failures === 0 ? 'ALL PASS' : failures + ' FAIL');
 process.exit(failures === 0 ? 0 : 1);
-
-// --- T7.8: unpinFood: дробный labor (eff>1) — priests ЦЕЛОЕ (v12.116: ceil остатка) ---
-// p=120 lit1: labor=121.2, wood=floor(60.6)=59, priests=ceil(61.2)=61 (было: 61.2 дробное)
-{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 0, priests: 0 });
-  API.unpinFood();
-  check('T7.8: unpinFood labor=121.2: wood=59 (floor(60.6), IEEE754)', S().woodWorkers === 59);
-  check('T7.8: unpinFood labor=121.2: priests=61 (ceil остаток, целое)', S().priests === 61 && Number.isInteger(S().priests));
-  check('T7.8: sum ≤ labor', S().woodWorkers + S().priests <= 121.2); }
-
-// --- T7.9: setSlider + DOM: дробный labor → state и slider DOM целые и равны (v12.116) ---
-// p=120 lit1: unpin → ww=60/pr=61; setSlider(wood,50) → pr=round(min(50,121.2-61))=50... 
-// (мин-ограничение другим: wood=50, priests остаётся 61 — setSlider меняет только свой)
-{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 60, priests: 61 });
-  API.setSlider('wood', 50);
-  check('T7.9: setSlider(wood,50) labor=121.2: wood=50 (целое)', S().woodWorkers === 50);
-  check('T7.9: priests целое (не 72.4)', Number.isInteger(S().priests) && S().priests === 61);
-  const ss = API.document.getElementById('sl-sci');
-  check('T7.9: DOM sl-sci.value === state.priests (state 1:1 с DOM, step=1)', ss.value == S().priests); }
