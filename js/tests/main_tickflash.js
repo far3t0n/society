@@ -64,7 +64,7 @@ function threw(fn, msgPart) {
   API.pulse(el, 'tick-pulse');
   check('pulse: remove→reflow→add порядок', el._c[0] === 'remove:tick-pulse' && el._c[1] === 'add:tick-pulse' && el.offsetWidth === 0); }
   // v11.57 (test-main-flash-externals): audit flashExternals 4 throw-paths (bylo pokryto 1/4 — #tick)
-  for (const missing of ['hex-home','people-d','balance']) {
+  for (const missing of ['hex-home','people-d','balance','donut','eq-fill']) {
     document.getElementById = (i) => (i === missing ? null : realGE(i));
     check('throw: flashExternals нет #' + missing + ' → throw', threw(() => API.flashExternals(), 'нет #' + missing));
   }
