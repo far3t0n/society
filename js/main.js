@@ -64,6 +64,9 @@ function tickFlash() {
     flashTickPanel();
     flashExternals();
     flashTickBar();
+    // v12.202 (ui-tick-cycle-implement): часы с покраской — сброс цикла в момент тика
+    // (360° замыкание дуги = тик; reflow-restart паттерн, синхронно с gameTick)
+    if (typeof resetTickCycle === 'function') resetTickCycle();
 }
 
 // INIT
@@ -71,4 +74,6 @@ function tickFlash() {
 // <div class="td-row1">🔬 +0 sci</div> v index.html: renderTickDelta zovyos' tolko v
 // pervom gameTick cherez 1s — pervaia sekunda = proshlyi kontent, ne nulyovoe sostoyanie).
 updateUI();
+// v12.202 (ui-tick-cycle-implement): init часов с покраской (макет A3) — до первого тика
+if (typeof initTickCycle === 'function') initTickCycle();
 setInterval(gameTick, CONFIG.TICK_MS); // v11.64: 1000 → CONFIG.TICK_MS

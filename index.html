@@ -86,10 +86,19 @@
         .stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }
         /* v12.181 (feature-village-svg-cycle): tick-cycle — солнце/луна на орбите.
            v12.192 (ui-tick-cycle-confusion P0): УБРАН — пользователь: «зачем вращаются планеты непонятно».
-           Орбитальные CSS-анимации удалены (не залипательный цикл тика, а декор-шум). */
-        .tick-cycle-container { display: none; }
-        #tick-cycle { display: none; }
-        #cycle-sun, #cycle-moon { animation: none; }
+           Орбитальные CSS-анимации удалены (не залипательный цикл тика, а декор-шум).
+           v12.202 (ui-tick-cycle-implement P1): макет A3 — часы с покраской круга.
+           Базовый серый круг + синяя дуга (растёт 0→360° за TICK_MS×4=4s) + 12 засечек +
+           часовая стрелка (rotate 0→360 за 4s) + центральная точка. При замыкании дуги (360°)
+           — тик, сброс покраски (pulse() reflow-restart паттерн, синхронно с gameTick).
+           Фиксированный размер 200×200 (viewBox 0 0 200 200), без цифр/слов. */
+        .tick-cycle-container { display: flex; justify-content: center; flex-shrink: 0; }
+        #tick-cycle { width: 200px; height: 200px; display: block; }
+        /* v12.202: дуга покраски — stroke-dashoffset 565→0 за CYCLE_MS (4s).
+           Reflow-restart: JS сбрасывает dashoffset=565 в момент тика (tick-cycle.js) */
+        #tick-cycle-paint { stroke-dashoffset: 565; transition: stroke-dashoffset linear; }
+        /* v12.202: часовая стрелка — rotate 0→360 за CYCLE_MS, transform-origin центр */
+        #tick-cycle-hand { transform-box: view-box; transform-origin: 100px 100px; }
         
         .donut-container {
             display: flex;
@@ -648,30 +657,37 @@
             <div class="hex">🌲</div>
         </div>
         
-        <!-- v12.192 (ui-tick-cycle-confusion P0): УБРАН — display:none через CSS.
-           v12.181 (feature-village-svg-cycle): SVG солнце/луна на орбите удалён (декор-шум, пользователь не понимал зачем). -->
-        <div class="tick-cycle-container" style="display:none">
+        <!-- v12.202 (ui-tick-cycle-implement P1): макет A3 — часы с покраской круга.
+           Синяя дуга + часовая стрелка вращаются за 4s (TICK_MS×4); при каждом тике
+           сбрасываются в 0 и начинают заново (tick-cycle.js, reflow-restart паттерн).
+           v12.192 (ui-tick-cycle-confusion): солнце/луна убраны. -->
+        <div class="tick-cycle-container">
             <svg id="tick-cycle" viewBox="0 0 200 200" aria-hidden="true">
-                <!-- Орбита -->
-                <circle cx="100" cy="100" r="70" fill="none" stroke="#2a2a3e" stroke-width="2" opacity="0.5"/>
-                <!-- Солнце (жёлтый круг на орбите) -->
-                <g id="cycle-sun" transform-origin="100 100">
-                    <circle cx="100" cy="30" r="14" fill="#ffcc55" filter="url(#sunGlow)"/>
+                <!-- Базовый круг (серый) -->
+                <circle id="tick-cycle-base" cx="100" cy="100" r="90" fill="none" stroke="#3a3a4a" stroke-width="3"/>
+                <!-- Покрашенная дуга (растёт от 0° по часовой, stroke-dashoffset 565→0 за 4s) -->
+                <circle id="tick-cycle-paint" cx="100" cy="100" r="90" fill="none" stroke="#4a9eff" stroke-width="3"
+                        stroke-dasharray="565" stroke-dashoffset="565" stroke-linecap="round"
+                        transform="rotate(-90 100 100)"/>
+                <!-- 12 засечек -->
+                <g stroke="#5a5a6a" stroke-width="2">
+                    <line x1="100" y1="15" x2="100" y2="25"/>
+                    <line x1="145" y1="27" x2="140" y2="35"/>
+                    <line x1="173" y1="55" x2="165" y2="60"/>
+                    <line x1="185" y1="100" x2="175" y2="100"/>
+                    <line x1="173" y1="145" x2="165" y2="140"/>
+                    <line x1="145" y1="173" x2="140" y2="165"/>
+                    <line x1="100" y1="185" x2="100" y2="175"/>
+                    <line x1="55" y1="173" x2="60" y2="165"/>
+                    <line x1="27" y1="145" x2="35" y2="140"/>
+                    <line x1="15" y1="100" x2="25" y2="100"/>
+                    <line x1="27" y1="55" x2="35" y2="60"/>
+                    <line x1="55" y1="27" x2="60" y2="35"/>
                 </g>
-                <!-- Луна (серый круг, противоположная фаза) -->
-                <g id="cycle-moon" transform-origin="100 100">
-                    <circle cx="100" cy="170" r="12" fill="#aabbcc"/>
-                </g>
-                <!-- defs для свечения -->
-                <defs>
-                    <filter id="sunGlow">
-                        <feGaussianBlur stdDeviation="3" result="blur"/>
-                        <feMerge>
-                            <feMergeNode in="blur"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
-                </defs>
+                <!-- Часовая стрелка (rotate 0→360 за 4s, синхронно с дугой) -->
+                <line id="tick-cycle-hand" x1="100" y1="100" x2="100" y2="40" stroke="#ffcc55" stroke-width="4" stroke-linecap="round"/>
+                <!-- Центральная точка -->
+                <circle id="tick-cycle-dot" cx="100" cy="100" r="5" fill="#ffcc55"/>
             </svg>
         </div>
         
@@ -773,23 +789,24 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.201"></script>
-    <script src="js/state.js?v=v12.201"></script>
-    <script src="js/actions.js?v=v12.201"></script>
-    <script src="js/foodcap.js?v=v12.201"></script>
-    <script src="js/territory.js?v=v12.201"></script>
-    <script src="js/stick.js?v=v12.201"></script>
-    <script src="js/game.js?v=v12.201"></script>
-    <script src="js/prestige.js?v=v12.201"></script>
-    <script src="js/progress.js?v=v12.201"></script>
-    <script src="js/formatters.js?v=v12.201"></script>
-    <script src="js/icons.js?v=v12.201"></script>
-    <script src="js/core.js?v=v12.201"></script>
-    <script src="js/tickdelta.js?v=v12.201"></script>
-    <script src="js/buttons.js?v=v12.201"></script>
-    <script src="js/hint.js?v=v12.201"></script>
-    <script src="js/sliders.js?v=v12.201"></script>
-    <script src="js/ui.js?v=v12.201"></script>
-    <script src="js/main.js?v=v12.201"></script>
+    <script src="js/config.js?v=v12.202"></script>
+    <script src="js/state.js?v=v12.202"></script>
+    <script src="js/actions.js?v=v12.202"></script>
+    <script src="js/foodcap.js?v=v12.202"></script>
+    <script src="js/territory.js?v=v12.202"></script>
+    <script src="js/stick.js?v=v12.202"></script>
+    <script src="js/game.js?v=v12.202"></script>
+    <script src="js/prestige.js?v=v12.202"></script>
+    <script src="js/progress.js?v=v12.202"></script>
+    <script src="js/formatters.js?v=v12.202"></script>
+    <script src="js/icons.js?v=v12.202"></script>
+    <script src="js/tick-cycle.js?v=v12.202"></script>
+    <script src="js/core.js?v=v12.202"></script>
+    <script src="js/tickdelta.js?v=v12.202"></script>
+    <script src="js/buttons.js?v=v12.202"></script>
+    <script src="js/hint.js?v=v12.202"></script>
+    <script src="js/sliders.js?v=v12.202"></script>
+    <script src="js/ui.js?v=v12.202"></script>
+    <script src="js/main.js?v=v12.202"></script>
 </body>
 </html>
