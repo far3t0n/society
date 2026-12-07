@@ -33,7 +33,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.212 (test-rendercoremeta-boundary): renderCoreMeta() — оркестратор tick+version
 'rendercoremeta_boundary.js',
 // v12.213 (test-foodval-boundary): foodVal() direct unit-coverage (round-контракт v12.203)
-'foodval_boundary.js']
+'foodval_boundary.js',
+// v12.215 (test-renderbuttons-direct-boundary): renderButtons() — прямые unit-тесты (disabled/maxed/foodCap)
+'renderbuttons_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
