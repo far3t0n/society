@@ -116,7 +116,9 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
 { fresh(); API.pinFood();
   const pinnedWood = S().woodWorkers;
   API.setSlider('food', 10);
-  check('B5: setSlider(food) НЕ разпинывает (wood не меняется)', S().woodWorkers === pinnedWood, 'wood=' + S().woodWorkers); }
+  // v12.180 (bug-ui-slider-state-sync): setSlider('food', N) при pinned → unpin + распределить.
+  // БЫЛО: no-op (wood не менялся). НОВЫЙ контракт: woodWorkers должен измениться (unpin).
+  check('B5: setSlider(food) при pinned → unpin (wood меняется)', S().woodWorkers !== pinnedWood, 'wood=' + S().woodWorkers); }
 
 console.log('---');
 

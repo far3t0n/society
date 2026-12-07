@@ -32,6 +32,19 @@ function setSlider(which, value) {
     if (which !== 'food') {
         const { mine, other } = sliderFields(which);
         state[mine] = Math.round(Math.min(value, Math.max(0, labor - state[other])));
+    } else {
+        // v12.180 (bug-ui-slider-state-sync): setSlider('food', N) при pinned=true должен мутировать state.
+        // pinned = ww===0 && pr===0; food-labor = labor (весь труд на еду).
+        // БЫЛО: food-ветка ничего не делала → setSlider('food', 50) при pinned → no-op.
+        // ФИКС: при pinned, value < labor → unpin + установить wood/sci proportionally.
+        const pinned = state.woodWorkers === 0 && state.priests === 0;
+        if (pinned && value < labor) {
+            // Unpin и распределить: food=value, остаток поровну wood/sci
+            const rest = Math.max(0, labor - value);
+            const half = Math.floor(rest * CONFIG.SLIDER.SPLIT_FRACTION);
+            state.woodWorkers = half;
+            state.priests = Math.max(0, Math.ceil(rest - half));
+        }
     }
     // food НЕ разпинывает: drag двигает ТОЛЬКО food; clampRoles: sum ≤ people
     clampRoles();
