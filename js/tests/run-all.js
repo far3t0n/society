@@ -73,7 +73,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.239 (test-bindsliderlisteners-boundary): bindSliderListeners() happy-path B1-B12 (pin/input/up/dn clicks)
 'bindsliderlisteners_boundary.js',
 // v12.240 (test-labortotal-boundary): laborTotal() direct unit boundary B1-B12 (0 direct-покрытия до этой таски)
-'labortotal_boundary.js']
+'labortotal_boundary.js',
+// v12.241 (test-donut-gradient-boundary): donutGradient() — прямые boundary-тесты G1-G12 (edge: 0/100/wood=0/overflow/full-circle)
+'donut_gradient_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
