@@ -44,16 +44,9 @@ function doPrestige() {
     updateUI();
 }
 
-// UI: confirm (как resetGame — деструктивное действие).
-// v12.68 (refactor-confirm-logic): confirmAction(prestigeConfirmText(info)) —
-// единая точка confirm + текст (было: inline confirm 181 символ).
-function askPrestige() {
-    const info = prestigeInfo();
-    if (!info.canPrestige) return;
-    if (confirmAction(prestigeConfirmText(info))) {
-        doPrestige();
-    }
-}
+// v12.190 (refactor-askprestige-dead): askPrestige() УДАЛЁН — мёртвый код (CODING_RULES 11):
+// UI-вызов убран v12.175 (ui-remove-prestige), функция вызывала несуществующий
+// prestigeConfirmText (ReferenceError). Бэкенд (prestigeN/prestigeMult/prestigeInfo/doPrestige) не тронут.
 
 // UI: прогноз очков (N if ascend now) + multiplier после (CC-style: игрок решает сам).
 function prestigeInfo() {

@@ -1,6 +1,6 @@
 // v11.31: prestige + resetGame — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, askPrestige, resetGame, saveState }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, resetGame, saveState }');
 
 const EPS = API.EPS();
 
@@ -136,13 +136,9 @@ check('v11.31: fuzz 200×10 (tick/prestige/reset) — 0 violations', fuzzViolati
 
 
 // v12.20 (test-askprestige-branches): askPrestige — 3 ветки (единственная без покрытия)
-// v12.175 (ui-remove-prestige): askPrestige() вызывает удалённый prestigeConfirmText — блок отключён.
-// Функция askPrestige остаётся в prestige.js (бэкенд), но UI-вызов убран.
-{
-    const def = API.DEFAULT();
-    // v12.175: askPrestige() → prestigeConfirmText (удалён) — skip, askPrestige не вызывается из UI.
-    console.log('PASS  A1-A3: askPrestige ветки — отключены (v12.175 ui-remove-prestige)');
-}
+// v12.175 (ui-remove-prestige): UI-вызов убран.
+// v12.190 (refactor-askprestige-dead): askPrestige УДАЛЁН из prestige.js (мёртвый код,
+// вызывал несуществующий prestigeConfirmText). Блок-заглушка удалён вместе с функцией.
 
 console.log('');
 if (failures === 0) {
