@@ -17,6 +17,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'applygrowth_fractional_boundary.js',
 // v12.299 (test-rendersliders-boundary): renderSliders() оркестратор E1-E10 (guard/init-branch/sync×2/idempotent)
 'rendersliders_boundary.js',
+// v12.305 (test-tddeltarow-boundary): tdDeltaRow() Δ-клетка D1-D13 (EPSILON-порог/noTick/posOnly/idempotent)
+'tddeltarow_boundary.js',
 // v12.292 (test-tickdelta-bars-sci-boundary): renderTickDeltaBars sci-ветка B11-B13
 'tickdelta_bars_boundary.js',
 // v12.172 (test-reset-wrapper-boundary): confirmReset/applyReset wrapper tests
