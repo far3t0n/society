@@ -84,6 +84,29 @@
         .stat-row .st-delta.pos { color: #4aff8a; }
         .stat-row .st-delta.neg { color: #ff4a4a; }
         .stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }
+        /* v12.181 (feature-village-svg-cycle): tick-cycle — солнце/луна на орбите.
+           CSS animation rotate, 1 цикл = 1 тик. Layout stable: fixed viewBox. */
+        .tick-cycle-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+        #tick-cycle {
+            width: 120px;
+            height: 120px;
+        }
+        #cycle-sun {
+            animation: cycleRotate 4s linear infinite;
+        }
+        #cycle-moon {
+            animation: cycleRotate 4s linear infinite;
+        }
+        @keyframes cycleRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
         .donut-container {
             display: flex;
             justify-content: center;
@@ -626,6 +649,33 @@
             <div class="hex">🌲</div>
         </div>
         
+        <!-- v12.181 (feature-village-svg-cycle): tick-cycle SVG — солнце/луна на круговом пути.
+           CSS animation rotate, 1 цикл = 4 сек. Layout stable: fixed viewBox. -->
+        <div class="tick-cycle-container">
+            <svg id="tick-cycle" viewBox="0 0 200 200" aria-hidden="true">
+                <!-- Орбита -->
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#2a2a3e" stroke-width="2" opacity="0.5"/>
+                <!-- Солнце (жёлтый круг на орбите) -->
+                <g id="cycle-sun" transform-origin="100 100">
+                    <circle cx="100" cy="30" r="14" fill="#ffcc55" filter="url(#sunGlow)"/>
+                </g>
+                <!-- Луна (серый круг, противоположная фаза) -->
+                <g id="cycle-moon" transform-origin="100 100">
+                    <circle cx="100" cy="170" r="12" fill="#aabbcc"/>
+                </g>
+                <!-- defs для свечения -->
+                <defs>
+                    <filter id="sunGlow">
+                        <feGaussianBlur stdDeviation="3" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+            </svg>
+        </div>
+        
         <div class="donut-container">
             <div class="donut" id="donut">
                 <div class="donut-inner">
@@ -724,23 +774,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.180"></script>
-    <script src="js/state.js?v=v12.180"></script>
-    <script src="js/actions.js?v=v12.180"></script>
-    <script src="js/foodcap.js?v=v12.180"></script>
-    <script src="js/territory.js?v=v12.180"></script>
-    <script src="js/stick.js?v=v12.180"></script>
-    <script src="js/game.js?v=v12.180"></script>
-    <script src="js/prestige.js?v=v12.180"></script>
-    <script src="js/progress.js?v=v12.180"></script>
-    <script src="js/formatters.js?v=v12.180"></script>
-    <script src="js/icons.js?v=v12.180"></script>
-    <script src="js/core.js?v=v12.180"></script>
-    <script src="js/tickdelta.js?v=v12.180"></script>
-    <script src="js/buttons.js?v=v12.180"></script>
-    <script src="js/hint.js?v=v12.180"></script>
-    <script src="js/sliders.js?v=v12.180"></script>
-    <script src="js/ui.js?v=v12.180"></script>
-    <script src="js/main.js?v=v12.180"></script>
+    <script src="js/config.js?v=v12.181"></script>
+    <script src="js/state.js?v=v12.181"></script>
+    <script src="js/actions.js?v=v12.181"></script>
+    <script src="js/foodcap.js?v=v12.181"></script>
+    <script src="js/territory.js?v=v12.181"></script>
+    <script src="js/stick.js?v=v12.181"></script>
+    <script src="js/game.js?v=v12.181"></script>
+    <script src="js/prestige.js?v=v12.181"></script>
+    <script src="js/progress.js?v=v12.181"></script>
+    <script src="js/formatters.js?v=v12.181"></script>
+    <script src="js/icons.js?v=v12.181"></script>
+    <script src="js/core.js?v=v12.181"></script>
+    <script src="js/tickdelta.js?v=v12.181"></script>
+    <script src="js/buttons.js?v=v12.181"></script>
+    <script src="js/hint.js?v=v12.181"></script>
+    <script src="js/sliders.js?v=v12.181"></script>
+    <script src="js/ui.js?v=v12.181"></script>
+    <script src="js/main.js?v=v12.181"></script>
 </body>
 </html>
