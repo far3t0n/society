@@ -2,36 +2,37 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.250 (единая точка: js/config.js VERSION)
-- **JS-файлы:** 19 (production), 173 (tests)
-- **Тесты:** 3381+ PASS (node js/tests/run-all.js)
+- **Версия:** v12.254 (единая точка: js/config.js VERSION)
+- **JS-файлы:** 19 (production), 174 (tests)
+- **Тесты:** 3468+ PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
 
 ### Core (ядро игры)
-- **js/config.js** — единая точка конфигурации: VERSION, SAVE_KEY, UPGRADES, SCI, PRESTIGE
-- **js/state.js** — состояние игры: state, DEFAULT_STATE, computeFood() (единая точка surplus-математики)
+- **js/config.js** — единая точка конфигурации: VERSION, SAVE_KEY, SCI, PRESTIGE, LIT/YLD/TERR, UI
+- **js/state.js** — состояние игры: state, DEFAULT_STATE, computeFood(), scienceRate(), saveState/loadState/sanitizeState
 - **js/game.js** — игровой цикл: gameTick() → tickFood() → tickScience() → clampRoles()
 - **js/formatters.js** — форматирование: fmtTick, fmtSigned, fmtMult, fmtNet, fmtFloor, pct()
 
 ### UI (рендеринг)
 - **js/core.js** — renderCore(): люди, ресурсы, наука, оборудование, метаданные
-- **js/tickdelta.js** — renderTickDelta(): таблица Δ за тик (production, consumption, net, science, people)
-- **js/ui.js** — renderDonut(), donutGradient(), donutEls(): круговая диаграмма ресурсов
+- **js/tickdelta.js** — renderTickDelta(): таблица Δ за тик (TD_ROWS: tick, produced, consumption, net, sci, people)
+- **js/ui.js** — updateUI() оркестратор (UI_SECTIONS), renderDonut(), renderBalance(), renderLog()
 - **js/sliders.js** — слайдеры распределения labor: sliderSpecs(), laborTotal(), setSlider()
-- **js/buttons.js** — renderUpgradeButtons(): кнопки апгрейдов (literacy, yield, territory)
+- **js/buttons.js** — renderUpgradeButtons(): кнопки апгрейдов (UPGRADES таблица)
 
 ### Actions (действия)
-- **js/actions.js** — payScience(), sciCost() (единая формула стоимости), confirmAction()
-- **js/literacy.js, foodcap.js, territory.js** — покупка апгрейдов (buyLiteracy, buyYield, expandTerritory)
-- **js/prestige.js** — перерождение: doPrestige(), prestigeMult()
+- **js/actions.js** — payScience(), sciCost() (единая формула стоимости), buyLiteracy()
+- **js/foodcap.js, territory.js** — покупка апгрейдов (buyYield, expandTerritory)
+- **js/prestige.js** — перерождение: doPrestige(), prestigeMult(), prestigeInfo()
+- **js/hint.js, progress.js** — подсказки и прогресс-бар (nextTarget() — единая точка)
 
 ### Utilities
-- **js/math.js** — математические хелперы
+- **js/main.js** — точка входа: setInterval, tickFlash() (пульс UI в момент тика)
 - **js/tick-cycle.js** — визуализация цикла тика (часы с дугей)
-- **js/icons.js** — inline SVG иконки (11 шт)
-- **js/save.js** — save/load: saveState(), loadState(), sanitizeState()
+- **js/icons.js** — inline SVG иконки (массив path-доменов)
+- **js/stick.js** — палки (stickProduction/stickConsumption/stickBonusLabor — derived)
 
 ## Ключевые контракты
 
@@ -91,7 +92,7 @@ gameTick():
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)
-- **v12.x** — тесты (3381+ PASS, boundary, integration, regression)
+- **v12.x** — тесты (3468+ PASS, boundary, integration, regression)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -99,4 +100,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-07 (v12.250)*
+*Документация обновлена: 2026-12-07 (v12.254)*
