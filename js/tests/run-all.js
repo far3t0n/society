@@ -79,7 +79,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.242 (test-confirm-boundary): confirmAction + resetConfirmText — расширенные boundary-тесты C1-C9 (confirm=false/empty/unicode/idempotent/integration)
 'confirm_boundary.js','logmsg_edge_boundary.js','sanitizestate_boundary.js',
 // v12.245 (test-savekey-usage-boundary): SAVE_KEY() usage-contract — save↔load round-trip через единую точку ключа (S1-S10)
-'savekey_usage_boundary.js']
+'savekey_usage_boundary.js',
+// v12.246 (test-progresslabel-boundary): renderProgress() label-логика — B1-B10 (next/null/idempotent/throw)
+'progresslabel_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
