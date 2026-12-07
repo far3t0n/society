@@ -17,8 +17,8 @@ const row = (id) => API.TD_ROWS.find(r => r.id === id);
 
 // R1: rowVal × 6 row.id, noTick=false
 {
-    const d = { sci: 0.5, people: 2, tick: 1 };
-    check('R1 tick: noTick=false → 1 (не net)', API.rowVal(row('tick'), food0, d, false) === 1);
+    const d = { sci: 0.5, people: 2, tick: 3 };
+    check('R1 tick: noTick=false → d.tick=3 (v12.252: был hardcoded 1)', API.rowVal(row('tick'), food0, d, false) === 3);
     check('R1 produced: noTick=false → 1', API.rowVal(row('produced'), food0, d, false) === 1);
     check('R1 consumption: noTick=false → -1 (потребление — neg)', API.rowVal(row('consumption'), food0, d, false) === -1);
     check('R1 net: → food.netSurplus', API.rowVal(row('net'), { netSurplus: 7 }, d, false) === 7);

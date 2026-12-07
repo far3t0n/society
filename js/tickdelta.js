@@ -120,8 +120,9 @@ function renderTickDeltaPanel(food, d, noTick) {
     for (const row of TD_ROWS) rowCls('#tick-delta .' + row.cls, tdRowCls(row.cls, rowVal(row, food, d, noTick)));
 }
 function rowVal(row, food, d, noTick) {
-    if (row.id === 'tick' || row.id === 'produced') return noTick ? 0 : 1;
+    if (row.id === 'produced') return noTick ? 0 : 1;
     if (row.id === 'consumption') return noTick ? 0 : -1;
+    if (row.id === 'tick') return noTick ? 0 : d.tick; // v12.252: был hardcoded 1 — Δ-клетка tick мёртвая (TD_ROWS.d(tick)=разность v12.148)
     if (row.id === 'net') return food.netSurplus;
     if (row.id === 'sci') return d.sci;
     return d.people; // people
