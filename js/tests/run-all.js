@@ -158,7 +158,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   // v12.302 (test-formatters-set-dom-boundary): set() edge-кейсы E1-E12 (пустая строка/undefined/null/number/boolean/object/array/NaN/idempotent/перезапись/emoji)
   'set_edge_boundary.js',
   // v12.307 (test-nexttarget-buy-identity): nextTarget() buy-поле — ссылки на buy-функции (stable references)
-  'nexttarget_buy_identity.js']
+  'nexttarget_buy_identity.js',
+  // v12.310 (test-deltacls-boundary): deltaCls() dedicated boundary D1-D15 (0 dedicated-файла до этой таски)
+  'deltacls_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
