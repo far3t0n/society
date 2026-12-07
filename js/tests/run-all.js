@@ -69,7 +69,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.237 (test-render-tickdelta-contract): renderTickDelta() orchestration — stalled DOM-контракт + lastTick=snapshot
 'test_render_tickdelta_contract.js',
 // v12.238 (test-gameflow-orchestration-boundary): gameTick/tickFood/tickScience/clampRoles integration G1-G5/T1-T4/S1-S5/C1-C5/P1-P3/I1-I3
-'gameflow_orchestration_boundary.js']
+'gameflow_orchestration_boundary.js',
+// v12.239 (test-bindsliderlisteners-boundary): bindSliderListeners() happy-path B1-B12 (pin/input/up/dn clicks)
+'bindsliderlisteners_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

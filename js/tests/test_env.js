@@ -20,7 +20,9 @@ function makeEnv(extraFiles) {
     function mkEl(id) {
         let _ih = '';
         const rec = { id, added: [], removed: [], style: {}, textContent: '', offsetWidth: 0,
-            addEventListener(){}, value: '0', max: '1', valueAsNumber: 0, disabled: false,
+            // v12.239 (test-bindsliderlisteners-boundary): addEventListener — запись хендлеров (было: no-op)
+            _handlers: {},
+            addEventListener(type, fn){ this._handlers[type] = fn; }, value: '0', max: '1', valueAsNumber: 0, disabled: false,
             className: '',
             classList: {
                 _set: new Set(),
