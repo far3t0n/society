@@ -1,7 +1,7 @@
 // test-tick-cycle: часы с покраской круга (макет A3, v12.202 ui-tick-cycle-implement).
 // makeAPI: tick-cycle.js + main.js (init → initTickCycle, gameTick → tickFlash → resetTickCycle).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['tick-cycle.js', 'main.js'], '{ CYCLE_MS, initTickCycle, resetTickCycle, tick: gameTick }');
+const API = makeAPI(['tick-cycle.js', 'main.js'], '{ CYCLE_MS, initTickCycle, resetTickCycle, tick: gameTick, TICK_MS: CONFIG.TICK_MS }');
 const __els = API.__els;
 const intervals = API.intervals;
 const paint = __els['tick-cycle-paint'];
@@ -13,23 +13,24 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-// C1: константа CYCLE_MS = 4000 (4s, дуга+стрелка)
-check('C1: CYCLE_MS = 4000', API.CYCLE_MS === 4000);
+// C1: константа CYCLE_MS = CONFIG.TICK_MS (v12.206: единая точка, было 4000 — рассинхрон 4×тикам)
+check('C1: CYCLE_MS = CONFIG.TICK_MS (1000)', API.CYCLE_MS === API.TICK_MS);
+check('C1: CYCLE_MS = 1000', API.CYCLE_MS === 1000);
 
-// C2: initTickCycle — дуга пуста (565), стрелка 0°, transition 4s
+// C2: initTickCycle — дуга пуста (565), стрелка 0°, transition 1s
 { API.initTickCycle();
   check('C2: init — paint dashoffset=565', paint.style.strokeDashoffset === '565');
   check('C2: init — hand rotate(0deg)', hand.style.transform === 'rotate(0deg)');
-  check('C2: init — paint transition = stroke-dashoffset 4000ms linear', paint.style.transition === 'stroke-dashoffset 4000ms linear');
-  check('C2: init — hand transition = transform 4000ms linear', hand.style.transition === 'transform 4000ms linear');
+  check('C2: init — paint transition = stroke-dashoffset 1000ms linear', paint.style.transition === 'stroke-dashoffset 1000ms linear');
+  check('C2: init — hand transition = transform 1000ms linear', hand.style.transition === 'transform 1000ms linear');
 }
 
 // C3: resetTickCycle — рестарт цикла: dashoffset 0, стрелка 360°, transition restore
 { API.resetTickCycle();
   check('C3: reset — paint dashoffset=0', paint.style.strokeDashoffset === '0');
   check('C3: reset — hand rotate(360deg)', hand.style.transform === 'rotate(360deg)');
-  check('C3: reset — paint transition restore', paint.style.transition === 'stroke-dashoffset 4000ms linear');
-  check('C3: reset — hand transition restore', hand.style.transition === 'transform 4000ms linear');
+  check('C3: reset — paint transition restore', paint.style.transition === 'stroke-dashoffset 1000ms linear');
+  check('C3: reset — hand transition restore', hand.style.transition === 'transform 1000ms linear');
 }
 
 // C4: gameTick → tickFlash → resetTickCycle (сброс в момент тика, синхронно)

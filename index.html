@@ -88,13 +88,13 @@
            v12.192 (ui-tick-cycle-confusion P0): УБРАН — пользователь: «зачем вращаются планеты непонятно».
            Орбитальные CSS-анимации удалены (не залипательный цикл тика, а декор-шум).
            v12.202 (ui-tick-cycle-implement P1): макет A3 — часы с покраской круга.
-           Базовый серый круг + синяя дуга (растёт 0→360° за TICK_MS×4=4s) + 12 засечек +
-           часовая стрелка (rotate 0→360 за 4s) + центральная точка. При замыкании дуги (360°)
+           Базовый серый круг + синяя дуга (растёт 0→360° за TICK_MS=1s) + 12 засечек +
+           часовая стрелка (rotate 0→360 за 1s) + центральная точка. При замыкании дуги (360°)
            — тик, сброс покраски (pulse() reflow-restart паттерн, синхронно с gameTick).
            Фиксированный размер 200×200 (viewBox 0 0 200 200), без цифр/слов. */
         .tick-cycle-container { display: flex; justify-content: center; flex-shrink: 0; }
         #tick-cycle { width: 200px; height: 200px; display: block; }
-        /* v12.202: дуга покраски — stroke-dashoffset 565→0 за CYCLE_MS (4s).
+        /* v12.202: дуга покраски — stroke-dashoffset 565→0 за CYCLE_MS (=TICK_MS, 1s).
            Reflow-restart: JS сбрасывает dashoffset=565 в момент тика (tick-cycle.js) */
         #tick-cycle-paint { stroke-dashoffset: 565; transition: stroke-dashoffset linear; }
         /* v12.202: часовая стрелка — rotate 0→360 за CYCLE_MS, transform-origin центр */
@@ -658,14 +658,14 @@
         </div>
         
         <!-- v12.202 (ui-tick-cycle-implement P1): макет A3 — часы с покраской круга.
-           Синяя дуга + часовая стрелка вращаются за 4s (TICK_MS×4); при каждом тике
+           Синяя дуга + часовая стрелка вращаются за 1 тик (TICK_MS); при каждом тике
            сбрасываются в 0 и начинают заново (tick-cycle.js, reflow-restart паттерн).
            v12.192 (ui-tick-cycle-confusion): солнце/луна убраны. -->
         <div class="tick-cycle-container">
             <svg id="tick-cycle" viewBox="0 0 200 200" aria-hidden="true">
                 <!-- Базовый круг (серый) -->
                 <circle id="tick-cycle-base" cx="100" cy="100" r="90" fill="none" stroke="#3a3a4a" stroke-width="3"/>
-                <!-- Покрашенная дуга (растёт от 0° по часовой, stroke-dashoffset 565→0 за 4s) -->
+                <!-- Покрашенная дуга (растёт от 0° по часовой, stroke-dashoffset 565→0 за 1 тик) -->
                 <circle id="tick-cycle-paint" cx="100" cy="100" r="90" fill="none" stroke="#4a9eff" stroke-width="3"
                         stroke-dasharray="565" stroke-dashoffset="565" stroke-linecap="round"
                         transform="rotate(-90 100 100)"/>
@@ -684,7 +684,7 @@
                     <line x1="27" y1="55" x2="35" y2="60"/>
                     <line x1="55" y1="27" x2="60" y2="35"/>
                 </g>
-                <!-- Часовая стрелка (rotate 0→360 за 4s, синхронно с дугой) -->
+                <!-- Часовая стрелка (rotate 0→360 за 1 тик, синхронно с дугой) -->
                 <line id="tick-cycle-hand" x1="100" y1="100" x2="100" y2="40" stroke="#ffcc55" stroke-width="4" stroke-linecap="round"/>
                 <!-- Центральная точка -->
                 <circle id="tick-cycle-dot" cx="100" cy="100" r="5" fill="#ffcc55"/>
@@ -789,24 +789,24 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.205"></script>
-    <script src="js/state.js?v=v12.205"></script>
-    <script src="js/actions.js?v=v12.205"></script>
-    <script src="js/foodcap.js?v=v12.205"></script>
-    <script src="js/territory.js?v=v12.205"></script>
-    <script src="js/stick.js?v=v12.205"></script>
-    <script src="js/game.js?v=v12.205"></script>
-    <script src="js/prestige.js?v=v12.205"></script>
-    <script src="js/progress.js?v=v12.205"></script>
-    <script src="js/formatters.js?v=v12.205"></script>
-    <script src="js/icons.js?v=v12.205"></script>
-    <script src="js/tick-cycle.js?v=v12.205"></script>
-    <script src="js/core.js?v=v12.205"></script>
-    <script src="js/tickdelta.js?v=v12.205"></script>
-    <script src="js/buttons.js?v=v12.205"></script>
-    <script src="js/hint.js?v=v12.205"></script>
-    <script src="js/sliders.js?v=v12.205"></script>
-    <script src="js/ui.js?v=v12.205"></script>
-    <script src="js/main.js?v=v12.205"></script>
+    <script src="js/config.js?v=v12.206"></script>
+    <script src="js/state.js?v=v12.206"></script>
+    <script src="js/actions.js?v=v12.206"></script>
+    <script src="js/foodcap.js?v=v12.206"></script>
+    <script src="js/territory.js?v=v12.206"></script>
+    <script src="js/stick.js?v=v12.206"></script>
+    <script src="js/game.js?v=v12.206"></script>
+    <script src="js/prestige.js?v=v12.206"></script>
+    <script src="js/progress.js?v=v12.206"></script>
+    <script src="js/formatters.js?v=v12.206"></script>
+    <script src="js/icons.js?v=v12.206"></script>
+    <script src="js/tick-cycle.js?v=v12.206"></script>
+    <script src="js/core.js?v=v12.206"></script>
+    <script src="js/tickdelta.js?v=v12.206"></script>
+    <script src="js/buttons.js?v=v12.206"></script>
+    <script src="js/hint.js?v=v12.206"></script>
+    <script src="js/sliders.js?v=v12.206"></script>
+    <script src="js/ui.js?v=v12.206"></script>
+    <script src="js/main.js?v=v12.206"></script>
 </body>
 </html>
