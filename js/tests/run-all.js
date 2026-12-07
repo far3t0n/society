@@ -127,6 +127,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   'tickmovement_stall_boundary.js',
   // v12.288 (test-slidermaxother-edge-boundary): sliderMaxOther() edge-случаи E1-E12
   'slidermaxother_edge_boundary.js',
+  // v12.290 (test-pulse-guard): pulse() throw-ветка + happy-path (CODING_RULES 12)
+  'test_pulse_guard.js',
   // v12.289 (test-sliderfields-edge-boundary): sliderFields() edge-случаи E1-E12
   'sliderfields_edge_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
