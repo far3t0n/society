@@ -2,10 +2,10 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.259 (единая точка: js/config.js VERSION)
+- **Версия:** v12.263 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-07
-- **JS-файлы:** 19 (production), 179 (tests)
-- **Тесты:** 3468+ PASS (node js/tests/run-all.js)
+- **JS-файлы:** 19 (production), 176 (tests)
+- **Тесты:** 3533+ PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
@@ -65,7 +65,7 @@ gameTick():
 - **js/tests/run-all.js** — запуск всех тестов (files array)
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 179 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 176 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
@@ -93,7 +93,7 @@ gameTick():
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)
-- **v12.x** — тесты (3468+ PASS, boundary, integration, regression)
+- **v12.x** — тесты (3533+ PASS, boundary, integration, regression)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
