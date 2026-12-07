@@ -82,6 +82,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'savekey_usage_boundary.js',
 // v12.253 (test-loadstate-boundary): loadState() edge-случаи L1-L10 (empty/corrupted/partial/extra/NaN/null/negative/idempotent/roundtrip)
 'loadstate_boundary.js',
+// v12.256 (test-territory-cap-integration): territory → cap → food → growth chain TC1-TC12
+'territory_cap_integration.js',
 // v12.246 (test-progresslabel-boundary): renderProgress() label-логика — B1-B10 (next/null/idempotent/throw)
 'progresslabel_boundary.js',
 // v12.247 (test-logmsg-content-boundary): logMsg() — [tick]-префикс + 7 prod-текстов сообщений (C1-C7)
