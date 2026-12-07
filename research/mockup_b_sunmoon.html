@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Макет B: Солнце/Луна над горизонтом</title>
+<style>
+body { background: linear-gradient(to bottom, #1a1a2e 0%, #2a2a3e 100%); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+.sky { width: 200px; height: 200px; }
+</style>
+</head>
+<body>
+<svg class="sky" viewBox="0 0 200 200">
+  <!-- Горизонт (полукруг снизу) -->
+  <path d="M 20 180 A 80 80 0 0 1 180 180" fill="none" stroke="#6a8aff" stroke-width="2" opacity="0.5"/>
+  
+  <!-- Солнце (движется по дуге) -->
+  <g id="sun">
+    <circle cx="100" cy="60" r="18" fill="#ffcc55" filter="url(#sunGlow)"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 100 180" to="360 100 180" dur="4s" repeatCount="indefinite"/>
+  </g>
+  
+  <!-- Луна (противоположная фаза) -->
+  <g id="moon">
+    <circle cx="100" cy="140" r="14" fill="#aabbcc"/>
+    <animateTransform attributeName="transform" type="rotate" from="180 100 180" to="540 100 180" dur="4s" repeatCount="indefinite"/>
+  </g>
+  
+  <!-- Звёзды (фон) -->
+  <circle cx="40" cy="40" r="1.5" fill="#ffffff" opacity="0.6">
+    <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="160" cy="50" r="1.5" fill="#ffffff" opacity="0.4">
+    <animate attributeName="opacity" values="0.4;0.8;0.4" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="80" cy="30" r="1" fill="#ffffff" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+  
+  <!-- defs для свечения солнца -->
+  <defs>
+    <filter id="sunGlow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
+</body>
+</html>

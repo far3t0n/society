@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Макет D: Стрелка времени</title>
+<style>
+body { background: #1a1a2e; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+.compass { width: 200px; height: 200px; }
+</style>
+</head>
+<body>
+<svg class="compass" viewBox="0 0 200 200">
+  <!-- Круг -->
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#4a9eff" stroke-width="2" opacity="0.5"/>
+  
+  <!-- 4 сектора -->
+  <path d="M 100 100 L 100 10 A 90 90 0 0 1 190 100 Z" fill="#ffcc55" opacity="0.15"/>
+  <path d="M 100 100 L 190 100 A 90 90 0 0 1 100 190 Z" fill="#ff9900" opacity="0.15"/>
+  <path d="M 100 100 L 100 190 A 90 90 0 0 1 10 100 Z" fill="#ff6600" opacity="0.15"/>
+  <path d="M 100 100 L 10 100 A 90 90 0 0 1 100 10 Z" fill="#6a8aff" opacity="0.15"/>
+  
+  <!-- Подписи секторов -->
+  <text x="100" y="50" text-anchor="middle" fill="#ffcc55" font-size="14" font-weight="bold">Утро</text>
+  <text x="155" y="105" text-anchor="middle" fill="#ff9900" font-size="14" font-weight="bold">День</text>
+  <text x="100" y="165" text-anchor="middle" fill="#ff6600" font-size="14" font-weight="bold">Вечер</text>
+  <text x="45" y="105" text-anchor="middle" fill="#6a8aff" font-size="14" font-weight="bold">Ночь</text>
+  
+  <!-- Стрелка (поворачивается) -->
+  <g id="arrow">
+    <line x1="100" y1="100" x2="100" y2="30" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="100,20 95,35 105,35" fill="#ffffff"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="4s" repeatCount="indefinite"/>
+  </g>
+  
+  <!-- Центральная точка -->
+  <circle cx="100" cy="100" r="6" fill="#ffffff"/>
+</svg>
+</body>
+</html>

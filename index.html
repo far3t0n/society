@@ -317,11 +317,13 @@
         @keyframes tickbarflash { 0% { box-shadow: 0 0 14px #ffcc55, 0 0 4px #ffcc55; filter: brightness(1.6); } 100% { filter: none; } }
         /* v0.80: tick-delta — «последний тик» (строка событий: sci/люди/net) */
         /* v0.84: 2 строки — «произошло» (дельты) + «темп» (ставка) */
+        /* v12.193 (ui-tick-jitter): фиксированные размеры tick-delta — страница не дёргается при тике/клике +/- */
         .tick-delta {
             display: flex; flex-direction: column; gap: 2px; align-items: center;
             font-size: 11px; color: #aaa; margin-top: 4px;
             padding: 4px 8px; background: #12121a; border-radius: 8px;
             position: relative; overflow: hidden;
+            min-height: 115px; /* v12.193: фикс высоты — раньше 146→115 при клике +/- (td-stall toggle) */
         }
         /* v1.2: строки «произошло» — 5 величин (🌾/🍽/🍞/🔬/👥), 1 величина = 1 строка */
         #tick-delta { font-size: 12px; font-weight: 600; color: #eee; }
@@ -539,6 +541,13 @@
         }
         /* font-features: tabular-nums — цифры не «прыгают» (tick-панель, статы) */
         .tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }
+        /* v12.193 (ui-tick-jitter): Δ-бейджи фиксированная ширина — не дёргают строку при смене текста */
+        .td-delta, .st-delta { min-width: 42px; text-align: center; }
+        /* v12.193: строки тик-панели — фикс высоты (noTick: badges пустые → строки 22→14px → панель 146→115px прыжок) */
+        .tick-delta .td-row { min-height: 22px; }
+        .tick-delta .td-row.td-net { min-height: 27px; }
+        /* v12.193: sci-rate — фикс позиция (пустой vs "/1.00" не сдвигает строку) */
+        .tick-delta .td-sci-rate { min-width: 34px; display: inline-block; }
             /* v12.83 (feature-svg-icons): svg.icon — 1em, currentColor (наследуется от текста) */
         svg.icon { width: 1em; height: 1em; vertical-align: -0.125em; fill: currentColor; }
         /* ══ v12.93 (feature-ui-visual): визуальный язык — Δ-бейджи, row-border, net-glow, log slideIn ══
@@ -764,23 +773,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.192"></script>
-    <script src="js/state.js?v=v12.192"></script>
-    <script src="js/actions.js?v=v12.192"></script>
-    <script src="js/foodcap.js?v=v12.192"></script>
-    <script src="js/territory.js?v=v12.192"></script>
-    <script src="js/stick.js?v=v12.192"></script>
-    <script src="js/game.js?v=v12.192"></script>
-    <script src="js/prestige.js?v=v12.192"></script>
-    <script src="js/progress.js?v=v12.192"></script>
-    <script src="js/formatters.js?v=v12.192"></script>
-    <script src="js/icons.js?v=v12.192"></script>
-    <script src="js/core.js?v=v12.192"></script>
-    <script src="js/tickdelta.js?v=v12.192"></script>
-    <script src="js/buttons.js?v=v12.192"></script>
-    <script src="js/hint.js?v=v12.192"></script>
-    <script src="js/sliders.js?v=v12.192"></script>
-    <script src="js/ui.js?v=v12.192"></script>
-    <script src="js/main.js?v=v12.192"></script>
+    <script src="js/config.js?v=v12.193"></script>
+    <script src="js/state.js?v=v12.193"></script>
+    <script src="js/actions.js?v=v12.193"></script>
+    <script src="js/foodcap.js?v=v12.193"></script>
+    <script src="js/territory.js?v=v12.193"></script>
+    <script src="js/stick.js?v=v12.193"></script>
+    <script src="js/game.js?v=v12.193"></script>
+    <script src="js/prestige.js?v=v12.193"></script>
+    <script src="js/progress.js?v=v12.193"></script>
+    <script src="js/formatters.js?v=v12.193"></script>
+    <script src="js/icons.js?v=v12.193"></script>
+    <script src="js/core.js?v=v12.193"></script>
+    <script src="js/tickdelta.js?v=v12.193"></script>
+    <script src="js/buttons.js?v=v12.193"></script>
+    <script src="js/hint.js?v=v12.193"></script>
+    <script src="js/sliders.js?v=v12.193"></script>
+    <script src="js/ui.js?v=v12.193"></script>
+    <script src="js/main.js?v=v12.193"></script>
 </body>
 </html>
