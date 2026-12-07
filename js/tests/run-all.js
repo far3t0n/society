@@ -61,7 +61,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.235 (test-syncsliderbtns-boundary): syncSliderBtns() — прямые boundary-тесты behavioral-контракта B1-B13
 'syncsliderbtns_boundary.js',
 // v12.231 (test-computefood-direct-boundary): computeFood() — прямые unit-тесты F1-F12
-'computefood_direct_boundary.js',
+'computefood_direct_boundary.js','computefood_integration_boundary.js',
 // v12.230 (test-resetgame-integration-boundary): resetGame() пайплайн I1-I11 (confirm→applyReset→destroySliders→updateUI)
 'resetgame_integration_boundary.js',
 // v12.234 (test-sliderlabel-btn-boundary): sliderLabelEl/sliderBtnEl happy-path + idempotency B1-B11
