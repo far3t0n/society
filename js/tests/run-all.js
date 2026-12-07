@@ -13,6 +13,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tdrow_structure_boundary.js',
 // v12.297 (test-flashexternals-idempotent): flashExternals() — idempotent ×2/×3 (pulse remove→add)
 'flashexternals_idempotent.js',
+// v12.309 (test-donutwoodpct-boundary): donutWoodPct() W1-W12 (clamp/guard/idempotent/integration)
+'donutwoodpct_boundary.js',
 // v12.298 (test-applygrowth-fractional-boundary): applyGrowth() edge-кейсы E1-E10
 'applygrowth_fractional_boundary.js',
 // v12.299 (test-rendersliders-boundary): renderSliders() оркестратор E1-E10 (guard/init-branch/sync×2/idempotent)
