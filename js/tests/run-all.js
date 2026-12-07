@@ -55,7 +55,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.227 (test-tiddeltaids-boundary): tdDeltaIds() — прямые unit-тесты B1-B10 (единая точка Δ-id, CODING_RULES 3)
 'tiddeltaids_boundary.js',
 // v12.228 (test-donutels-boundary): donutEls() — прямой unit-coverage guard-хелпера renderDonut E1-E7
-'donutels_boundary.js']
+'donutels_boundary.js',
+// v12.229 (test-initsliders-direct-boundary): initSliders() — прямые unit-тесты I1-I8
+'initSliders_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
