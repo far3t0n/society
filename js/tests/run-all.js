@@ -77,7 +77,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.241 (test-donut-gradient-boundary): donutGradient() — прямые boundary-тесты G1-G12 (edge: 0/100/wood=0/overflow/full-circle)
 'donut_gradient_boundary.js',
 // v12.242 (test-confirm-boundary): confirmAction + resetConfirmText — расширенные boundary-тесты C1-C9 (confirm=false/empty/unicode/idempotent/integration)
-'confirm_boundary.js']
+'confirm_boundary.js','logmsg_edge_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
