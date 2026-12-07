@@ -21,8 +21,8 @@ check('v6.1: CSS .td-prod-fill (green, transition 0.4s)', html.includes('.tick-d
 check('v6.1: CSS .td-cons-fill (orange, transition 0.4s)', html.includes('.tick-delta .td-cons-fill { height: 100%; width: 0; background: #ffaa4a; border-radius: 2px; transition: width 0.4s ease; }'));
 check('v6.1: CSS .td-prod-bar/.td-cons-bar (3px bottom)', html.includes('.tick-delta .td-prod-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }') && html.includes('.tick-delta .td-cons-bar { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; background: #2a2a3a; border-radius: 2px; overflow: hidden; }'));
 check('v6.1: ui.js renderTickDelta flowShare = max(prod,cons,1)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('const flowShare = Math.max(food.produced, food.consumption, 1);'));
-check('v6.1: ui.js prod-bar width = prod/flowShare (v11.2: через pct)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes("bar.style.width = pct(rowId === 'produced' ? food.produced : food.consumption, flowShare) + '%';"));
-check('v6.1: ui.js cons-bar width = cons/flowShare (v11.2: через pct)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes("bar.style.width = pct(rowId === 'produced' ? food.produced : food.consumption, flowShare) + '%';"));
+check('v6.1: ui.js prod-bar width = prod/flowShare (v12.170: barId prod)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes("const val = rowId === 'prod' ? food.produced : food.consumption;"));
+check('v6.1: ui.js cons-bar width = cons/flowShare (v12.170: barId cons)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes("const val = rowId === 'prod' ? food.produced : food.consumption;"));
 
 
 ;

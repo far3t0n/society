@@ -96,7 +96,9 @@ function renderTickDeltaBars(rowId, ctx) {
         const share = Math.max(growthPerTick(food.netSurplus), CONFIG.UI.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
         bar.style.width = pct(growthPerTick(food.netSurplus), share) + '%';
     } else {
-        bar.style.width = pct(rowId === 'produced' ? food.produced : food.consumption, flowShare) + '%';
+        // v12.170 (bug-tdrows-barid): barId='prod'/'cons' — проверка по barId, не id ('produced'/'consumption')
+        const val = rowId === 'prod' ? food.produced : food.consumption;
+        bar.style.width = pct(val, flowShare) + '%';
     }
 }
 
