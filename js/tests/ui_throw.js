@@ -1,7 +1,7 @@
 // test-ui-throw-audit: ui.js throw-пути ключевых render-функций — unit-тесты (v11.52).
 // CODING_RULES 4: тест на каждый throw. v12.17: фабрика из test_env.js (был свой mkEl/document/files).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ updateUI, renderCore, renderCoreResources, renderTickDelta, tdDeltaRows, tdDeltaRow, TD_ROWS, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
+const API = makeAPI(null, '{ updateUI, renderCore, renderCoreResources, renderTickDelta, tdDeltaRows, tdDeltaRow, TD_ROWS, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, invalidateCoreEls }');
 
 let failures = 0;
 function check(name, cond) {
@@ -15,6 +15,10 @@ function threw(fn, msgPart) {
 function hide(id, fn) {
     const r = API.document.getElementById;
     API.document.getElementById = (i) => i === id ? null : r(i);
+    // v12.270: coreEls() кэш сбросить при скрытии #people/#labor/#labor-days/#science
+    if (id === 'people' || id === 'labor' || id === 'labor-days' || id === 'science') {
+        if (API.invalidateCoreEls) API.invalidateCoreEls();
+    }
     const ok = fn();
     API.document.getElementById = r;
     return ok;

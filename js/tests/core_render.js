@@ -2,7 +2,7 @@
 // Файл: js/tests/core_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaTxt, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaTxt, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -65,19 +65,20 @@ const EPS = API.EPS();
     API.tdDeltaCell('people-d', 0, EPS, false, 'st-delta', false);
     check('v11.44 tdDeltaCell: Δ=0 → className "st-delta zero" + text — (v12.93: zero-бейдж)', __els['people-d'].className === 'st-delta zero' && __els['people-d'].textContent === '—');
     // v11.38 (refactor-cores-throw): throw на missing-узлы (CODING_RULES 12)
+    // v12.270: coreEls() кэш — сбрасывать перед каждым throw-тестом
     document.getElementById = (id) => (id === 'people' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /renderCorePeople: нет #people/.test(e.message); }
+    try { if (API.invalidateCoreEls) API.invalidateCoreEls(); API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /coreEls: нет #people/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 renderCorePeople throw на missing #people', threw);
     document.getElementById = (id) => (id === 'labor' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /renderCorePeople: нет #labor/.test(e.message); }
+    try { if (API.invalidateCoreEls) API.invalidateCoreEls(); API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /coreEls: нет #labor/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 renderCorePeople throw на missing #labor', threw);
     document.getElementById = (id) => (id === 'labor-days' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /renderCorePeople: нет #labor-days/.test(e.message); }
+    try { if (API.invalidateCoreEls) API.invalidateCoreEls(); API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /coreEls: нет #labor-days/.test(e.message); }
     document.getElementById = savedGet;
     check('v11.38 renderCorePeople throw на missing #labor-days', threw);
     document.getElementById = (id) => (id === 'science' ? null : savedGet(id));
@@ -274,6 +275,8 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 {
     // labor = eff.toFixed(2) (literacy 3 → 1.03), labor-days = p × eff = 123.60
     API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 3 });
+    // v12.270: coreEls() кэш сбросить перед тестом (DOM мог измениться в предыдущих тестах)
+    if (API.invalidateCoreEls) API.invalidateCoreEls();
     API.renderCorePeople(false, {people: 0, sci: 0});
     check('v11.41 renderCorePeople: #labor = 1.03 (eff lit3)', String(__els['labor'].textContent) === '1.03');
     check('v11.41 renderCorePeople: #labor-days = 123.60 (120 × 1.03)', String(__els['labor-days'].textContent) === '123.60');

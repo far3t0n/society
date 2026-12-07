@@ -2,7 +2,7 @@
 // v12.146: updateUI() разбит на таблицу UI_SECTIONS + цикл (CODING_RULES 3)
 // Покрытие: U1-U10 — вызов всех секций, параметры, noTick-ветка, throw-контракт
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, computeFood, UI_SECTIONS }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, computeFood, UI_SECTIONS, invalidateCoreEls }');
 const __els = API.__els;
 API.el('event-log'); // innerHTML-setter mock prunes non-id-prefixed children
 
@@ -73,6 +73,10 @@ API.setLastTick({ tick: 2, science: 1, people: 79, produced: 80, consumption: 79
 function hide(id, fn) {
     const r = API.document.getElementById;
     API.document.getElementById = (i) => i === id ? null : r(i);
+    // v12.270: coreEls() кэш сбросить при скрытии #people/#labor/#labor-days
+    if (id === 'people' || id === 'labor' || id === 'labor-days') {
+        if (API.invalidateCoreEls) API.invalidateCoreEls();
+    }
     const ok = fn();
     API.document.getElementById = r;
     return ok;

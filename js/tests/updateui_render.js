@@ -5,7 +5,7 @@
 // (все 8 подфункций: core/log/tickdelta/donut/buttons/sliders/balance/hint/progress)
 // + throw-integration (missing id → updateUI роняется через цепочку).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, renderCore, computeFood, fmtTick }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, renderCore, computeFood, fmtTick, invalidateCoreEls }');
 const __els = API.__els;
 API.el('event-log'); // v12.111: явное создание (innerHTML-setter mock-фабрики prunes non-id-prefixed children)
 
@@ -21,6 +21,10 @@ function threw(fn, msgPart) {
 function hide(id, fn) {
     const r = API.document.getElementById;
     API.document.getElementById = (i) => i === id ? null : r(i);
+    // v12.270: coreEls() кэш сбросить при скрытии #people/#labor/#labor-days
+    if (id === 'people' || id === 'labor' || id === 'labor-days') {
+        if (API.invalidateCoreEls) API.invalidateCoreEls();
+    }
     const ok = fn();
     API.document.getElementById = r;
     return ok;

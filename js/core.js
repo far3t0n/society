@@ -8,17 +8,31 @@ function renderCore(food, noTick, d) { // v12.87: d = Δ за тик (едина
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
 // v12.87: d — из updateUI (единая точка), не lastTick (stale).
+// v12.270 (refactor-dom-query-cache-corepeople): кэш DOM-элементов (паттерн sliders.js SLIDER_ELS)
+const CORE_ELS = {};
+function coreEls() {
+    if (CORE_ELS.people) return CORE_ELS;
+    const people = document.getElementById('people');
+    if (!people) throw new Error('coreEls: нет #people');
+    CORE_ELS.people = people;
+    const labor = document.getElementById('labor');
+    if (!labor) throw new Error('coreEls: нет #labor');
+    CORE_ELS.labor = labor;
+    const laborDays = document.getElementById('labor-days');
+    if (!laborDays) throw new Error('coreEls: нет #labor-days');
+    CORE_ELS.laborDays = laborDays;
+    return CORE_ELS;
+}
+
 function renderCorePeople(noTick, d) {
-    const pEl = document.getElementById('people');
-    if (!pEl) throw new Error('renderCorePeople: нет #people');
-    pEl.textContent = fmtTick(state.people); // v12.92 (bug-donut-static): дробный people видно
+    const els = coreEls();
+    els.people.textContent = fmtTick(state.people); // v12.92 (bug-donut-static): дробный people видно
     tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick);
-    const labEl = document.getElementById('labor');
-    if (!labEl) throw new Error('renderCorePeople: нет #labor');
-    labEl.textContent = fmtMult(getLaborEff());
-    const ldEl = document.getElementById('labor-days');
-    if (!ldEl) throw new Error('renderCorePeople: нет #labor-days');
-    ldEl.textContent = fmtTick(state.people * getLaborEff());
+    els.labor.textContent = fmtMult(getLaborEff());
+    els.laborDays.textContent = fmtTick(state.people * getLaborEff());
+}
+function invalidateCoreEls() {
+    for (const k of Object.keys(CORE_ELS)) delete CORE_ELS[k];
 }
 
 // v8.2: renderCoreResources — оркестратор (v7.0: 39 строк → 4 подфункции)
