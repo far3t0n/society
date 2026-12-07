@@ -28,3 +28,6 @@ function renderHint(foodCap) {
     hintEl.textContent = hint;
     hintEl.style.display = hint ? 'block' : 'none';
 }
+
+// v12.221 (test-hint-functions-boundary): hintMaxedAll/hintReady/hintCapReached — единая точка подсказок.
+// Функции чистые (не зависят от DOM), тестируются напрямую.

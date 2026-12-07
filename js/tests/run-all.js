@@ -41,7 +41,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.219 (test-sliderrowhtml-boundary): sliderRowHtml(w) — прямые unit-тесты W1-W8 (label/pin/throw/idempotent)
 'sliderrowhtml_boundary.js',
 // v12.220 (test-renderbalance-max-boundary): renderBalance() — оркестратор max-масштаба (BALANCE_MULT/produced/guard-1)
-'renderbalance_max_boundary.js']
+'renderbalance_max_boundary.js',
+// v12.221 (test-hint-functions-boundary): hintMaxedAll/hintReady/hintCapReached — прямые unit-тесты B1-B10
+'hint_functions_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
