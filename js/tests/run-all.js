@@ -11,6 +11,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tdrowcls_edge_boundary.js',
 // v12.295 (test-tdrow-structure-boundary): TD_ROWS структура E1-E15 (поля cls/posOnly/barId/bar/rate)
 'tdrow_structure_boundary.js',
+// v12.297 (test-flashexternals-idempotent): flashExternals() — idempotent ×2/×3 (pulse remove→add)
+'flashexternals_idempotent.js',
 // v12.292 (test-tickdelta-bars-sci-boundary): renderTickDeltaBars sci-ветка B11-B13
 'tickdelta_bars_boundary.js',
 // v12.172 (test-reset-wrapper-boundary): confirmReset/applyReset wrapper tests
