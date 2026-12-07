@@ -21,6 +21,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tddeltarow_boundary.js',
 // v12.292 (test-tickdelta-bars-sci-boundary): renderTickDeltaBars sci-ветка B11-B13
 'tickdelta_bars_boundary.js',
+// v12.308 (test-tickdelta-bars-edge-boundary): renderTickDeltaBars edge-кейсы E1-E15
+'tickdelta_bars_edge_boundary.js',
 // v12.172 (test-reset-wrapper-boundary): confirmReset/applyReset wrapper tests
 'reset_wrapper_boundary.js',
 // v12.183 (test-renderdonut-boundary): renderDonut DOM-рендер
