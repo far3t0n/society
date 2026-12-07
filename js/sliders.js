@@ -257,7 +257,10 @@ function sliderSpecs() {
     const labor = laborTotal();
     const foodUsedAmt = foodUsed(labor, foodCapSlots());
     const pinned = isPinned(); // v12.211: единая точка (было дубль ww===0&&pr===0)
-    const foodMax = sliderFoodMax(foodUsedAmt);
+    // v12.277 (bug-slider-sum-exceed-labor): food.max = labor (B27 rule).
+    // cap ограничивает ДОБЫЧУ (production), не РАСПРЕДЕЛЕНИЕ. При cap < labor
+    // food max = labor (люди могут «пыжиться» на еду сверх cap — это механика).
+    const foodMax = sliderFoodMax(labor);
     const foodVal = sliderFoodVal(pinned, labor, foodUsedAmt, foodMax);
     // v12.205: pinned → maxOther = labor (wood/sci могут взять весь труд, food = остаток)
     // no-pin → maxOther = labor (как было: food не учитывается в max wood/sci)

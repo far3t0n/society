@@ -96,13 +96,13 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   API.setSlider('wood', 30);
     check('v10.6: wood=30 → state: ww=30, pri=0, food=70 (state invariant)', S().woodWorkers === 30 && S().priests === 0);
   check('v10.6: sl-food.max не зависит от wood → 100', __els['sl-food'].max === 100); }
-// T10: p=200 → labor 200 > cap 120 → food max = 120
+// T10: p=200 → labor 200 > cap 120 → v12.277 (B27): food.max = labor (cap не режет РАСПРЕДЕЛЕНИЕ)
 { API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0 });
   slidersNoAuto(true);
   API.ui();
   slidersNoAuto(false);
-  check('v10.6: p=200 — sl-food.max = cap 120', __els['sl-food'].max === 120);
-  check('v10.6: p=200 — sl-food.value = 120 (cap душит 200)', __els['sl-food'].value === 120); }
+  check('v12.277: p=200 — sl-food.max = labor 200 (B27)', __els['sl-food'].max === 200);
+  check('v12.277: p=200 — sl-food.value = 200 (pinned: весь labor)', __els['sl-food'].value === 200); }
 
 // v3.10 (B31): T8/T9 — cap vs labor (tasks/test-sliders.md)
 // T8: lit1 → eff 1.01 (LITERACY_STEP 0.01) → labor = 101. Food max = cap 120 (не режет labor).
