@@ -160,7 +160,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   // v12.307 (test-nexttarget-buy-identity): nextTarget() buy-поле — ссылки на buy-функции (stable references)
   'nexttarget_buy_identity.js',
   // v12.310 (test-deltacls-boundary): deltaCls() dedicated boundary D1-D15 (0 dedicated-файла до этой таски)
-  'deltacls_boundary.js']
+  'deltacls_boundary.js',
+  // v12.311 (test-tickflash-guard-boundary): tickFlash() guard resetTickCycle + gameTick без tick-cycle.js (T1-T8)
+  'tickflash_guard_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
