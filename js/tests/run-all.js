@@ -28,6 +28,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'prestige_logmsg_boundary.js',
 // v12.211 (refactor-setslider-split): извлечённые хелперы setSlider — isPinned/setFoodSlider/setRoleSlider
 'setslider_split_boundary.js',
+// v12.214 (test-syncslider-boundary): syncSlider(w, val, max, pinnedMark) — прямые boundary-тесты S1-S6
+'syncslider_boundary.js',
 // v12.212 (test-rendercoremeta-boundary): renderCoreMeta() — оркестратор tick+version
 'rendercoremeta_boundary.js',
 // v12.213 (test-foodval-boundary): foodVal() direct unit-coverage (round-контракт v12.203)
