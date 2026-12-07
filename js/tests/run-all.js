@@ -99,7 +99,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.262 (test-tickflash-orchestration-boundary): tickFlash() оркестрация 4 подфункций T1-T6 (side-effects + throw-guard)
 'tickflash_orchestration_boundary.js',
 // v12.264 (test-tickcycle-functions-boundary): initTickCycle/resetTickCycle direct boundary T1-T16
-'tickcycle_functions_boundary.js']
+'tickcycle_functions_boundary.js',
+'tickdeltatxt_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
