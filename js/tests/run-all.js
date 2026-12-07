@@ -25,7 +25,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.208 (test-sliderclamp-boundary): clampSliderValue() unit-тесты (пара к clamprolevalue)
 'clampperslider_boundary.js',
 // v12.209 (test-prestige-logmsg): doPrestige → logMsg — текст «Дерево переродилось» + [tick]-префикс
-'prestige_logmsg_boundary.js']
+'prestige_logmsg_boundary.js',
+// v12.211 (refactor-setslider-split): извлечённые хелперы setSlider — isPinned/setFoodSlider/setRoleSlider
+'setslider_split_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

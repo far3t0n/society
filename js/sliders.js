@@ -45,33 +45,42 @@ function unpinAndSetFood(value, labor) {
     state.priests = priests;
 }
 
+// v12.211 (refactor-setslider-split): pinned-предикат — единая точка (было: 3 дубля
+// ww===0&&pr===0 в setSlider/bindSliderListeners/sliderSpecs, CODING_RULES 3).
+function isPinned() {
+    return state.woodWorkers === 0 && state.priests === 0;
+}
+
+// v12.211 (refactor-setslider-split): ветка food из setSlider (поведение 1:1).
+// B27c: при pin food фиксирован; drag food (<labor) → unpin с новым food. else: no-op.
+function setFoodSlider(value, labor, pinned) {
+    if (!pinned) return; // else: no-op (food = остаток, вычисляется)
+    if (value < labor) unpinAndSetFood(value, labor);
+}
+
+// v12.211 (refactor-setslider-split): ветка wood/sci из setSlider (поведение 1:1).
+// B27c: при pin food фиксирован = labor, первый drag wood/sci → food = labor-value, other=0.
+// B27d: no-pin — увеличение одного уменьшает другие (clamp с учётом state[other]).
+function setRoleSlider(which, value, labor, pinned) {
+    const { mine, other } = sliderFields(which);
+    if (pinned) {
+        state[mine] = clampRoleValue(value, labor, 0);
+        state[other] = 0;
+    } else {
+        state[mine] = clampRoleValue(value, labor, state[other]);
+    }
+}
+
 // setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
 // v3.5 (B21): свой ползунок = value (rest в другой). v10.9: round ПОСЛЕ min (labor дробный).
 // v12.205 (ui-sliders-broken): B27 pin semantics — food фиксирован при pin, wood/sci делят остаток.
+// v12.211 (refactor-setslider-split): 28→14 строк — ветки food/role в хелперах (CODING_RULES 2).
 function setSlider(which, value) {
     const labor = laborTotal();
-    const pinned = state.woodWorkers === 0 && state.priests === 0;
+    const pinned = isPinned();
     value = clampSliderValue(value, labor);
-    
-    if (which === 'food') {
-        if (pinned) {
-            // B27c: при pin food фиксирован, drag food → unpin с новым food
-            if (value < labor) unpinAndSetFood(value, labor);
-        }
-        // else: no-op (food = остаток, вычисляется)
-    } else {
-        const { mine, other } = sliderFields(which);
-        if (pinned) {
-            // B27c: при pin food фиксирован = labor, wood/sci делят остаток (0 до drag)
-            // Первый drag wood/sci: food становится labor - value, other = 0
-            state[mine] = clampRoleValue(value, labor, 0);
-            state[other] = 0;
-        } else {
-            // B27d: no pin — все три свободны, увеличение одного уменьшает другие
-            state[mine] = clampRoleValue(value, labor, state[other]);
-        }
-    }
-    
+    if (which === 'food') setFoodSlider(value, labor, pinned);
+    else setRoleSlider(which, value, labor, pinned);
     clampRoles();
     saveState();
     updateUI();
@@ -181,8 +190,7 @@ function invalidateSliderEls() {
 function bindSliderListeners() {
     const els = sliderEls();
     els.pin.addEventListener('click', () => {
-        const pinnedNow = state.woodWorkers === 0 && state.priests === 0;
-        if (pinnedNow) unpinFood(); else pinFood();
+        if (isPinned()) unpinFood(); else pinFood(); // v12.211: единая точка (было дубль ww===0&&pr===0)
     });
     for (const w of WORKERS) {
         const { inp, up, dn } = els[w];
@@ -248,7 +256,7 @@ function sliderFoodVal(pinned, labor, foodUsedAmt, foodMax) {
 function sliderSpecs() {
     const labor = laborTotal();
     const foodUsedAmt = foodUsed(labor, foodCapSlots());
-    const pinned = state.woodWorkers === 0 && state.priests === 0;
+    const pinned = isPinned(); // v12.211: единая точка (было дубль ww===0&&pr===0)
     const foodMax = sliderFoodMax(foodUsedAmt);
     const foodVal = sliderFoodVal(pinned, labor, foodUsedAmt, foodMax);
     // v12.205: pinned → maxOther = labor (wood/sci могут взять весь труд, food = остаток)
