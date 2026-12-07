@@ -9,6 +9,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.171 (fix-runall-orphan-tests): 4 orphan test files added (70 tests silently skipped)
 'nexttarget_progress_boundary.js','snapshot_boundary.js','stickconsume_caplit_boundary.js',// v12.294 (test-tdrowcls-edge-boundary): tdRowCls() edge-кейсы E1-E12 (все 6 cls TD_ROWS + Inf/NaN/-0/subnormal)
 'tdrowcls_edge_boundary.js',
+// v12.295 (test-tdrow-structure-boundary): TD_ROWS структура E1-E15 (поля cls/posOnly/barId/bar/rate)
+'tdrow_structure_boundary.js',
 // v12.292 (test-tickdelta-bars-sci-boundary): renderTickDeltaBars sci-ветка B11-B13
 'tickdelta_bars_boundary.js',
 // v12.172 (test-reset-wrapper-boundary): confirmReset/applyReset wrapper tests
