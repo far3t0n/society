@@ -552,6 +552,11 @@
         .tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }
         /* v12.193 (ui-tick-jitter): Δ-бейджи фиксированная ширина — не дёргают строку при смене текста */
         .td-delta, .st-delta { min-width: 42px; text-align: center; }
+        /* v12.207 (ui-slider-block-jump): фикс. высота Δ-бейджей — класс pos/neg/zero
+           добавляет padding 1px 7px → высота 18→20px → строка 22→24px → блок слайдеров
+           прыгает при клике +/- (класс пропадает после pulse). min-height 22px +
+           box-sizing border-box — высота стабильна при смене класса. */
+        .td-delta, .st-delta { min-height: 22px; box-sizing: border-box; vertical-align: middle; }
         /* v12.193: строки тик-панели — фикс высоты (noTick: badges пустые → строки 22→14px → панель 146→115px прыжок) */
         .tick-delta .td-row { min-height: 22px; }
         .tick-delta .td-row.td-net { min-height: 27px; }
@@ -567,6 +572,11 @@
         .td-delta.zero, .st-delta.zero { background: #88888822; border-radius: 6px; padding: 1px 7px; }
         /* Δ-бейдж — inline-block: background/padding работают (span inline не рисует bg красиво) */
         .td-delta, .st-delta { display: inline-block; line-height: 1.5; }
+        /* v12.207 (ui-slider-block-jump): фикс. высота Δ-бейджей — класс pos/neg/zero
+           добавляет padding 1px 7px → высота 18→20px → тик-панель прыгает при клике +/-
+           (класс пропадает после pulse). Фикс: min-height 22px + box-sizing + vertical-align.
+           (БЫЛО 21px — дубль строки 559; 21 < 22 (padding 1px×2 + line 19.5) → min-height
+           не срабатывал, высота зависела от padding → прыжок 22↔24. Единая точка: 22px.) */
         /* тик-панель: Δ-бейдж крупнее (строки 14px → бейдж 13px) */
         .tick-delta .td-delta { font-size: 13px; }
         /* строки: border-left 3px (pos=green, neg=red, zero=transparent) — визуальный акцент */
@@ -789,24 +799,24 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.206"></script>
-    <script src="js/state.js?v=v12.206"></script>
-    <script src="js/actions.js?v=v12.206"></script>
-    <script src="js/foodcap.js?v=v12.206"></script>
-    <script src="js/territory.js?v=v12.206"></script>
-    <script src="js/stick.js?v=v12.206"></script>
-    <script src="js/game.js?v=v12.206"></script>
-    <script src="js/prestige.js?v=v12.206"></script>
-    <script src="js/progress.js?v=v12.206"></script>
-    <script src="js/formatters.js?v=v12.206"></script>
-    <script src="js/icons.js?v=v12.206"></script>
-    <script src="js/tick-cycle.js?v=v12.206"></script>
-    <script src="js/core.js?v=v12.206"></script>
-    <script src="js/tickdelta.js?v=v12.206"></script>
-    <script src="js/buttons.js?v=v12.206"></script>
-    <script src="js/hint.js?v=v12.206"></script>
-    <script src="js/sliders.js?v=v12.206"></script>
-    <script src="js/ui.js?v=v12.206"></script>
-    <script src="js/main.js?v=v12.206"></script>
+    <script src="js/config.js?v=v12.207"></script>
+    <script src="js/state.js?v=v12.207"></script>
+    <script src="js/actions.js?v=v12.207"></script>
+    <script src="js/foodcap.js?v=v12.207"></script>
+    <script src="js/territory.js?v=v12.207"></script>
+    <script src="js/stick.js?v=v12.207"></script>
+    <script src="js/game.js?v=v12.207"></script>
+    <script src="js/prestige.js?v=v12.207"></script>
+    <script src="js/progress.js?v=v12.207"></script>
+    <script src="js/formatters.js?v=v12.207"></script>
+    <script src="js/icons.js?v=v12.207"></script>
+    <script src="js/tick-cycle.js?v=v12.207"></script>
+    <script src="js/core.js?v=v12.207"></script>
+    <script src="js/tickdelta.js?v=v12.207"></script>
+    <script src="js/buttons.js?v=v12.207"></script>
+    <script src="js/hint.js?v=v12.207"></script>
+    <script src="js/sliders.js?v=v12.207"></script>
+    <script src="js/ui.js?v=v12.207"></script>
+    <script src="js/main.js?v=v12.207"></script>
 </body>
 </html>
