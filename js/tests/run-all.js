@@ -23,7 +23,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.204 (refactor-slider-validation): clampRoleValue() единая точка клампа ролей
 'clamprolevalue_boundary.js',
 // v12.208 (test-sliderclamp-boundary): clampSliderValue() unit-тесты (пара к clamprolevalue)
-'clampperslider_boundary.js']
+'clampperslider_boundary.js',
+// v12.209 (test-prestige-logmsg): doPrestige → logMsg — текст «Дерево переродилось» + [tick]-префикс
+'prestige_logmsg_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
