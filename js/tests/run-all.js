@@ -11,7 +11,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.172 (test-reset-wrapper-boundary): confirmReset/applyReset wrapper tests
 'reset_wrapper_boundary.js',
 // v12.183 (test-renderdonut-boundary): renderDonut DOM-рендер
-'renderdonut_boundary.js']
+'renderdonut_boundary.js','renderlog_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
