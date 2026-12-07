@@ -428,6 +428,16 @@ check('v12.216: override ПОСЛЕ warm-палитры v12.159 (append-патт
 check('v12.216: CSS .donut-value.food #4aff8a не тронут (10.7:1)',
     html.includes('.donut-value.food { color: #4aff8a; }'));
 
+// v12.217 (bug-donut-text-overflow-3digit): 3-значный cap (100/170 при terr1) = 45.4px при 10px,
+// 4-значный (1000/1000) = 59.3px > inner 48px → текст вылезал за круг. Фикс: .donut-value 8px
+// (3-знач = 36.3px, 4-знач = 47.5px ≤ 48px). Контракт: базовый .donut-value — font-size 8px.
+check('v12.217: CSS .donut-value font-size 8px (3/4-значный cap ≤ inner 48px)',
+    /\.donut-value\s*\{[^}]*font-size:\s*8px/.test(html));
+check('v12.217: override 8px ПОСЛЕ comment v12.182 (append-паттерн, last-wins)',
+    html.indexOf('font-size: 8px;') > html.indexOf('v12.182 (bug-donut-text-overflow)'));
+check('v12.217: mobile 12px override не тронут (v6.8 B22)',
+    html.includes('.donut-value { font-size: 12px; }'));
+
 
 // v12.137 (fix-tdrow-dup-pulse): CSS-дубль .tick-delta .td-row.tick-pulse (v4.9, строка 384)
 // — идентичный селектор rowpulse (v0.97, строка 311): CSS last-wins → строки тика мигали

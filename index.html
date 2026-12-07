@@ -145,6 +145,10 @@
             font-weight: bold;
             /* v12.182 (bug-donut-text-overflow): 14px → 10px — «100/120» при 14px = 63.6px
                вылетало за inner (48px). 10px = 45.4px, углы ~24.8px от центра (r=24) — в пределах. */
+            /* v12.217 (bug-donut-text-overflow-3digit): 3-значный cap (100/170, 100/250) = 45.4px,
+               4-значный (1000/1000) = 59.3px > inner 48px → текст вылезает за круг.
+               8px: 3-знач = 36.3px, 4-знач = 47.5px ≤ 48px (запас 0.5px), «8/8» = 14px */
+            font-size: 8px;
         }
         .donut-value.food { color: #4aff8a; }
         .donut-value.wood { color: #2a4a2a; }
@@ -803,24 +807,24 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.216"></script>
-    <script src="js/state.js?v=v12.216"></script>
-    <script src="js/actions.js?v=v12.216"></script>
-    <script src="js/foodcap.js?v=v12.216"></script>
-    <script src="js/territory.js?v=v12.216"></script>
-    <script src="js/stick.js?v=v12.216"></script>
-    <script src="js/game.js?v=v12.216"></script>
-    <script src="js/prestige.js?v=v12.216"></script>
-    <script src="js/progress.js?v=v12.216"></script>
-    <script src="js/formatters.js?v=v12.216"></script>
-    <script src="js/icons.js?v=v12.216"></script>
-    <script src="js/tick-cycle.js?v=v12.216"></script>
-    <script src="js/core.js?v=v12.216"></script>
-    <script src="js/tickdelta.js?v=v12.216"></script>
-    <script src="js/buttons.js?v=v12.216"></script>
-    <script src="js/hint.js?v=v12.216"></script>
-    <script src="js/sliders.js?v=v12.216"></script>
-    <script src="js/ui.js?v=v12.216"></script>
-    <script src="js/main.js?v=v12.216"></script>
+    <script src="js/config.js?v=v12.217"></script>
+    <script src="js/state.js?v=v12.217"></script>
+    <script src="js/actions.js?v=v12.217"></script>
+    <script src="js/foodcap.js?v=v12.217"></script>
+    <script src="js/territory.js?v=v12.217"></script>
+    <script src="js/stick.js?v=v12.217"></script>
+    <script src="js/game.js?v=v12.217"></script>
+    <script src="js/prestige.js?v=v12.217"></script>
+    <script src="js/progress.js?v=v12.217"></script>
+    <script src="js/formatters.js?v=v12.217"></script>
+    <script src="js/icons.js?v=v12.217"></script>
+    <script src="js/tick-cycle.js?v=v12.217"></script>
+    <script src="js/core.js?v=v12.217"></script>
+    <script src="js/tickdelta.js?v=v12.217"></script>
+    <script src="js/buttons.js?v=v12.217"></script>
+    <script src="js/hint.js?v=v12.217"></script>
+    <script src="js/sliders.js?v=v12.217"></script>
+    <script src="js/ui.js?v=v12.217"></script>
+    <script src="js/main.js?v=v12.217"></script>
 </body>
 </html>
