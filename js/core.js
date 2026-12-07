@@ -50,11 +50,13 @@ function renderCoreEquipment() {
 }
 // v8.2: renderCoreMeta — оркестратор (v11.4: 12→4 строки, 3 подфункции)
 function renderCoreMeta(noTick) { // v12.150: noTick в цепочку
-    renderCorePrestige();
+    // v12.175 (ui-remove-prestige): renderCorePrestige убран (stat удалён из index.html).
+    // Бэкенд (prestigeMult) — НЕ тронут (не ломает тесты).
     renderCoreTick(noTick); // v12.150: noTick (было: undefined → stale pos-бейдж)
     renderCoreVersion();
 }
-// v11.4: renderCorePrestige — ×mult (N=n)
+// v11.4: renderCorePrestige — УБРАН из UI (v12.175 ui-remove-prestige): stat «Перерождение» удалён из index.html.
+// Функция оставлена ( Prestige-рендер ×mult (N=n) ), но не вызывается — DOM-узел #prestige больше не существует.
 function renderCorePrestige() {
     const prEl = document.getElementById('prestige');
     if (!prEl) throw new Error('renderCorePrestige: нет #prestige'); // v9.3: явный (CODING_RULES 12)

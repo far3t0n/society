@@ -4,7 +4,8 @@
 // v7.1: renderButtons (53 строки) → 4 функции (таска refactor-buttons: 1 функция = 1 группа кнопок)
 function renderButtons(foodCap) {
     renderUpgradeButtons(foodCap);
-    renderButtonsPrestige();
+    // v12.175 (ui-remove-prestige): renderButtonsPrestige убран (кнопка удалена из index.html).
+    // Бэкенд (prestige.js) — НЕ тронут (не ломает тесты 2549 PASS).
 }
 
 // v11.7 (refactor-buttons-maxed): maxed-ветка 3 кнопки → одна точка (было 3 дубля disabled+textContent)

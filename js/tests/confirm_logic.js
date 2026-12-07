@@ -1,6 +1,6 @@
-// v12.68 (refactor-confirm-logic): confirmAction + prestigeConfirmText + resetConfirmText.
+// v12.68 (refactor-confirm-logic): confirmAction + resetConfirmText.
+// v12.175 (ui-remove-prestige): prestigeConfirmText удалён (prestige UI убран).
 // T1: confirmAction — пробрасывает message в confirm() (headless: confirm=true).
-// T2: prestigeConfirmText — точный текст (181 символ, как было inline).
 // T3: resetConfirmText — точный текст.
 const { makeAPI } = require('./test_env.js');
 
@@ -10,7 +10,7 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-const API = makeAPI(null, '{ confirmAction, prestigeConfirmText, resetConfirmText, prestigeInfo, state: () => state, setState: s => { state = s; } }');
+const API = makeAPI(null, '{ confirmAction, resetConfirmText, prestigeInfo, state: () => state, setState: s => { state = s; } }');
 
 // T1: confirmAction — message → confirm() (headless stub возвращает true, но аргумент важен)
 {
@@ -22,12 +22,8 @@ const API = makeAPI(null, '{ confirmAction, prestigeConfirmText, resetConfirmTex
     check('T1: confirmAction — message проброшен в confirm, результат true', r === true && captured === 'test msg');
 }
 
-// T2: prestigeConfirmText — точный текст (N=2, M: 1 → 1.5)
-{
-    const txt = API.prestigeConfirmText({ n: 2, currentMult: 1, nextMult: 1.5 });
-    const expected = '🌳 Дерево переродилось?\n+2 очков (×1.00 → ×1.50 навсегда).\nВесь прогресс run будет удалён.';
-    check('T2: prestigeConfirmText — точный текст (N=2, ×1→×1.5)', txt === expected);
-}
+// v12.175: T2 prestigeConfirmText — УДАЛЁН (prestige UI убран из index.html).
+// Бэкенд (prestigeN/prestigeMult) не тронут.
 
 // T3: resetConfirmText — точный текст
 {

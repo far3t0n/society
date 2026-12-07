@@ -23,7 +23,7 @@ ok((core.match(/<svg class="icon"/g) || []).length >= 4, 'T4: #core — 4+ ик�
 const panel = html.split('id="tick-panel"')[1].split('<!-- v0.85')[0];
 ok((panel.match(/<svg class="icon"/g) || []).length === 6, 'T5: #tick-panel — 6 иконок (тик/добыча/потребление/net/наука/люди)');
 const btns = html.split('class="buttons"')[1];
-ok((btns.match(/<svg class="icon"/g) || []).length === 5, 'T5b: #buttons — 5 иконок');
+ok((btns.match(/<svg class="icon"/g) || []).length === 4, 'T5b: #buttons — 4 иконки (v12.175 prestige убран)');
 const css = html.split('</style>')[0];
 ok(/svg\.icon\s*{[^}]*width:\s*1em[^}]*currentColor/.test(css), 'T6: CSS svg.icon (1em + currentColor)');
 ok(html.includes("js/icons.js?v="), 'T7: script icons.js в index.html (version-agnostic)');

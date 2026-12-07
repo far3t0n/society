@@ -29,7 +29,7 @@ check('throw: renderCore нет #science', hide('science', () => threw(() => API
 
 check('throw: renderCoreResources нет #stickTicks', hide('stickTicks', () => threw(() => API.renderCoreResources(food), 'нет #stickTicks')));
 check('throw: renderCoreResources нет #eq-fill', hide('eq-fill', () => threw(() => API.renderCoreResources(food), 'нет #eq-fill')));
-check('throw: renderCoreResources нет #prestige', hide('prestige', () => threw(() => API.renderCoreResources(food), 'нет #prestige')));
+// v12.175 (ui-remove-prestige): #prestige узел удалён — renderCorePrestige не вызывается.
 check('throw: renderCoreResources нет #version', hide('version', () => threw(() => API.renderCoreResources(food), 'нет #version')));
 
 check('throw: tdDeltaRows нет #td-cons-fill', hide('td-cons-fill', () => threw(() => API.tdDeltaRows(food, {}, false), 'нет #td-cons-fill'))); // v12.129: noTick=false (bars)
@@ -44,7 +44,7 @@ check('throw: renderTickDelta нет #td-prod-fill', hide('td-prod-fill', () => 
 check('throw: renderTickDelta нет #td-sci-fill', hide('td-sci-fill', () => threw(() => API.renderTickDelta(food, {people: 0, sci: 0}, false), 'нет #td-sci-fill')));
 
 check('throw: renderButtons нет #btn-literacy', hide('btn-literacy', () => threw(() => API.renderButtons(120), 'нет #btn-literacy')));
-check('throw: renderButtons нет #btn-prestige', hide('btn-prestige', () => threw(() => API.renderButtons(120), 'нет #btn-prestige')));
+// v12.175 (ui-remove-prestige): #btn-prestige удалён — renderButtonsPrestige не вызывается.
 check('throw: renderButtons нет #btn-yield', hide('btn-yield', () => threw(() => API.renderButtons(120), 'нет #btn-yield')));
 
 check('throw: renderHint нет #hint', hide('hint', () => threw(() => API.renderHint(120), 'нет #hint')));

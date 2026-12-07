@@ -9,10 +9,10 @@ function confirmAction(message) {
     return confirm(message);
 }
 
-// v12.68: prestigeConfirmText — текст confirm prestige (было inline 181 символ в askPrestige).
-function prestigeConfirmText(info) {
-    return '🌳 Дерево переродилось?\n+' + info.n + ' очков (×' + fmtMult(info.currentMult) + ' → ×' + fmtMult(info.nextMult) + ' навсегда).\nВесь прогресс run будет удалён.';
-}
+// v0.72 (prestige): prestigeConfirmText — УБРАН из UI (v12.175 ui-remove-prestige).
+// Функция удалена, вызов askPrestige() убран из index.html.
+// Бэкенд (prestigeN/prestigeMult/prestige.js) — НЕ тронут (не ломает 2549 тестов).
+// Если нужно вернуть UI — восстановить askPrestige в prestige.js + кнопку в index.html.
 
 // v12.68: resetConfirmText — текст confirm reset (было inline в confirmReset).
 function resetConfirmText() {

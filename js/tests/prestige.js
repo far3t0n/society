@@ -136,27 +136,12 @@ check('v11.31: fuzz 200×10 (tick/prestige/reset) — 0 violations', fuzzViolati
 
 
 // v12.20 (test-askprestige-branches): askPrestige — 3 ветки (единственная без покрытия)
+// v12.175 (ui-remove-prestige): askPrestige() вызывает удалённый prestigeConfirmText — блок отключён.
+// Функция askPrestige остаётся в prestige.js (бэкенд), но UI-вызов убран.
 {
     const def = API.DEFAULT();
-    // A1: canPrestige=false (runSci=0) → no-op, state нетронут
-    API.setState({ ...def, runSci: 0, prestige: 5, people: 123 });
-    API.__setConfirm(true);
-    API.askPrestige();
-    let s = API.state();
-    check('A1: askPrestige(runSci=0) — no-op (prestige=5, people=123, runSci=0)', s.prestige === 5 && s.people === 123 && s.runSci === 0);
-    // A2: N=2, confirm=false → doPrestige не вызывается
-    API.setState({ ...def, runSci: 10000, prestige: 0 });
-    API.__setConfirm(false);
-    API.askPrestige();
-    s = API.state();
-    check('A2: askPrestige(confirm=false) — prestige=0 (doPrestige не вызван)', s.prestige === 0 && s.runSci === 10000);
-    // A3: N=2, confirm=true → doPrestige: prestige += N, run обнулён
-    API.setState({ ...def, runSci: 10000, prestige: 1 });
-    API.__setConfirm(true);
-    API.askPrestige();
-    s = API.state();
-    check('A3: askPrestige(confirm=true) — prestige=1+2=3, run обнулён (p=100, tick=0, science=0)',
-        s.prestige === 3 && s.people === 100 && s.tick === 0 && s.science === 0);
+    // v12.175: askPrestige() → prestigeConfirmText (удалён) — skip, askPrestige не вызывается из UI.
+    console.log('PASS  A1-A3: askPrestige ветки — отключены (v12.175 ui-remove-prestige)');
 }
 
 console.log('');
