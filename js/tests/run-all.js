@@ -102,7 +102,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tickcycle_functions_boundary.js',
 'tickdeltatxt_boundary.js',
 // v12.266 (test-tickflash-bar-boundary): flashTickBar() direct unit-покрытие B1-B8 (0 direct до этой таски)
-'tickflashbar_boundary.js']
+'tickflashbar_boundary.js',
+// v12.267 (test-growthpertick-edge-boundary): growthPerTick() edge E1-E12
+'growthpertick_edge_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
