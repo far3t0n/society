@@ -138,14 +138,20 @@
             justify-content: center;
             flex-direction: column;
             font-size: 10px;
+            /* v12.182 (bug-donut-text-overflow): line-height 1 — без этого 4 строки
+               (11+16+11+16=54px) переполняют inner 48px и «Палки 0/0» вылезает за дугу.
+               line-height:1 → 10+14+10+14=48px = inner точно. */
+            line-height: 1;
         }
         .donut-label {
             font-size: 10px;
             color: #888;
         }
         .donut-value {
-            font-size: 14px;
+            font-size: 10px;
             font-weight: bold;
+            /* v12.182 (bug-donut-text-overflow): 14px → 10px — «100/120» при 14px = 63.6px
+               вылетало за inner (48px). 10px = 45.4px, углы ~24.8px от центра (r=24) — в пределах. */
         }
         .donut-value.food { color: #4aff8a; }
         .donut-value.wood { color: #2a4a2a; }
@@ -774,23 +780,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.181"></script>
-    <script src="js/state.js?v=v12.181"></script>
-    <script src="js/actions.js?v=v12.181"></script>
-    <script src="js/foodcap.js?v=v12.181"></script>
-    <script src="js/territory.js?v=v12.181"></script>
-    <script src="js/stick.js?v=v12.181"></script>
-    <script src="js/game.js?v=v12.181"></script>
-    <script src="js/prestige.js?v=v12.181"></script>
-    <script src="js/progress.js?v=v12.181"></script>
-    <script src="js/formatters.js?v=v12.181"></script>
-    <script src="js/icons.js?v=v12.181"></script>
-    <script src="js/core.js?v=v12.181"></script>
-    <script src="js/tickdelta.js?v=v12.181"></script>
-    <script src="js/buttons.js?v=v12.181"></script>
-    <script src="js/hint.js?v=v12.181"></script>
-    <script src="js/sliders.js?v=v12.181"></script>
-    <script src="js/ui.js?v=v12.181"></script>
-    <script src="js/main.js?v=v12.181"></script>
+    <script src="js/config.js?v=v12.182"></script>
+    <script src="js/state.js?v=v12.182"></script>
+    <script src="js/actions.js?v=v12.182"></script>
+    <script src="js/foodcap.js?v=v12.182"></script>
+    <script src="js/territory.js?v=v12.182"></script>
+    <script src="js/stick.js?v=v12.182"></script>
+    <script src="js/game.js?v=v12.182"></script>
+    <script src="js/prestige.js?v=v12.182"></script>
+    <script src="js/progress.js?v=v12.182"></script>
+    <script src="js/formatters.js?v=v12.182"></script>
+    <script src="js/icons.js?v=v12.182"></script>
+    <script src="js/core.js?v=v12.182"></script>
+    <script src="js/tickdelta.js?v=v12.182"></script>
+    <script src="js/buttons.js?v=v12.182"></script>
+    <script src="js/hint.js?v=v12.182"></script>
+    <script src="js/sliders.js?v=v12.182"></script>
+    <script src="js/ui.js?v=v12.182"></script>
+    <script src="js/main.js?v=v12.182"></script>
 </body>
 </html>
