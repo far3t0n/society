@@ -124,5 +124,36 @@ function makeFood(produced, consumption) {
     check('B10: net=0 → width=0%', bar.style.width === '0%');
 }
 
+// B11: rowId='sci' → TD_ROWS sci-строка (bar:true) → generic-ветка (не 'net') — не бросает
+{
+    const food = makeFood(100, 60);
+    const ctx = makeCtx(food);
+    let threw = false;
+    try {
+        API.renderTickDeltaBars('sci', ctx);
+    } catch (e) { threw = true; }
+    check('B11: rowId=sci → generic-ветка, не throw (td-sci-fill в AUTO_IDS)', !threw);
+}
+
+// B12: rowId='sci' → width = pct(food.consumption, flowShare) — generic-ветка (val=consumption, НЕ science)
+{
+    const food = makeFood(100, 50); // produced=100, cons=50 → flowShare=max(100,50,1)=100; pct(50,100)=50
+    const ctx = makeCtx(food);
+    API.renderTickDeltaBars('sci', ctx);
+    const bar = API.el('td-sci-fill');
+    check('B12: rowId=sci → width=pct(cons,flowShare)=50% (generic-ветка, val=consumption)', bar.style.width === '50%');
+}
+
+// B13: rowId='sci' ≠ 'prod'/'cons'/'net' — независимый бар; prod-fill не мутируется
+{
+    const food = makeFood(80, 120); // flowShare=max(80,120,1)=120
+    const ctx = makeCtx(food);
+    const prodBar = API.el('td-prod-fill');
+    const prodBefore = prodBar.style.width;
+    API.renderTickDeltaBars('sci', ctx);
+    check('B13: sci-bar не трогает td-prod-fill (независимый узел)', prodBar.style.width === prodBefore);
+    check('B13: sci width=pct(120,120)=100% (val=cons)', API.el('td-sci-fill').style.width === '100%');
+}
+
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
 console.log('ALL PASS');
