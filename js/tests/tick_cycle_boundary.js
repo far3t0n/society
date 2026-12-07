@@ -17,34 +17,34 @@ function check(name, cond) {
 check('C1: CYCLE_MS = CONFIG.TICK_MS (1000)', API.CYCLE_MS === API.TICK_MS);
 check('C1: CYCLE_MS = 1000', API.CYCLE_MS === 1000);
 
-// C2: initTickCycle — дуга пуста (565), стрелка 0°, transition 1s
+// C2: initTickCycle — дуга пуста (565), стрелка 0°, animation infinite (v12.274: transition → animation)
 { API.initTickCycle();
   check('C2: init — paint dashoffset=565', paint.style.strokeDashoffset === '565');
   check('C2: init — hand rotate(0deg)', hand.style.transform === 'rotate(0deg)');
-  check('C2: init — paint transition = stroke-dashoffset 1000ms linear', paint.style.transition === 'stroke-dashoffset 1000ms linear');
-  check('C2: init — hand transition = transform 1000ms linear', hand.style.transition === 'transform 1000ms linear');
+  check('C2: init — paint animation = tick-paint 1000ms linear infinite', paint.style.animation === 'tick-paint 1000ms linear infinite');
+  check('C2: init — hand animation = tick-hand 1000ms linear infinite', hand.style.animation === 'tick-hand 1000ms linear infinite');
 }
 
-// C3: resetTickCycle — рестарт цикла: dashoffset 0, стрелка 360°, transition restore
+// C3: resetTickCycle — синхронизация с тиком: animation-play-state paused → reflow → running (v12.274)
 { API.resetTickCycle();
-  check('C3: reset — paint dashoffset=0', paint.style.strokeDashoffset === '0');
-  check('C3: reset — hand rotate(360deg)', hand.style.transform === 'rotate(360deg)');
-  check('C3: reset — paint transition restore', paint.style.transition === 'stroke-dashoffset 1000ms linear');
-  check('C3: reset — hand transition restore', hand.style.transition === 'transform 1000ms linear');
+  check('C3: reset — paint animationPlayState = running', paint.style.animationPlayState === 'running');
+  check('C3: reset — hand animationPlayState = running', hand.style.animationPlayState === 'running');
+  check('C3: reset — paint dashoffset=565 (reflow сброс)', paint.style.strokeDashoffset === '565');
+  check('C3: reset — hand rotate(0deg) (reflow сброс)', hand.style.transform === 'rotate(0deg)');
 }
 
 // C4: gameTick → tickFlash → resetTickCycle (сброс в момент тика, синхронно)
 { const t0 = intervals.length;
   API.tick();
   check('C4: gameTick — интервалов не добавилось', intervals.length === t0);
-  check('C4: gameTick → tickFlash — resetTickCycle (hand 360°)', hand.style.transform === 'rotate(360deg)');
-  check('C4: gameTick → tickFlash — resetTickCycle (dashoffset 0)', paint.style.strokeDashoffset === '0');
+  check('C4: gameTick → tickFlash — resetTickCycle (animationPlayState running)', paint.style.animationPlayState === 'running');
+  check('C4: gameTick → tickFlash — resetTickCycle (dashoffset 565)', paint.style.strokeDashoffset === '565');
 }
 
 // C5: idempotent — повторный reset не ломает состояние
 { API.resetTickCycle(); API.resetTickCycle();
-  check('C5: reset ×2 — hand 360° (idempotent)', hand.style.transform === 'rotate(360deg)');
-  check('C5: reset ×2 — paint dashoffset=0', paint.style.strokeDashoffset === '0');
+  check('C5: reset ×2 — animationPlayState running (idempotent)', paint.style.animationPlayState === 'running');
+  check('C5: reset ×2 — paint dashoffset=565', paint.style.strokeDashoffset === '565');
 }
 
 // C6: HTML — узлы часов присутствуют (index.html, statический скелет)

@@ -36,9 +36,9 @@ function check(name, cond) {
   const allOk = TARGETS.every(([id, cls]) => __els[id].added.includes(cls));
   check('T3: tickFlash → все 6 externals TARGETS', allOk); }
 
-// T4: tickFlash() → resetTickCycle side-effect (hand.transform = rotate(360deg))
+// T4: tickFlash() → resetTickCycle side-effect (hand.animationPlayState = running, v12.274)
 { API.tickFlash();
-  check('T4: tickFlash → hand.transform = rotate(360deg)', __els['tick-cycle-hand'].style.transform === 'rotate(360deg)'); }
+  check('T4: tickFlash → hand.animationPlayState = running', __els['tick-cycle-hand'].style.animationPlayState === 'running'); }
 
 // T5: tickFlash() ×2 → .tick-bar added растёт на 2 (idempotent re-pulse: remove+add)
 { const bar = document.querySelector('#tick-progress .tick-bar');
@@ -51,13 +51,13 @@ function check(name, cond) {
   document.getElementById = (id) => (id === 'tick-panel' ? null : realGE(id));
   const bar = document.querySelector('#tick-progress .tick-bar');
   const beforeBar = bar.added.length;
-  const beforeHand = __els['tick-cycle-hand'].style.transform;
+  const beforeHand = __els['tick-cycle-hand'].style.animationPlayState;
   let threw = false;
   try { API.tickFlash(); } catch (e) { threw = e.message.includes('tickFlash: нет #tick-panel'); }
   document.getElementById = realGE;
   check('T6: throw #tick-panel', threw);
   check('T6: throw → .tick-bar side-effect НЕ выполнен', bar.added.length === beforeBar);
-  check('T6: throw → hand.transform НЕ изменён', __els['tick-cycle-hand'].style.transform === beforeHand); }
+  check('T6: throw → hand.animationPlayState НЕ изменён', __els['tick-cycle-hand'].style.animationPlayState === beforeHand); }
 
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
 console.log('ALL PASS');

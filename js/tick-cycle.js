@@ -10,41 +10,40 @@
 // «часы крутятся 1 раз и все, пока катятся — проходит 4 тика». Теперь дуга рисуется за 1 тик.
 const CYCLE_MS = CONFIG.TICK_MS;
 
-// v12.202: initTickCycle — transition duration из CYCLE_MS, стартовое состояние.
-// Reflow-restart: CSS transition управляется через JS (paint.style.transition).
+// v12.202: initTickCycle — CSS animation infinite вместо transition.
+// Bug-fix v12.274: transition не перезапускается при repeat-циклах → стрелка замирает после 1 оборота.
+// Решение: CSS @keyframes animation с infinite (автоматический repeat).
 function initTickCycle() {
     const paint = document.getElementById('tick-cycle-paint');
     const hand = document.getElementById('tick-cycle-hand');
     if (!paint) throw new Error('initTickCycle: нет #tick-cycle-paint');
     if (!hand) throw new Error('initTickCycle: нет #tick-cycle-hand');
-    // Transition: dashoffset 565→0 за CYCLE_MS (дуга растёт); стрелка rotate 0→360.
-    paint.style.transition = 'stroke-dashoffset ' + CYCLE_MS + 'ms linear';
-    hand.style.transition = 'transform ' + CYCLE_MS + 'ms linear';
-    // Начальное состояние: дуга пуста (565), стрелка на 12 (0°).
+    // CSS animation: дуга растёт 565→0 за CYCLE_MS, стрелка rotate 0→360 за CYCLE_MS, infinite repeat.
+    paint.style.animation = 'tick-paint ' + CYCLE_MS + 'ms linear infinite';
+    hand.style.animation = 'tick-hand ' + CYCLE_MS + 'ms linear infinite';
+    // Начальное состояние (animation перезаписывает).
     paint.style.strokeDashoffset = '565';
     hand.style.transform = 'rotate(0deg)';
 }
 
-// v12.202: resetTickCycle — при каждом тике (360° замыкание = новый тик).
-// Reflow-restart паттерн (v0.97): remove transition → сброс → reflow → restore → анимация.
+// v12.202: resetTickCycle — синхронизация с тиком (перезапуск animation).
+// Bug-fix v12.274: animation-play-state:running → reset → reflow → running.
 function resetTickCycle() {
     const paint = document.getElementById('tick-cycle-paint');
     const hand = document.getElementById('tick-cycle-hand');
     if (!paint) throw new Error('resetTickCycle: нет #tick-cycle-paint');
     if (!hand) throw new Error('resetTickCycle: нет #tick-cycle-hand');
-    // Remove transition — сброс без анимации
-    paint.style.transition = 'none';
-    hand.style.transition = 'none';
-    // Сброс в стартовое состояние
+    // Stop animation.
+    paint.style.animationPlayState = 'paused';
+    hand.style.animationPlayState = 'paused';
+    // Сброс в стартовое состояние.
     paint.style.strokeDashoffset = '565';
     hand.style.transform = 'rotate(0deg)';
-    // Reflow (void offsetWidth) — фиксируем сброс перед рестартом
+    // Reflow (void offsetWidth) — фиксируем сброс перед рестартом.
     void paint.offsetWidth;
-    // Restore transition + целевое состояние (анимация заново)
-    paint.style.transition = 'stroke-dashoffset ' + CYCLE_MS + 'ms linear';
-    hand.style.transition = 'transform ' + CYCLE_MS + 'ms linear';
-    paint.style.strokeDashoffset = '0';
-    hand.style.transform = 'rotate(360deg)';
+    // Restart animation.
+    paint.style.animationPlayState = 'running';
+    hand.style.animationPlayState = 'running';
 }
 
 // v12.202: export API для тестов (singleton scope, не модуль)

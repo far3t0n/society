@@ -94,11 +94,19 @@
            Фиксированный размер 200×200 (viewBox 0 0 200 200), без цифр/слов. */
         .tick-cycle-container { display: flex; justify-content: center; flex-shrink: 0; }
         #tick-cycle { width: 200px; height: 200px; display: block; }
-        /* v12.202: дуга покраски — stroke-dashoffset 565→0 за CYCLE_MS (=TICK_MS, 1s).
-           Reflow-restart: JS сбрасывает dashoffset=565 в момент тика (tick-cycle.js) */
-        #tick-cycle-paint { stroke-dashoffset: 565; transition: stroke-dashoffset linear; }
-        /* v12.202: часовая стрелка — rotate 0→360 за CYCLE_MS, transform-origin центр */
-        #tick-cycle-hand { transform-box: view-box; transform-origin: 100px 100px; }
+        /* v12.274 (bug-tick-cycle-transition P0): CSS @keyframes animation infinite.
+           Было: transition (один цикл, потом замирает) → animation infinite (автоматический repeat).
+           Reflow-restart: JS сбрасывает animation-play-state в момент тика (tick-cycle.js). */
+        @keyframes tick-paint {
+          from { stroke-dashoffset: 565; }
+          to { stroke-dashoffset: 0; }
+        }
+        @keyframes tick-hand {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        #tick-cycle-paint { stroke-dashoffset: 565; animation: tick-paint 1000ms linear infinite; }
+        #tick-cycle-hand { transform-box: view-box; transform-origin: 100px 100px; animation: tick-hand 1000ms linear infinite; }
         
         .donut-container {
             display: flex;
