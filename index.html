@@ -517,6 +517,13 @@
         .event-log::-webkit-scrollbar, .col-l::-webkit-scrollbar, .col-r::-webkit-scrollbar { width: 6px; }
         .event-log::-webkit-scrollbar-thumb, .col-l::-webkit-scrollbar-thumb, .col-r::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
         .event-log::-webkit-scrollbar-track, .col-l::-webkit-scrollbar-track, .col-r::-webkit-scrollbar-track { background: transparent; }
+        /* v12.178: mobile scroll-fix — на узких экранах контент не влезает в 100vh
+           (кнопки/progress за clip) → page-scroll вместо скрытия. Desktop не трогаем:
+           контракт v12.176 (clip, focus без page-shift) сохраняется. */
+        @media (max-width: 767px) {
+            html, body { height: auto; min-height: 100vh; overflow: visible; }
+            .container { height: auto; min-height: 100vh; overflow: visible; }
+        }
         /* font-features: tabular-nums — цифры не «прыгают» (tick-панель, статы) */
         .tick-delta, .stat-value, .sliders .sl-v { font-variant-numeric: tabular-nums; }
             /* v12.83 (feature-svg-icons): svg.icon — 1em, currentColor (наследуется от текста) */
@@ -717,23 +724,23 @@
         </div>
     </div>
     
-    <script src="js/config.js?v=v12.176"></script>
-    <script src="js/state.js?v=v12.176"></script>
-    <script src="js/actions.js?v=v12.176"></script>
-    <script src="js/foodcap.js?v=v12.176"></script>
-    <script src="js/territory.js?v=v12.176"></script>
-    <script src="js/stick.js?v=v12.176"></script>
-    <script src="js/game.js?v=v12.176"></script>
-    <script src="js/prestige.js?v=v12.176"></script>
-    <script src="js/progress.js?v=v12.176"></script>
-    <script src="js/formatters.js?v=v12.176"></script>
-    <script src="js/icons.js?v=v12.176"></script>
-    <script src="js/core.js?v=v12.176"></script>
-    <script src="js/tickdelta.js?v=v12.176"></script>
-    <script src="js/buttons.js?v=v12.176"></script>
-    <script src="js/hint.js?v=v12.176"></script>
-    <script src="js/sliders.js?v=v12.176"></script>
-    <script src="js/ui.js?v=v12.176"></script>
-    <script src="js/main.js?v=v12.176"></script>
+    <script src="js/config.js?v=v12.178"></script>
+    <script src="js/state.js?v=v12.178"></script>
+    <script src="js/actions.js?v=v12.178"></script>
+    <script src="js/foodcap.js?v=v12.178"></script>
+    <script src="js/territory.js?v=v12.178"></script>
+    <script src="js/stick.js?v=v12.178"></script>
+    <script src="js/game.js?v=v12.178"></script>
+    <script src="js/prestige.js?v=v12.178"></script>
+    <script src="js/progress.js?v=v12.178"></script>
+    <script src="js/formatters.js?v=v12.178"></script>
+    <script src="js/icons.js?v=v12.178"></script>
+    <script src="js/core.js?v=v12.178"></script>
+    <script src="js/tickdelta.js?v=v12.178"></script>
+    <script src="js/buttons.js?v=v12.178"></script>
+    <script src="js/hint.js?v=v12.178"></script>
+    <script src="js/sliders.js?v=v12.178"></script>
+    <script src="js/ui.js?v=v12.178"></script>
+    <script src="js/main.js?v=v12.178"></script>
 </body>
 </html>
