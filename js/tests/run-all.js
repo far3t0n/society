@@ -124,7 +124,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.284 (test-computefood-capwall-boundary): computeFood() cap-wall интеграция W1-W10
 'computefood_capwall_boundary.js',
 // v12.287 (test-tickmovement-stall-boundary): tickMovement() edge E1-E12 (Inf/NaN/-0/subnormal/monotonicity)
-'tickmovement_stall_boundary.js']
+  'tickmovement_stall_boundary.js',
+  // v12.288 (test-slidermaxother-edge-boundary): sliderMaxOther() edge-случаи E1-E12
+  'slidermaxother_edge_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
