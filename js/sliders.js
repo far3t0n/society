@@ -238,8 +238,9 @@ function syncSlider(w, val, max, pinnedMark) {
 
 // v3.10 (B31 T9): pinned food = остаток после wood/sci (cap = предел добычи, не назначения;
 // eff>1 → labor>cap → sum = labor). v3.26 (B34): food max = min(labor, cap).
-function sliderFoodMax(foodUsedAmt) {
-    return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(foodUsedAmt)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
+// v12.296 (refactor-sliderfoodmax-labor): переименован параметр foodUsedAmt → labor (аргумент уже labor из sliderSpecs:267).
+function sliderFoodMax(labor) {
+    return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(labor)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
 }
 
 // v3.10: pinned → labor - ww - priests; no-pin → foodUsedAmt.
