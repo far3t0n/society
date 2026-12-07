@@ -93,7 +93,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.249 (test-tdrows-ctx-boundary): tdDeltaRows() ctx-контракт K1-K8 — прямые unit-тесты
 'tdrows_ctx_boundary.js',
 // v12.255 (test-gameflow-killgrowth-chain-boundary): gameTick-пайплайн killDeficit → applyGrowth chain
-'gameflow_killgrowth_chain_boundary.js']
+'gameflow_killgrowth_chain_boundary.js',
+// v12.258 (test-distributekill-boundary): distributeKill() прямые unit-тесты D1-D12 (0 isolated coverage)
+'distributekill_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
