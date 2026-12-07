@@ -110,7 +110,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.273 (test-pinfood-boundary): pinFood() direct boundary B1-B8 (0 direct unit-покрытия)
 'pinfood_boundary.js',
 // v12.274 (test-renderupgradebtn-boundary): renderUpgradeBtn() прямые unit-тесты R1-R6
-'renderupgradebtn_boundary.js']
+'renderupgradebtn_boundary.js',
+// v12.275 (bug-slider-sum-exceed-labor): regression T1-T8 — sum<=labor invariant при people=120 (task-repro)
+'slider_sum_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
