@@ -1,19 +1,19 @@
 {
   "queue": [
     {
-      "id": 36,
-      "file": "/home/u/society/tasks/task_036.md",
-      "title": "refactor-check-long-functions",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 37,
       "file": "/home/u/society/tasks/task_037.md",
       "title": "chore-task-manager-orphan-cleanup",
       "priority": "P2",
       "status": "pending"
+    },
+    {
+      "id": 38,
+      "file": "/home/u/society/tasks/task_038.md",
+      "title": "investigate-food-production-bug",
+      "priority": "P0",
+      "status": "pending"
     }
   ],
-  "next_id": 38
+  "next_id": 39
 }
