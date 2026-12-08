@@ -1011,3 +1011,20 @@ Task 068 требовал разбить renderUpgradeBtn() на подфунк�
 - research_log.md обновлён
 
 **Next:** PICK_TASK — очередь: 079 (P2), 082 (P2), 080 (P3), 081 (P3). Взять 079 (tdDeltaCell DOM-кэш).
+
+---
+
+## Task 080: architecture-md-stale-v12.520
+
+**Проблема:** architecture.md содержит устаревшие цифры:
+- JS-файлы: заявлено 18 (production), реально 21
+- Тесты: заявлено 307, реально 315
+- VERSION: v12.521 в обоих местах (синхронизирован ✓)
+- Тесты PASS: 5922 (в changelog устарело 5916)
+
+**Исправлено:**
+- production: 18 → 21
+- tests: 307 → 315  
+- v12.x tests: 5916 → 5922
+
+**Статус:** DONE

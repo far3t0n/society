@@ -4,7 +4,7 @@
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
 - **Версия:** v12.521 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
-- **JS-файлы:** 18 (production), 307 (tests)
+- **JS-файлы:** 21 (production), 315 (tests)
 - **Тесты:** 5922 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
@@ -64,7 +64,7 @@ gameTick():
 - **js/tests/run-all.js** — запуск всех тестов (files array)
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 305 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 315 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
@@ -93,7 +93,7 @@ gameTick():
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)
-- **v12.x** — тесты (5916 PASS, boundary, integration, regression)
+- **v12.x** — тесты (5922 PASS, boundary, integration, regression)
 - **v12.515** — refactor-state-console-warn (task 069)
 - **v12.516** — refactor-sliders-decomposition complete (task 070)
 - **v12.517** — task_manager refactor + unit tests (task 073)
