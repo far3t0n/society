@@ -1,13 +1,5 @@
 {
-  "current_task": {
-    "id": 11,
-    "file": "/home/u/society/tasks/task_011.md",
-    "title": "test-doPrestige-reset-contract",
-    "priority": "P2",
-    "status": "pending",
-    "phase": "IMPLEMENT",
-    "note": "R3 gap: doPrestige_reset_contract.js покрывает R1/R2/R4/R5 (22 checks PASS), но R3 (log=[] + logMsg текст) НЕ покрыт в этом файле. R3 покрыт в prestige_logmsg_boundary.js (L1-L7) + resetlog_boundary.js (R4). Задача 011 закрыта как дубль — спецификация устарела (v12.209 уже покрыла)."
-  },
-  "last_updated": "2026-12-08T18:06:00Z",
-  "phase": "COMMIT"
+  "current_task": null,
+  "last_updated": "2026-12-08T19:20:49.798903",
+  "phase": "NO_TASKS"
 }

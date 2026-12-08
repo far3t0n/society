@@ -349,3 +349,23 @@
 - research_log.md обновлён
 
 **Next:** PICK_TASK — очередь: task 012 (test-setSlider-boundary P2), task 013 (cleanup-orphan-task-files P3)
+
+## 2026-12-08 19:21 (прогон 14, CLEANUP, task 011+012)
+**Фаза:** State cleanup → task 012 (duplicate)
+
+**Motivation:** Найден stale state — task 011 был completed в прогоне 13, но current_task.json не обновлён (остался pending). Исправлено вручную. Взят task 012 (test-setSlider-boundary), обнаружен дубль: setslider_boundary.js уже существует (116 строк, T1-T7.9, 21 checks PASS), покрывает ВСЮ спецификацию из test-sliders-dup-boundary.md.
+
+**Findings:**
+1. current_task.json: task 011 stale (completed но не removed из current)
+2. setslider_boundary.js покрыл spec T1-T6 полностью:
+   - T1 (value>labor clamp), T2 (NaN), T2.5 (Infinity), T2.6 (-5),
+   - T3-T3.5 (round + overflow clampRoles), T4 (people=0),
+   - T5-T5.5 (invariants), T6 (pinFood), T7-T7.9 (unpinFood variants + DOM)
+3. Task 012 = дубль, новых тестов не требуется
+
+**Actions:**
+- fix_current_task.py: cleaned stale state (task 011 → null)
+- Task 012 closed (spec already covered)
+- Suite: 5831 PASS, 0 FAIL
+
+**Next:** PICK_TASK — task 013 (cleanup-orphan-task-files, P3)
