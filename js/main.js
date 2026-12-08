@@ -45,22 +45,23 @@ function flashTickPanel() {
         pulse(deltaEl, 'tick-pulse');
     }
 }
+// v12.405 (refactor-flashexternals-table-extract): TARGETS вынесены в константу (читабельность, длина функции)
+const FE_TICK_TARGETS = [
+    ['tick', 'tick-pulse'],
+    ['hex-home', 'tick-pulse'],
+    ['people-d', 'tick-pulse'],
+    ['donut', 'tick-pulse'],        // v12.132: donut мигает в момент тика
+    ['eq-fill', 'eq-pulse-tick'],
+    ['balance', 'bl-flash'],
+];
+
 function flashExternals() {
     // v2.0: hex 🏠 — мигает в момент тика (дом = деревня живёт)
     // v11.43: getElementById -> throw (CODING_RULES 12)
-    // v12.37 (refactor-flashexternals-table): 4×(getId+throw+pulse) → таблица (CODING_RULES 3)
-    // v12.404: TARGETS элементы кэшируются (getElementById вызывается каждый тик, но id статичны)
-    const TARGETS = [
-        ['tick', 'tick-pulse'],
-        ['hex-home', 'tick-pulse'],
-        ['people-d', 'tick-pulse'],
-        // v12.132 (bug-donut-static-P0): donut/eq-fill — мигают В МОМЕНТ тика (в покое
-        // dd-still/eq-0 pulse — idle-пульс; tick-pulse — удар тика, reflow-restart паттерн pulse()).
-        ['donut', 'tick-pulse'],
-        ['eq-fill', 'eq-pulse-tick'],
-        ['balance', 'bl-flash'],
-    ];
-    for (const [id, cls] of TARGETS) {
+    // v12.37: 4×(getId+throw+pulse) → таблица (CODING_RULES 3)
+    // v12.404: элементы кэшируются (getElementById вызывается каждый тик, но id статичны)
+    // v12.405: TARGETS → FE_TICK_TARGETS (константа на уровне модуля)
+    for (const [id, cls] of FE_TICK_TARGETS) {
         const el = getCachedMainEl(id);
         if (!el) throw new Error('flashExternals: нет #' + id);
         pulse(el, cls);
