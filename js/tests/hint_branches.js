@@ -9,7 +9,7 @@
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
 
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderHint, hintCapReached }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderHint, hintCapReached, invalidateHintEls }');
 
 let failures = 0;
 function check(name, cond) {
@@ -52,7 +52,7 @@ function check(name, cond) {
     const saved = API.document.getElementById;
     let threw = false;
     API.document.getElementById = (id) => (id === 'hint' ? null : saved(id));
-    try { API.renderHint(120); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
+    try { API.invalidateHintEls(); API.renderHint(120); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
     API.document.getElementById = saved;
     check('H4: #hint нет → throw "нет #hint"', threw);
 }

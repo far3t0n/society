@@ -1,4 +1,4 @@
-// v12.232 (test-progresse-throw-boundary): progressEl(id) (js/progress.js:31) — прямые unit-тесты.
+// v12.232 (test-progresse_throw_boundary): progressEl(key) (js/progress.js:33) — прямые unit-тесты.
 // Gap: progressEl() — guard-хелпер renderProgress (v12.109 refactor-progress-inline),
 // но 0 direct unit-coverage (только transitively через renderProgress: progress_throw.js T2 —
 // 3 throw-кейса missing #progress-label/#progress-bar/#progress-pct).
@@ -6,7 +6,7 @@
 // Контракт: happy-path возвращает узел; missing → throw с префиксом 'renderProgress:';
 // idempotent (повторный вызов — тот же объект); все 3 id renderProgress доступны.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ progressEl }');
+const API = makeAPI(null, '{ progressEl, PROGRESS_EL_IDS }');
 
 let failures = 0;
 function check(name, cond) {
@@ -18,27 +18,27 @@ function threw(fn, msgPart) {
     catch (e) { return e.message.includes(msgPart); }
 }
 
-// B1: happy-path — progressEl('progress-bar') возвращает объект узла
+// B0: unknown key → throw 'renderProgress: нет #undefined' (PROGRESS_EL_IDS[key] === undefined)
 {
-    const el = API.progressEl('progress-bar');
-    check('B1: progressEl("progress-bar") → объект узла', el !== null && typeof el === 'object');
-    check('B1: узел имеет style (для width)', el.style !== undefined);
+    check('B0: progressEl("zzz") → throw "нет #undefined"', threw(() => API.progressEl('zzz'), 'нет #undefined'));
 }
 
-// B2: missing id → throw 'renderProgress: нет #__missing__'
+// B1: happy-path — progressEl('bar') возвращает объект узла
 {
-    check('B2: progressEl("__missing__") → throw', threw(() => API.progressEl('__missing__'), 'нет #__missing__'));
+    const el = API.progressEl('bar');
+    check('B1: progressEl("bar") → объект узла', el !== null && typeof el === 'object');
+    check('B1: узел имеет style (для width)', el.style !== undefined);
 }
 
 // B3: throw-msg префикс 'renderProgress:' (контракт v9.3/CODING_RULES 12)
 {
-    check('B3: throw-msg содержит "renderProgress:"', threw(() => API.progressEl('__missing__'), 'renderProgress:'));
+    check('B3: throw-msg содержит "renderProgress:"', threw(() => API.progressEl('zzz'), 'renderProgress:'));
 }
 
 // B4: idempotent ×2 — повторный вызов возвращает тот же объект (ссылки стабильны)
 {
-    const a = API.progressEl('progress-label');
-    const b = API.progressEl('progress-label');
+    const a = API.progressEl('label');
+    const b = API.progressEl('label');
     check('B4: idempotent ×2 — тот же объект', a === b);
 }
 
@@ -46,9 +46,9 @@ function threw(fn, msgPart) {
 {
     let ok = true;
     try {
-        API.progressEl('progress-label');
-        API.progressEl('progress-bar');
-        API.progressEl('progress-pct');
+        API.progressEl('label');
+        API.progressEl('bar');
+        API.progressEl('pct');
     } catch (e) { ok = false; }
     check('B5: все 3 id renderProgress — без throw', ok);
 }

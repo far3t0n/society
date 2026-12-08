@@ -27,20 +27,29 @@ function nextTarget() {
 
 // Progress-бар: label (nextTarget, единая точка) + width % + % текст. "почти готово" при >=90%.
 // v0.69: label — из nextTarget() (было hardcoded "До следующего апгрейда" — не называл цель).
-// v11.28 / v12.109 (refactor-progress-inline): guard-throw (CODING_RULES 12) + ≤12 строк.
-function progressEl(id) {
-    const el = document.getElementById(id);
-    if (!el) throw new Error('renderProgress: нет #' + id);
+// v12.495 (task 015): progressEls — DOM-кэш 3 id (паттерн coreEls/CORE_ELS, hint HINT_ELS).
+const PROGRESS_ELS = {};
+const PROGRESS_EL_IDS = { label: 'progress-label', bar: 'progress-bar', pct: 'progress-pct' };
+function progressEl(key) {
+    if (key in PROGRESS_ELS) return PROGRESS_ELS[key];
+    const el = document.getElementById(PROGRESS_EL_IDS[key]);
+    if (!el) throw new Error('renderProgress: нет #' + PROGRESS_EL_IDS[key]);
+    PROGRESS_ELS[key] = el;
     return el;
+}
+function invalidateProgressEls() {
+    for (const k of Object.keys(PROGRESS_ELS)) delete PROGRESS_ELS[k];
 }
 
 function renderProgress() {
     const next = nextTarget();
-    progressEl('progress-label').textContent = next ? 'До ' + next.name : 'Апгрейды';
+    progressEl('label').textContent = next ? 'До ' + next.name : 'Апгрейды';
     const fill = next ? pct(state.science, next.cost) : 0; // v11.48: pct — единая точка (formatters.js)
-    progressEl('progress-bar').style.width = fill + '%';
-    if (!next) { progressEl('progress-pct').textContent = 'макс'; return; } // все maxed — бар пуст
+    progressEl('bar').style.width = fill + '%';
+    if (!next) { progressEl('pct').textContent = 'макс'; return; } // все maxed — бар пуст
     const almost = fill >= CONFIG.UI.ALMOST_PCT;
-    progressEl('progress-pct').textContent = (almost ? '⚡ ' : '') + fmtFloor(fill) + '%';
-    progressEl('progress-pct').style.color = almost ? CONFIG.UI.COLOR_ACCENT : CONFIG.UI.COLOR_DIM;
+    progressEl('pct').textContent = (almost ? '⚡ ' : '') + fmtFloor(fill) + '%';
+    progressEl('pct').style.color = almost ? CONFIG.UI.COLOR_ACCENT : CONFIG.UI.COLOR_DIM;
 }
+
+if (typeof module !== 'undefined') module.exports = { PROGRESS_ELS, PROGRESS_EL_IDS, progressEl, invalidateProgressEls };

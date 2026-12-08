@@ -8,7 +8,7 @@
 // Код не тронут (только новый тест-файл). Фабрика test_env.js.
 
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderHint, hintCapReached, hintReady, hintMaxedAll, nextTarget }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderHint, hintCapReached, hintReady, hintMaxedAll, nextTarget, invalidateHintEls }');
 
 let failures = 0;
 function check(name, cond) {
@@ -79,7 +79,7 @@ function check(name, cond) {
     const saved = API.document.getElementById;
     let threw = false;
     API.document.getElementById = (id) => (id === 'hint' ? null : saved(id));
-    try { API.renderHint(120); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
+    try { API.invalidateHintEls(); API.renderHint(120); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
     API.document.getElementById = saved;
     check('D7: #hint нет → throw', threw);
 }

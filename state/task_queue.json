@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 15,
-      "file": "/home/u/society/tasks/task_015.md",
-      "title": "optimize-hint-progress-dom-cache",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 16,
       "file": "/home/u/society/tasks/task_016.md",
       "title": "cleanup-root-scripts-and-task-copies",

@@ -2,7 +2,7 @@
 // Файл: js/tests/core_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls, invalidateButtonsDomCache, invalidateUiCache }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls, invalidateButtonsDomCache, invalidateUiCache, invalidateHintEls, invalidateProgressEls }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -114,7 +114,7 @@ const EPS = API.EPS();
     check('v11.58 renderLog: пустой log → innerHTML пуст', __els['event-log'].innerHTML === '');
     document.getElementById = (id) => (id === 'hint' ? null : savedGet(id));
     threw = false;
-    try { API.renderHint(200); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
+    try { if (API.invalidateHintEls) API.invalidateHintEls(); API.renderHint(200); } catch (e) { threw = /renderHint: нет #hint/.test(e.message); }
     document.getElementById = savedGet;
     check('T2 v9.3: renderHint throw на missing #hint', threw);
     // v11.23 (bug-donut-noguard): renderDonut 3 узла → throw (CODING_RULES 12)
@@ -148,8 +148,10 @@ const EPS = API.EPS();
         check('T2 v11.24: throw на missing #' + id, threw);
     }
     // v11.28 (refactor-progress-inline): renderProgress 3 узлов → throw (CODING_RULES 12)
+    // v12.495: progressEls кэш — сбрасывать перед каждым throw-тестом
     for (const id of ['progress-label', 'progress-bar', 'progress-pct']) {
         document.getElementById = (i) => (i === id ? null : savedGet(i));
+        if (API.invalidateProgressEls) API.invalidateProgressEls();
         threw = false;
         try { API.renderProgress(); } catch (e) { threw = e.message.includes('нет #' + id) && e.message.includes('renderProgress'); }
         document.getElementById = savedGet;
