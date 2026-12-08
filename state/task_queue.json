@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 65,
-      "file": "/home/u/society/tasks/task_065.md",
-      "title": "refactor-sliders-decompose-completion",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 66,
       "file": "/home/u/society/tasks/task_066.md",
       "title": "test-save-load-corrupted-boundary",
