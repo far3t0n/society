@@ -631,3 +631,22 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
   - task 037 (P2): chore-task-manager-orphan-cleanup — исправить complete_task()
 
 **Next:** PICK_TASK — взять задачу 35 (test-untested-funcs-coverage, P2)
+
+## 2026-12-08 20:55 (прогон 25, task 037 — not-a-bug анализ)
+
+**Фаза:** PICK_TASK → анализ → COMMIT (task 037 chore-task-manager-orphan-cleanup)
+
+**Findings:**
+
+1. **complete_task() РАБОТАЕТ ПРАВИЛЬНО:** перемещает файл tasks/task_XXX.md → tasks/done/task_XXX.md при вызове с current_task id.
+2. **Реальная проблема была ДРУГАЯ:** предыдущий прогон переместил task_035.md и task_036.md в done/ (complete_task сработал), но НЕ закоммитил. Git status показывал D tasks/task_035.md + ?? tasks/done/task_035.md — незакоммиченное состояние. Закоммичено (e84b8b2).
+3. **task_031.md — НЕ orphan и НЕ баг complete_task():** это ЗАДАЧА "fix-check-orphans-script" (status pending), созданная в 7e63fcb когда task 31 был picked в current_task.json (phase PICK_TASK). Задача так и не была выполнена/закрыта — файл остался в tasks/ корректно. tasks/done/task_031.md — ДРУГОЙ файл (старый отчёт docs-fix-orphans-investigation от 17:00). Совпадение имён, не конфликт.
+4. **НАЙДЕН НОВЫЙ БАГ (не fix-нулся в этом прогоне):** CLI complete_task() печатает "Task N completed" ВСЕГДА, даже когда complete_task() ничего не сделал (current_task=None или id не совпал). Проверено: `task_manager.py complete 37` напечатал success, но queue не изменилась, файл не перемещён. Нужно: complete_task() должен возвращать bool, CLI печатать ошибку при False. Создана таска 039.
+5. **task 031 (fix-check-orphans-script) — работа уже сделана** в v12.502 (check_orphans.py fixed, 0 orphans). Файл task_031.md устарел.
+
+**Actions:**
+- e84b8b2: закоммичены незавершённые перемещения task_035/036 → done/
+- 3180cc3: task_037.md → done/, queue cleaned (task 37 removed)
+- Создана таска 039 (P2): fix complete_task() silent-fail CLI bug
+
+**Next:** PICK_TASK — очередь: task 038 (P0 investigate-food-production-bug), task 039 (P2 CLI bug). Взять 038 (P0).
