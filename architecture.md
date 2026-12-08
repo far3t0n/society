@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.513 (единая точка: js/config.js VERSION)
+- **Версия:** v12.514 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
 - **JS-файлы:** 18 (production), 307 (tests)
 - **Тесты:** 5890 PASS (node js/tests/run-all.js)
@@ -127,6 +127,7 @@ gameTick():
 - **v12.511** — refactor-buttons-renderupgradebtn-split (task 062)
 - **v12.512** — test-integration-game-cycle (task 063), sliders analysis (task 064)
 - **v12.513** — test-save-load-corrupted-integration C1-C10 (task 066)
+- **v12.514** — docs-coding-rules-examples: добавлены примеры violation→fix в CODING_RULES.md (task 067)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -134,4 +135,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-08 (v12.513)*
+*Документация обновлена: 2026-12-08 (v12.514)*

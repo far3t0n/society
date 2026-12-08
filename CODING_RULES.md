@@ -2,11 +2,72 @@
 
 ## Функции
 1. **Одна функция = одна задача.** Не `updateUI()` на 50 строк. А `renderFood()`, `renderScience()`, `renderPopulation()` — по 5-10 строк.
+
+**Violation:**
+```javascript
+function updateUI() {
+  // 50 строк: рендер еды, науки, населения, кнопок...
+}
+```
+
+**Fix:**
+```javascript
+function renderFood() { /* 5 строк */ }
+function renderScience() { /* 5 строк */ }
+function renderPopulation() { /* 5 строк */ }
+```
+
 2. **Цель: 10-20 строк на функцию.** 30 — ок с комментарием почему, 50 — разбивать.
+
+**Violation:**
+```javascript
+function processTick() {
+  // 60 строк без разбивки
+}
+```
+
+**Fix:**
+```javascript
+function processTick() {
+  computeResources();
+  updatePopulation();
+  checkEvents();
+}
+```
+
 3. **Нет дублирования.** Одна формула = одно место. `computeFood()` вызывается, не копируется.
+
+**Violation:**
+```javascript
+const food1 = population * 0.5;
+// ... через 50 строк
+const food2 = population * 0.5; // дубль
+```
+
+**Fix:**
+```javascript
+function computeFood(pop) { return pop * 0.5; }
+const food1 = computeFood(pop);
+const food2 = computeFood(pop);
+```
 
 ## Тесты
 4. **Тест на каждую функцию.** `test_renderFood()` — 5 строк. Регрессия ловится сразу.
+
+**Violation:**
+```javascript
+// Функция есть, теста нет
+function renderFood() { /* ... */ }
+```
+
+**Fix:**
+```javascript
+function test_renderFood() {
+  const el = document.getElementById('food');
+  assertEquals(el.textContent, '42');
+}
+```
+
 5. **Тесты в `js/tests/`.** Запуск: `node js/tests/run-all.js` (полная suite, 307 файлов). `smoke.js` — только smoke-блок (быстрая проверка).
 6. **Тесты перед коммитом.** `node js/tests/run-all.js` → ALL PASS → commit. Не commit → потом тесты.
 
@@ -16,7 +77,34 @@
 
 ## Имена и константы
 9. **Смысловые имена.** Не `x`, `tmp`, `data2`. А `foodPerTick`, `renderScienceRow`.
+
+**Violation:**
+```javascript
+const x = population * 0.5;
+const tmp = computeSomething(x);
+```
+
+**Fix:**
+```javascript
+const foodPerTick = population * 0.5;
+const scienceFromFood = computeScience(foodPerTick);
+```
+
 10. **Нет магических чисел.** `if (p > FOOD_CAP)`, не `if (p > 120)`. Константы в `config.js`.
+
+**Violation:**
+```javascript
+if (population > 120) { /* ... */ }
+```
+
+**Fix:**
+```javascript
+// config.js
+const FOOD_CAP = 120;
+
+// game.js
+if (population > FOOD_CAP) { /* ... */ }
+```
 
 ## Мёртвый код
 11. **Нет закомментированных блоков, неиспользуемых функций.** Удалять. LLM читает и думает что активен.

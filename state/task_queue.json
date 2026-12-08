@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 67,
-      "file": "/home/u/society/tasks/task_067.md",
-      "title": "docs-coding-rules-examples",
-      "priority": "P4",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 68
 }
