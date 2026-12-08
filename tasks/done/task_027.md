@@ -1,22 +1,22 @@
-# Task 027: test-tdrows-table-boundary
+# Task 027: remove-dead-p4-js
 
 ## Цель
-TD_ROWS (tickdelta.js:70) — таблица-контракт строк тик-панели (id, cls, v/d-функции, bar/signed/posOnly/rate). Нет isolated boundary-теста структуры таблицы: порядок строк, соответствие id↔cls↔Δ-id (tdDeltaIds), наличие полей у каждой строки. Регрессия структуры (забыли поле, перепутали cls) ловится только косвенно.
+p4.js в корне — ad-hoc JSDOM smoke-скрипт (проверяет state/gameTick через JSDOM). 0 ссылок в коде/доках/тестах. Мёртвый файл.
+
+Удалить. Если нужен smoke — есть dom_smoke.js в tests/.
 
 ## Контекст
-- Файлы: js/tests/ (создать tdrows_table_boundary.js; подключить в run-all.js files[])
-- TD_ROWS: 6 строк (tick, produced, consumption, net, sci, people)
-- Контракт: tdDeltaIds() = TD_ROWS.map('td-d-'+id); tickdelta_render.js проверяет рендер, не структуру
+- Файлы: TBD
+- Баг/фича: TBD
 
 ## Шаги
-1. [ ] Boundary: TD_ROWS.length === 6, порядок id === ['tick','produced','consumption','net','sci','people']
-2. [ ] Boundary: каждая строка имеет id, cls, v (function), d (function); bar только у produced/consumption/net/sci
-3. [ ] Boundary: tdDeltaIds() ↔ TD_ROWS (1:1, порядок), tick row posOnly=true, net row signed=true, sci row rate=true
-4. [ ] Подключить в run-all.js + node js/tests/run-all.js → ALL PASS
+1. [ ] Удалить p4.js из корня
+2. [ ] Проверить что git status чистый после удаления
 
 ## Критерии
-- Тесты PASS, новый файл в run-all.js files[]
+- Тесты PASS
+- Browser check (если UI)
 
 ## Статус: pending
-## Приоритет: P2
-## Создано: 2026-12-08 16:40
+## Приоритет: P3
+## Создано: 2026-12-08 20:07
