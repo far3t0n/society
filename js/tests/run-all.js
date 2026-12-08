@@ -207,6 +207,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.377 (test-expandterritory-buyyield-edge-boundary): expandTerritory/buyYield edge-кейсы E1-E20 (sci<cost, level=MAX-1, level=MAX, log-контракт, idempotent, NaN-контракт)
 'expandterritory_buyyield_edge_boundary.js',
 'hint_ready_contract_boundary.js',
+// v12.415 (test-hint-display-contract-boundary): renderHint() display-контракт D1-D8 (ветка display='none' не покрыта: все hint-тесты проверяют только 'block'; D4 — FACT: '' недостижим, все 3 ветки возвращают непустые строки)
+'hint_display_contract_boundary.js',
 // v12.395 (test-hint-structure-boundary): hint.js структура модуля S1-S12 (exports/функции/чистота/idempotent/fmtFloor)
 'hint_structure_boundary.js',
 
