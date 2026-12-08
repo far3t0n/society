@@ -38,6 +38,16 @@ function check(name, cond) {
   check('payScience: sci 0 < cost 1 — не тратит', API.state().science === 0);
   check('payScience: sci 0 < cost 1 — apply не вызван', !applied); }
 
+// --- payScience: sci === cost (равный) → deduct (science → 0), apply + save вызваны ---
+{ const before = JSON.stringify(localStorage._d);
+  API.setState({ ...API.DEFAULT(), science: 10, literacyLevel: 0 });
+  let applied = false;
+  API.payScience(10, () => { applied = true; });
+  const s = API.state();
+  check('payScience: sci 10 === cost 10 — deduct (10→0)', s.science === 0);
+  check('payScience: sci === cost — apply вызван', applied);
+  check('payScience: sci === cost — save вызван', JSON.stringify(localStorage._d) !== before); }
+
 // --- buyLiteracy: покупка (sci 10, cost 1, level 0) ---
 { API.setState({ ...API.DEFAULT(), science: 10, literacyLevel: 0 });
   API.buyLiteracy();
