@@ -27,6 +27,13 @@ function pulse(el, cls) {
     void el.offsetWidth;
     el.classList.add(cls);
 }
+// v12.407: pulseId helper — единая точка getCachedMainEl+throw+pulse (CODING_RULES 3: нет дублирования)
+function pulseId(id, cls) {
+    const el = getCachedMainEl(id);
+    if (!el) throw new Error(id + ': нет #' + id);
+    pulse(el, cls);
+}
+
 function flashTickPanel() {
     // v3.11 (B25): flash на обёртке #tick-panel (строки мигают, страница не дёргается)
     const el = getCachedMainEl('tick-delta');
@@ -40,9 +47,7 @@ function flashTickPanel() {
     // hardcoded список убран; теперь 6 узлов (включая td-d-tick, был пропущен).
     // v12.404: Δ-id кэшируются (getElementById вызывается каждый тик, но id статичны)
     for (const id of tdDeltaIds()) {
-        const deltaEl = getCachedMainEl(id);
-        if (!deltaEl) throw new Error('flashTickPanel: нет #' + id);
-        pulse(deltaEl, 'tick-pulse');
+        pulseId(id, 'tick-pulse');
     }
 }
 // v12.405 (refactor-flashexternals-table-extract): TARGETS вынесены в константу (читабельность, длина функции)
@@ -62,9 +67,7 @@ function flashExternals() {
     // v12.404: элементы кэшируются (getElementById вызывается каждый тик, но id статичны)
     // v12.405: TARGETS → FE_TICK_TARGETS (константа на уровне модуля)
     for (const [id, cls] of FE_TICK_TARGETS) {
-        const el = getCachedMainEl(id);
-        if (!el) throw new Error('flashExternals: нет #' + id);
-        pulse(el, cls);
+        pulseId(id, cls);
     }
 }
 function flashTickBar() {

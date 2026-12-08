@@ -69,10 +69,11 @@ check('v9.1: tickFlash — .td-row forEach pulse', main.includes("el.querySelect
 check('v9.1: main.js без дублей remove→add (всё через pulse)', (main.replace(/function pulse[\s\S]*?\n}/, '').split('classList.remove').length - 1) <= 1);
 
 // v11.43 (refactor-main-throw): flashExternals/flashTickBar/tickFlash - getElementById -> throw (CODING_RULES 12)
-check('v11.43: flashExternals - #tick guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['tick', 'tick-pulse']"));
-check('v11.43: flashExternals - #hex-home guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['hex-home', 'tick-pulse']"));
-check('v11.43: flashExternals - #people-d guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['people-d', 'tick-pulse']"));
-check('v11.43: flashExternals - #balance guard -> throw', main.includes("throw new Error('flashExternals: нет #' + id)") && main.includes("['balance', 'bl-flash']"));
+// v12.407: flashExternals → pulseId helper — throw теперь в pulseId (CODING_RULES 3: единая точка)
+check('v11.43: flashExternals - #tick guard -> throw', main.includes("pulseId(id, cls)") && main.includes("['tick', 'tick-pulse']"));
+check('v11.43: flashExternals - #hex-home guard -> throw', main.includes("pulseId(id, cls)") && main.includes("['hex-home', 'tick-pulse']"));
+check('v11.43: flashExternals - #people-d guard -> throw', main.includes("pulseId(id, cls)") && main.includes("['people-d', 'tick-pulse']"));
+check('v11.43: flashExternals - #balance guard -> throw', main.includes("pulseId(id, cls)") && main.includes("['balance', 'bl-flash']"));
 check('v11.43: flashTickBar - guard-silence -> throw', main.includes("throw new Error('flashTickBar: нет #tick-progress .tick-bar')"));
 check('v11.43: tickFlash - #tick-panel guard -> throw', main.includes("throw new Error('tickFlash: нет #tick-panel')"));
 process.exit(failures ? 1 : 0);
