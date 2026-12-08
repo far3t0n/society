@@ -56,3 +56,22 @@
 - task_014: test-gameflow-functions-boundary — boundary-тесты gameTick pipeline
 
 **Статус:** Переход в PICK_TASK
+
+## 2026-12-08 16:15 (прогон 5)
+**Фаза:** RESEARCH
+
+**Найденные проблемы:**
+1. **Неподключённые задачи:** 18 файлов в tasks/*.md не в очереди (созданы вручную, не через task_manager) — 7 active, 4 done, 7 без статуса
+2. **Отсутствие boundary-тестов:** renderCoreScience, savekey, upgradebuttons, donutwoodpct, scicelpercap — 0 прямых unit-тестов (только косвенно через integration)
+3. **Дублирование кода:** sliderFoodVal (pinned/no-pin ветки идентичны после v12.381) — можно упростить
+4. **renderSliders длинноват:** ~30 строк (после v12.481 refactor-split — ensureSliderRoot вынесена), но уже разбит на подфункции (syncSliderMaxVals, syncSliderBtns) — acceptable
+5. **architecture.md актуален:** v12.479, 301 тестов, 5743 PASS — синхронизирован
+
+**Созданные задачи (через task_manager):**
+- task_015: test-scicelpercap-boundary — boundary-тесты CONFIG.SCI.PER_CAP (B1-B12)
+- task_016: test-savekey-boundary — boundary-тесты CONFIG.SAVE_KEY (K1-K5)
+- task_017: test-upgradebuttons-boundary — boundary-тесты renderUpgradeButtons (G1-G5)
+- task_018: test-donutwoodpct-boundary — boundary-тесты donutWoodPct (W1-W12)
+- task_019: test-rendercorescience-boundary — boundary-тесты renderCoreScience (RS1-RS10)
+
+**Статус:** Переход в PICK_TASK

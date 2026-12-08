@@ -1,20 +1,6 @@
 {
   "queue": [
     {
-      "id": 16,
-      "file": "/home/u/society/tasks/task_016.md",
-      "title": "test-savekey-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 17,
-      "file": "/home/u/society/tasks/task_017.md",
-      "title": "test-upgradebuttons-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 18,
       "file": "/home/u/society/tasks/task_018.md",
       "title": "test-donutwoodpct-boundary",
