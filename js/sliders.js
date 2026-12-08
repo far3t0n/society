@@ -328,11 +328,18 @@ function syncSliderBtns() {
     }
 }
 
-function renderSliders() {
+// v12.481 (refactor-renderSliders-split): init-guard → отдельная функция (CODING_RULES 1/2).
+// 1:1 с inline-версией: throw при missing #sliders, init при missing #sl-food.
+function ensureSliderRoot() {
     const root = getCachedSliderRoot();
-    // v11.6 (refactor-sliders-throw): guard-silence -> yaunyi throw (CODING_RULES 12)
+    // v11.6 (refactor-sliders-throw): guard-silence -> yavny throw (CODING_RULES 12)
     if (!root) throw new Error('renderSliders: нет #sliders');
     if (!root.foodInput) initSliders(root.sliders);
+    return root;
+}
+
+function renderSliders() {
+    ensureSliderRoot();
     syncSliderMaxVals();
     syncSliderBtns();
 }
