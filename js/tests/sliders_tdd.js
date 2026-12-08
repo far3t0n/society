@@ -105,8 +105,9 @@ function fresh(over={}) { API.setState({ ...API.DEFAULT(), ...over }); API.reset
   check('B1: setSlider(wood,0) → wood=0', S().woodWorkers === 0, 'wood=' + S().woodWorkers); }
 { fresh();
   const labor = API.laborTotal();
+  // v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
   API.setSlider('wood', labor);
-  check('B2: setSlider(wood,labor) → wood=labor, sci=0', S().woodWorkers === Math.round(labor) && S().priests === 0, 'wood=' + S().woodWorkers + ' sci=' + S().priests); }
+  check('B2: setSlider(wood,labor) → wood=25 (clamp people/4), sci=0', S().woodWorkers === 25 && S().priests === 0, 'wood=' + S().woodWorkers + ' sci=' + S().priests); }
 { fresh();
   API.setSlider('wood', Number.NaN);
   check('B3: setSlider(wood,NaN) → не NaN, finite', Number.isFinite(S().woodWorkers) && S().woodWorkers === 0, 'wood=' + S().woodWorkers); }

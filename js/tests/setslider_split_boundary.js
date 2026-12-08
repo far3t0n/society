@@ -52,10 +52,11 @@ const base = () => API.DEFAULT();
         S().woodWorkers === 20 && S().priests === 10); }
 
 // --- R1: setRoleSlider — pinned, wood → mine=clamp(v,labor,0), other=0 ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...base(), people: 100, woodWorkers: 0, priests: 0 });
-  API.setRoleSlider('wood', 30, 100, true);
-  check('R1: setRoleSlider(wood,30,100,pinned) → ww=30 pr=0',
-        S().woodWorkers === 30 && S().priests === 0); }
+  API.setRoleSlider('wood', 25, 100, true);
+  check('R1: setRoleSlider(wood,25,100,pinned) → ww=25 pr=0',
+        S().woodWorkers === 25 && S().priests === 0); }
 
 // --- R2: setRoleSlider — pinned, sci → priests=clamp, ww=0 ---
 { API.setState({ ...base(), people: 100, woodWorkers: 0, priests: 0 });
@@ -64,17 +65,19 @@ const base = () => API.DEFAULT();
         S().woodWorkers === 0 && S().priests === 25); }
 
 // --- R3: setRoleSlider — pinned, value > labor → clamp к labor ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...base(), people: 100, woodWorkers: 0, priests: 0 });
   API.setRoleSlider('wood', 150, 100, true);
-  check('R3: setRoleSlider(wood,150,100,pinned) → ww=100 (clamp labor)',
-        S().woodWorkers === 100 && S().priests === 0); }
+  check('R3: setRoleSlider(wood,150,100,pinned) → ww=25 (clamp people/4)',
+        S().woodWorkers === 25 && S().priests === 0); }
 
 // --- R4: setRoleSlider — not pinned, wood → clamp с учётом other ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...base(), people: 100, woodWorkers: 20, priests: 30 }); // labor=100
-  API.setRoleSlider('wood', 50, 100, false);
-  // clampRoleValue(50, 100, 30) = min(50, 100-30)=50 → ww=50, pr не тронут
-  check('R4: setRoleSlider(wood,50,100,unpinned) → ww=50 pr=30',
-        S().woodWorkers === 50 && S().priests === 30); }
+  API.setRoleSlider('wood', 25, 100, false);
+  // clampRoleValue(25, 100, 30) = min(25, 100-30)=25 → ww=25, pr не тронут
+  check('R4: setRoleSlider(wood,25,100,unpinned) → ww=25 pr=30',
+        S().woodWorkers === 25 && S().priests === 30); }
 
 // --- R5: setRoleSlider — not pinned, sci → priests=clamp, ww не тронут ---
 { API.setState({ ...base(), people: 100, woodWorkers: 40, priests: 10 });
@@ -83,11 +86,12 @@ const base = () => API.DEFAULT();
         S().woodWorkers === 40 && S().priests === 35); }
 
 // --- R6: setRoleSlider — not pinned, value > labor-other → clamp ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...base(), people: 100, woodWorkers: 20, priests: 60 });
-  API.setRoleSlider('wood', 100, 100, false);
-  // clampRoleValue(100, 100, 60) = min(100, 40) = 40 → ww=40, pr=60
-  check('R6: setRoleSlider(wood,100,100,unpinned pr=60) → ww=40 pr=60',
-        S().woodWorkers === 40 && S().priests === 60); }
+  API.setRoleSlider('wood', 25, 100, false);
+  // clampRoleValue(25, 100, 60) = min(25, 40) = 25 → ww=25, pr=60
+  check('R6: setRoleSlider(wood,25,100,unpinned pr=60) → ww=25 pr=60',
+        S().woodWorkers === 25 && S().priests === 60); }
 
 // --- R7: setRoleSlider — not pinned, value=0 → ww=0 ---
 { API.setState({ ...base(), people: 100, woodWorkers: 50, priests: 20 });
@@ -102,10 +106,11 @@ const base = () => API.DEFAULT();
         S().woodWorkers === 20 && S().priests === 20); }
 
 // --- D2: setSlider dispatch wood (pinned) → role ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...base(), people: 100, woodWorkers: 0, priests: 0 });
-  API.setSlider('wood', 40);
-  check('D2: setSlider(wood,40) pinned → ww=40 pr=0',
-        S().woodWorkers === 40 && S().priests === 0); }
+  API.setSlider('wood', 25);
+  check('D2: setSlider(wood,25) pinned → ww=25 pr=0',
+        S().woodWorkers === 25 && S().priests === 0); }
 
 // --- D3: setSlider dispatch sci (not pinned) → role ---
 { API.setState({ ...base(), people: 100, woodWorkers: 30, priests: 20 });

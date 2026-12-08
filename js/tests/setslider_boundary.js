@@ -11,9 +11,10 @@ function check(name, cond) {
 const S = () => API.state();
 
 // --- T1: setSlider wood: value > labor → clamp к labor - other (min-ограничение другим ползуном) ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...API.DEFAULT(), people: 100, priests: 20, woodWorkers: 0 });
   API.setSlider('wood', 1000);
-  check('T1: setSlider(wood,1000) labor=100 pr=20: wood=80 (labor-pr)', S().woodWorkers === 80); }
+  check('T1: setSlider(wood,1000) labor=100 pr=20: wood=25 (clamp people/4)', S().woodWorkers === 25); }
 
 // --- T1.5: setSlider sci: value > labor → clamp к labor - other ---
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 0 });
@@ -36,14 +37,16 @@ const S = () => API.state();
   check('T2.6: setSlider(wood,-5): wood=0', S().woodWorkers === 0); }
 
 // --- T3: setSlider wood: round — fractional labor (eff=1.5, p=101 → labor=151.5, people=101) ---
+// v12.507 (task 043): wood ≤ people/4 → при p=101, wood_max=floor(101/4)=25
 { API.setState({ ...API.DEFAULT(), people: 101, literacyLevel: 50, priests: 0, woodWorkers: 0 });
-  API.setSlider('wood', 76);
-  check('T3: setSlider(wood,76) labor=151.5: wood=76 (целое)', S().woodWorkers === 76); }
+  API.setSlider('wood', 25);
+  check('T3: setSlider(wood,25) labor=151.5: wood=25 (clamp people/4)', S().woodWorkers === 25); }
 
 // --- T3.5: setSlider wood: value > labor → clamp+round(151.5)=151, clampRoles → people=101 ---
+// v12.507 (task 043): wood ≤ people/4 → при p=101, wood_max=floor(101/4)=25
 { API.setState({ ...API.DEFAULT(), people: 101, literacyLevel: 50, priests: 0, woodWorkers: 0 });
   API.setSlider('wood', 1000);
-  check('T3.5: setSlider(wood,1000) labor=151.5: wood=101 (clampRoles ≤ people)', S().woodWorkers === 101);
+  check('T3.5: setSlider(wood,1000) labor=151.5: wood=25 (clamp people/4)', S().woodWorkers === 25);
   check('T3.5: sum ≤ people', S().woodWorkers + S().priests <= S().people); }
 
 // --- T4: setSlider wood: labor=0 (people=0) → 0 ---
@@ -52,12 +55,13 @@ const S = () => API.state();
   check('T4: setSlider(wood,50) people=0: wood=0', S().woodWorkers === 0); }
 
 // --- T5: setSlider wood: invariants — integers, sum ≤ people (clampRoles) ---
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...API.DEFAULT(), people: 100, priests: 0, woodWorkers: 0 });
-  API.setSlider('wood', 37);
-  API.setSlider('sci', 65); // wood=37, sci wants 65, labor=100 → priests=63
+  API.setSlider('wood', 25);
+  API.setSlider('sci', 65); // wood=25, sci wants 65, labor=100 → priests=65
   check('T5: integers', Number.isInteger(S().woodWorkers) && Number.isInteger(S().priests));
   check('T5: sum ≤ people', S().woodWorkers + S().priests <= S().people);
-  check('T5: wood=37 kept, priests=63 (100-37)', S().woodWorkers === 37 && S().priests === 63); }
+  check('T5: wood=25 kept, priests=65 (100-25-10)', S().woodWorkers === 25 && S().priests === 65); }
 
 // --- T5.5: setSlider: overflow через clampRoles (ww+pr > people после mutation) ---
 { API.setState({ ...API.DEFAULT(), people: 10, priests: 8, woodWorkers: 8 }); // sum=16 > 10 (dirty state)
@@ -105,9 +109,10 @@ console.log('---');
   check('T7.8: целые', Number.isInteger(S().woodWorkers) && Number.isInteger(S().priests)); }
 
 // --- T7.9: setSlider + DOM: дробный labor → state и slider DOM целые и равны (v12.116) ---
-{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 60, priests: 61 });
-  API.setSlider('wood', 50);
-  check('T7.9: setSlider(wood,50) labor=121.2: wood=50 (целое)', S().woodWorkers === 50);
+// v12.507 (task 043): wood ≤ people/4 → при p=120, wood_max=30
+{ API.setState({ ...API.DEFAULT(), people: 120, literacyLevel: 1, woodWorkers: 25, priests: 61 });
+  API.setSlider('wood', 30);
+  check('T7.9: setSlider(wood,30) labor=121.2: wood=30 (clamp people/4)', S().woodWorkers === 30);
   check('T7.9: priests целое (не 72.4)', Number.isInteger(S().priests) && S().priests === 61);
   const ss = API.document.getElementById('sl-sci');
   check('T7.9: DOM sl-sci.value === state.priests (state 1:1 с DOM, step=1)', ss.value == S().priests); }

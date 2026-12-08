@@ -30,10 +30,10 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   API.unpinFood();
   check('B19: unpin food=60 → wood=20, priests=20 (остаток 40 поровну)', S().woodWorkers === 20 && S().priests === 20); }
 
-// 3. setSlider wood: освобождаем от еды, сумма = labor
+// v12.507 (task 043): wood ≤ people/4 — B19 обновлён
 { API.setState({ ...API.DEFAULT() });
   API.setSlider('wood', 30);
-  check('B19: setSlider(wood,30) — wood=30, sum ≤ labor(100) [v3.5: food pinned = остаток]', S().woodWorkers === 30 && S().woodWorkers + S().priests <= 100); }
+  check('B19: setSlider(wood,30) — wood=25 (clamp people/4), sum ≤ labor(100) [v3.5: food pinned = остаток]', S().woodWorkers === 25 && S().woodWorkers + S().priests <= 100); }
 
 // 4. setSlider sci: сумма ≤ labor
 { API.setState({ ...API.DEFAULT() });
@@ -93,9 +93,11 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   API.ui();
   slidersNoAuto(false);
   check('v10.6: sl-food.max = min(labor,cap) = 100', __els['sl-food'].max === 100);
-  check('v10.6: sl-food.value = 100 (pinned)', __els['sl-food'].value === 100);
+  check('v10.6: sl-food.value = 100 (pinned)', __els['sl-food'].value === 100); }
+// v12.507 (task 043): wood ≤ people/4 — v10.6 обновлён
+{ API.setState({ ...API.DEFAULT() });
   API.setSlider('wood', 30);
-    check('v10.6: wood=30 → state: ww=30, pri=0, food=70 (state invariant)', S().woodWorkers === 30 && S().priests === 0);
+  check('v10.6: wood=30 → state: ww=25 (clamp), pri=0 (state invariant)', S().woodWorkers === 25 && S().priests === 0);
   check('v10.6: sl-food.max не зависит от wood → 100', __els['sl-food'].max === 100); }
 // T10: p=200 → labor 200 > cap 120 → v12.277 (B27): food.max = labor (cap не режет РАСПРЕДЕЛЕНИЕ)
 { API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0 });
@@ -158,14 +160,15 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 
 
 // v12.3 (refactor-slider-which-dup): W1-W5 — setSlider граничные (sliderFields + clampSliderValue)
-// W1: setSlider('wood', 30) → wood=30, priests=0
+// v12.507 (task 043): wood ≤ people/4 — W1/W2 обновлены
+// W1: setSlider('wood', 30) → wood=25 (clamp people/4), priests=0
 { API.setState({ ...API.DEFAULT() });
   API.setSlider('wood', 30);
-  check('W1: setSlider(wood,30) — wood=30, priests=0', S().woodWorkers === 30 && S().priests === 0); }
-// W2: setSlider('wood', 150) при labor=100 → wood=100 (clamp к labor)
+  check('W1: setSlider(wood,30) — wood=25 (clamp people/4), priests=0', S().woodWorkers === 25 && S().priests === 0); }
+// W2: setSlider('wood', 150) при labor=100 → wood=25 (clamp people/4)
 { API.setState({ ...API.DEFAULT() });
   API.setSlider('wood', 150);
-  check('W2: setSlider(wood,150) labor=100 — wood=100 (clamp)', S().woodWorkers === 100); }
+  check('W2: setSlider(wood,150) labor=100 — wood=25 (clamp people/4)', S().woodWorkers === 25); }
 // W3: setSlider('sci', 0) → priests=0, wood не тронут
 { API.setState({ ...API.DEFAULT(), woodWorkers: 40, priests: 20 });
   API.setSlider('sci', 0);
@@ -188,10 +191,11 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 { const v = API.clampSliderValue(11, 10.4);
   check('C2: clampSliderValue(11, 10.4) = 10 (round ПОСЛЕ min)', v === 10); }
 // C3: setSlider clamps к labor ДО round — wood целое, priests = labor - wood
+// v12.507 (task 043): wood ≤ people/4 → при p=10.7, wood_max=floor(10.7/4)=2
 { API.setState({ ...API.DEFAULT(), people: 10.7, woodWorkers: 0, priests: 0 });
   API.setSlider('wood', 11);
-  check('C3: setSlider(wood,11) labor=10.7 — wood=11, priests=0 (v12.117: clampRoles round → целое)',
-        S().woodWorkers === 11 && S().priests === 0); }
+  check('C3: setSlider(wood,11) labor=10.7 — wood=2 (clamp people/4), priests=0 (v12.117: clampRoles round → целое)',
+        S().woodWorkers === 2 && S().priests === 0); }
 
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);

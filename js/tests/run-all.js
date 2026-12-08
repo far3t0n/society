@@ -303,7 +303,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.96 (task 028): deltaObject(s, lt) — чистая функция Δ-объекта (T1-T6: identical/positive/negative/zero/no-mutate/float)
 'delta_object_boundary.js',
 // v12.504 (task 035, шаг 1/5): computeFoodConsumption/computeFoodProduction — прямые unit-тесты (CPC1-4, CPP1-6)
-'computefood_consumption_production_boundary.js'];
+'computefood_consumption_production_boundary.js',
+// v12.508 (task 045): renderCorePeople labor-days = p×eff + stickBonusLabor (A-D: bonus/no-bonus/eff/cap-wall)
+'labor_days_stickbonus_boundary.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

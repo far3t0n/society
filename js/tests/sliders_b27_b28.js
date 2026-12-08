@@ -68,8 +68,9 @@ console.log('\n=== B27c: Pin semantics ===');
 
 // B27d: No pin — все три делят labor
 console.log('\n=== B27d: No pin semantics ===');
-{ fresh(); API.setSlider('wood', 40); API.setSlider('sci', 30);
-  check('B27d-1: no pin wood+sci set → food = labor - 70', foodVal() === 100 - 70); }
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
+{ fresh(); API.setSlider('wood', 20); API.setSlider('sci', 30);
+  check('B27d-1: no pin wood+sci set → food = labor - 50', foodVal() === 100 - 50); }
 { fresh(); API.setSlider('wood', 50);
   const before = foodVal();
   API.setSlider('sci', 20);
@@ -80,7 +81,7 @@ console.log('\n=== B27e: Clamp semantics ===');
 { fresh(); API.setSlider('wood', -10);
   check('B27e-1: wood negative → clamp 0', S().woodWorkers === 0); }
 { fresh(); API.setSlider('wood', 200);
-  check('B27e-2: wood > labor → clamp to labor', S().woodWorkers === 100); }
+  check('B27e-2: wood > labor → clamp to people/4=25', S().woodWorkers === 25); }
 { fresh(); API.setSlider('wood', 80); API.setSlider('sci', 30);
   check('B27e-3: wood+sci > labor → wood clamped', S().woodWorkers + S().priests <= 100); }
 

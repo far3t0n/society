@@ -67,10 +67,11 @@ const base = () => API.DEFAULT();
         API.state().woodWorkers > 0 || API.state().priests > 0); }
 
 // B12: integration с setSlider (not-pinned: wood slider → role clamp)
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...base(), people: 100, woodWorkers: 20, priests: 30 });
-  API.setSlider('wood', 40); // labor=100, not pinned → clampRoleValue(40,100,30)=40
-  check('B12: setSlider(wood,40) not-pinned → ww=40 pr=30',
-        S().woodWorkers === 40 && S().priests === 30); }
+  API.setSlider('wood', 25); // labor=100, not pinned → clampRoleValue(25,100,30)=25
+  check('B12: setSlider(wood,25) not-pinned → ww=25 pr=30',
+        S().woodWorkers === 25 && S().priests === 30); }
 
 // B13: integration с laborTotal (pinned = ww=0 && pr=0, labor не зависит от pin)
 { API.setState({ ...base(), people: 100, woodWorkers: 0, priests: 0 });

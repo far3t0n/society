@@ -117,46 +117,50 @@ function fresh(state) {
 }
 
 // B8: input wood при !pinned → setSlider('wood', v) → ww = clampRoleValue(v, labor, pr)
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 {
-    const els = fresh({ people: 100, woodWorkers: 25, priests: 25 });
-    els.wood.inp.value = '40';
-    els.wood.inp.valueAsNumber = 40;
+    const els = fresh({ people: 100, woodWorkers: 20, priests: 25 });
+    els.wood.inp.value = '25';
+    els.wood.inp.valueAsNumber = 25;
     els.wood.inp._handlers.input({ target: els.wood.inp });
     const s = API.state();
-    // clampRoleValue(40, 100, pr=25) = min(40, 100-25)=40 → ww=40
-    check('B8: input wood → ww=40', s.woodWorkers === 40);
+    // clampRoleValue(25, 100, pr=25) = min(25, 100-25)=25 → ww=25
+    check('B8: input wood → ww=25', s.woodWorkers === 25);
 }
 
 // B8b: input wood clamp — ww > labor-pr → кламп
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 {
-    const els = fresh({ people: 100, woodWorkers: 25, priests: 25 });
+    const els = fresh({ people: 100, woodWorkers: 20, priests: 25 });
     els.wood.inp.value = '90';
     els.wood.inp.valueAsNumber = 90;
     els.wood.inp._handlers.input({ target: els.wood.inp });
     const s = API.state();
-    // clampRoleValue(90, 100, pr=25) = min(90, 75)=75 → ww=75
-    check('B8b: input wood=90 → кламп ww=75', s.woodWorkers === 75);
+    // clampRoleValue(90, 100, pr=25) = min(90, 75)=75 → кламп до 25 (people/4)
+    check('B8b: input wood=90 → кламп ww=25', s.woodWorkers === 25);
 }
 
 // B9: up-button wood → setSlider('wood', min(max, v+1)) — ww инкремент
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 {
-    const els = fresh({ people: 100, woodWorkers: 25, priests: 25 });
-    els.wood.inp.value = '30';
-    els.wood.inp.valueAsNumber = 30;
-    els.wood.inp.max = '75';
+    const els = fresh({ people: 100, woodWorkers: 20, priests: 25 });
+    els.wood.inp.value = '20';
+    els.wood.inp.valueAsNumber = 20;
+    els.wood.inp.max = '25';
     els.wood.up._handlers.click();
-    // setSlider('wood', min(75, 31)) → ww=31
-    check('B9: wood.up → ww=31', API.state().woodWorkers === 31);
+    // setSlider('wood', min(25, 21)) → ww=21
+    check('B9: wood.up → ww=21', API.state().woodWorkers === 21);
 }
 
 // B10: dn-button wood → setSlider('wood', max(0, v-1)) — ww декремент
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 {
-    const els = fresh({ people: 100, woodWorkers: 25, priests: 25 });
-    els.wood.inp.value = '30';
-    els.wood.inp.valueAsNumber = 30;
+    const els = fresh({ people: 100, woodWorkers: 20, priests: 25 });
+    els.wood.inp.value = '20';
+    els.wood.inp.valueAsNumber = 20;
     els.wood.dn._handlers.click();
-    // setSlider('wood', 29) → ww=29
-    check('B10: wood.dn → ww=29', API.state().woodWorkers === 29);
+    // setSlider('wood', 19) → ww=19
+    check('B10: wood.dn → ww=19', API.state().woodWorkers === 19);
 }
 
 // B10b: dn-button wood при v=0 → max(0, -1)=0 → no-change

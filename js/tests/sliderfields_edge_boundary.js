@@ -137,13 +137,14 @@ function check(name, cond) {
 }
 
 // G7: интеграция с setRoleSlider (реальный consumer sliderFields) — which='wood' → state.woodWorkers
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 {
     // setRoleSlider('wood', ...) вызывает sliderFields('wood') → mine=woodWorkers
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
-    API.setRoleSlider('wood', 50, 100, false);
+    API.setRoleSlider('wood', 25, 100, false);
     const s = API.state();
-    check('G7: integration setRoleSlider wood → state.woodWorkers=50',
-        s.woodWorkers === 50 && s.priests === 0);
+    check('G7: integration setRoleSlider wood → state.woodWorkers=25',
+        s.woodWorkers === 25 && s.priests === 0);
 }
 
 console.log(failures === 0 ? '\nsliderfields_edge_boundary: ALL PASS' : '\n' + failures + ' FAILURES');

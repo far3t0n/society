@@ -35,8 +35,9 @@ function check(name, cond, detail='') { console.log((cond ? 'PASS' : 'FAIL') + '
   check('T2: −1 wood (pin) → wood-1, sum = labor', S().woodWorkers === before - 1, 'wood=' + S().woodWorkers + ' sci=' + S().priests); }
 
 // T3: +1 wood (no pin) → wood+1, sum = labor
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 { API.setState({ ...API.DEFAULT() });
-  API.setSlider('wood', 50);
+  API.setSlider('wood', 24);
   const before = S().woodWorkers;
   API.setSlider('wood', before + 1);
   check('T3: +1 wood (no pin) → wood+1, sum = labor', S().woodWorkers === before + 1, 'wood=' + S().woodWorkers + ' sci=' + S().priests); }

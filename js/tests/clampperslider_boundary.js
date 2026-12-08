@@ -78,11 +78,12 @@ const S = API.state;
   check('C9: clampSliderValue(50, 0) = 0 (labor=0)', v === 0);
 }
 
-// C10: 1:1 со setSlider контракт — setSlider('wood', 150) при labor=100 → wood=100
+// C10: 1:1 со setSlider контракт — setSlider('wood', 150) при labor=100 → wood=25 (clamp people/4)
+// v12.507 (task 043): wood ≤ people/4 → при p=100, wood_max=25
 {
   API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
   API.setSlider('wood', 150);
-  check('C10: setSlider(wood,150) labor=100 → woodWorkers=100', S().woodWorkers === 100);
+  check('C10: setSlider(wood,150) labor=100 → woodWorkers=25 (clamp people/4)', S().woodWorkers === 25);
 }
 
 // C10.5: 1:1 — setSlider('sci', -5) → priests=0
