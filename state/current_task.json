@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 28,
-    "file": "/home/u/society/tasks/task_028.md",
-    "title": "refactor-updateui-d-single-point",
-    "priority": "P3",
-    "status": "pending"
+    "id": 1,
+    "file": "/home/u/society/tasks/task_001.md",
+    "title": "slider-food-control",
+    "priority": "P0",
+    "status": "testing"
   },
-  "last_updated": "2026-12-08T16:46:01.189015",
-  "phase": "PICK_TASK"
+  "last_updated": "2026-12-08T17:26:00",
+  "phase": "COMMIT"
 }

@@ -13,24 +13,25 @@ function check(name, cond, detail = '') {
     if (!cond) failures++;
 }
 
-// Эталонный набор ключей (dosловно из объявления DEFAULT_STATE, js/state.js v0.91+).
+// Эталонный набор ключей (дословно из объявления DEFAULT_STATE, js/state.js v12.491+).
+// v12.491 (task 001 step 2/6): +foodWorkers (прямое управление долей труда на еду).
 const KEYS = ['people', 'territoryLevel', 'yieldLevel', 'science', 'literacyLevel',
-    'priests', 'woodWorkers', 'tick', 'runSci', 'prestige'];
+    'priests', 'woodWorkers', 'foodWorkers', 'tick', 'runSci', 'prestige'];
 
-// K1: ровно 10 ключей, точный набор + порядок = объявление
+// K1: ровно 11 ключей, точный набор + порядок = объявление
 {
     const ks = Object.keys(API.DEFAULT());
-    check('K1a: количество ключей = 10', ks.length === 10, String(ks.length));
+    check('K1a: количество ключей = 11', ks.length === 11, String(ks.length));
     check('K1b: набор ключей точный', JSON.stringify(ks) === JSON.stringify(KEYS), JSON.stringify(ks));
     check('K1c: порядок = объявление (people первый, prestige последний)',
         ks[0] === 'people' && ks[ks.length - 1] === 'prestige');
 }
 
-// K2: все значения — number (typeof × 10)
+// K2: все значения — number (typeof × 11)
 {
     const d = API.DEFAULT();
     const allNum = KEYS.every(k => typeof d[k] === 'number');
-    check('K2: все 10 значений — number', allNum);
+    check('K2: все 11 значений — number', allNum);
 }
 
 // K3: значения по умолчанию (CONFIG-driven, не хардкод)
@@ -40,7 +41,7 @@ const KEYS = ['people', 'territoryLevel', 'yieldLevel', 'science', 'literacyLeve
     check('K3a: people = CONFIG.START_PEOPLE (100)', d.people === C.START_PEOPLE && d.people === 100, String(d.people));
     check('K3b: territoryLevel=0, yieldLevel=0', d.territoryLevel === 0 && d.yieldLevel === 0);
     check('K3c: science=0, literacyLevel=0', d.science === 0 && d.literacyLevel === 0);
-    check('K3d: priests=0, woodWorkers=0', d.priests === 0 && d.woodWorkers === 0);
+    check('K3d: priests=0, woodWorkers=0, foodWorkers=0', d.priests === 0 && d.woodWorkers === 0 && d.foodWorkers === 0);
     check('K3e: tick=0, runSci=0, prestige=0', d.tick === 0 && d.runSci === 0 && d.prestige === 0);
 }
 

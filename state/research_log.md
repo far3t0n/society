@@ -109,3 +109,44 @@
 - task_028: refactor-updateui-d-single-point — deltaObject()
 
 **Статус:** Переход в PICK_TASK
+
+## 2026-12-08 16:50 (прогон 8)
+**Фаза:** RESEARCH
+**Найденные проблемы:**
+1. **blNums inline pos/neg:** js/ui.js:96 — `net > 0 ? 'pos' : (net < 0 ? 'neg' : '')` дублирует classifyValue(v, true) (tickdelta.js:41). Дедуп есть (v12.317), но blNums не переведён на неё (CODING_RULES 3).
+2. **task_022 осиротел:** tasks/task_022.md существует (pending), но queue пуст — task_manager не знает о ней. Boundary-тесты F1-F6 уже есть (task_026), дедуп sliderFoodVal можно делать.
+3. **Deploy рассинхрон:** /tmp/far3t0n.github.io был на v12.477, локальный society — v12.489. Синхронизировано (deploy v12.489).
+4. **UI в браузере:** v12.477 работает корректно (donut, слайдеры 100/0/0, таяблица Δ, часы). После deploy v12.489 — проверить browser check.
+
+**Созданные задачи:**
+- task_029: refactor-blnums-classifyvalue — blNums() → classifyValue (единая точка pos/neg/zero)
+
+**Статус:** Переход в PICK_TASK
+
+## 2026-12-08 17:00 (прогон 9)
+**Фаза:** RESEARCH
+**Найденные проблемы:**
+1. **Task 030 сломан:** current_task.json указывал на task_030.md, но файл отсутствовал → task_manager не мог complete (FileNotFoundError). Task очищен вручную.
+2. **Queue пуст:** task_queue.json.queue = [] — после очистки task_030 переходим в RESEARCH для создания новых задач
+3. **7 gameflow тестов:** js/tests/gameflow*_boundary.js уже существуют (functions, orchestration, pipeline, wall_growth, killgrowth, pipeline_orphans, plain boundary) — дублирование тестов gameTick?
+4. **blNums не исправлен:** task_029 (refactor-blnums-classifyvalue) создан в прогоне 8, но не выполнен — blNums() в ui.js:96 всё ещё использует inline `net > 0 ? 'pos' : (net < 0 ? 'neg' : '')`
+5. **sliderFoodVal дедуп не сделан:** task_022.md существует, но не в очереди — pinned/no-pin ветки всё ещё идентичны (v12.490)
+
+**Созданные задачи:**
+- task_031: docs-fix-orphans-investigation — исследование осиротевших task-файлов (13 .md не в очереди/done)
+- task_032: test-gameflow-duplicate-coverage — проверка дублирования 7 gameflow*_boundary тестов
+- task_033: refactor-tickcycle-dasharray-config — вынести 565 в CONFIG.TICK_CYCLE.DASH_LEN (из прогона 7)
+
+**Статус:** Переход в PICK_TASK
+
+**Исправления:**
+- Task 030: сломан (current_task.json без file/title), очищен через Python API
+- Queue пуст → RESEARCH фаза подтверждена
+- Новые задачи: task_031, task_032, task_033 созданы через task_manager.add_task()
+
+**Проблемы:**
+1. Task 030 был без файла → task_manager.complete() упал с FileNotFoundError
+2. current_task.json содержал некорректную структуру (name вместо title, без file/priority)
+3. После очистки → phase вернулась в RESEARCH (правильно для пустого queue)
+
+**Статус:** RESEARCH → PICK_TASK (после создания задач)
