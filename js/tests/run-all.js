@@ -184,6 +184,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'coreels_boundary.js',
 // v12.328 (test-resetstate-preserve-boundary): resetState(preservePrestige) — прямые boundary-тесты R1-R10 (prestige preserve/reset, idempotent, DEFAULT immutability)
 'resetstate_preserve_boundary.js',
+// v12.329 (test-expandterritory-side-effects-boundary): expandTerritory side-effect-контракт T1-T14 (payScience saveState/updateUI, no-op early-return, save round-trip)
+'expandterritory_side_effects_boundary.js',
 
 
   'markmaxed_boundary.js']
