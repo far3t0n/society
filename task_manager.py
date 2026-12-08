@@ -9,14 +9,22 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-STATE_DIR = Path("/home/u/society/state")
-TASKS_DIR = Path("/home/u/society/tasks")
 
 class TaskManager:
-    def __init__(self):
-        self.current_task_file = STATE_DIR / "current_task.json"
-        self.queue_file = STATE_DIR / "task_queue.json"
-        self.research_log = STATE_DIR / "research_log.md"
+    def __init__(self, state_dir=None, tasks_dir=None):
+        """Initialize with optional custom paths for testing"""
+        # Use provided paths or defaults from environment/production
+        if state_dir is None:
+            state_dir = os.environ.get('SOCIETY_STATE_DIR', '/home/u/society/state')
+        if tasks_dir is None:
+            tasks_dir = os.environ.get('SOCIETY_TASKS_DIR', '/home/u/society/tasks')
+            
+        self.state_dir = Path(state_dir)
+        self.tasks_dir = Path(tasks_dir)
+        
+        self.current_task_file = self.state_dir / "current_task.json"
+        self.queue_file = self.state_dir / "task_queue.json"
+        self.research_log = self.state_dir / "research_log.md"
         
     def load_current(self):
         """Загрузить текущее состояние"""
@@ -28,6 +36,7 @@ class TaskManager:
     def save_current(self, state):
         """Сохранить текущее состояние"""
         state["last_updated"] = datetime.now().isoformat()
+        self.current_task_file.parent.mkdir(parents=True, exist_ok=True)
         with open(self.current_task_file, 'w') as f:
             json.dump(state, f, indent=2)
     
@@ -40,6 +49,7 @@ class TaskManager:
     
     def save_queue(self, queue_data):
         """Сохранить очередь"""
+        self.queue_file.parent.mkdir(parents=True, exist_ok=True)
         with open(self.queue_file, 'w') as f:
             json.dump(queue_data, f, indent=2)
     
@@ -48,7 +58,7 @@ class TaskManager:
         queue_data = self.load_queue()
         task_id = queue_data["next_id"]
         
-        task_file = TASKS_DIR / f"task_{task_id:03d}.md"
+        task_file = self.tasks_dir / f"task_{task_id:03d}.md"
         
         content = f"""# Task {task_id:03d}: {title}
 
@@ -77,6 +87,7 @@ class TaskManager:
 ## Создано: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 """
         
+        task_file.parent.mkdir(parents=True, exist_ok=True)
         with open(task_file, 'w') as f:
             f.write(content)
         
@@ -126,11 +137,12 @@ class TaskManager:
         if state["current_task"] and state["current_task"]["id"] == task_id:
             # Перемещаем в done
             task_file = Path(state["current_task"]["file"])
-            done_dir = TASKS_DIR / "done"
-            done_dir.mkdir(exist_ok=True)
+            done_dir = self.tasks_dir / "done"
+            done_dir.mkdir(parents=True, exist_ok=True)
             
             done_file = done_dir / task_file.name
-            task_file.rename(done_file)
+            if task_file.exists():
+                task_file.rename(done_file)
             
             # Обновляем очередь
             queue_data = self.load_queue()
@@ -180,10 +192,12 @@ class TaskManager:
     
     def log_research(self, findings):
         """Записать результаты исследования"""
+        self.research_log.parent.mkdir(parents=True, exist_ok=True)
         with open(self.research_log, 'a') as f:
             f.write(f"\n## {datetime.now().strftime('%Y-%m-%d %H:%M')}\n")
             f.write(findings)
             f.write("\n")
+
 
 def main():
     """CLI interface"""
@@ -250,6 +264,7 @@ def main():
     
     else:
         print(f"Unknown command: {cmd}")
+
 
 if __name__ == "__main__":
     main()

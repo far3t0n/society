@@ -1,11 +1,12 @@
 {
   "current_task": {
-    "id": 70,
-    "file": "/home/u/society/tasks/task_070.md",
-    "title": "test-slider-decomposition",
+    "id": 73,
+    "file": "/home/u/society/tasks/task_073.md",
+    "title": "test-task-manager-unit",
     "priority": "P2",
-    "status": "pending"
+    "status": "in_progress",
+    "block_reason": "Testing phase"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:33:01.413999"
+  "last_updated": "2026-12-08T22:42:18.263597"
 }

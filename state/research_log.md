@@ -915,3 +915,56 @@ Task 068 требовал разбить renderUpgradeBtn() на подфунк�
 **Вывод:** research_log (создан в 22:26) содержал устаревшую запись — renderUpgradeBtn() уже не 36 строк. Задача 068 — дубликат task 062. Завершена без изменений кода.
 
 **Next:** PICK_TASK — очередь: 069 (P2 refactor-state-console-warn), 070 (P2 test-slider-decomposition).
+
+
+## 2026-12-08 22:35 UTC — Research run (прогон 7)
+
+**Фаза:** RESEARCH
+**Результат:** Очередь пуста после завершения task 070 (v12.516). Созданы задачи 071-074.
+
+### Motivation:
+Все задачи 068-070 завершены. Кодовая база в хорошем состоянии (5890 PASS, 0 FAIL, v12.516). 
+Нужно исследовать код и создать задачи для дальнейшего улучшения.
+
+### Findings:
+
+1. **Декомпозиция sliders.js завершена (task 070):** 
+   - Созданы модули: slider-cache.js (61 строка), slider-render.js (132 строки), slider-input.js (138 строки)
+   - js/sliders.js теперь пустой placeholder (6 строк) для совместимости
+   - Все 21 production файл подключён в index.html ✓
+
+2. **Покрытие тестов новых модулей:**
+   - slider-cache.js: 3 test files (косвенное покрытие через integration)
+   - slider-render.js: 3 test files
+   - slider-input.js: 3 test files
+   - **Проблема:** Нет прямых unit-тестов для публичных функций новых модулей
+
+3. **task_manager.py — критичная зависимость без тестов:**
+   - Вся машина состояний зависит от task_manager.py
+   - Есть unit-тест только для get_next_phase() (task 024)
+   - Нет тестов для: add_task, pick_task, complete_task, block_task
+   - **Риск:** регрессия в логике создания/перемещения задач сломает cron pipeline
+
+4. **Корневые скрипты — возможный мёртвый код:**
+   - create_investigate_task.py, create_ui_task.py, create_ui_tasks_batch.py
+   - test_browser_local.py, compact_context.py
+   - Неясно: используются ли ещё? Если нет — CODING_RULES 11 требует удаления
+
+5. **research_log.md — устаревшие записи:**
+   - Прогоны 2-6 содержат актуальную информацию, но прогон 6 упоминает задачи 068-070 как "созданы", хотя 068 уже закрыта как дубликат
+   - architecture.md: "5831 PASS" (устаревшее, сейчас 5890)
+
+6. **Кодовая база — чистая:**
+   - Все функции < 25 строк (проверено скриптом)
+   - Нет console.warn/error в js/*.js
+   - Все файлы подключены в index.html
+   - Git status: clean (кроме task_070 в done/)
+
+### Actions:
+Созданы задачи 071-074:
+- **071 [P2]** test-slider-modules-unit — прямые unit-тесты для slider-cache/render/input
+- **072 [P3]** cleanup-root-scripts — проверить/удалить корневые .py скрипты
+- **073 [P2]** test-task-manager-unit — unit-тесты для task_manager.py (add/pick/complete/block)
+- **074 [P3]** research-stale-entries-cleanup — чистка research_log + architecture.md
+
+### Next: PICK_TASK — очередь: 071 (P2), 073 (P2), 072 (P3), 074 (P3). Взять 071 (P2, первое в очереди).
