@@ -1,7 +1,7 @@
 // test-ui-throw-audit: ui.js throw-пути ключевых render-функций — unit-тесты (v11.52).
 // CODING_RULES 4: тест на каждый throw. v12.17: фабрика из test_env.js (был свой mkEl/document/files).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ updateUI, renderCore, renderCoreResources, renderTickDelta, tdDeltaRows, tdDeltaRow, TD_ROWS, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, invalidateCoreEls, invalidateTickDeltaBarsCache }');
+const API = makeAPI(null, '{ updateUI, renderCore, renderCoreResources, renderTickDelta, tdDeltaRows, tdDeltaRow, TD_ROWS, renderBalance, renderButtons, renderHint, renderLog, renderDonut, markMaxed, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, invalidateCoreEls, invalidateTickDeltaBarsCache, invalidateButtonsDomCache }');
 
 let failures = 0;
 function check(name, cond) {
@@ -22,6 +22,8 @@ function hide(id, fn) {
     // v12.416: barDomCache сбросить при ЛЮБОМ скрытии (кэш заполняется впрок по всем
     // TD_ROWS до первого throw — hide('td-sci-fill') должен очистить весь кэш)
     if (API.invalidateTickDeltaBarsCache) API.invalidateTickDeltaBarsCache();
+    // v12.421: buttonsDomCache сбросить при ЛЮБОМ скрытии (renderUpgradeBtn кэширует 6 id)
+    if (API.invalidateButtonsDomCache) API.invalidateButtonsDomCache();
     const ok = fn();
     API.document.getElementById = r;
     return ok;

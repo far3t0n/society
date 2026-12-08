@@ -1,3 +1,19 @@
+// v12.421 (refactor-buttons-dom-cache): DOM-кэш для renderUpgradeBtn
+// renderUpgradeButtons вызывается каждый тик, но 6 id (btn+cost) статичны в index.html.
+// Кэш уменьшает DOM-операции (паттерн v12.400 formatters.js / v12.404 main.js).
+const buttonsDomCache = {};
+
+function getCachedButtonsEl(id) {
+    if (!(id in buttonsDomCache)) {
+        buttonsDomCache[id] = document.getElementById(id);
+    }
+    return buttonsDomCache[id];
+}
+
+function invalidateButtonsDomCache() {
+    for (const k of Object.keys(buttonsDomCache)) delete buttonsDomCache[k];
+}
+
 // v11.59 (refactor-ui-split): кнопки из ui.js (CODING_RULES 8: один файл = один модуль).
 // renderButtons + 4 подфункции + markMaxed — перенос дословный, 1:1.
 // Кнопки: disabled-состояния + текст цен (v0.32: целые цены, "макс" при max level)
@@ -19,9 +35,10 @@ function markMaxed(btn, costEl, text) {
 // v11.88 (refactor-buttons-yield-dup): общая структура upgrade-кнопки (3 дубля → 1 helper).
 // maxed → markMaxed; non-maxed → disabled + costText.
 function renderUpgradeBtn(btnId, costId, maxed, maxedText, cost, txt) {
-    const btn = document.getElementById(btnId);
+    // v12.421: DOM-кэш (getElementById → getCachedButtonsEl, id статичны)
+    const btn = getCachedButtonsEl(btnId);
     if (!btn) throw new Error('renderUpgradeBtn: нет #' + btnId);
-    const costEl = document.getElementById(costId);
+    const costEl = getCachedButtonsEl(costId);
     if (!costEl) throw new Error('renderUpgradeBtn: нет #' + costId);
     if (maxed) {
         markMaxed(btn, costEl, maxedText);
