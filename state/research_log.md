@@ -369,3 +369,23 @@
 - Suite: 5831 PASS, 0 FAIL
 
 **Next:** PICK_TASK — task 013 (cleanup-orphan-task-files, P3)
+
+## 2026-12-08 19:25 (прогон 15, RESEARCH)
+**Фаза:** RESEARCH (очередь пуста, next_id=14)
+
+**Motivation:** После cleanup-прогона (task 013, v12.494) очередь пуста. Нужны новые задачи. Осмотр: architecture.md, CODING_RULES.md, config.js, js/*.js (18 prod), state/, tasks/, git log.
+
+**Findings:**
+1. **ARCH stale (docs):** architecture.md заявляет v12.485 / 303 tests / 5768 PASS; реально config.js v12.494, 304 test-файлов, 5831 PASS. Отставание ~9 версий. Старый task_010 (docs-sync) осиротел — был в tasks/ но НЕ в очереди (queue пуст, next_id=14) → не был выполнен, просто лежал.
+2. **Осиротевшие task-файлы (3 шт):** test-doPrestige-reset-contract.md, test-sliders-dup-boundary.md, test-sliderlabel-btn-boundary.md — все ТРИ покрыты существующими тестами (doPrestige_reset_contract.js 22 checks, setslider_boundary.js 21 checks, sliderlabelbtn_boundary.js 17 checks, все PASS, все в run-all.js). Кандидаты в done/ с пометкой duplicate.
+3. **Конфликт имён task_001/003:** tasks/task_001.md (slider-food-control, геймдизайн BLOCKED) и tasks/done/task_001.md (ui-slider-page-shift, ДРУГАЯ таска, in_progress) — разные задачи с одним именем. То же для 003. Риск путаницы при complete_task (rename по имени файла).
+4. **DOM-кэш gap (P2, real optimization):** renderHint (hint.js:18) и renderProgress (progress.js:32) вызывают getElementById КАЖДЫЙ ТИК через UI_SECTIONS, id статичны. Паттерн кэша применён уже 5 раз (v12.400 formatters, v12.404 main, v12.421 buttons, v12.441 core, v12.444 ui). hint/progress — последние uncached per-tick callers.
+5. **Мусор в корне (tracked):** 11 временных *.py (check_long_fns/check_long_functions — дубль аудитора, create_*/fix_*/restore_*/set_phase/update_tasks/test_browser_local), refactor-tickdelta-deltacls-dedup.md (отчёт, уже реализован v12.317). Оставить: task_manager.py, compact_context.py (ссылка CODING_RULES 18).
+6. **565 в index.html (CSS+SVG, строки 101/108/721):** JS-часть вынесена в CONFIG.TICK_CYCLE.DASH_LEN (v12.486), HTML-часть — нет. Boundary-тест tick_cycle_boundary.js C6 проверяет dasharray=565 в HTML. Риск рассинхрона ниже чем казалось (тест есть), но дубль остаётся. Не критично, в задачи не брал (нужен browser check для CSS).
+7. **Функции >20 строк:** ui.js updateUI (22 строки, уже refactor-таска), state.js computeFood (21 строка, комментарии-версии, тело ~10). Не трогать.
+
+**Actions:**
+- Созданы задачи 14 (docs-architecture-sync-v12.494, P3), 15 (optimize-hint-progress-dom-cache, P2), 16 (cleanup-root-scripts-and-task-copies, P3)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 15 (P2, оптимизация DOM-кэша hint/progress). Обоснование: единственная P2, реальный perf-выгод, паттерн отработан 5 раз, низкий риск.

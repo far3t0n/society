@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 13,
-    "file": "/home/u/society/tasks/task_013.md",
-    "title": "cleanup-orphan-task-files",
+    "id": 14,
+    "file": "/home/u/society/tasks/task_014.md",
+    "title": "docs-architecture-sync-v12.494",
     "priority": "P3",
     "status": "pending"
   },
-  "last_updated": "2026-12-08T19:23:01.518713",
+  "last_updated": "2026-12-08T19:27:54.839606",
   "phase": "PICK_TASK"
 }
