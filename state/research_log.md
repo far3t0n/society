@@ -542,3 +542,23 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 - research_log.md обновлён
 
 **Next:** PICK_TASK — взять задачу 25 (fix-check-orphans-regex, P2, баг скрипта)
+
+## Run 2026-12-08 20:16 — PICK_TASK→COMMIT (прогон 22)
+
+**Фаза:** PICK_TASK → IMPLEMENT → TEST → COMMIT (task 029)
+
+**Motivation:** Очередь: task 018 (orphan cleanup) + task 029 (docs-sync). Взял 029 — docs-рассинхрон повторяется каждый прогон.
+
+**Findings:**
+1. architecture.md заявлял v12.498, реально config.js v12.501 (отставание 3 версии: 024/027/028 не синканулись)
+2. Test count 5831 PASS подтверждён, 305 test-файлов актуален
+3. CODING_RULES.md строка 10: "25 файлов" — устарело (реально 307)
+4. task_018.md (cleanup-orphan-task-010) — orphan в tasks/, trivial mv
+
+**Actions:**
+- architecture.md: VERSION v12.501, история v12.499-v12.501 добавлена, footer sync
+- Тесты 5831/5831 PASS, commit 598e8bf, push, deploy в /tmp/far3t0n.github.io/society/
+- task 029 → complete → done/
+- task_018.md → done/task_018_cleanup-orphan-task-010.md, commit e1c3371, push
+
+**Next:** RESEARCH — очередь пуста. Кандидаты: (а) систематизировать docs-sync в COMMIT-фазе (правка architecture.md как часть каждого commit), (б) CODING_RULES "25 файлов" → 307.

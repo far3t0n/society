@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 27,
-    "file": "/home/u/society/tasks/task_027.md",
-    "title": "remove-dead-p4-js",
-    "priority": "P3",
-    "status": "pending"
-  },
+  "current_task": null,
   "last_updated": "2026-12-08T20:13:01.414331",
-  "phase": "PICK_TASK"
+  "phase": "NO_TASKS"
 }
