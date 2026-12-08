@@ -162,7 +162,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   // v12.310 (test-deltacls-boundary): deltaCls() dedicated boundary D1-D15 (0 dedicated-файла до этой таски)
   'deltacls_boundary.js',
   // v12.311 (test-tickflash-guard-boundary): tickFlash() guard resetTickCycle + gameTick без tick-cycle.js (T1-T8)
-  'tickflash_guard_boundary.js']
+  'tickflash_guard_boundary.js',
+  // v12.313 (test-markmaxed-boundary): markMaxed() M1-M9 (disabled/text/throw×2/idempotent/custom/mutation/integration)
+  'markmaxed_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
