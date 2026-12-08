@@ -174,6 +174,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   'set_edge_boundary.js',
   // v12.307 (test-nexttarget-buy-identity): nextTarget() buy-поле — ссылки на buy-функции (stable references)
   'nexttarget_buy_identity.js',
+  // v12.382 (test-nexttarget-tiebreak-boundary): nextTarget() tie-breaking — equal-cost sinks, stable sort (push order lit→yld→terr)
+  'nexttarget_tiebreak_boundary.js',
   // v12.310 (test-deltacls-boundary): deltaCls() dedicated boundary D1-D15 (0 dedicated-файла до этой таски)
   'deltacls_boundary.js',
   // v12.311 (test-tickflash-guard-boundary): tickFlash() guard resetTickCycle + gameTick без tick-cycle.js (T1-T8)
