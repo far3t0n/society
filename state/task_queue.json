@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 6,
-      "file": "/home/u/society/tasks/task_003.md",
-      "title": "wood-efficiency-bonus",
-      "priority": "P1",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 7
 }
