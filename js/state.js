@@ -73,6 +73,8 @@ function resetState(preservePrestige) {
     }
     log = [];
     resetLastTick();
+    // v12.480 (task-012): сброс кэша foodCapSlots (territory/yield → 0, кэш stale)
+    _foodCapCache = null;
     saveState();
 }
 

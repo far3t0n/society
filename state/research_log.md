@@ -37,3 +37,22 @@
 - task_009: docs-architecture-v12478 — Обновить architecture.md
 
 **Статус:** Переход в PICK_TASK
+
+## 2026-12-08 15:56
+## 2026-12-08 (прогон 4)
+**Фаза:** RESEARCH
+**Найденные проблемы:**
+1. **Неподключённые задачи:** 18 файлов в tasks/*.md не в очереди (созданы вручную, не через task_manager)
+2. **Отсутствует кэш:** foodCapSlots() вызывается каждый тик без кэширования (computeFood, sliderFoodMax, stickConsumption)
+3. **renderSliders длинноват:** ~30 строк, но уже разбит на подфункции (syncSliderMaxVals, syncSliderBtns) — можно рефакторить Further
+4. **Отсутствие тестов для progress ALMOST_PCT:** есть progress_almost_edge_boundary.js в tasks/, но не в run-all.js (проверить)
+5. **architecture.md устарел:** последняя синхронизация v12.312, сейчас v12.478
+
+**Созданные задачи:**
+- task_010: test-progress-almost-edge-boundary — ALMOST_PCT boundary tests (если не в run-all)
+- task_011: docs-architecture-sync-v12.478 — обновить architecture.md
+- task_012: optimize-foodcapslots-cache — кэшировать foodCapSlots()
+- task_013: refactor-renderSliders-split — разбить renderSliders Further
+- task_014: test-gameflow-functions-boundary — boundary-тесты gameTick pipeline
+
+**Статус:** Переход в PICK_TASK

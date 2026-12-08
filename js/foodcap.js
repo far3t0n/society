@@ -14,8 +14,22 @@ function territoryCapSlots(level) {
     return CONFIG.TERR.BASE + level * CONFIG.TERR.STEP;
 }
 
+// v12.480 (task-012: optimize-foodcapslots-cache): foodCapSlots() кэшируется по
+// (territoryLevel, yieldLevel). Формула чистая (state не мутирует), кэш даёт
+// повторный вызов без пересчёта territoryCapSlots × (1 + yield × STEP).
+// Инвалидация: resetState() (prestige/reset сбрасывают territory/yield → кэш stale).
+// v12.480: var (не let) — test_env.js грузит foodcap.js дважды (base + extraFiles) → SyntaxError при let.
+var _foodCapCache = null;
+var _foodCapCacheTerr = -1;
+var _foodCapCacheYield = -1;
 function foodCapSlots() {
-    return territoryCapSlots(state.territoryLevel) * (1 + state.yieldLevel * CONFIG.YLD.STEP);
+    if (_foodCapCache !== null && state.territoryLevel === _foodCapCacheTerr && state.yieldLevel === _foodCapCacheYield) {
+        return _foodCapCache;
+    }
+    _foodCapCache = territoryCapSlots(state.territoryLevel) * (1 + state.yieldLevel * CONFIG.YLD.STEP);
+    _foodCapCacheTerr = state.territoryLevel;
+    _foodCapCacheYield = state.yieldLevel;
+    return _foodCapCache;
 }
 
 function buyYield() { // v0.49: payScience (общая точка science-покупок)

@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 10
+  "queue": [
+    {
+      "id": 13,
+      "file": "/home/u/society/tasks/task_013.md",
+      "title": "refactor-renderSliders-split",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 14,
+      "file": "/home/u/society/tasks/task_014.md",
+      "title": "test-gameflow-functions-boundary",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 15
 }
