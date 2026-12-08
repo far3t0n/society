@@ -1,35 +1,22 @@
-# Task 014: test-gameflow-functions-boundary
+# Task 014: docs-architecture-sync-v12.494
 
 ## Цель
-Add boundary tests for gameTick → tickFood → tickScience pipeline
+Sync architecture.md с текущим состоянием репо. architecture.md заявляет v12.485 / 303 tests / 5768 PASS / дата 2026-12-08; реально: config.js v12.494, 304 test-файла (303 в run-all + smoke), 5831 PASS. Обновить: VERSION (v12.494), число test-файлов, PASS-счётчик (node js/tests/run-all.js), 'Последнее обновление', секция 'История версионирования' (добавить строки v12.486-v12.494: DASH_LEN config, tdrows-table, deltaObject, blNums classifyValue, foodWorkers/foodLabor, computeFoodDeficit, scienceRate priests, applyGrowth cap-check, cleanup orphans). Только docs — код не трогать.
 
 ## Контекст
-- Файлы: js/tests/gameflow_functions_boundary.js (v12.272, уже существует)
-- Баг/фича: boundary coverage для game flow functions
+- Файлы: TBD
+- Баг/фича: TBD
 
 ## Шаги
-1. [x] Test tickFood isolation
-2. [x] Test tickScience isolation  
-3. [x] Test clampRoles edge cases
-4. [x] Test gameTick pipeline order
+1. [ ] Запустить node js/tests/run-all.js, зафиксировать PASS-счётчик
+2. [ ] Обновить architecture.md: VERSION, tests, PASS, дата
+3. [ ] Добавить в 'История версионирования' строки v12.486-v12.494
+4. [ ] git commit + deploy (docs-only, без browser check)
 
 ## Критерии
-- Тесты PASS ✓
-- Browser check (если UI) - не требуется (unit tests)
+- Тесты PASS
+- Browser check (если UI)
 
-## Статус: completed
-## Приоритет: P2
-## Создано: 2026-12-08 15:56
-## Завершено: 2026-12-08 16:10
-
-## Результат
-Файл js/tests/gameflow_functions_boundary.js уже содержит boundary-тесты для:
-- tickFood (positive net, net=0, deficit cases)
-- tickScience (rate calculation, priests, literacy)
-- clampRoles (overflow, sum<p, people=0)
-- killDeficit (deficit=0, available=0)
-- distributeKill (kill distribution)
-- growthPerTick (various net values)
-- applyGrowth (growth calculation)
-
-Всего ~50+ проверок покрывают edge cases game flow pipeline.
+## Статус: pending
+## Приоритет: P3
+## Создано: 2026-12-08 19:27

@@ -389,3 +389,20 @@
 - research_log.md обновлён
 
 **Next:** PICK_TASK — взять task 15 (P2, оптимизация DOM-кэша hint/progress). Обоснование: единственная P2, реальный perf-выгод, паттерн отработан 5 раз, низкий риск.
+
+## 2026-12-08 19:28 (прогон 15, PICK_TASK→IMPLEMENT, task 014)
+**Фаза:** PICK_TASK → IMPLEMENT (task 014 docs-architecture-sync-v12.494)
+
+**Motivation:** Очередь содержит 3 задачи (14 P3 docs, 15 P2 optimize, 16 P3 cleanup). pick берёт ПЕРВУЮ (14) — так устроен task_manager (FIFO, без priority-sort). Docs-задача — безопасный первый шаг прогона.
+
+**Actions (шаги 1-3 из 4):**
+- Шаг 1: run-all.js → 5831 PASS, 0 FAIL (зафиксировано)
+- Шаг 2: architecture.md обновлён: VERSION v12.485→v12.494, tests 303→304, PASS 5768→5831 (2 места: Обзор + История)
+- Шаг 3: История версионирования: добавлены строки v12.486-v12.494 (9 версий: DASH_LEN config, sliderFoodVal F5-F6, tdrows-table, deltaObject, classifyValue, foodWorkers/foodLabor, computeFoodDeficit, scienceRate priests, applyGrowth cap-check + cleanup). v12.487 восстановлен через git log -S (commit 4daab7f task_026).
+- Footer: «Документация обновлена» → v12.494
+- Тесты после docs-правок: 5831 PASS (код не тронут, но проверено)
+- Git commit 75da727 + push ok; deploy: architecture.md скопирован в /tmp/far3t0n.github.io/society/
+
+**Не сделано (шаг 4 частично):** task НЕ complete — version bump не делался (docs-only, VERSION в config.js остаётся v12.494 — bump на v12.495 для чистого docs-коммита создаст шум в SAVE_KEY-логике? Нет: SAVE_KEY привязан к мажору v12, минор не важен. Но convention проекта: bump при каждом commit. Решение: bump сделать в следующем прогоне вместе с task 015 (code-change), либо сейчас — выбрано: отложить, т.к. задача docs-only и commit уже прошёл без bump (как chore-коммиты 54d33c4, e3da910 — они тоже без bump).
+
+**Next:** TEST (тесты уже прогнаны: 5831 PASS) → COMMIT-шаг 4 (complete task 014). Следующий прогон: complete 014 → pick 015 (P2 optimize-hint-progress-dom-cache).
