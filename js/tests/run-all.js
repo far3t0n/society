@@ -253,7 +253,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'main_dom_cache_structure_boundary.js',
 'test_fe_tick_targets_structure.js',
 // v12.414 (test-formatters-functions-boundary): fmtTick/fmtSigned/fmtMult/fmtNet/fmtFloor — единый edge-набор (F1-F12/S1-S8/M1-M8/N1-N7/FL1-FL9)
-'test_fmt_functions_boundary.js']
+'test_fmt_functions_boundary.js',
+// v12.437 (test-territorycost-boundary): territoryCost() (js/territory.js:5) TC1-TC10 — прямые boundary-тесты обёртки (0 dedicated: gap scicost_boundary S9b — только finite(MAX-1))
+'territorycost_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
