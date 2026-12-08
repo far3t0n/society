@@ -571,6 +571,7 @@
         .td-delta, .st-delta { min-height: 22px; box-sizing: border-box; vertical-align: middle; }
         /* v12.193: строки тик-панели — фикс высоты (noTick: badges пустые → строки 22→14px → панель 146→115px прыжок) */
         .tick-delta .td-row { min-height: 22px; }
+        .tick-delta .td-row:not(.td-net) { height: 22px; } /* v12.278: фикс высоты — раньше 22→27-28 при "zero" (tick-delta скакал 155→184 при input event на слайдере) */
         .tick-delta .td-row.td-net { min-height: 27px; }
         /* v12.193: sci-rate — фикс позиция (пустой vs "/1.00" не сдвигает строку) */
         .tick-delta .td-sci-rate { min-width: 34px; display: inline-block; }
