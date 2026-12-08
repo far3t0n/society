@@ -50,10 +50,10 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   API.tick();
   check('B19: clamp — wood+sci ≤ people (got ' + (S().woodWorkers + S().priests) + ' ≤ ' + S().people + ')', S().woodWorkers + S().priests <= S().people); }
 
-// 7. sci-математика: priests = sci_labor (1:1 со старой схемой)
+// 7. sci-математика: priests = sci_labor (v12.493 task 004: rate = priests×PRIEST_MULT×M)
 { API.setState({ ...API.DEFAULT(), priests: 10 });
   const f = API.computeFood(false);
-  check('B19: sci — priests работают (sciRate = 1 + 10×1×M, v3.16 жрец=+1)', Math.abs(API.sciRate() - (0.01*100 + 10)) < 0.001 && API.state().priests === 10); }
+  check('B19: sci — priests работают (sciRate = 10×1×M, v12.493 жрец=+1)', Math.abs(API.sciRate() - 10) < 0.001 && API.state().priests === 10); }
 
 // 8. UI: renderSliders — 3 ползунка в HTML (noAuto: initSliders честный)
 { API.setState({ ...API.DEFAULT() });

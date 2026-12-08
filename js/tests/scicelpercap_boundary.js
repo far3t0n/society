@@ -1,5 +1,5 @@
-// test-scicelpercap-boundary.js — CONFIG.SCI.PER_CAP edge-случаи B1-B12
-// v12.278: сгенерированная таска — scienceRate() PER_CAP boundary
+// test-scicelpercap-boundary.js — v12.493 (task 004 шаг 4): CONFIG.SCI — priests-only формула.
+// BASE/PER_CAP удалены (dead code). B1-B4: PRIEST_MULT. B5-B8: scienceRate priests-only. B9-B12: monotonicity.
 
 const { makeAPI } = require('./test_env.js');
 const API = makeAPI(null, '{ CONFIG, state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, scienceRate }');
@@ -10,107 +10,84 @@ function check(name, cond, detail) {
     else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' [' + detail + ']' : '')); }
 }
 
-// === B1-B4: CONFIG.SCI.PER_CAP базовые проверки ===
+// === B1-B4: CONFIG.SCI.PRIEST_MULT ===
 
-// B1: PER_CAP — number
-check('B1: CONFIG.SCI.PER_CAP is number', typeof API.CONFIG.SCI.PER_CAP === 'number');
+// B1: PRIEST_MULT — number
+check('B1: CONFIG.SCI.PRIEST_MULT is number', typeof API.CONFIG.SCI.PRIEST_MULT === 'number');
 
-// B2: PER_CAP > 0 (positive)
-check('B2: CONFIG.SCI.PER_CAP > 0', API.CONFIG.SCI.PER_CAP > 0);
+// B2: PRIEST_MULT > 0
+check('B2: CONFIG.SCI.PRIEST_MULT > 0', API.CONFIG.SCI.PRIEST_MULT > 0);
 
-// B3: PER_CAP < 1 (fractional, не integer)
-check('B3: CONFIG.SCI.PER_CAP < 1', API.CONFIG.SCI.PER_CAP < 1);
+// B3: PRIEST_MULT = 1 (task 004: жрецы +1 наука/тик)
+check('B3: CONFIG.SCI.PRIEST_MULT === 1', API.CONFIG.SCI.PRIEST_MULT === 1);
 
-// B4: PER_CAP = 0.01 (точное значение)
-check('B4: CONFIG.SCI.PER_CAP === 0.01', API.CONFIG.SCI.PER_CAP === 0.01);
+// B4: BASE/PER_CAP удалены (dead code, CODING_RULES 11)
+check('B4: SCI.BASE undefined (удалён)', API.CONFIG.SCI.BASE === undefined);
+check('B4b: SCI.PER_CAP undefined (удалён)', API.CONFIG.SCI.PER_CAP === undefined);
 
-// === B5-B8: scienceRate() с PER_CAP edge ===
+// === B5-B8: scienceRate() priests-only ===
 
-// B5: PER_CAP=0 → base=0 (не /0, не NaN)
+// B5: priests=0 → rate=0 (люди не дают науку)
 { API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  API.CONFIG.SCI.PER_CAP = 0;
   const rate = API.scienceRate();
-  check('B5: PER_CAP=0 → rate=0', rate === 0, rate);
-  API.CONFIG.SCI.PER_CAP = saved; }
+  check('B5: pr=0 → rate=0 (priests-only)', rate === 0, rate); }
 
-// B6: PER_CAP=1 → base=people×1 (integer)
-{ API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  API.CONFIG.SCI.PER_CAP = 1;
+// B6: priests=10, M=1 → rate=10
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
   const rate = API.scienceRate();
-  check('B6: PER_CAP=1 → rate=100', rate === 100, rate);
-  API.CONFIG.SCI.PER_CAP = saved; }
+  check('B6: pr=10 M=1 → rate=10', rate === 10, rate); }
 
-// B7: PER_CAP=0.5 → base=people×0.5 (fractional)
-{ API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  API.CONFIG.SCI.PER_CAP = 0.5;
+// B7: priests=5.5 (дробный), M=1 → rate=5.5
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 5.5 });
   const rate = API.scienceRate();
-  check('B7: PER_CAP=0.5 → rate=50', rate === 50, rate);
-  API.CONFIG.SCI.PER_CAP = saved; }
+  check('B7: pr=5.5 M=1 → rate=5.5', rate === 5.5, rate); }
 
-// B8: PER_CAP=0.001 → base=people×0.001 (mal fraction)
-{ API.setState({ ...API.DEFAULT(), people: 1000, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  API.CONFIG.SCI.PER_CAP = 0.001;
+// B8: priests=0, prestige=40 → rate=0 (M не влияет без priests)
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 0, prestige: 40 });
   const rate = API.scienceRate();
-  check('B8: PER_CAP=0.001, p=1000 → rate=1', rate === 1, rate);
-  API.CONFIG.SCI.PER_CAP = saved; }
+  check('B8: pr=0 pres=40 → rate=0 (M не влияет)', rate === 0, rate); }
 
-// === B9-B12: monotonicity PER_CAP ===
+// === B9-B12: monotonicity ===
 
-// B9: PER_CAP=0.01 vs 0.02 → rate_02 > rate_01 (monotonic ↑)
-{ API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
+// B9: PRIEST_MULT=1 vs 2 → rate_2 > rate_1 (monotonic ↑)
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
+  const saved = API.CONFIG.SCI.PRIEST_MULT;
   
-  API.CONFIG.SCI.PER_CAP = 0.01;
-  const rate01 = API.scienceRate();
-  
-  API.CONFIG.SCI.PER_CAP = 0.02;
-  const rate02 = API.scienceRate();
-  
-  check('B9: rate(0.02) > rate(0.01)', rate02 > rate01, rate02 + ' vs ' + rate01);
-  API.CONFIG.SCI.PER_CAP = saved; }
-
-// B10: PER_CAP=0.5 vs 1.0 → rate_10 > rate_05
-{ API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  
-  API.CONFIG.SCI.PER_CAP = 0.5;
-  const rate05 = API.scienceRate();
-  
-  API.CONFIG.SCI.PER_CAP = 1.0;
-  const rate10 = API.scienceRate();
-  
-  check('B10: rate(1.0) > rate(0.5)', rate10 > rate05, rate10 + ' vs ' + rate05);
-  API.CONFIG.SCI.PER_CAP = saved; }
-
-// B11: PER_CAP=0.001 vs 0.01 → rate_01 > rate_001
-{ API.setState({ ...API.DEFAULT(), people: 1000, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  
-  API.CONFIG.SCI.PER_CAP = 0.001;
-  const rate001 = API.scienceRate();
-  
-  API.CONFIG.SCI.PER_CAP = 0.01;
-  const rate01 = API.scienceRate();
-  
-  check('B11: rate(0.01) > rate(0.001)', rate01 > rate001, rate01 + ' vs ' + rate001);
-  API.CONFIG.SCI.PER_CAP = saved; }
-
-// B12: PER_CAP=0.01 vs 0.01 → rate_01 == rate_01 (equal)
-{ API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-  const saved = API.CONFIG.SCI.PER_CAP;
-  
-  API.CONFIG.SCI.PER_CAP = 0.01;
+  API.CONFIG.SCI.PRIEST_MULT = 1;
   const rate1 = API.scienceRate();
   
-  API.CONFIG.SCI.PER_CAP = 0.01;
+  API.CONFIG.SCI.PRIEST_MULT = 2;
   const rate2 = API.scienceRate();
   
-  check('B12: rate(0.01) === rate(0.01)', rate1 === rate2, rate1 + ' vs ' + rate2);
-  API.CONFIG.SCI.PER_CAP = saved; }
+  check('B9: rate(MULT=2) > rate(MULT=1)', rate2 > rate1, rate2 + ' vs ' + rate1);
+  API.CONFIG.SCI.PRIEST_MULT = saved; }
+
+// B10: priests=5 vs 10 → rate_10 > rate_5
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 5 });
+  const rate5 = API.scienceRate();
+  
+  API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
+  const rate10 = API.scienceRate();
+  
+  check('B10: rate(pr=10) > rate(pr=5)', rate10 > rate5, rate10 + ' vs ' + rate5); }
+
+// B11: priests=1 vs 10 → rate_10 > rate_1
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 1 });
+  const rate1 = API.scienceRate();
+  
+  API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
+  const rate10 = API.scienceRate();
+  
+  check('B11: rate(pr=10) > rate(pr=1)', rate10 > rate1, rate10 + ' vs ' + rate1); }
+
+// B12: priests=10 vs 10 → rate_10 == rate_10 (equal)
+{ API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
+  const rate1 = API.scienceRate();
+  
+  API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
+  const rate2 = API.scienceRate();
+  
+  check('B12: rate(pr=10) === rate(pr=10)', rate1 === rate2, rate1 + ' vs ' + rate2); }
 
 console.log('\n' + pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail > 0 ? 1 : 0);

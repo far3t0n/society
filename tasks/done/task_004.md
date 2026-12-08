@@ -1,23 +1,29 @@
-# Task 004: ui-slider-state-sync
+# Task 004: science-per-labor
 
 ## Цель
-Исправить рассинхрон state.food ↔ slider DOM
+Наука: +1 за единицу труда (жрецы).
+
+Текущее: SCI.PER_CAP = 0.01 (1% от населения)
+Нужно: priests * 1 = science_per_tick
+
+Проверить:
+- priests (люди на науке) дают +1 науки каждый
+- Или: science_labor * 1 = science
 
 ## Контекст
 - Файлы: TBD
 - Баг/фича: TBD
 
 ## Шаги
-1. [x] Прочитать js/sliders.js setSlider()
-2. [x] Проверить что при pinned=true state.food меняется напрямую
-3. [x] Проверить listeners на кнопках +1/-1
-4. [ ] Добавить ensureSync() после setSlider
-5. [ ] Написать тест
+1. [x] Прочитать js/game.js tickScience()
+2. [x] Изменить формулу: scienceRate() = priests × PRIEST_MULT × prestigeMult() (js/state.js:100)
+3. [x] Обновить config.js: удалены SCI.BASE + SCI.PER_CAP (dead code, CODING_RULES 11)
+4. [ ] Написать тесты
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: in_progress
-## Приоритет: P2
-## Создано: 2026-12-08 15:43
+## Статус: in-progress (шаги 1-3/4 done: scienceRate() priests×PRIEST_MULT×M, config.js очищен)
+## Приоритет: P1
+## Создано: 2026-12-08 17:01

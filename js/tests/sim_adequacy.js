@@ -15,12 +15,12 @@ const _E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); // v12.131: EPS и
   for (let i = 0; i < 100; i++) API.tick();
   check('A1: p=100 idle 100t → p=100 (не растёт, got ' + S().people + ')', S().people === 100); }
 
-// --- A2: scienceRate(p=100, pr=0) = 1% от населения (из config, не хардкод) ---
-{ const A2 = makeAPI(null, '{ setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, scienceRate, PER_CAP: () => CONFIG.SCI.PER_CAP }');
-  A2.setState({ ...A2.DEFAULT(), people: 100, priests: 0, woodWorkers: 0 });
+// --- A2: scienceRate(pr=10) = 10 (priests×PRIEST_MULT, из config, не хардкод) ---
+{ const A2 = makeAPI(null, '{ setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, scienceRate, PRIEST_MULT: () => CONFIG.SCI.PRIEST_MULT }');
+  A2.setState({ ...A2.DEFAULT(), people: 100, priests: 10, woodWorkers: 0 });
   const rate = A2.scienceRate();
-  check('A2: scienceRate(100, pr=0) = 1.0 (1% от населения, got ' + rate + ')',
-      Math.abs(rate - 100 * A2.PER_CAP()) < _E.EPS()); }
+  check('A2: scienceRate(pr=10) = 10.0 (priests×PRIEST_MULT, got ' + rate + ')',
+      Math.abs(rate - 10 * A2.PRIEST_MULT()) < _E.EPS()); }
 
 // --- A3: p=100, literacy=1 (eff 1.01), 100 тиков → p ≤ cap 120 (ОГРАНИЧЕННЫЙ рост, не бесконечный) ---
 { fresh({ people: 100, woodWorkers: 0, priests: 0, literacyLevel: 1 });
@@ -37,8 +37,8 @@ const _E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); // v12.131: EPS и
   for (let i = 0; i < 50; i++) API.tick();
   check('A4b: wall p=120 стабилен +50t (net=0, got ' + S().people + ')', S().people === 120); }
 
-// --- A5: наука не экспоненциальна: p=100, pr=0, 10 тиков → sci = 10 (1/тик, не 17/тик) ---
-{ fresh({ people: 100, woodWorkers: 0, priests: 0 });
+// --- A5: наука не экспоненциальна: p=100, pr=5, 10 тиков → sci = 50 (5/тик, не 17/тик) ---
+{ fresh({ people: 100, woodWorkers: 0, priests: 5 });
   for (let i = 0; i < 10; i++) API.tick();
-  check('A5: sci после 10 тиков (p=100) = 10 (1/тик, не экспоненциально, got ' + S().science + ')',
-      Math.abs(S().science - 10) < _E.EPS()); }
+  check('A5: sci после 10 тиков (pr=5) = 50 (5/тик, не экспоненциально, got ' + S().science + ')',
+      Math.abs(S().science - 50) < _E.EPS()); }

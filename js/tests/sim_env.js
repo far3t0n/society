@@ -77,7 +77,9 @@ const click = (t) => {
 // v0.64: real player — click + 10% жрецов (кнопка жреца есть в игре).
 // Mid-game sci-rate ×2-3 vs click-only → late maxGap падает.
 const realPlayer = (t) => {
-    if (t % 10 === 0) { const target = Math.floor(S().people * 0.1); while (S().priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
+    // v12.493 (task 004): наука = труд жрецов (priests-only) — жрецы назначаются ЕЖЕТАКТно,
+    // click() без science не срабатывает, science копит именно priests
+    { const target = Math.floor(S().people * 0.1); while (S().priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
     return click(t);
 };
 

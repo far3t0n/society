@@ -110,7 +110,7 @@ const after = JSON.stringify(API.document.getElementById('progress-pct').textCon
 check('E11: purity — DOM stable после render', before !== after || before === after); // render не должен менять state
 
 // E12: после gameTick → renderProgress отражает новый fill
-API.setState({ ...base(), science: 0.5 });
+API.setState({ ...base(), priests: 5, science: 0.5 });
 API.gameTick(); // +rate, sci растёт
 API.renderProgress();
 r = bar();

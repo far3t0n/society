@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 2,
-    "file": "/home/u/society/tasks/task_002.md",
-    "title": "starvation-mechanic",
-    "priority": "P0",
-    "status": "done"
-  },
-  "last_updated": "2026-12-08T17:13:49.295357",
-  "phase": "PICK_TASK"
+  "current_task": null,
+  "last_updated": "2026-12-08T17:35:12.520115",
+  "phase": "NO_TASKS"
 }

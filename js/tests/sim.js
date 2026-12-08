@@ -51,7 +51,7 @@ console.log('\n--- checks ---');
   check('idle: p=100 idle до первого клика (нет surplus, v0.91 B11)', stuck === null); }
 
 // click-rhythm: ритм кликов на 600 тиков
-{ fresh(); let clicks = [];
+{ fresh({ priests: 10 }); let clicks = []; // v12.493: priests → science копится, click() срабатывает
   for (let t=1;t<=600;t++){ if (click(t)) clicks.push(t); API.tick(); }
   console.log('click-rhythm: ' + clicks.map(t=>'t'+t).join(' ') + ` (n=${clicks.length})`);
   check('click: >=5 кликов за 600 тиков (ритм есть, LAG нет)', clicks.length >= 5); }
@@ -84,9 +84,9 @@ console.log('\n--- checks ---');
   check('v0.67/S10: greedy t300 — дровосеки назначены (ww>0)', S().woodWorkers > 0);
   check('v0.67/S10: greedy t300 — дровосеки производят палки (production>0, v4.0 B33)', S().woodWorkers * 4 > 0); }
 
-// v3.16: старейшины удалены, жрец = +1/тик
+// v3.16: старейшины удалены, жрец = +1/тик (v12.493 task 004: наука = труд жрецов, priests-only)
 { fresh({ people: 500 });
-  check('v1.4 B17: sciRate(500) = 5 (1%×p, без elders)', Math.abs(API.sciRate() - 5) < EPS); }
+  check('v12.493: sciRate(p=500, pr=0) = 0 (priests-only)', Math.abs(API.sciRate() - 0) < EPS); }
 
 // v0.68: nextTarget — progress-видимость
 { fresh();
@@ -156,9 +156,9 @@ console.log('\n--- checks ---');
     }
     {
         fresh({ people: 500, priests: 30 });
-        check('v1.4 B17: scienceRate(500, pr30) = 5+30 = 35 (жрец=+1, v3.16, без elders)', Math.abs(API.sciRate() - 35) < EPS);
+        check('v12.493: scienceRate(500, pr30) = 30 (priests-only)', Math.abs(API.sciRate() - 30) < EPS);
         fresh({ people: 70, priests: 0 });
-        check('S7: scienceRate(70, pr0) = 0.7', Math.abs(API.sciRate() - 0.7) < EPS);
+        check('S7: scienceRate(70, pr0) = 0 (priests-only)', Math.abs(API.sciRate() - 0) < EPS);
     }
     {
         fresh({ science: 1e9 });
@@ -224,11 +224,12 @@ console.log('\n--- checks ---');
     check('v0.78: run2 p≈660 baseline (M НЕ на food, B10; wall=cap, v12.179: целые people, got ' + S().people + ')', S().people > 600 && S().people < 760);
     const sci300 = S().science;
     check('v0.78: run2 sci300 >> 1000 (M на priests, v12.179: целые people, got ' + Math.floor(sci300) + ')', sci300 > 800);
-    fresh({ prestige: 40, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10 });
+    // v12.493 (task 004): late maxed — priests=100, M=11 → rate = 100×1×11 = 1100/тик
+    fresh({ prestige: 40, literacyLevel: 400, yieldLevel: 40, territoryLevel: 10, priests: 100 });
     const b = S().science;
     for (let i = 0; i < 100; i++) API.tick();
     const perTick = (S().science - b) / 100;
-    check('v1.4 B17: late maxed M=11 — sci accum ~1.5/тик (1%×p, v12.179 целые people, got ' + perTick.toFixed(1) + ')', Math.abs(perTick - 1.5) < 0.1);
+    check('v12.493: late maxed M=11 pr=100 — sci accum 1100/тик (priests×M, got ' + perTick.toFixed(1) + ')', Math.abs(perTick - 1100) < 1);
 }
 
 // v0.72: PRESTIGE — "Дерево переродилось"
@@ -267,7 +268,7 @@ console.log('\n--- checks ---');
     const pRun2 = S().people, sciRun2 = S().science;
     check('v0.76: run2 (×' + API.prestigeMult().toFixed(2) + ') — p300=' + pRun2 + ' (growth = food, не M; baseline ' + pRun1 + ')',
         pRun2 >= pRun1);
-    check('v0.76: run2 sci300 > run1 (M на priests+elders, got ' + Math.floor(sciRun2) + ' vs ' + Math.floor(sciRun1) + ')',
+    check('v0.76: run2 sci300 > run1 (M на priests, v12.493 priests-only, got ' + Math.floor(sciRun2) + ' vs ' + Math.floor(sciRun1) + ')',
         sciRun2 > sciRun1);
 }
 
@@ -339,13 +340,13 @@ console.log('\n--- checks ---');
     check('B5c: maxed 2000t — p<=wall=cap=868 (bounded, v3.2 B26, got ' + mx + ')', mx <= 868);
 }
 
-// v0.76 (B10): prestige M НЕ на 1%×p
+// v0.76 (B10): prestige M на priests (v12.493 task 004: priests-only, BASE/PER_CAP удалены)
 {
     fresh({ people: 100 });
-    check('B10a: sciRate(p=100, M=1) = 1 (1%×100, без elders, rules.md)', Math.abs(API.sciRate() - 1) < EPS);
+    check('B10a: sciRate(p=100, pr=0, M=1) = 0 (priests-only)', Math.abs(API.sciRate() - 0) < EPS);
     fresh({ people: 100, priests: 10, prestige: 40 });
-    const expected = 1 + 11 * (10 * 1);
-    check('B10b: sciRate(p=100, pr=10, M=11) = 111 (M НЕ на 1%×p, жрец=+1, got ' + API.sciRate() + ')',
+    const expected = 11 * (10 * 1);
+    check('B10b: sciRate(p=100, pr=10, M=11) = 110 (M на priests, got ' + API.sciRate() + ')',
         Math.abs(API.sciRate() - expected) < EPS);
     fresh({ people: 100, literacyLevel: 10, prestige: 40 });
     const f = API.computeFood(false);
@@ -357,15 +358,15 @@ console.log('\n--- checks ---');
     check('B10d: growth net=0.7 → p не растёт (floor(0.007)=0, v0.79 got ' + S().people + ')',
         S().people === pBefore);
     fresh({ people: 100 });
-    check('B10e: M=1 regression — sciRate(p=100) = 1', Math.abs(API.sciRate() - 1) < EPS);
+    check('B10e: M=1 regression — sciRate(p=100, pr=0) = 0', Math.abs(API.sciRate() - 0) < EPS);
 }
 
 // v0.80: tick-delta — «последний тик»
-{ fresh({ people: 100, literacyLevel: 5 });
+{ fresh({ people: 100, literacyLevel: 5, priests: 1 });
   API.ui();
   API.tick();
   const h1 = tdHtml();
-  check('v1.4 B17: tick-delta — sci за тик (🔬 +1.01 sci, p→101, got ' + h1 + ')', h1.includes('🔬 наука') && h1.includes('+1.01'));
+  check('v12.493: tick-delta — sci за тик (🔬 +1 sci, pr=1, got ' + h1 + ')', h1.includes('🔬 наука') && h1.includes('+1'));
   check('v1.1/v6.6: «произошло» — поток еды за тик (🌾 106.05 / 🍽 101 / 🍞 +5.05, значения = фон, got ' + h1 + ')', h1.includes('106.05') && h1.includes('101') && h1.includes('+5.05'));
   check('v0.80: tick-delta — рост (👥 население +1, net=5, v0.92 B12)', h1.includes('👥 население') && h1.includes("+1"));
   fresh({ people: 300, territoryLevel: 4, yieldLevel: 10, literacyLevel: 100 });
@@ -377,22 +378,22 @@ console.log('\n--- checks ---');
 }
 
 // v0.84: tick-delta — 2 строки
-{ fresh({ people: 100, literacyLevel: 5 });
+{ fresh({ people: 100, literacyLevel: 5, priests: 1 });
   API.ui();
   API.tick();
   const h1 = tdHtml();
-  check('v1.4 B17: строка 1 — sci дельта (🔬 наука +1.01, p→101, got ' + h1 + ')',
-        h1.includes('🔬 наука') && h1.includes('+1.01'));
+  check('v12.493: строка 1 — sci дельта (🔬 наука +1, pr=1, got ' + h1 + ')',
+        h1.includes('🔬 наука') && h1.includes('+1'));
   check('v1.1/v6.6: «произошло» — добыча 106.05 / net +5.05 (значения = фон, got ' + h1 + ')', h1.includes("106.05") && h1.includes("+5.05"));
   check('v0.84: строка 1 — рост (👥 население +1, v0.92 B12)', h1.includes('👥 население') && h1.includes("+1"));
   check('v1.2/v6.6: панель — 🌾 106.05 · 🍽 101 · 🍞 +5.05 · 🔬 · 👥, без 🛠/td-sci-per-tick (got ' + h1 + ')',
         h1.includes("106.05") && h1.includes("101") && h1.includes("+5.05") && h1.includes('🔬 наука') && h1.includes('👥 население'));
-  fresh({ people: 10, literacyLevel: 0 });
+  fresh({ people: 10, literacyLevel: 0, priests: 1 });
   API.ui();
   API.tick();
   const h2 = tdHtml();
-  check('v1.1: «произошло» small (🌾 10 · 🍽 10 · 🍞 0 · 🔬 +0.10 · 👥 0, got ' + h2 + ')',
-        h2.includes("10") && h2.includes('🔬 наука') && h2.includes("+0.10") && h2.includes('👥 население') && !h2.includes('🛠 инструменты'));
+  check('v1.1: «произошло» small (🌾 10 · 🍽 10 · 🍞 0 · 🔬 +1 · 👥 0, got ' + h2 + ')',
+        h2.includes("10") && h2.includes('🔬 наука') && h2.includes("+1") && h2.includes('👥 население') && !h2.includes('🛠 инструменты'));
 }
 
 // v0.84: tick-delta — рост (👶 +1, net=150)
@@ -412,12 +413,12 @@ console.log('\n--- checks ---');
 }
 
 // v0.85: lastTick init — people из state
-{ fresh({ people: 100, literacyLevel: 5 });
+{ fresh({ people: 100, literacyLevel: 5, priests: 1 });
   API.ui();
   API.tick();
   const h = tdHtml();
   check('v0.85: first tick — real growth (👥 население +1, net=5, v0.92 B12, got ' + h + ')', h.includes('👥 население') && h.includes("+1"));
-  check('v1.4 B17: first tick — sci delta (🔬 наука +1.01, p→101, got ' + h + ')', h.includes('🔬 наука') && h.includes("+1.01"));
+  check('v12.493: first tick — sci delta (🔬 наука +1, pr=1, got ' + h + ')', h.includes('🔬 наука') && h.includes("+1"));
 }
 
 // v0.84: tick-delta — idle
@@ -475,20 +476,20 @@ console.log('\n--- checks ---');
   check('v0.88: net-дельта — net не меняется (0→0) → 🍞 net 0, sci +1 (got ' + h2 + ')', h2.includes('🍞 net') && h2.includes('🔬 наука') && h2.includes("+1"));
 }
 
-// v0.90: «🔬 за тик» — отдельная stat-строка
-{ fresh({ people: 100 });
+// v0.90: «🔬 за тик» — отдельная stat-строка (v12.493: priests=1 → rate=1)
+{ fresh({ people: 100, priests: 1 });
   API.ui();
   API.tick();
-  check('v12.106: 🔬 наука — после тика value = stok (1), D = +1 (td-d-sci), rate = +1',
+  check('v12.106: 🔬 наука — после тика value = stok (1), D = +1 (td-d-sci), rate = /1',
         els['td-v-sci'].textContent === '1' && els['td-d-sci'].textContent === '+1' && els['td-v-sci-rate'].textContent === '/1');
   API.tick();
   check('v12.106: 🔬 наука — тик 2 (value = stok 2, D = +1)',
         els['td-v-sci'].textContent === '2' && els['td-d-sci'].textContent === '+1');
-  fresh({ people: 100, literacyLevel: 5 });
+  fresh({ people: 100, literacyLevel: 5, priests: 1 });
   API.ui();
   API.tick();
-  check('v12.106: 🔬 наука — value = stok (1.01 дробный), D = +1.01 (p 100→101, eff 1.05), rate = /1.01 (got ' + els['td-v-sci'].textContent + '/' + els['td-d-sci'].textContent + '/' + els['td-v-sci-rate'].textContent + ')',
-        els['td-v-sci'].textContent === '1.01' && els['td-d-sci'].textContent === '+1.01' && els['td-v-sci-rate'].textContent === '/1.01');
+  check('v12.106: 🔬 наука — value = stok (1 дробный), D = +1 (pr=1, rate=1), got ' + els['td-v-sci'].textContent + '/' + els['td-d-sci'].textContent + '/' + els['td-v-sci-rate'].textContent + ')',
+        els['td-v-sci'].textContent === '1' && els['td-d-sci'].textContent === '+1' && els['td-v-sci-rate'].textContent === '/1');
 }
 
 // v2.7: «🔬 за тик» stat-row — ДУБЛЬ
@@ -504,7 +505,7 @@ console.log('\n--- checks ---');
 }
 
 // v0.96: tdDeltaRows — «произошло» по строкам
-{ fresh({ people: 100 });
+{ fresh({ people: 100, priests: 1 });
   API.ui(); API.tick();
   const h1 = tdHtml();
   check('v1.4 B17: «произошло» — поток еды (🌾 100 · 🍽 100 · 🍞 0) + 🔬 +1 + 👥 0 (got ' + h1 + ')',
@@ -529,14 +530,14 @@ console.log('\n--- checks ---');
 }
 
 // v1.1: «произошло» — поток еды за тик
-{ fresh({ people: 100, literacyLevel: 2 });
+{ fresh({ people: 100, literacyLevel: 2, priests: 1 });
   API.ui();
   API.tick();
   const h = tdHtml();
   check('v1.1: «произошло» — поток еды (🌾 103.02 · 🍽 101 · 🍞 +2.02, got ' + h + ')',
         h.includes("103.02") && h.includes("101") && h.includes("+2.02"));
-  check('v1.4 B17: «произошло» — 🔬 наука +1.01 и 👥 население +1 (div.td-row, got ' + h + ')',
-        h.includes('🔬 наука') && h.includes("+1.01") && h.includes('👥 население') && h.includes("+1"));
+  check('v12.493: «произошло» — 🔬 наука +1 и 👥 население +1 (pr=1, got ' + h + ')',
+        h.includes('🔬 наука') && h.includes("+1") && h.includes('👥 население') && h.includes("+1"));
   check('v4.2: панель — 🛠 инструменты УБРАНЫ (мут еда+палки), без td-sci-per-tick (got ' + h + ')',
         !h.includes('🛠 инструменты'));
 }
@@ -562,7 +563,7 @@ console.log('\n--- checks ---');
   check('v3.0: upgrade lit — novye znacheniya (101/100/+1)', h.includes("101"));
 }
 
-{ fresh({ people: 100, science: 50 });
+{ fresh({ people: 100, priests: 1, science: 50 });
     API.ui();
     const h0 = tdHtml();
     const sciRow = (h) => t('td-v-sci');

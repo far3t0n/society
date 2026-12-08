@@ -1,6 +1,6 @@
-// science_rate_boundary: scienceRate() state.js — dedicated unit-coverage (было: только A2 sim_adequacy
-// p=100/pr=0/M=1 — базовый случай). F1-F6: формула BASE+p×PER_CAP+priests×PRIEST_MULT×M,
-// M НЕ на base (B10 fact), дробный p, priests=0, M-буст на priests, monotonicity, gameTick consistency.
+// science_rate_boundary: scienceRate() state.js — dedicated unit-coverage.
+// v12.493 (task 004 шаг 4): формула priests×PRIEST_MULT×M (BASE/PER_CAP удалены).
+// F1-F7: priests-only, M на priests, дробный priests, monotonicity, gameTick consistency.
 const { makeAPI } = require('./test_env.js');
 const E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }');
 const EPS = E.EPS();
@@ -17,46 +17,42 @@ function mk(p, pr, pres) {
     return A;
 }
 
-// --- F1: формула base: BASE=0 → scienceRate(100, pr=0, pres=0) = 1.0 (p×PER_CAP, из config не хардкод) ---
+// --- F1: priests=0 → rate=0 (люди не дают науку, task 004) ---
 { const A = mk(100, 0, 0);
   const r = A.scienceRate();
-  check('F1: scienceRate(100,0,0)=1.0 (BASE+p*PER_CAP, got ' + r + ')', Math.abs(r - 100 * 0.01) < EPS); }
+  check('F1: scienceRate(p=100, pr=0)=0 (priests-only, got ' + r + ')', Math.abs(r - 0) < EPS); }
 
-// --- F2: priests: scienceRate(100, 5, 0) = 1.0 + 5×1×1 = 6.0 (PRIEST_MULT=1, M=1) ---
+// --- F2: priests=5, M=1 → rate=5 (PRIEST_MULT=1) ---
 { const A = mk(100, 5, 0);
   const r = A.scienceRate();
-  check('F2: scienceRate(100,5,0)=6.0 (priests*PRIEST_MULT*M, got ' + r + ')', Math.abs(r - 6.0) < EPS); }
+  check('F2: scienceRate(pr=5, M=1)=5 (priests×PRIEST_MULT, got ' + r + ')', Math.abs(r - 5.0) < EPS); }
 
-// --- F3: priests=0 → specialists=0 (приоритет base): scienceRate(0, 0, 0) = 0 (BASE=0) ---
-{ const A = mk(0, 0, 0);
+// --- F3: priests=0, prestige=8 → rate=0 (M не влияет без priests) ---
+{ const A = mk(0, 0, 8);
   const r = A.scienceRate();
-  check('F3: scienceRate(0,0,0)=0 (p=0, pr=0, BASE=0, got ' + r + ')', Math.abs(r - 0) < EPS); }
+  check('F3: scienceRate(pr=0, pres=8)=0 (M не влияет без priests, got ' + r + ')', Math.abs(r - 0) < EPS); }
 
-// --- F4: M на priests, НЕ на base (B10 fact): pres=8 → M=1+8×0.25=3; scienceRate(100, 5, 8) = 1.0+5×3=16.0,
-//     НЕ 3.0+5×3=18.0 (M не на base 1%×p) ---
+// --- F4: M на priests: pres=8 → M=3; pr=5 → rate=15 (5×1×3) ---
 { const A = mk(100, 5, 8);
   const M = A.prestigeMult();
   check('F4a: prestigeMult(8)=3.0 (1+8*0.25, got ' + M + ')', Math.abs(M - 3.0) < EPS);
   const r = A.scienceRate();
-  check('F4: scienceRate(100,5,8)=16.0 (M НЕ на base: 1.0+5*3, got ' + r + ')', Math.abs(r - 16.0) < EPS);
-  check('F4b: НЕ 18.0 (M на base было бы: 3.0+5*3, got ' + r + ')', Math.abs(r - 18.0) > 1); }
+  check('F4: scienceRate(pr=5, M=3)=15 (5×1×3, got ' + r + ')', Math.abs(r - 15.0) < EPS); }
 
-// --- F5: дробный p (v12.92): scienceRate(100.5, 0, 0) = 1.005 (дробный, не floor/round) ---
-{ const A = mk(100.5, 0, 0);
+// --- F5: дробный priests: pr=5.5, M=1 → rate=5.5 ---
+{ const A = mk(100, 5.5, 0);
   const r = A.scienceRate();
-  check('F5: scienceRate(100.5,0,0)=1.005 (дробный p, got ' + r + ')', Math.abs(r - 1.005) < EPS); }
+  check('F5: scienceRate(pr=5.5, M=1)=5.5 (дробный priests, got ' + r + ')', Math.abs(r - 5.5) < EPS); }
 
-// --- F6: monotonicity: p↑ → rate↑; priests↑ → rate↑; pres↑ → rate↑ (priests>0) ---
+// --- F6: monotonicity: priests↑ → rate↑; pres↑ → rate↑ (priests>0) ---
 { const base = mk(100, 5, 2).scienceRate();
-  const pUp = mk(110, 5, 2).scienceRate();
   const prUp = mk(100, 6, 2).scienceRate();
   const presUp = mk(100, 5, 3).scienceRate();
-  check('F6a: monotonicity p (110>100 → ' + pUp + '> ' + base + ')', pUp > base);
-  check('F6b: monotonicity priests (6>5 → ' + prUp + '> ' + base + ')', prUp > base);
-  check('F6c: monotonicity pres (3>2, priests>0 → ' + presUp + '> ' + base + ')', presUp > base); }
+  check('F6a: monotonicity priests (6>5 → ' + prUp + '> ' + base + ')', prUp > base);
+  check('F6b: monotonicity pres (3>2, priests>0 → ' + presUp + '> ' + base + ')', presUp > base); }
 
-// --- F7: gameTick consistency: science += rate за тик (p=100, pr=0 → sci=1.0 после 1 тика) ---
-{ const A = mk(100, 0, 0);
+// --- F7: gameTick consistency: science += rate за тик (p=100, pr=3 → sci=3 после 1 тика) ---
+{ const A = mk(100, 3, 0);
   const before = A.scienceRate();
   A.gameTick();
   const s = A.getState();

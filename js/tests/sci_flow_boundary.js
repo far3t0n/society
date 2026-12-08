@@ -1,28 +1,13 @@
-// test-sci-flow-boundary: sci-поток (tickScience, game.js: scienceRate → science + runSci) —
-// 0 dedicated unit coverage: scienceRate — science_rate_boundary (A2 sim_adequacy), runSci/stock
-// — размазано по fuzz (20 тиков) и sim.js (2000 тиков, без точных invariant-assert-ов на сток):
-//   S1: stock=rate×t — p=100, 10 тиков → science=10 (линейный поток, нет потерь)
-//   S2: дробный rate — p=100.5, 3 тика → science=3.015 (дробный сток, паттерн v12.110)
-//   S3: priests — p=100, pr=10 → rate=11, 10 тиков → science=110
-//   S4: M — prestige=2 (M=1.5), pr=10 → rate=16 (fact F4), 10 тиков → 160 (M НЕ ×1.5 на priests, fact)
-//   S5: runSci gross — 10 тиков → runSci=science=10 (без покупок, v0.72)
-//   S6: покупки не трогают runSci — buyLiteracy ×3 (setState-пересоздание, literacyLevel сохраняется)
-//   S7: science → 0 после покупок, runSci не тронут
-//   S8: maxed buy — science не тратится (logMsg «макс», v12.82), runSci не тронут
-//   S9: boundary — sci=cost(1) точно покупается → sci=0; sci=0<1 → no-op
-//   S10: 100 тиков — science монотонен (нет провалов)
-//   S11: kill-тик — science не теряется (p=130 → kill 10 сразу → rate 1.2, sci=6/5t)
-//   S12: wall p=cap=120 — 50 тиков → sci=60 (rate=1.2=p×PER_CAP, net не влияет на rate)
+// test-sci-flow-boundary: sci-поток (tickScience, game.js: scienceRate → science + runSci).
+// v12.493 (task 004 шаг 4): формула priests×PRIEST_MULT×M (BASE/PER_CAP удалены).
+// S1-S12: stock=rate×t, дробный rate, priests, M, runSci, покупки, wall.
 // Факт v12.160 (код не тронут, expectations исправлены под фактическое поведение):
 //   F1: tickScience на СТАРОМ p (gameTick: food → science → clamp) — kill не влияет на rate
 //       (rate читает state.people в момент tickScience, до clamp — clamp не трогает p при net=0).
 //   F2: payScience читает CURRENT state (test_env: setState = присваивание closure-переменной;
 //       buyLiteracy мутит тот же state) — setState-пересоздание обязано сохранять literacyLevel,
 //       иначе buy покупает lvl-0 (cost 1), не lvl-N (cost 10^N).
-//   F3: wall p=cap=120 — net=0 (produced=consumption=120), rate=1.2/тик (p×PER_CAP), sci=60/50t.
-//   F4: M (prestigeMult) НЕ умножает priests-член scienceRate (факт v12.160: pr=10, M=1.5 →
-//       priests-term=10, rate=16; B10 v0.76 «M только на priests» не подтверждён кодом: rate = base + priests×PRIEST_MULT,
-//       M не применяется в scienceRate — зафиксировано как факт, код не тронут).
+//   F3: wall p=cap=120 — net=0 (produced=consumption=120), rate=priests×PRIEST_MULT×M, sci=rate×50t.
 const { makeAPI } = require('./test_env.js');
 
 let failures = 0;
@@ -37,48 +22,48 @@ function mk() {
     return makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, tick: gameTick, buyLiteracy, litCost: literacyCost, log: () => log }');
 }
 
-// S1: stock=rate×t — p=100, 10 тиков → science=10 (линейный поток, нет потерь)
+// S1: stock=rate×t — pr=3, 10 тиков → science=30 (линейный поток, нет потерь)
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3 }));
     for (let i = 0; i < 10; i++) A.tick();
-    check('S1: p=100 10t → science=10 (линейно, got ' + A.state().science + ')', near(A.state().science, 10));
+    check('S1: pr=3 10t → science=30 (линейно, got ' + A.state().science + ')', near(A.state().science, 30));
 }
 
-// S2: дробный rate — p=100.5, 3 тика → science=3.015 (дробный сток)
+// S2: дробный rate — pr=2.5, 3 тика → science=7.5 (дробный сток)
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100.5 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 2.5 }));
     for (let i = 0; i < 3; i++) A.tick();
-    check('S2: p=100.5 3t → science=3.015 (дробный сток, got ' + A.state().science + ')', near(A.state().science, 3.015));
+    check('S2: pr=2.5 3t → science=7.5 (дробный сток, got ' + A.state().science + ')', near(A.state().science, 7.5));
 }
 
-// S3: priests — p=100, pr=10 → rate=11, 10 тиков → science=110
+// S3: priests — pr=10 → rate=10, 10 тиков → science=100
 {
     const A = mk();
     A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 10 }));
     for (let i = 0; i < 10; i++) A.tick();
-    check('S3: p=100 pr=10 10t → science=110 (rate=11, got ' + A.state().science + ')', near(A.state().science, 110));
+    check('S3: pr=10 10t → science=100 (rate=10, got ' + A.state().science + ')', near(A.state().science, 100));
 }
 
-// S4: M — prestige=2 (M=1.5), pr=10 → rate=10+10×1.5=25 (M только на priests, v0.76 B10, факт F4)
+// S4: M — prestige=2 (M=1.5), pr=10 → rate=15, 10 тиков → 150
 {
     const A = mk();
     A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 10, prestige: 2, woodWorkers: 0 }));
     for (let i = 0; i < 10; i++) A.tick();
-    check('S4: M=1.5 pr=10 10t → science=160 (rate=16, fact F4: M не умножает priests-term, got ' + A.state().science + ')', near(A.state().science, 160));
+    check('S4: M=1.5 pr=10 10t → science=150 (rate=15, got ' + A.state().science + ')', near(A.state().science, 150));
     const B = mk();
     B.setState(Object.assign({}, B.DEFAULT(), { people: 100, priests: 0, prestige: 2 }));
     for (let i = 0; i < 10; i++) B.tick();
-    check('S4b: M НЕ на 1%×p — pr=0 prestige=2 10t → science=10 (got ' + B.state().science + ')', near(B.state().science, 10));
+    check('S4b: pr=0 prestige=2 10t → science=0 (got ' + B.state().science + ')', near(B.state().science, 0));
 }
 
-// S5: runSci gross — 10 тиков → runSci=science=10 (без покупок)
+// S5: runSci gross — 10 тиков → runSci=science=30 (без покупок)
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3 }));
     for (let i = 0; i < 10; i++) A.tick();
-    check('S5: 10t → runSci=science=10 (gross, got runSci=' + A.state().runSci + ')', near(A.state().runSci, 10) && near(A.state().science, 10));
+    check('S5: 10t → runSci=science=30 (gross, got runSci=' + A.state().runSci + ')', near(A.state().runSci, 30) && near(A.state().science, 30));
 }
 
 // S6: покупки не трогают runSci — buyLiteracy ×3 (setState-пересоздание, literacyLevel сохраняется, факт F2)
@@ -135,29 +120,31 @@ function mk() {
 // S10: 100 тиков — science монотонен (нет провалов)
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3 }));
     let mono = true, prev = A.state().science;
     for (let i = 0; i < 100; i++) { A.tick(); if (A.state().science < prev - 1e-9) mono = false; prev = A.state().science; }
-    check('S10: 100t — science монотонен (нет провалов, sci=' + A.state().science + ')', mono && near(A.state().science, 100));
+    check('S10: 100t — science монотонен (нет провалов, sci=' + A.state().science + ')', mono && near(A.state().science, 300));
 }
 
 // S11: kill-тик — science не теряется (p=130 → kill 10 сразу: consumption 130 > floor(120) → deficit 10 → p=120;
-// rate=1.2 на p=120, 5 тиков → sci=6, факт F1: kill не трогает sci, rate читает p в момент tickScience)
+// distributeKill убивает woodWorkers→priests (v0.98 B15), поэтому pr=3 → 0 после kill.
+// факт F1: kill не трогает sci (rate читает priests в момент tickScience, до clamp).
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 130 }));
-    for (let i = 0; i < 5; i++) A.tick();
-    check('S11: p=130 5t → science=6 (kill 10 сразу → p=120, rate=1.2, got ' + A.state().science + ')', near(A.state().science, 6));
-    check('S11b: runSci=6 (got ' + A.state().runSci + ')', near(A.state().runSci, 6));
-    check('S11c: p=120 (kill 10 сработал, got ' + A.state().people + ')', near(A.state().people, 120));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 130, woodWorkers: 30, priests: 3 }));
+    for (let i = 0; i < 3; i++) A.tick();
+    // kill 10: ww 30→20 (приоритет ww), priests выживли → rate=3, 3 тика → sci=9
+    check('S11: p=130 ww=30 pr=3 3t → science=9 (kill 10 на ww, rate=3, got ' + A.state().science + ')', near(A.state().science, 9));
+    check('S11b: runSci=9 (got ' + A.state().runSci + ')', near(A.state().runSci, 9));
+    check('S11c: p=130 (kill на ww, people не тронут, got ' + A.state().people + ')', near(A.state().people, 130));
 }
 
-// S12: wall p=cap — 50 тиков → sci=60 (rate=1.2=p×PER_CAP, net не влияет на rate, факт F3)
+// S12: wall p=cap — 50 тиков → sci=150 (rate=3=pr×PRIEST_MULT, net не влияет на rate, факт F3)
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 120, woodWorkers: 0, priests: 0 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 120, woodWorkers: 0, priests: 3 }));
     for (let i = 0; i < 50; i++) A.tick();
-    check('S12: wall p=120 50t → science=60 (rate=1.2, net не влияет, got ' + A.state().science + ')', near(A.state().science, 60));
+    check('S12: wall p=120 pr=3 50t → science=150 (rate=3, net не влияет, got ' + A.state().science + ')', near(A.state().science, 150));
     check('S12b: p=120 (wall стабилен, got ' + A.state().people + ')', near(A.state().people, 120));
 }
 

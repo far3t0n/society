@@ -2,7 +2,7 @@
 // Тик живёт (state.tick растёт, значения в DOM обновляются, дельты перезаписываются)
 // + noTick-ветка не стирает значения (только Δ-ячейки пустые).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['main.js'], '{ state: () => state, tick: gameTick, DEFAULT: () => DEFAULT_STATE, updateUI, fmtTick }');
+const API = makeAPI(['main.js'], '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, updateUI, fmtTick }');
 const S = () => API.state();
 
 let failures = 0;
@@ -15,6 +15,8 @@ function check(name, cond) {
 check('T1: один interval @1000ms', API.intervals.length === 1 && API.intervals[0].ms === 1000);
 
 // T2: тик живой — tick растёт, UI-клетка td-v-tick синхронна со state
+// v12.493 (task 004): priests=1 → rate=1, science растёт монотонно
+API.setState({ ...API.DEFAULT(), priests: 1 });
 API.tick();
 check('T2: state.tick = 1 после тика', S().tick === 1);
 check('T2: td-v-tick = #1 (UI синхронен со state)', API.__els['td-v-tick'].textContent === '#1');

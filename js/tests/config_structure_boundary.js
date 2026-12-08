@@ -30,14 +30,14 @@ check('B4: FOOD.GROWTH_RATE is number', typeof API.CONFIG.FOOD.GROWTH_RATE === '
 check('B4: FOOD.GROWTH_RATE > 0', API.CONFIG.FOOD.GROWTH_RATE > 0);
 check('B4: FOOD.GROWTH_RATE < 1', API.CONFIG.FOOD.GROWTH_RATE < 1);
 
-// === B5: SCI.BASE ===
-check('B5: SCI.BASE is number', typeof API.CONFIG.SCI.BASE === 'number');
-check('B5: SCI.BASE >= 0', API.CONFIG.SCI.BASE >= 0);
+// === B5: SCI.PRIEST_MULT (v12.493 task 004: BASE/PER_CAP удалены) ===
+check('B5: SCI.PRIEST_MULT is number', typeof API.CONFIG.SCI.PRIEST_MULT === 'number');
+check('B5: SCI.PRIEST_MULT > 0', API.CONFIG.SCI.PRIEST_MULT > 0);
+check('B5b: SCI.BASE undefined (удалён)', API.CONFIG.SCI.BASE === undefined);
+check('B5c: SCI.PER_CAP undefined (удалён)', API.CONFIG.SCI.PER_CAP === undefined);
 
-// === B6: SCI.PER_CAP ===
-check('B6: SCI.PER_CAP is number', typeof API.CONFIG.SCI.PER_CAP === 'number');
-check('B6: SCI.PER_CAP > 0', API.CONFIG.SCI.PER_CAP > 0);
-check('B6: SCI.PER_CAP < 1', API.CONFIG.SCI.PER_CAP < 1);
+// === B6: SCI structure ===
+check('B6: SCI keys count = 1 (только PRIEST_MULT)', Object.keys(API.CONFIG.SCI).length === 1);
 
 // === B7: SCI.PRIEST_MULT ===
 check('B7: SCI.PRIEST_MULT is number', typeof API.CONFIG.SCI.PRIEST_MULT === 'number');

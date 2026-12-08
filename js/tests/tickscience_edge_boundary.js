@@ -1,6 +1,5 @@
-// tickscience_edge_boundary: tickScience() edge-случаи T1-T8.
-// Gap: science_rate_boundary F1-F12 = формула scienceRate(), gameflow_orchestration S1-S5 = side effects.
-// Здесь: накопление ×N, дробный rate, большой p, prestige M>1, overflow guard, runSci init/накопление.
+// v12.493 (task 004 шаг 4): scienceRate() = priests×PRIEST_MULT×M (BASE/PER_CAP удалены).
+// T1-T8: накопление, дробный rate, priests, prestige M, overflow, runSci.
 const { makeAPI } = require('./test_env.js');
 const E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }');
 const EPS = E.EPS();
@@ -18,66 +17,65 @@ function mk(p, pr, pres, runSci) {
 }
 
 // --- T1: tickScience() × 10 → science = 10 × rate (накопление) ---
-{ const A = mk(100, 0, 0);
-  const rate = A.scienceRate(); // 1.0
+{ const A = mk(100, 3, 0);
+  const rate = A.scienceRate(); // 3.0
   for (let i = 0; i < 10; i++) A.tickScience();
   const s = A.getState();
   check('T1: tickScience × 10 → science = 10 × rate', Math.abs(s.science - 10 * rate) < EPS, s.science);
   check('T1b: runSci = science после ×10', Math.abs(s.runSci - s.science) < EPS, s.runSci); }
 
-// --- T2: tickScience() при rate=0.5 → science += 0.5 (дробный) ---
-// rate=0.5 при p=50 (PER_CAP=0.01 → 0.5)
-{ const A = mk(50, 0, 0);
-  const rate = A.scienceRate(); // 0.5
-  check('T2a: scienceRate(50,0,0)=0.5', Math.abs(rate - 0.5) < EPS, rate);
+// --- T2: tickScience() при rate=0 (priests=0) → science += 0 ---
+{ const A = mk(100, 0, 0);
+  const rate = A.scienceRate(); // 0
+  check('T2a: scienceRate(p=100, pr=0)=0 (priests-only)', Math.abs(rate - 0) < EPS, rate);
   A.tickScience();
   const s = A.getState();
-  check('T2: tickScience → science = 0.5 (дробный)', Math.abs(s.science - 0.5) < EPS, s.science);
+  check('T2: tickScience → science = 0 (priests=0)', Math.abs(s.science - 0) < EPS, s.science);
   A.tickScience();
-  check('T2b: tickScience × 2 → science = 1.0', Math.abs(A.getState().science - 1.0) < EPS, A.getState().science); }
+  check('T2b: tickScience × 2 → science = 0', Math.abs(A.getState().science - 0) < EPS, A.getState().science); }
 
-// --- T3: tickScience() при p=1000 → science += 10 (PER_CAP) ---
-{ const A = mk(1000, 0, 0);
+// --- T3: tickScience() при priests=10 → science += 10 ---
+{ const A = mk(100, 10, 0);
   const rate = A.scienceRate(); // 10.0
-  check('T3a: scienceRate(1000,0,0)=10.0', Math.abs(rate - 10.0) < EPS, rate);
+  check('T3a: scienceRate(pr=10)=10', Math.abs(rate - 10.0) < EPS, rate);
   A.tickScience();
   check('T3: tickScience → science = 10', Math.abs(A.getState().science - 10) < EPS, A.getState().science); }
 
-// --- T4: tickScience() при prestige=5 (M=1+5×0.25=2.25) → priests-term × M ---
+// --- T4: tickScience() при prestige=5 (M=2.25), priests=10 → rate=22.5 ---
 { const A = mk(100, 10, 5);
   const M = A.prestigeMult(); // 2.25
   check('T4a: prestigeMult(5)=2.25', Math.abs(M - 2.25) < EPS, M);
-  const rate = A.scienceRate(); // base=1.0, priests=10×1×2.25=22.5 → 23.5
-  check('T4b: scienceRate(100,10,5)=23.5', Math.abs(rate - 23.5) < EPS, rate);
+  const rate = A.scienceRate(); // 10×1×2.25=22.5
+  check('T4b: scienceRate(pr=10, M=2.25)=22.5', Math.abs(rate - 22.5) < EPS, rate);
   A.tickScience();
-  check('T4: tickScience → science = 23.5', Math.abs(A.getState().science - 23.5) < EPS, A.getState().science); }
+  check('T4: tickScience → science = 22.5', Math.abs(A.getState().science - 22.5) < EPS, A.getState().science); }
 
-// --- T5: tickScience() при priests=0, p=100 → science += 1.0 (base only) ---
+// --- T5: tickScience() при priests=0 → science += 0 (люди не дают науку) ---
 { const A = mk(100, 0, 0);
   A.tickScience();
-  check('T5: priests=0 → science = 1.0 (base only)', Math.abs(A.getState().science - 1.0) < EPS, A.getState().science); }
+  check('T5: priests=0 → science = 0 (priests-only)', Math.abs(A.getState().science - 0) < EPS, A.getState().science); }
 
-// --- T6: tickScience() × 1000 → science < 1e6 (нет overflow) ---
-{ const A = mk(100, 0, 0);
+// --- T6: tickScience() × 1000 при priests=10 → science = 10000 (нет overflow) ---
+{ const A = mk(100, 10, 0);
   for (let i = 0; i < 1000; i++) A.tickScience();
   const s = A.getState();
   check('T6: tickScience × 1000 → science < 1e6', s.science < 1e6, s.science);
-  check('T6b: science = 1000 (rate=1.0 × 1000)', Math.abs(s.science - 1000) < EPS, s.science); }
+  check('T6b: science = 10000 (rate=10 × 1000)', Math.abs(s.science - 10000) < EPS, s.science); }
 
 // --- T7: tickScience() при runSci=0 → runSci = science (инициализация) ---
-{ const A = mk(100, 0, 0, 0);
+{ const A = mk(100, 3, 0, 0);
   check('T7a: runSci=0 до tickScience', A.getState().runSci === 0);
   A.tickScience();
   const s = A.getState();
   check('T7: runSci = science после 1 тика', Math.abs(s.runSci - s.science) < EPS, s.runSci); }
 
 // --- T8: tickScience() × 2 при runSci=50 → runSci = 50 + 2 × rate (накопление) ---
-{ const A = mk(100, 0, 0, 50);
+{ const A = mk(100, 3, 0, 50);
   check('T8a: runSci=50 до tickScience', A.getState().runSci === 50);
   A.tickScience();
   A.tickScience();
   const s = A.getState();
-  check('T8: runSci = 50 + 2 × rate', Math.abs(s.runSci - 52) < EPS, s.runSci); }
+  check('T8: runSci = 50 + 2 × rate (56)', Math.abs(s.runSci - 56) < EPS, s.runSci); }
 
 console.log('\n=== tickscience_edge_boundary: ' + pass + ' PASS, ' + fail + ' FAIL ===');
 process.exit(fail > 0 ? 1 : 0);

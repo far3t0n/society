@@ -99,11 +99,11 @@ const foodOf = (f) => ({ produced: f.produced, consumption: f.consumption, netSu
 
 // S1: tickScience ×2 — science = rate×2, runSci = rate×2 (накопление)
 {
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1 });
     API.tickScience();
     API.tickScience();
     const s = API.state();
-    const rate = 100 * 0.01; // 1%×p = 1
+    // v12.493: rate = priests×PRIEST_MULT×M(1) = 1
     check('S1: tickScience ×2 → science=2, runSci=2',
         Math.abs(s.science - 2) < EPS && Math.abs(s.runSci - 2) < EPS);
 }

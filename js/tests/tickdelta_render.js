@@ -274,15 +274,16 @@ const EPS = API.EPS();
     check('S1: noTick → td-v-sci = fmtTick(5.25) = "5.25"', String(__els['td-v-sci'].textContent) === '5.25');
     check('S1: noTick → td-v-sci-rate = "" (поток не показываем)', String(__els['td-v-sci-rate'].textContent) === '');
     check('S1: noTick → td-d-sci = ""', String(__els['td-d-sci'].textContent) === '');
-    // S2: rate = 1 (p=100) — sci-rate "/1"
+    // S2: rate = 1 (pr=1) — sci-rate "/1"
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, science: 0, tick: 1 });
     API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('S2: noTick=false, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
     check('S2: td-d-sci = "+1"', String(__els['td-d-sci'].textContent) === '+1');
-    // S3: дробный сток (fmtTick 2dp) + rate=1 (B10: M/lit НЕ на 1%×p)
-    API.setState({ ...API.DEFAULT(), people: 100, science: 7.775, tick: 1 });
+    // S3: дробный сток (fmtTick 2dp) + rate=1 (pr=1)
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, science: 7.775, tick: 1 });
     API.tdDeltaRows(API.computeFood(), { sci: 1, people: 0 }, false); // v12.129
     check('S3: science=7.775 → td-v-sci = "7.78" (fmtTick 2dp)', String(__els['td-v-sci'].textContent) === '7.78');
-    check('S3: p=100, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
+    check('S3: pr=1, rate=1 → td-v-sci-rate = "/1"', String(__els['td-v-sci-rate'].textContent) === '/1');
     check('S3: td-d-sci = "+1"', String(__els['td-d-sci'].textContent) === '+1');
     // S4: rate=0 (p=0) — sci-rate пусто
     API.setState({ ...API.DEFAULT(), people: 0, science: 0, tick: 1 });

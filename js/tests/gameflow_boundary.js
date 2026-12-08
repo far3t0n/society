@@ -60,13 +60,13 @@ function check(name, cond) {
     for (let t = 0; t < 10; t++) { API.gameTick(); min = Math.min(min, API.state().people); max = Math.max(max, API.state().people); }
     check('T6: wall 10 тиков — p constant (min=' + min + ', max=' + max + ')', min === 120 && max === 120);
 }
-// T7: science — +rate/тик (1%×p + priests×M), runSci = gross
+// T7: science — +rate/тик (priests×PRIEST_MULT×M), runSci = gross
 {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 10 });
     API.gameTick();
     const s = API.state();
-    check('T7a: science += rate (got ' + s.science + ', want 11)', Math.abs(s.science - 11) < EPS);
-    check('T7b: runSci = rate (got ' + s.runSci + ')', Math.abs(s.runSci - 11) < EPS);
+    check('T7a: science += rate (got ' + s.science + ', want 10)', Math.abs(s.science - 10) < EPS);
+    check('T7b: runSci = rate (got ' + s.runSci + ')', Math.abs(s.runSci - 10) < EPS);
 }
 // T8: deficit-spiral — p=200 ww=30 terr0: deficit=80, kill=min(80, available=170)=80 →
 // kill > ww=30: дровосеки 30 + люди 50 → ww=0, p=150 (B2/B3: порядок ролей)

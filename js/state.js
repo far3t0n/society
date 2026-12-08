@@ -93,16 +93,12 @@ function resetGame() {
 }
 
 
-// v0.31: единая точка sci-потока (было дублирование в game.js + ui.js —
-// refactor-глобал: дублирование). game и UI синхронны по построению.
-// v1.4 (B17): старейшины удалены — наука = 1%×p + priests×10 (изначальная схема).
+// v12.493 (task 004, шаг 1/4): scienceRate() — наука от жрецов × PRIEST_MULT (единая точка).
+// v0.31: единая точка sci-потока (дубль game.js/ui.js убран). v1.4 (B17): старейшины удалены.
+// v12.493: base (PER_CAP×people) → priests×PRIEST_MULT — наука = труд жрецов (task 004).
+// PRESTIGE.MULT (B10 v0.76): ×prestigeMult() — meta-scaling, не на base.
 function scienceRate() {
-    // v0.72: ×prestigeMult() — meta-loop (без очков M=1, поведение 1:1)
-    // v0.76 (B10): M НЕ на 1%×p (rules.md: "Доход: 1%/тик" — фикс, B6 v0.74).
-    // M только на priests (specialists — meta-scaling), не на base population.
-    const base = CONFIG.SCI.BASE + state.people * CONFIG.SCI.PER_CAP;
-    const specialists = state.priests * CONFIG.SCI.PRIEST_MULT * prestigeMult();
-    return base + specialists;
+    return state.priests * CONFIG.SCI.PRIEST_MULT * prestigeMult();
 }
 
 // DERIVED (v0.49: getFoodWorkers убран — дубль free-расчёта, 0 вызовов)

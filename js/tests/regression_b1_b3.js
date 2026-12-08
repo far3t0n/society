@@ -90,14 +90,14 @@ function check(name, cond) {
     check('B2B3 c: нет роста на fresh deficit (p=140, не 141)', S().people === 140);
 }
 
-// --- Smoke: 50 тиков от p=100, ww=5, lit=5 — нет NaN, нет отрицательных, p растёт.
+// --- Smoke: 50 тиков от p=100, ww=5, pr=5, lit=5 — нет NaN, нет отрицательных, p растёт.
 {
-    set(100, 5, 0, { literacyLevel: 5 });
+    set(100, 5, 5, { literacyLevel: 5 });
     for (let i = 0; i < 50; i++) API.tick();
     const s = S();
     check('smoke a: 50 тиков — p finite', isFinite(s.people));
     check('smoke b: p > 0', s.people > 0);
-    check('smoke c: sci > 0 (rate>0)', s.science > 0);
+    check('smoke c: sci > 0 (priests>0, rate>0)', s.science > 0);
     check('smoke d: ww + pr <= p (clamp)', s.woodWorkers + s.priests <= s.people);
     check('smoke e: p растёт (lit=5 surplus)', s.people > 100);
 }

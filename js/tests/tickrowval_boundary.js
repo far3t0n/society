@@ -58,7 +58,7 @@ const row = (id) => API.TD_ROWS.find(r => r.id === id);
 // R4: tdDeltaRow — sci-rate branch (rate=true): noTick → '', rate>0 → '/N'
 {
     const ctx = (noTick) => ({ state: { tick: 1, science: 0, people: 100 }, lastTick: { tick: 0 }, d: { sci: 0, people: 0 }, noTick, food: food0 });
-    API.setState({ ...API.DEFAULT(), people: 100 }); // rate = 1%×100 = 1
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1 }); // v12.493: rate = pr×PRIEST_MULT×M(1) = 1
     API.tdDeltaRow(row('sci'), ctx(true), 0, 0, true);
     check('R4 noTick=true → td-v-sci-rate = ""', String(els['td-v-sci-rate'].textContent) === '');
     API.tdDeltaRow(row('sci'), ctx(false), 1, 0, false);

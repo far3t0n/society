@@ -31,7 +31,7 @@ function check(name, cond) {
 
 // G3: gameTick() ×3 → tick=3, science накоплена
 {
-    API.setState({ ...API.DEFAULT(), people: 100, tick: 0, science: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, science: 0, runSci: 0 });
     API.gameTick();
     API.gameTick();
     API.gameTick();
@@ -42,7 +42,7 @@ function check(name, cond) {
 
 // G4: gameTick() при wall (p=cap) → net=0, нет growth, tick/science обновляются
 {
-    API.setState({ ...API.DEFAULT(), people: 120, tick: 0 });
+    API.setState({ ...API.DEFAULT(), people: 120, priests: 1, tick: 0 });
     const scienceBefore = API.state().science;
     API.gameTick();
     const s = API.state();
@@ -108,7 +108,7 @@ function check(name, cond) {
 // S1-S5: tickScience() side effects
 // S1: scienceRate() добавляется к state.science
 {
-    API.setState({ ...API.DEFAULT(), people: 100, science: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, science: 0 });
     const before = API.state().science;
     API.tickScience();
     const after = API.state().science;
@@ -117,7 +117,7 @@ function check(name, cond) {
 
 // S2: tickScience() → runSci накопление
 {
-    API.setState({ ...API.DEFAULT(), people: 100, science: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, science: 0, runSci: 0 });
     API.tickScience();
     API.tickScience();
     const s = API.state();
@@ -126,21 +126,20 @@ function check(name, cond) {
 
 // S3: prestige=0 → runSci = science
 {
-    API.setState({ ...API.DEFAULT(), people: 100, science: 0, runSci: 0, prestige: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, science: 0, runSci: 0, prestige: 0 });
     API.tickScience();
     const s = API.state();
     check('S3: prestige=0 → runSci = science (нет множителя)', s.runSci === s.science);
 }
 
-// S4: prestige=3 → priests-term умножается на prestigeMult() (M на жрецах, не на base)
+// S4: prestige=3 → priests-term умножается на prestigeMult() (M на жрецах)
 {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 10, science: 0, runSci: 0, prestige: 3 });
     API.tickScience();
     const s = API.state();
-    // scienceRate = base (p×0.01=1) + priests×PRIEST_MULT×M (10×1×(1+3×MULT_STEP))
-    // MULT_STEP из config; M>1 → rate > 11 (base 1 + priests 10)
-    check('S4: prestige=3 → M на priests-term (rate > base+priests)',
-        s.science > 11 && s.runSci === s.science);
+    // v12.493: scienceRate = priests×PRIEST_MULT×M (10×1×(1+3×0.25)=17.5)
+    check('S4: prestige=3 → M на priests-term (rate > priests)',
+        s.science > 10 && s.runSci === s.science);
 }
 
 // S5: tickScience() при scienceRate()=0
@@ -271,7 +270,7 @@ function check(name, cond) {
 
 // I3: gameTick() ×10 при wall (p=cap) → tick=10, state стабилен, science растёт
 {
-    API.setState({ ...API.DEFAULT(), people: 120, tick: 0, science: 0 });
+    API.setState({ ...API.DEFAULT(), people: 120, priests: 1, tick: 0, science: 0 });
     for (let i = 0; i < 10; i++) {
         API.gameTick();
     }

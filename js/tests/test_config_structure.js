@@ -31,12 +31,12 @@ check('C3a: FOOD exists', CONFIG.FOOD !== undefined);
 check('C3b: FOOD.CONSUMPTION_PER > 0', CONFIG.FOOD.CONSUMPTION_PER > 0);
 check('C3c: FOOD.GROWTH_RATE in (0,1)', CONFIG.FOOD.GROWTH_RATE > 0 && CONFIG.FOOD.GROWTH_RATE < 1);
 
-// === C4: SCI object structure ===
+// === C4: SCI object structure (v12.493 task 004: BASE/PER_CAP удалены) ===
 console.log('=== C4: SCI ===');
 check('C4a: SCI exists', CONFIG.SCI !== undefined);
-check('C4b: SCI.BASE >= 0', CONFIG.SCI.BASE >= 0);
-check('C4c: SCI.PER_CAP in [0,1]', CONFIG.SCI.PER_CAP >= 0 && CONFIG.SCI.PER_CAP <= 1);
-check('C4d: SCI.PRIEST_MULT > 0', CONFIG.SCI.PRIEST_MULT > 0);
+check('C4b: SCI.PRIEST_MULT > 0', CONFIG.SCI.PRIEST_MULT > 0);
+check('C4c: SCI.BASE undefined (удалён)', CONFIG.SCI.BASE === undefined);
+check('C4d: SCI.PER_CAP undefined (удалён)', CONFIG.SCI.PER_CAP === undefined);
 
 // === C5: LIT object structure ===
 console.log('=== C5: LIT ===');

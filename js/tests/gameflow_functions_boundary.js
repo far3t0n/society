@@ -54,8 +54,8 @@ check('tickFood: death logged', API.log().length > 0 && API.log()[0].includes('�
 // === tickScience ===
 console.log('=== tickScience ===');
 reset();
-API.setState({ ...API.DEFAULT(), science: 0, runSci: 0 });
-// people=100, priests=0 → rate = 0 + 100*0.01 + 0 = 1
+API.setState({ ...API.DEFAULT(), priests: 1, science: 0, runSci: 0 });
+// v12.493 (task 004): priests=1 → rate = 1×PRIEST_MULT×M(1) = 1
 const rate0 = API.scienceRate();
 check('tickScience: precond rate=1', Math.abs(rate0 - 1) < API.EPS(), `rate=${rate0}`);
 API.tickScience();
@@ -64,18 +64,18 @@ check('tickScience: rate=1 → runSci += 1', Math.abs(API.state().runSci - 1) < 
 
 reset();
 API.setState({ ...API.DEFAULT(), people: 100, priests: 10, science: 50, runSci: 50 });
-// people=100, priests=10 → rate = 0 + 100*0.01 + 10*1 = 1 + 10 = 11
+// v12.493: priests=10 → rate = 10×PRIEST_MULT×M(1) = 10
 const rate1 = API.scienceRate();
-check('tickScience: precond rate=11', Math.abs(rate1 - 11) < API.EPS(), `rate=${rate1}`);
+check('tickScience: precond rate=10', Math.abs(rate1 - 10) < API.EPS(), `rate=${rate1}`);
 API.tickScience();
-check('tickScience: priests=10 → science += 11', Math.abs(API.state().science - 61) < API.EPS(), `sci=${API.state().science}`);
-check('tickScience: priests=10 → runSci += 11', Math.abs(API.state().runSci - 61) < API.EPS());
+check('tickScience: priests=10 → science += 10', Math.abs(API.state().science - 60) < API.EPS(), `sci=${API.state().science}`);
+check('tickScience: priests=10 → runSci += 10', Math.abs(API.state().runSci - 60) < API.EPS());
 
 reset();
 API.setState({ ...API.DEFAULT(), people: 100, priests: 10, literacyLevel: 5 });
-// literacy doesn't affect scienceRate (only eff for food)
+// v12.493: literacy doesn't affect scienceRate (only eff for food); priests=10 → rate=10
 const rate2 = API.scienceRate();
-check('tickScience: literacy → no effect on rate', Math.abs(rate2 - 11) < API.EPS(), `rate=${rate2}`);
+check('tickScience: literacy → no effect on rate', Math.abs(rate2 - 10) < API.EPS(), `rate=${rate2}`);
 
 // === clampRoles ===
 console.log('=== clampRoles ===');

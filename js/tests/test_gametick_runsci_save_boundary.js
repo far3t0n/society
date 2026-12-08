@@ -16,8 +16,8 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R1: gameTick ×1 (runSci=0 старт) → saved.runSci === rate (накоплен, не 0)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, tick: 0, runSci: 0 });
-    const rate = API.scienceRate(); // 0 + 100×0.01 = 1.0
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, runSci: 0 });
+    const rate = API.scienceRate(); // v12.493: 1×PRIEST_MULT×M(1) = 1.0
     API.gameTick();
     check('R1a: precond rate=1.0', Math.abs(rate - 1.0) < EPS, String(rate));
     check('R1: saved.runSci === 1.0 после 1 тика', Math.abs(saved().runSci - 1.0) < EPS, String(saved().runSci));
@@ -26,7 +26,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R2: gameTick ×3 → saved.runSci === 3 × rate (накопление, не reset каждый тик)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, tick: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, runSci: 0 });
     for (let i = 0; i < 3; i++) API.gameTick();
     check('R2: saved.runSci === 3.0 после 3 тиков', Math.abs(saved().runSci - 3.0) < EPS, String(saved().runSci));
     check('R2b: saved.runSci === state.runSci', Math.abs(saved().runSci - API.state().runSci) < EPS);
@@ -35,7 +35,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R3: runSci ≥ science (gross: runSci NEVER decreases в run; при старте с 0 → равны)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, tick: 0, science: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, science: 0, runSci: 0 });
     API.gameTick();
     const sv = saved();
     check('R3a: saved.runSci >= saved.science (gross >= net)', sv.runSci >= sv.science);
@@ -46,28 +46,28 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 {
     localStorage._d = {};
     API.setState({ ...API.DEFAULT(), people: 100, priests: 10, prestige: 5, tick: 0, runSci: 0 });
-    // rate = 0 + 100×0.01 + 10×1×2.25 = 1 + 22.5 = 23.5
+    // v12.493 (task 004): rate = priests×PRIEST_MULT×M = 10×1×2.25 = 22.5 (BASE/PER_CAP удалены)
     const rate = API.scienceRate();
     API.gameTick();
-    check('R4a: precond rate=23.5 (prestige M на priests)', Math.abs(rate - 23.5) < EPS, String(rate));
-    check('R4: saved.runSci === 23.5', Math.abs(saved().runSci - 23.5) < EPS, String(saved().runSci));
+    check('R4a: precond rate=22.5 (prestige M на priests)', Math.abs(rate - 22.5) < EPS, String(rate));
+    check('R4: saved.runSci === 22.5', Math.abs(saved().runSci - 22.5) < EPS, String(saved().runSci));
 }
 
 // R5: wall (p=cap=120, net=0) → runSci всё равно растёт (tickScience независим от еды)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 120, tick: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 120, priests: 2, tick: 0, runSci: 0 });
     API.gameTick();
     const sv = saved();
     check('R5a: wall — people стабилен (120)', sv.people === 120, String(sv.people));
-    check('R5b: wall — runSci растёт (1.2)', Math.abs(sv.runSci - 1.2) < EPS, String(sv.runSci));
+    check('R5b: wall — runSci растёт (2.0)', Math.abs(sv.runSci - 2.0) < EPS, String(sv.runSci));
     check('R5c: wall — saved.runSci === state.runSci', Math.abs(sv.runSci - API.state().runSci) < EPS);
 }
 
 // R6: save после тика — round-trip точный (state.runSci === saved.runSci при runSci=50000 до тика)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, tick: 100, runSci: 50000, science: 30000 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 100, runSci: 50000, science: 30000 });
     API.gameTick();
     const sv = saved();
     check('R6a: saved.runSci === 50001 (50000 + rate=1)', Math.abs(sv.runSci - 50001) < EPS, String(sv.runSci));

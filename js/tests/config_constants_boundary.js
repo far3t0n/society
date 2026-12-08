@@ -54,34 +54,36 @@ check('P2: CONFIG.UI.ALMOST_PCT is integer', Number.isInteger(API.CONFIG.UI.ALMO
 // P3: ALMOST_PCT в диапазоне [0, 100]
 check('P3: ALMOST_PCT in [0, 100]', API.CONFIG.UI.ALMOST_PCT >= 0 && API.CONFIG.UI.ALMOST_PCT <= 100);
 
-// === SCI.BASE ===
-// S1: значение константы = 0 (v12.74: убрана база)
-check('S1: CONFIG.SCI.BASE = 0', API.CONFIG.SCI.BASE === 0);
+// === SCI.PRIEST_MULT (v12.493 task 004: BASE/PER_CAP удалены, наука = труд жрецов) ===
+// S1: PRIEST_MULT = 1 (жрецы: +1 наука/тик каждый)
+check('S1: CONFIG.SCI.PRIEST_MULT = 1', API.CONFIG.SCI.PRIEST_MULT === 1);
 
-// S2: SCI.BASE — число (не undefined/null)
-check('S2: CONFIG.SCI.BASE is number', typeof API.CONFIG.SCI.BASE === 'number');
+// S2: SCI.PRIEST_MULT — число (не undefined/null)
+check('S2: CONFIG.SCI.PRIEST_MULT is number', typeof API.CONFIG.SCI.PRIEST_MULT === 'number');
 
-// S3: scienceRate без set state — BASE + PER_CAP×0 + PRIEST_MULT×0×M = 0
+// S3: scienceRate(default state p=100, pr=0) = 0 (priests-only, task 004)
 {
     const rate = API.scienceRate();
-    check('S3: scienceRate(default state p=100) = 1.0', Math.abs(rate - 1.0) < 1e-9);
+    check('S3: scienceRate(default state p=100, pr=0) = 0', Math.abs(rate - 0) < 1e-9);
 }
 
-// S4: SCI.BASE = 0 → наука = только PER_CAP×people + priests×PRIEST_MULT×M
-check('S4: SCI.BASE = 0 (no baseline science)', API.CONFIG.SCI.BASE === 0);
+// S4: BASE/PER_CAP удалены (dead code, CODING_RULES 11)
+check('S4: SCI.BASE undefined (удалён task 004)', API.CONFIG.SCI.BASE === undefined);
+check('S4b: SCI.PER_CAP undefined (удалён task 004)', API.CONFIG.SCI.PER_CAP === undefined);
 
-// === SCI.PER_CAP ===
-// PC1: значение константы = 0.01 (1% от населения)
-check('PC1: CONFIG.SCI.PER_CAP = 0.01', API.CONFIG.SCI.PER_CAP === 0.01);
+// === SCI.PRIEST_MULT (доп.) ===
+// PC1: PRIEST_MULT > 0
+check('PC1: CONFIG.SCI.PRIEST_MULT > 0', API.CONFIG.SCI.PRIEST_MULT > 0);
 
-// PC2: PER_CAP — float
-check('PC2: CONFIG.SCI.PER_CAP is float', typeof API.CONFIG.SCI.PER_CAP === 'number' && API.CONFIG.SCI.PER_CAP === 0.01);
+// PC2: PRIEST_MULT — integer
+check('PC2: CONFIG.SCI.PRIEST_MULT is integer', Number.isInteger(API.CONFIG.SCI.PRIEST_MULT));
 
-// PC3: PER_CAP < 1 (процент, не абсолют)
-check('PC3: PER_CAP < 1 (percentage, not absolute)', API.CONFIG.SCI.PER_CAP < 1);
+// PC3: PRIEST_MULT = 1 (жрец=+1, task 004 — точная формула покрыта в sci_rate_boundary C2)
+check('PC3: PRIEST_MULT=1 (жрец=+1, task 004)', API.CONFIG.SCI.PRIEST_MULT === 1);
 
-// PC4: PER_CAP > 0
-check('PC4: PER_CAP > 0', API.CONFIG.SCI.PER_CAP > 0);
+// PC4: SCI содержит только PRIEST_MULT (BASE/PER_CAP удалены)
+check('PC4: SCI keys = [PRIEST_MULT] (BASE/PER_CAP удалены)',
+    Object.keys(API.CONFIG.SCI).length === 1 && 'PRIEST_MULT' in API.CONFIG.SCI);
 
 // === STICK.BONUS_FRACTION ===
 // B1: значение константы = 1/3

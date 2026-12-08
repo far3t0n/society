@@ -12,43 +12,42 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-// --- scienceRate: base 1%×p + priests×1×M (M не на base — B10) ---
+// --- scienceRate: priests×PRIEST_MULT×M (v12.493 task 004: BASE/PER_CAP удалены) ---
 {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 0, prestige: 0 });
-    check('scienceRate: p=100 pr=0 M=1 → 1', API.scienceRate() === 1);
+    check('scienceRate: p=100 pr=0 M=1 → 0 (priests-only)', API.scienceRate() === 0);
     API.setState({ ...API.DEFAULT(), people: 100, priests: 5, prestige: 0 });
-    check('scienceRate: p=100 pr=5 M=1 → 6', API.scienceRate() === 6);
+    check('scienceRate: p=100 pr=5 M=1 → 5', API.scienceRate() === 5);
     API.setState({ ...API.DEFAULT(), people: 100, priests: 5, prestige: 4 });
-    // M = 1 + 4×0.25 = 2; priests×M = 10; base 1 не множится (B10)
-    check('scienceRate: pr=5 M=2 → 1 + 10 = 11 (M не на base)', API.scienceRate() === 11);
+    // M = 1 + 4×0.25 = 2; priests×M = 10
+    check('scienceRate: pr=5 M=2 → 10 (M на priests)', API.scienceRate() === 10);
     API.setState({ ...API.DEFAULT(), people: 0, priests: 0 });
     check('scienceRate: p=0 pr=0 → 0', API.scienceRate() === 0);
 }
 
-// v12.5 (test-science-rate R6-R10): M НЕ на base-per-cap, BASE=0, PER_CAP из config
+// v12.493 (task 004 шаг 4): M на priests, PRIEST_MULT из config
 {
-    // R6: M на priests, НЕ на 1%×p — base(p) без M, base(p)×1 + priests×M
+    // R6: M на priests — priests×PRIEST_MULT×M
     API.setState({ ...API.DEFAULT(), people: 100, priests: 5, prestige: 4 }); // M = 2
-    const base100 = 100 * C().SCI.PER_CAP; // 1
-    check('scienceRate R6: p=100 pr=5 M=2 → base + 5×2 = 11 (M не на p-часть)',
-          Math.abs(API.scienceRate() - (base100 + 5 * C().SCI.PRIEST_MULT * 2)) < EPS && Math.abs(API.scienceRate() - 11) < EPS);
-    // R7: priests = 0 — M вообще не влияет (нет specialists)
+    check('scienceRate R6: pr=5 M=2 → 5×1×2 = 10',
+          Math.abs(API.scienceRate() - 5 * C().SCI.PRIEST_MULT * 2) < EPS && Math.abs(API.scienceRate() - 10) < EPS);
+    // R7: priests = 0 — M вообще не влияет
     API.setState({ ...API.DEFAULT(), people: 200, priests: 0, prestige: 4 });
-    check('scienceRate R7: pr=0 M=2 → 2 (M не влияет без priests)', Math.abs(API.scienceRate() - 2) < EPS);
-    // R8: PER_CAP — точная формула из config (регрессия на хардкод 0.01)
-    API.setState({ ...API.DEFAULT(), people: 123, priests: 0, prestige: 0 });
-    check('scienceRate R8: p=123 → 1.23 (= p × PER_CAP)', Math.abs(API.scienceRate() - 123 * C().SCI.PER_CAP) < EPS);
-    // R9: BASE = 0 (v0.74 B6) — p=0 → ровно 0, не BASE
+    check('scienceRate R7: pr=0 M=2 → 0 (M не влияет без priests)', Math.abs(API.scienceRate() - 0) < EPS);
+    // R8: PRIEST_MULT — точная формула из config
+    API.setState({ ...API.DEFAULT(), people: 123, priests: 7, prestige: 0 });
+    check('scienceRate R8: pr=7 → 7 × PRIEST_MULT', Math.abs(API.scienceRate() - 7 * C().SCI.PRIEST_MULT) < EPS);
+    // R9: p=0, priests=3 → 3 (people не влияет)
     API.setState({ ...API.DEFAULT(), people: 0, priests: 3, prestige: 0 });
-    check('scienceRate R9: p=0 pr=3 M=1 → 3 (BASE=0, v0.74)', Math.abs(API.scienceRate() - 3) < EPS);
-    // R10: M монотонен — prestige 0 < 4 < 8 (M = 1/2/3)
+    check('scienceRate R9: p=0 pr=3 M=1 → 3 (people не влияет)', Math.abs(API.scienceRate() - 3) < EPS);
+    // R10: M монотонен — prestige 0 < 4 < 8 (M = 1/2/3), pr=10
     API.setState({ ...API.DEFAULT(), people: 100, priests: 10, prestige: 0 });
     const r0 = API.scienceRate();
     API.setState({ ...API.DEFAULT(), people: 100, priests: 10, prestige: 4 });
     const r1 = API.scienceRate();
     API.setState({ ...API.DEFAULT(), people: 100, priests: 10, prestige: 8 });
     const r2 = API.scienceRate();
-    check('scienceRate R10: M монотонен (M=1<2<3 → 11<21<31)', r0 < r1 && r1 < r2 && Math.abs(r1 - 21) < EPS);
+    check('scienceRate R10: M монотонен (M=1<2<3 → 10<20<30)', r0 < r1 && r1 < r2 && Math.abs(r1 - 20) < EPS);
 }
 
 // --- getLaborEff: 1 + lit×STEP (M не на literacy-eff — B10) ---

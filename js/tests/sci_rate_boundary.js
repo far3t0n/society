@@ -1,7 +1,5 @@
-// v12.80: scienceRate boundary-тесты — C1-C6.
-// scienceRate (state.js) — единая точка: BASE + p×PER_CAP + priests×PRIEST_MULT×M.
-// math.js покрывает базовые случаи; здесь — границы: zero, monotonicity, additive,
-// M только на priests (B10), exact-формула.
+// v12.493 (task 004 шаг 4): scienceRate() = priests×PRIEST_MULT×M — единая точка (BASE/PER_CAP удалены).
+// C1-C5: zero, priests-only, monotonicity priests, exact-формула.
 const { makeAPI } = require('./test_env.js');
 const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, scienceRate }');
 
@@ -13,37 +11,26 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-// C1: zero boundary — p=0, priests=0 → rate = BASE = 0 (нижняя граница)
-{
-    API.setState({ ...API.DEFAULT(), people: 0, priests: 0 });
-    check('C1: p=0 priests=0 → rate=0', API.scienceRate() === 0);
-}
-
-// C2: per_cap доля — priests=0 → rate = p×PER_CAP точно
+// C1: zero boundary — priests=0 → rate = 0 (нижняя граница, независимо от people)
 {
     API.setState({ ...API.DEFAULT(), people: 100, priests: 0 });
-    check('C2: p=100 pr=0 → 1.0 (per_cap)', Math.abs(API.scienceRate() - 100 * CFG.SCI.PER_CAP) < EPS);
+    check('C1: pr=0 → rate=0 (люди не дают науку)', API.scienceRate() === 0);
 }
 
-// C3: priests доля — p=0 → rate = pr×PRIEST_MULT×M(=1) точно
+// C2: priests доля — priests=10, M=1 → rate = 10×PRIEST_MULT×1 точно
 {
     API.setState({ ...API.DEFAULT(), people: 0, priests: 10 });
-    check('C3: p=0 pr=10 → 10.0 (priests, M=1)', Math.abs(API.scienceRate() - 10 * CFG.SCI.PRIEST_MULT) < EPS);
+    check('C2: pr=10 M=1 → 10.0 (priests×PRIEST_MULT)', Math.abs(API.scienceRate() - 10 * CFG.SCI.PRIEST_MULT) < EPS);
 }
 
-// C4: monotonicity по p — rate(p) < rate(p+1), строго (priests фикс)
+// C3: M на priests — priests=10, prestige=1 (M=1.25) → rate = 12.5 точно
 {
-    let ok = true, prev = -Infinity;
-    for (let p = 0; p <= 50; p++) {
-        API.setState({ ...API.DEFAULT(), people: p, priests: 3 });
-        const r = API.scienceRate();
-        if (!(r > prev) && p > 0) { ok = false; break; }
-        prev = r;
-    }
-    check('C4: rate строго растёт по p=0..50 (pr=3)', ok);
+    API.setState({ ...API.DEFAULT(), people: 0, priests: 10, prestige: 1 });
+    const M = 1 + CFG.PRESTIGE.MULT_STEP; // 1.25
+    check('C3: pr=10 M=1.25 → 12.5 (M на priests)', Math.abs(API.scienceRate() - 10 * CFG.SCI.PRIEST_MULT * M) < EPS);
 }
 
-// C5: monotonicity по priests — rate(pr) < rate(pr+1), строго (p фикс)
+// C4: monotonicity по priests — rate(pr) < rate(pr+1), строго (people фикс)
 {
     let ok = true, prev = -Infinity;
     for (let pr = 0; pr <= 20; pr++) {
@@ -52,30 +39,21 @@ function check(name, cond) {
         if (!(r > prev) && pr > 0) { ok = false; break; }
         prev = r;
     }
-    check('C5: rate строго растёт по pr=0..20 (p=7)', ok);
+    check('C4: rate строго растёт по pr=0..20 (p=7)', ok);
 }
 
-// C6: additive — точная формула BASE + p×PER_CAP + pr×PRIEST_MULT×M, 4 комбинации (M=1/M=1.25)
+// C5: exact-формула — 4 комбинации (M=1/M=1.25)
 {
-    for (const [p, pr, mg] of [[0, 0, 0], [100, 0, 0], [0, 10, 0], [55, 7, 1]]) {
+    for (const [pr, mg] of [[0, 0], [10, 0], [0, 1], [7, 1]]) {
         const M = 1 + mg * CFG.PRESTIGE.MULT_STEP;
-        API.setState({ ...API.DEFAULT(), people: p, priests: pr, prestige: mg });
-        const expect = CFG.SCI.BASE + p * CFG.SCI.PER_CAP + pr * CFG.SCI.PRIEST_MULT * M;
+        API.setState({ ...API.DEFAULT(), people: 55, priests: pr, prestige: mg });
+        const expect = pr * CFG.SCI.PRIEST_MULT * M;
         if (Math.abs(API.scienceRate() - expect) > EPS) {
-            check('C6: additive формула p=' + p + ' pr=' + pr + ' M=' + M, false);
+            check('C5: формула pr=' + pr + ' M=' + M, false);
             break;
         }
-        if (mg === 1) {
-            // B10: M не на per_cap долю — base доля равна M=1 при тех же p/pr
-            const baseOnly = CFG.SCI.BASE + p * CFG.SCI.PER_CAP;
-            const diff = API.scienceRate() - baseOnly;
-            if (Math.abs(diff - pr * CFG.SCI.PRIEST_MULT * M) > EPS) {
-                check('C6b: M только на priests (B10)', false);
-                break;
-            }
-        }
     }
-    check('C6: additive формула (4 комбинации, M=1/1.25) + B10', true);
+    check('C5: exact-формула priests×PRIEST_MULT×M (4 комбинации)', true);
 }
 
 console.log(failures === 0 ? 'ALL PASS (scienceRate)' : failures + ' FAILURES');

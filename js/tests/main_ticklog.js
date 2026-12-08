@@ -42,8 +42,9 @@ function check(name, cond, detail='') { console.log((cond ? 'PASS' : 'FAIL') + '
   A.tick();
   check('T3: neutral (p=cap) → people не меняется (120)', A.state().people === 120, String(A.state().people)); }
 
-// T4: runSci — science копится (tick=1, p=100, sciRate=1)
+// T4: runSci — science копится (tick=1, priests=1, sciRate=1)
 { const A = mk();
+  A.setState({ ...A.DEFAULT(), priests: 1 });
   A.tick();
   check('T4: runSci = science (1.0 после 1 тика)', Math.abs(A.state().runSci - 1.0) < A.EPS(), String(A.state().runSci));
   check('T4: science = 1.0', Math.abs(A.state().science - 1.0) < A.EPS(), String(A.state().science)); }

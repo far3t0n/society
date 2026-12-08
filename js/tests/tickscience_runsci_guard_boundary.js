@@ -11,8 +11,8 @@ function check(name, cond, detail) {
 
 function mk(runSci) {
   const A = makeAPI(null, '{ setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, tickScience, scienceRate, getState: () => state }');
-  // people=100, priests=0 → rate = 0 + 100*0.01 = 1.0
-  A.setState({ ...A.DEFAULT(), people: 100, priests: 0, prestige: 0, woodWorkers: 0, science: 0 });
+  // v12.493 (task 004): priests=1 → rate = 1×PRIEST_MULT×M(1) = 1.0 (BASE/PER_CAP удалены)
+  A.setState({ ...A.DEFAULT(), people: 100, priests: 1, prestige: 0, woodWorkers: 0, science: 0 });
   if (runSci !== undefined) A.getState().runSci = runSci;
   else delete A.getState().runSci; // legacy state: поле отсутствует
   return A;
