@@ -229,7 +229,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.344 (test-payscience-boundary): payScience() edge/boundary B1-B20 (cost=0/негативный/дробный/Inf/NaN, apply-callback side-effects, idempotent)
 'payscience_boundary.js',
 // v12.355 (test-rendercorescience-boundary): renderCoreScience() S1-S14 — дробный сток fmtTick (0.49→"0.49"), boundary 0/cелое/NaN/Inf/-0, EPS-порог, idempotent, throw-guard, purity
-'rendercorescience_boundary.js',
+'rendercorescience_boundary.js','coretick_boundary.js',
 // v12.357 (test-isPinned-boundary): isPinned() B1-B14 (0 isolated unit-тестов, только 4 inline-checks в setslider_split_boundary I1-I4)
 'isPinned_boundary.js',
 // v12.360 (test-setroleslider-edge-boundary): setRoleSlider() E1-E15 — 0 direct unit-тестов (только косвенно setSlider dispatch R1-R7): value=0/>labor/negative/дробные, pinned/not-pinned, симметрия wood/sci
