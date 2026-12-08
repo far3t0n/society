@@ -107,6 +107,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'logmsg_content_boundary.js',
 // v12.306 (test-logmsg-tick-boundary): logMsg() [tick]-префикс при динамическом tick (T1-T5)
 'logmsg_tick_boundary.js',
+// v12.314 (test-log-external-mutation-boundary): log-модуль state.js — внешние мутации массива log E1-E14
+'log_external_mutation_boundary.js',
 // v12.248 (test-freshlasttick-keys-boundary): freshLastTick() — структура ключей/порядок (K1-K6)
 'freshlasttick_keys_boundary.js',
 // v12.249 (test-tdrows-ctx-boundary): tdDeltaRows() ctx-контракт K1-K8 — прямые unit-тесты
