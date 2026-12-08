@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 56,
-      "file": "/home/u/society/tasks/task_056.md",
-      "title": "decision-slider-food-production",
-      "priority": "P0",
+      "id": 57,
+      "file": "/home/u/society/tasks/task_057.md",
+      "title": "docs-architecture-sync-v12.510",
+      "priority": "P2",
       "status": "pending"
     }
   ],
-  "next_id": 57
+  "next_id": 58
 }
