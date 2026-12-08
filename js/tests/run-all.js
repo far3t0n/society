@@ -269,7 +269,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.444 (optimize-ui-dom-cache): UI_CACHE кэш ui.js B1-E5 (renderBalance/renderLog/donutEls — 5 getElementById ×тик → uiEl ×1 на id)
 'uidomcache_boundary.js',
 // v12.445 (optimize-sliders-root-cache): SLIDER_ROOT_CACHE кэш sliders.js SR1-SR8 (renderSliders — 2 getElementById ×тик → getCachedSliderRoot ×1, throw-guard 1:1)
-'sliderrootcache_boundary.js']
+'sliderrootcache_boundary.js',
+// v12.446 (test-resetstate-lasttick-boundary): resetState() → lastTick сброс R1-R8 (контракт v12.72 bug-lasttick-reset; gap: resetLastTick покрыт ПРЯМО, resetState lastTick — 0 проверок)
+'resetstate_lasttick_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
