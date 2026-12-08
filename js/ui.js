@@ -93,7 +93,9 @@ function blScale(food, max) {
 // blNums — цифры: 0 / net / max
 function blNums(food, max) {
     const net = food.netSurplus;
-    const netCls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+    // v12.490 (task 029): pos/neg/zero — classifyValue единая точка (tickdelta.js, v12.317).
+    // Было inline-дубль (CODING_RULES 3). emptyForZero=true → '' для нуля (контракт bl-num).
+    const netCls = classifyValue(net, true);
     return '<div class="bl-nums"><span>0</span><span class="bl-net ' + netCls + '">' +
         fmtSigned(net) + '</span><span>' + fmtTick(max) + '</span></div>';
 }
