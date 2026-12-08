@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 77,
-      "file": "/home/u/society/tasks/task_077.md",
-      "title": "cleanup-orphan-tasks",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 78,
       "file": "/home/u/society/tasks/task_078.md",
       "title": "remove-task-manager-old",
