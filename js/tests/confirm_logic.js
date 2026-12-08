@@ -10,7 +10,7 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
-const API = makeAPI(null, '{ confirmAction, resetConfirmText, prestigeInfo, state: () => state, setState: s => { state = s; } }');
+const API = makeAPI(null, '{ confirmAction, resetConfirmText, state: () => state, setState: s => { state = s; } }');
 
 // T1: confirmAction — message → confirm() (headless stub возвращает true, но аргумент важен)
 {

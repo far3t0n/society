@@ -4,7 +4,7 @@
 // total==CAP и total>CAP (clamp в doPrestige path), prestigeMult monotonicity dробный.
 // Файл: js/tests/prestige_n_clamp_boundary.js
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, clampPrestige, prestigeN, prestigeMult, prestigeInfo, doPrestige, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, clampPrestige, prestigeN, prestigeMult, doPrestige, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON }');
 const C = API.CONFIG();
 const CAP = C.PRESTIGE.CAP;
 const DIV = C.PRESTIGE.SCIENCE_DIV;

@@ -1,6 +1,6 @@
 // v11.31: prestige + resetGame — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, prestigeInfo, resetGame, saveState }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, doPrestige, prestigeN, prestigeMult, clampPrestige, resetGame, saveState }');
 
 const EPS = API.EPS();
 
@@ -58,16 +58,7 @@ function check(name, cond) {
     check('v12.9: prestigeN(' + (DIV-1) + ') = 0 (< DIV)', API.prestigeN(DIV - 1) === 0);
     check('v12.9: prestigeN(' + DIV + ') = 1 (граница)', API.prestigeN(DIV) === 1);
     check('v12.9: prestigeN(10000) = 2', API.prestigeN(10000) === 2);
-    // prestigeInfo: n=0 → canPrestige=false, nextMult = currentMult
-    API.setState({ ...API.DEFAULT(), prestige: 0, runSci: 0 });
-    const info0 = API.prestigeInfo();
-    check('v12.9: prestigeInfo(n=0) — canPrestige=false', info0.canPrestige === false);
-    check('v12.9: prestigeInfo(n=0) — nextMult = currentMult (1)', info0.nextMult === 1 && info0.currentMult === 1);
-    // prestigeInfo: total > CAP → capped=true, nextMult = M_max = 11
-    API.setState({ ...API.DEFAULT(), prestige: 39, runSci: DIV * 5 }); // n=5, total=44 > 40
-    const infoC = API.prestigeInfo();
-    check('v12.9: prestigeInfo(total=44>40) — capped=true', infoC.capped === true);
-    check('v12.9: prestigeInfo — nextMult = M_max (11)', infoC.nextMult === 1 + CAP * API.CONFIG().PRESTIGE.MULT_STEP);
+// v12.452: prestigeInfo() УДАЛЁН (dead code) — 4 теста удалены вместе с функцией.
 }
 
 // ─── Fuzz: prestige в fuzz-цикле ──────────────────────────────────────────

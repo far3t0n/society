@@ -47,7 +47,7 @@ const files = ['config.js', 'state.js', 'actions.js', 'foodcap.js', 'territory.j
 let js = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const factory = new Function('localStorage', 'document',
     // v11.68 (test-fuzz-scientific): + buyLiteracy/buyYield/expandTerritory/doPrestige — science-покупки в fuzz
-    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, foodCapSlots, scienceRate, getLaborEff, stickProduction, stickConsumption, stickBonusLabor, clampRoles, killDeficit, applyGrowth, buyLiteracy, buyYield, expandTerritory, doPrestige, prestigeInfo, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, log: () => log };');
+    js + '\nreturn { state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, foodCapSlots, scienceRate, getLaborEff, stickProduction, stickConsumption, stickBonusLabor, clampRoles, killDeficit, applyGrowth, buyLiteracy, buyYield, expandTerritory, doPrestige, prestigeN, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, log: () => log };');
 const API = factory(localStorage, document);
 
 // ─── PRNG (deterministic, seeded) ──────────────────────────────────────────
@@ -146,7 +146,7 @@ function applyAction(API, rng, s, action) {
             Object.assign(s, API.state());
             break;
         case 'doPrestige':
-            if (API.prestigeInfo().canPrestige) API.doPrestige(); // confirm() = true (headless)
+            if (API.prestigeN(API.state().runSci) >= 1) API.doPrestige(); // confirm() = true (headless)
             Object.assign(s, API.state());
             break;
         case 'setWood':

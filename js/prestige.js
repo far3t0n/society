@@ -46,17 +46,7 @@ function doPrestige() {
 
 // v12.190 (refactor-askprestige-dead): askPrestige() УДАЛЁН — мёртвый код (CODING_RULES 11):
 // UI-вызов убран v12.175 (ui-remove-prestige), функция вызывала несуществующий
-// prestigeConfirmText (ReferenceError). Бэкенд (prestigeN/prestigeMult/prestigeInfo/doPrestige) не тронут.
-
-// UI: прогноз очков (N if ascend now) + multiplier после (CC-style: игрок решает сам).
-function prestigeInfo() {
-    const n = prestigeN(state.runSci);
-    const total = (state.prestige || 0) + n;
-    return {
-        n,
-        canPrestige: n >= 1,
-        currentMult: prestigeMult(),
-        nextMult: 1 + clampPrestige(total) * CONFIG.PRESTIGE.MULT_STEP,
-        capped: total > CONFIG.PRESTIGE.CAP
-    };
-}
+// prestigeConfirmText (ReferenceError). Бэкенд (prestigeN/prestigeMult/doPrestige) не тронут.
+// v12.452 (refactor-prestigeinfo-dead-code): prestigeInfo() УДАЛЁН — мёртвый код (CODING_RULES 11):
+// 0 вызовов в js/ и index.html (UI убран v12.175 ui-remove-prestige), 62 теста-ссылки в 9 файлах.
+// doPrestige() (живой бэкенд) не использует prestigeInfo — вычисляет n/total инлайн.

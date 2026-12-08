@@ -242,9 +242,12 @@ console.log('\n--- checks ---');
     const n = API.prestigeN(runSci);
     check('v0.72: runSci копит (600t = ' + Math.floor(runSci) + ')', runSci > 10000);
     check('v0.72: N>=1 к t600 (N=' + n + ')', n >= 1);
-    const info = API.prestigeInfo();
-    check('v0.72: prestigeInfo — canPrestige, nextMult > currentMult',
-        info.canPrestige && info.nextMult > info.currentMult);
+    // v12.452: prestigeInfo() удалён (dead code) — проверка заменена инлайн-вычислением
+    const n2 = API.prestigeN(runSci);
+    const curM = API.prestigeMult();
+    const nextM = 1 + API.CONFIG.PRESTIGE.MULT_STEP * Math.min(0 + n2, API.CONFIG.PRESTIGE.CAP);
+    check('v0.72: canPrestige, nextMult > currentMult',
+        n2 >= 1 && nextM > curM);
     const mBefore = API.prestigeMult();
     API.doPrestige();
     const s2 = S();
@@ -305,8 +308,12 @@ console.log('\n--- checks ---');
   API.doPrestige();
   check("v0.75: 2nd doPrestige stays at cap", S().prestige === 40);
   fresh({ science: 1000000, runSci: 1000000 });
-  const inf = API.prestigeInfo();
-  check("v0.75: prestigeInfo.capped=true, nextMult=11.00", inf.capped === true && Math.abs(inf.nextMult - 11) < EPS);
+  // v12.452: prestigeInfo() удалён — capped/nextMult проверка инлайн
+  const infN = API.prestigeN(1000000);
+  const infTotal = 0 + infN;
+  const infCapped = infTotal > API.CONFIG.PRESTIGE.CAP;
+  const infNext = 1 + Math.min(infTotal, API.CONFIG.PRESTIGE.CAP) * API.CONFIG.PRESTIGE.MULT_STEP;
+  check("v0.75: capped=true, nextMult=11.00", infCapped === true && Math.abs(infNext - 11) < EPS);
 }
 
 // v0.73: B5/B7 — adequacy-тесты

@@ -20,7 +20,7 @@ const EPS = (() => { const P = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }')
 
 // realPlayer pattern (sim_env.js): 10% priests + клик-дешёвый апгрейд (lit/yld/terr).
 function makeRunner() {
-    const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, tick: gameTick, buyLiteracy: buyLiteracy, buyYield: buyYield, expand: expandTerritory, litCost: literacyCost, yCost: yieldCost, tCost: territoryCost, doPrestige: doPrestige, prestigeInfo, mult: () => prestigeMult() }');
+    const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, tick: gameTick, buyLiteracy: buyLiteracy, buyYield: buyYield, expand: expandTerritory, litCost: literacyCost, yCost: yieldCost, tCost: territoryCost, doPrestige: doPrestige, prestigeN, mult: () => prestigeMult() }');
     const S = () => API.state();
     const realPlayer = () => {
         if (S().tick % 10 === 0) { const target = Math.floor(S().people * 0.1); while (S().priests < target && S().people - S().priests - S().woodWorkers > 0) API.setState(Object.assign({}, S(), { priests: S().priests + 1 })); }
@@ -41,7 +41,7 @@ function makeRunner() {
     for (let i = 0; i < 1000; i++) {
         realPlayer();
         API.tick();
-        if (API.prestigeInfo().canPrestige && firstAt < 0) {
+        if (API.prestigeN(S().runSci) >= 1 && firstAt < 0) {
             firstAt = i + 1; firstTick = S().tick; firstRunSci = S().runSci;
             break;
         }
@@ -55,7 +55,7 @@ function makeRunner() {
 {
     const { API, S, realPlayer } = makeRunner();
     let n = 0;
-    while (n < 2) { realPlayer(); API.tick(); if (API.prestigeInfo().canPrestige) { n++; API.doPrestige(); } }
+    while (n < 2) { realPlayer(); API.tick(); if (API.prestigeN(S().runSci) >= 1) { n++; API.doPrestige(); } }
     const s = S();
     check('P2a: 2 prestige → run обнулён (tick=0, science=0, runSci=0, got tick=' + s.tick + ', sci=' + s.science + ', runSci=' + s.runSci + ')', s.tick === 0 && s.science === 0 && s.runSci === 0);
     check('P2b: run обнулён — people/roles = DEFAULT (people=' + s.people + ', ww=' + s.woodWorkers + ', pr=' + s.priests + ')', s.people === s.people && s.woodWorkers === 0 && s.priests === 0);
@@ -86,7 +86,7 @@ function makeRunner() {
     for (let i = 0; i < 3000; i++) {
         realPlayer();
         API.tick();
-        if (API.prestigeInfo().canPrestige) {
+        if (API.prestigeN(S().runSci) >= 1) {
             presCount++;
             const m = API.mult();
             if (m < lastM - EPS) monotone = false;
