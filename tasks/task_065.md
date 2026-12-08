@@ -10,9 +10,9 @@
 
 ## Шаги
 1. [x] Анализ: функции сгруппированы по ответственности (task_064)
-2. [ ] Создать js/slider-cache.js: SLIDER_ELS, SLIDER_ROOT_CACHE, sliderEls(), getCachedSliderRoot(), invalidateSliderEls(), invalidateSliderRootCache(), sliderLabelEl(), sliderBtnEl()
-3. [ ] Создать js/slider-render.js: sliderRowHtml(), renderSliders(), ensureSliderRoot(), syncSlider(), syncSliderMaxVals(), syncSliderBtns(), sliderSpecs(), otherSliderSpec(), sliderMaxOther(), sliderFoodMax(), sliderFoodVal()
-4. [ ] Создать js/slider-input.js: setSlider(), pinFood(), unpinFood(), clampSliderValue(), clampRoleValue(), splitRestLabor(), foodVal(), foodLabor(), computeFoodDeficit(), laborTotal(), sliderFields(), isPinned(), setFoodSlider(), setRoleSlider(), bindSliderListeners(), initSliders(), destroySliders()
+2. [x] Создать js/slider-cache.js: SLIDER_ELS, SLIDER_ROOT_CACHE, sliderEls(), getCachedSliderRoot(), invalidateSliderEls(), invalidateSliderRootCache(), sliderLabelEl(), sliderBtnEl()
+3. [x] Создать js/slider-render.js: sliderRowHtml(), renderSliders(), ensureSliderRoot(), syncSlider(), syncSliderMaxVals(), syncSliderBtns(), sliderSpecs(), otherSliderSpec(), sliderMaxOther(), sliderFoodMax(), sliderFoodVal()
+4. [x] Создать js/slider-input.js: setSlider(), pinFood(), unpinFood(), clampSliderValue(), clampRoleValue(), splitRestLabor(), foodVal(), foodLabor(), computeFoodDeficit(), laborTotal(), sliderFields(), isPinned(), setFoodSlider(), setRoleSlider(), bindSliderListeners(), initSliders(), destroySliders()
 5. [ ] Обновить index.html: добавить script tags для новых модулей
 6. [ ] Обновить test_env.js: FILES array для новых модулей
 7. [ ] Запустить тесты: node js/tests/run-all.js
