@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+# Task 024: unit-тесты get_next_phase() — все статусы + boundary.
+# Изоляция: STATE_DIR monkeypatched во временную директорию, реальный state не трогается.
+import sys, json, tempfile
+from pathlib import Path
+
+sys.path.insert(0, '/home/u/society')
+import task_manager as tm_module
+from task_manager import TaskManager
+
+failures = 0
+checks = 0
+
+def check(name, cond):
+    global failures, checks
+    checks += 1
+    print(('PASS' if cond else 'FAIL') + '  ' + name)
+    if not cond:
+        failures += 1
+
+def make_manager():
+    tmp = tempfile.mkdtemp()
+    tm_module.STATE_DIR = Path(tmp)
+    return TaskManager()
+
+def set_state(mgr, task=None):
+    state = {"current_task": task, "phase": "TEST"}
+    mgr.save_current(state)
+
+def make_task(status, task_id=99):
+    return {"id": task_id, "file": "/tmp/x.md", "title": "t",
+            "priority": "P2", "status": status}
+
+# T1-T6: маппинг статусов → фаза (контракт get_next_phase)
+mgr = make_manager()
+for status, expected in [
+    ("pending", "IMPLEMENT"),
+    ("testing", "TEST"),
+    ("in_progress", "IMPLEMENT"),
+    ("blocked", "ROLLBACK"),
+    ("done", "COMMIT"),
+    ("completed", "COMMIT"),
+]:
+    set_state(mgr, make_task(status))
+    got = mgr.get_next_phase()
+    check(f"T: status={status} -> {expected} (got {got})", got == expected)
+
+# T7: статус отсутствует в task dict -> default pending -> IMPLEMENT
+mgr = make_manager()
+set_state(mgr, {"id": 1, "file": "/tmp/x.md", "title": "t"})
+got = mgr.get_next_phase()
+check('T: no status field -> default pending -> IMPLEMENT (got ' + got + ')', got == "IMPLEMENT")
+
+# T8: неизвестный статус -> COMMIT (текущий else-branch; задокументированный контракт)
+mgr = make_manager()
+set_state(mgr, make_task("weird_status"))
+got = mgr.get_next_phase()
+check('T: unknown status -> COMMIT else-branch (got ' + got + ')', got == "COMMIT")
+
+# T9: current_task=None + пустая очередь -> RESEARCH
+mgr = make_manager()
+set_state(mgr, None)
+mgr.save_queue({"queue": [], "next_id": 1})
+got = mgr.get_next_phase()
+check('T: no task + empty queue -> RESEARCH (got ' + got + ')', got == "RESEARCH")
+
+# T10: current_task=None + непустая очередь -> PICK_TASK
+mgr = make_manager()
+set_state(mgr, None)
+mgr.save_queue({"queue": [{"id": 1, "status": "pending"}], "next_id": 2})
+got = mgr.get_next_phase()
+check('T: no task + queue non-empty -> PICK_TASK (got ' + got + ')', got == "PICK_TASK")
+
+# T11: current state файл отсутствует -> дефолт NO_TASKS, очередь пуста -> RESEARCH
+tmp = tempfile.mkdtemp()
+tm_module.STATE_DIR = Path(tmp)
+mgr2 = TaskManager()
+got = mgr2.get_next_phase()
+check('T: missing state file -> RESEARCH (got ' + got + ')', got == "RESEARCH")
+
+# T12: queue файл отсутствует -> load_queue дефолт, пустая очередь -> RESEARCH
+got = mgr2.get_next_phase()
+check('T: missing queue file -> RESEARCH (got ' + got + ')', got == "RESEARCH")
+
+print('---')
+print(('PASS' if failures == 0 else 'FAIL') + '  test_task_manager_phase.py  (' + str(checks - failures) + ' pass, ' + str(failures) + ' fail)')
+sys.exit(1 if failures else 0)
