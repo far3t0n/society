@@ -19,6 +19,18 @@ function getCachedMainEl(id) {
 function invalidateMainDomCache() {
     for (const k of Object.keys(mainDomCache)) delete mainDomCache[k];
 }
+// v12.531 (task-090): кэш NodeList .td-row для flashTickPanel.
+// querySelectorAll('.td-row') каждый тик, но td-row — статичный скелет (index.html, v3.22 B25).
+// Кэш: ×1 querySelectorAll вместо ×1/тик. invalidate через mainDomCache.
+const TD_ROW_LIST_CACHE = {};
+
+function tdRowListCache() {
+    if (!('td-row' in TD_ROW_LIST_CACHE)) {
+        const el = getCachedMainEl('tick-delta');
+        TD_ROW_LIST_CACHE['td-row'] = el ? el.querySelectorAll('.td-row') : [];
+    }
+    return TD_ROW_LIST_CACHE['td-row'];
+}
 
 function pulse(el, cls) {
     // v11.8: guard-silence → throw (CODING_RULES 12) — все вызовы с конкретными id, есть в index.html
@@ -41,7 +53,8 @@ function flashTickPanel() {
     if (!el) throw new Error('flashTickPanel: нет #tick-delta');
     pulse(el, 'tick-flash');
     // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
-    el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'));
+    // v12.531 (task-090): NodeList кэшируется (tdRowListCache, статичный скелет)
+    for (const r of tdRowListCache()) pulse(r, 'tick-pulse');
     // v6.2/v6.6 (global-UI): pulse на Δ-значения (что произошло за тик)
     // v12.200 (refactor-tickflash-delta-ids): Δ-id из TD_ROWS (tickdelta.js, единая точка) —
     // hardcoded список убран; теперь 6 узлов (включая td-d-tick, был пропущен).

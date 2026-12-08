@@ -449,7 +449,7 @@ check('v12.217: mobile 12px override не тронут (v6.8 B22)',
 check('v12.137: CSS .td-row.tick-pulse → rowpulse (v0.97, живой)', html.includes('.tick-delta .td-row.tick-pulse { animation: rowpulse 0.6s ease-out; }'));
 check('v12.137: дубль .td-row.tick-pulse → tickpulse УБРАН (last-wins убивал rowpulse)', !html.includes('.tick-delta .td-row.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
 check('v12.137: @keyframes rowpulse — только glow (нет color/translateX, v3.12)', html.includes('@keyframes rowpulse {\n            0% { text-shadow: 0 0 12px #ffcc55; }\n            100% { text-shadow: none; }\n        }'));
-check('v12.137: main.js flashTickPanel — pulse на все .td-row', mainSrc.includes("el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'))"));
+check('v12.137: main.js flashTickPanel — pulse на все .td-row', mainSrc.includes("for (const r of tdRowListCache()) pulse(r, 'tick-pulse')"));
 
 
 // v12.133 (fix-statlabel-svg-regression): v12.83 (SVG-иконки) — class="stat-label" выпало

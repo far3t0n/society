@@ -65,7 +65,7 @@ check('v3.17: index.html без placeholder (td-row1/+0 sci)', !html17.includes(
 check('v9.1: tickFlash — hex-home pulse', main.includes("['hex-home', 'tick-pulse']"));
 check('v9.1: tickFlash — people-d pulse', main.includes("['people-d', 'tick-pulse']"));
 check('v9.1: tickFlash — balance bl-flash', main.includes("['balance', 'bl-flash']"));
-check('v9.1: tickFlash — .td-row forEach pulse', main.includes("el.querySelectorAll('.td-row').forEach(r => pulse(r, 'tick-pulse'))"));
+check('v9.1: tickFlash — .td-row pulse через кэш', main.includes("for (const r of tdRowListCache()) pulse(r, 'tick-pulse')"));
 check('v9.1: main.js без дублей remove→add (всё через pulse)', (main.replace(/function pulse[\s\S]*?\n}/, '').split('classList.remove').length - 1) <= 1);
 
 // v11.43 (refactor-main-throw): flashExternals/flashTickBar/tickFlash - getElementById -> throw (CODING_RULES 12)

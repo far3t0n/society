@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 88,
-    "file": "/home/u/society/tasks/task_088.md",
-    "title": "test-coverage-sliders-modules",
+    "id": 90,
+    "file": "/home/u/society/tasks/task_090.md",
+    "title": "refactor-main-flashquery-selector-cache",
     "priority": "P3",
-    "status": "pending"
+    "status": "in_progress"
   },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T23:30:04.601018"
+  "phase": "IMPLEMENT",
+  "last_updated": "2026-12-08T23:36:08.188788"
 }
