@@ -85,6 +85,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'gameflow_pipeline_boundary.js',
 // v12.402 (test-rowval-defaults-boundary): ROW_VAL_DEFAULTS структура S1-S9 (v12.389 refactor-rowval-map)
 'rowval_defaults_boundary.js',
+// v12.422 (test-rowval-unknown-fallback): rowVal() fallback-ветка unknown row.id F1-F10
+'rowval_unknown_fallback_boundary.js',
 // v12.225 (test-tickdelta-panel-boundary): renderTickDeltaPanel() + inline rowCls — прямые boundary-тесты P1-P7
 'tickdelta_panel_boundary.js','syncsliderval_boundary.js',
 // v12.227 (test-tiddeltaids-boundary): tdDeltaIds() — прямые unit-тесты B1-B10 (единая точка Δ-id, CODING_RULES 3)
