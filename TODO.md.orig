@@ -1,0 +1,1 @@
+- [x] tasks/test-gameflow-functions-boundary.md — → done v12.272 (P3: прямые boundary-тесты tickFood/tickScience/clampRoles/killDeficit/distributeKill/growthPerTick/applyGrowth, +43 тест gameflow_functions_boundary.js, в run-all.js, 3634 PASS, browser skipped (non-UI), deploy ok)

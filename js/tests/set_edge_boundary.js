@@ -77,5 +77,33 @@ API.el('set-e12');
 API.set('set-e12', '🌳 Дерево');
 check('E12: set(id, "🌳 Дерево") → дословно', API.__els['set-e12'].textContent === '🌳 Дерево');
 
+// E13: rapid-fire × 100 вызовов → DOM не повреждён, последний set выигрывает
+API.el('set-e13');
+for (let i = 0; i < 100; i++) {
+    API.set('set-e13', 'tick-' + i);
+}
+check('E13: set() × 100 rapid → last value wins', API.__els['set-e13'].textContent === 'tick-99');
+
+// E14: set(null) × 10 → узел не уничтожен, textContent = null (последний вызов)
+API.el('set-e14');
+for (let i = 0; i < 10; i++) {
+    API.set('set-e14', null);
+}
+check('E14: set(null) × 10 → узел жив, textContent null', API.__els['set-e14'] !== undefined && API.__els['set-e14'].textContent === null);
+
+// E15: длинная строка 10KB → записана целиком, не блокирует
+API.el('set-e15');
+const longStr = 'x'.repeat(10000);
+API.set('set-e15', longStr);
+check('E15: set(10KB string) → full length preserved', API.__els['set-e15'].textContent.length === 10000);
+
+// E16: set(undefined) × 5 после set('A') → undefined (последний вызов, не 'A')
+API.el('set-e16');
+API.set('set-e16', 'A');
+for (let i = 0; i < 5; i++) {
+    API.set('set-e16', undefined);
+}
+check('E16: set(undefined) × 5 после "A" → undefined (last wins)', API.__els['set-e16'].textContent === undefined);
+
 if (failures > 0) { console.log(failures + ' FAIL'); process.exit(1); }
 console.log('set_edge_boundary: ALL PASS');
