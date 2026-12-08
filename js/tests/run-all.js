@@ -209,7 +209,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.357 (test-isPinned-boundary): isPinned() B1-B14 (0 isolated unit-тестов, только 4 inline-checks в setslider_split_boundary I1-I4)
 'isPinned_boundary.js',
 // v12.360 (test-setroleslider-edge-boundary): setRoleSlider() E1-E15 — 0 direct unit-тестов (только косвенно setSlider dispatch R1-R7): value=0/>labor/negative/дробные, pinned/not-pinned, симметрия wood/sci
-'test_setroleslider_edge_boundary.js']
+'test_setroleslider_edge_boundary.js','sanitize_minuszero_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
