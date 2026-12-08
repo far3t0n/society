@@ -41,10 +41,19 @@ function tdDeltaTxt(noTick, d) {
     return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';
 }
 
+// v12.317 (refactor-tickdelta-deltacls-dedup): единая классификация pos/neg/zero.
+// emptyForZero=true → deltaCls-контракт ('' для нуля), emptyForZero=false → tdRowCls-контракт ('zero').
+function classifyValue(v, emptyForZero) {
+    if (v > 0) return 'pos';
+    if (v < 0) return 'neg';
+    return emptyForZero ? '' : 'zero';
+}
+
 // v11.16 (refactor-deltapd): Δ-класс — одна формула (CODING_RULES 3).
+// v12.317 (refactor-tickdelta-deltacls-dedup): дедуп pos/neg/zero — classifyValue единая точка (CODING_RULES 3).
 // tdDeltaCell и renderCorePeople (people-d) — дублировали pos/neg/zero.
 function deltaCls(v) {
-    return v > 0 ? 'pos' : (v < 0 ? 'neg' : '');
+    return classifyValue(v, true); // v12.317: '' для нуля (deltaCls-контракт v11.14)
 }
 
 // v11.71 (refactor-stall-dup): dvizhenie za tik — odna tochka (CODING_RULES 3).
@@ -54,8 +63,9 @@ function tickMovement(net, d) {
 }
 
 // v11.20 (refactor-tickdelta-panel-dup): row cls — одна формула (CODING_RULES 3): 4 дубля → 1.
+// v12.317 (refactor-tickdelta-deltacls-dedup): pos/neg/zero — classifyValue (CODING_RULES 3).
 function tdRowCls(cls, v) {
-    return 'td-row ' + cls + ' ' + (v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero'));
+    return 'td-row ' + cls + ' ' + classifyValue(v, false); // v12.317: 'zero' для нуля (tdRowCls-контракт)
 }
 
 // v12.129 (refactor-tdrows): строки тик-панели — единая точка (было: 4 подфункции с дублями set+Δ, CODING_RULES 3).
