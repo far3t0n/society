@@ -175,6 +175,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tickflash_rapid_restart_boundary.js',
 // v12.315 (test-blscale-blnums-boundary): blScale/blNums direct boundary S1-S8/N1-N8 (прямые тесты, не через renderBalance)
 'blscale_blnums_boundary.js',
+// v12.323 (test-workrow-structure-boundary): WORKERS и WORKER_ROW прямые unit-тесты W1-W11
+'workrow_structure_boundary.js',
 // v12.321 (test-stick-v7-boundary): stickProduction/stickConsumption/stickBonusLabor edge cases E1-E25 (дробные/overflow/NaN/monotonicity/purity)
 'stick_v7_boundary.js',
 
