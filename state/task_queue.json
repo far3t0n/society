@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 91,
-      "file": "/home/u/society/tasks/task_091.md",
-      "title": "research-stale-task-files-cleanup",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 92
 }

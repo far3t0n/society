@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 90,
-    "file": "/home/u/society/tasks/task_090.md",
-    "title": "refactor-main-flashquery-selector-cache",
+    "id": 91,
+    "file": "/home/u/society/tasks/task_091.md",
+    "title": "research-stale-task-files-cleanup",
     "priority": "P3",
-    "status": "in_progress"
+    "status": "pending"
   },
-  "phase": "IMPLEMENT",
-  "last_updated": "2026-12-08T23:36:08.188788"
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-08T23:39:02.093523"
 }
