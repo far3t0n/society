@@ -285,7 +285,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.463 (test-snapshot-lasttick-boundary): snapshot(food) контракт S1-S15 (структура/порядок ключей/netSurplus/idempotent/purity/edge)
 'snapshot_lasttick_boundary.js',
 // v12.467 (test-hintready-nonstring-boundary): hintReady() не-объектные аргументы N1-N15 (число/boolean/строка/{} → .name === undefined → '💡 undefined ...'; extra fields игнор; idempotent ×3; purity)
-'hintready_nonstring_boundary.js']
+'hintready_nonstring_boundary.js',
+// v12.468 (test-gametick-runsci-save-boundary): gameTick → saveState содержит НАКОПЛЕННЫЙ runSci R1-R6 (gross science за run; prestige-множитель; wall; round-trip точный)
+'test_gametick_runsci_save_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
