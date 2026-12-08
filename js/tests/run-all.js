@@ -218,7 +218,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.373 (test-settitle-boundary): setTitle() T1-T10 (document.title, special chars, idempotent, purity)
 'settitle_boundary.js',
 // v12.374 (test-config-structure-boundary): CONFIG structure tests (C1-C15: top-level keys, FOOD/SCI/LIT/TERR/YLD/STICK/SLIDER/PRESTIGE/UI validation, VERSION/SAVE_KEY consistency)
-'test_config_structure.js']
+'test_config_structure.js',
+// v12.380 (test-confirm-nonstring-boundary): confirmAction() не-строковые аргументы N1-N13 (null/undefined/0/NaN/true/false/123/[]/{} — 1:1 проброс в confirm, return-through, purity)
+'confirm_nonstring_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
