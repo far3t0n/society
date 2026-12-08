@@ -14,4 +14,26 @@ function fmtFloor(n) { return String(Math.floor(n)); }
 // v11.2 (refactor-balance-inline-pct): clamp-pct — одна формула (CODING_RULES 3): 6 мест (blScale ×2, tick-delta ×4)
 const pct = (v, max) => Math.max(0, Math.min(100, (v / max) * 100));
 
-const set = (id, txt) => { const e = document.getElementById(id); if (!e) throw new Error('set: нет #' + id); e.textContent = txt; }; // v9.3: явный (CODING_RULES 12)
+// v12.400 (optimize-formatters-dom-cache): DOM-кэш для frequently-used ID
+// getElementById вызывается многократно (каждый тик, каждый клик слайдера), но ID статичны.
+// Кэш уменьшает DOM-операции, повышает performance.
+const domCache = {};
+
+function getCachedEl(id) {
+    if (!(id in domCache)) {
+        domCache[id] = document.getElementById(id);
+    }
+    return domCache[id];
+}
+
+// v12.400: сброс кэша — вызывать при destroySliders/reset если DOM пересоздаётся
+function invalidateDomCache() {
+    for (const k of Object.keys(domCache)) delete domCache[k];
+}
+
+// v9.3: явный throw (CODING_RULES 12), v12.400: использует кэш
+const set = (id, txt) => { 
+    const e = getCachedEl(id); 
+    if (!e) throw new Error('set: нет #' + id); 
+    e.textContent = txt; 
+};

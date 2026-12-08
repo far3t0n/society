@@ -3,7 +3,7 @@
 // transitively через mocked querySelector); tdDeltaRow (v-клетка string/signed/fmtTick,
 // sci-rate branch, bar branch) — 0 direct coverage.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, rowVal, tdDeltaRow, TD_ROWS, set, fmtTick, fmtSigned, scienceRate, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, rowVal, tdDeltaRow, TD_ROWS, set, fmtTick, fmtSigned, scienceRate, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON, invalidateDomCache }');
 const els = API.__els;
 
 let failures = 0;
@@ -95,6 +95,8 @@ const row = (id) => API.TD_ROWS.find(r => r.id === id);
 {
     const savedGet = API.document.getElementById;
     API.document.getElementById = (id) => (id === 'td-v-tick' ? null : savedGet(id));
+    // v12.400: сбросить DOM-кэш перед скрытием id
+    if (API.invalidateDomCache) API.invalidateDomCache();
     const ctx = { state: { tick: 7 }, lastTick: { tick: 6 }, d: { sci: 0, people: 0 }, noTick: false, food: food0 };
     let threw = false;
     try { API.tdDeltaRow(row('tick'), ctx, '#7', 1, false); } catch (e) { threw = /set: нет #td-v-tick/.test(e.message); }
