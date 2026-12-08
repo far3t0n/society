@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 43,
-    "file": "/home/u/society/tasks/task_043.md",
-    "title": "ui-wood-labor-limit",
+    "id": 50,
+    "file": "/home/u/society/tasks/task_050.md",
+    "title": "add-test-computeFoodProduction",
     "priority": "P1",
-    "status": "pending"
+    "status": "in_progress"
   },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T21:03:05.880279"
+  "phase": "IMPLEMENT",
+  "last_updated": "2026-12-08T21:36:18.554387"
 }

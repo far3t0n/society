@@ -704,3 +704,94 @@ function computeFoodProduction(eff, cap) {
 3. Тесты
 4. Browser check (визуально проверить что еда падает когда все на науке)
 
+
+---
+
+## 2026-12-08 21:27 — Research run (task 046 completed)
+
+### Findings:
+
+1. **Task 046 (fix-tests-wood-clamp) — DONE**
+   - Test file: js/tests/setslider_boundary.js
+   - v12.507 introduced WOOD_DIV=4 clamp (wood ≤ people/4)
+   - Tests T1, T3, T3.5, T5, T7.9 updated to expect wood_max=25 for p=100/101
+   - All tests PASS: 5846 PASS, 0 FAIL
+   - Task completed and moved to done/
+
+2. **Task 047 (fix-tick-panel-removal-tests) — BLOCKED**
+   - Task 044 (ui-remove-bottom-panel) was blocked due to test failures
+   - Tick-panel removal caused 59 test failures
+   - Task 047 exists to fix those tests but depends on task 044 resolution
+   - Current state: task 044 marked blocked, task 047 in queue
+
+3. **Task 031 (fix-check-orphans-script) — RESOLVED**
+   - Script scripts/check_orphans.py now shows 0 orphans, 0 broken paths
+   - Original issue (156 orphan tests) was a false alarm from parsing bug
+   - Script logic updated to strip comments before parsing run-all.js
+   - No actual orphaned tests found
+
+4. **Architecture sync verified**
+   - architecture.md: v12.508
+   - js/config.js: VERSION: 'v12.508'
+   - Pages deploy: v12.508 (matches)
+   - No version drift detected
+
+### Current queue state:
+- Task 047 (fix-tick-panel-removal-tests) — P1, pending
+- Task 044 blocked (test failures after tick-panel removal attempt)
+- Next available: pick 047 or research for new tasks
+
+### Recommendations:
+1. Task 047 needs task 044 resolved first — either:
+   a) Complete tick-panel removal and fix all 59 failing tests
+   b) Abandon tick-panel removal and revert changes
+2. If continuing, create subtasks for test fixes:
+   - Identify failing test files
+   - Update expectations or remove obsolete tests
+   - Re-run full suite
+
+
+---
+
+## 2026-12-08 21:31 — Research run (queue empty, RESEARCH phase)
+
+### Motivation:
+Очередь пуста (queue: [], next_id: 48). Нужно исследовать код и создать задачи.
+
+### Findings:
+
+1. **7 осиротевших task-файлов в tasks/**
+   - task_031.md, task_038.md, task_041.md, task_042.md, task_043.md, task_044.md, task_045.md
+   - Они НЕ в очереди (queue пуст) и НЕ в done/
+   - 031 закрыта (RESOLVED), 038-045 — из старого research-цикла, не добавлены в очередь
+
+2. **computeFoodProduction() не использует foodWorkers (P0 баг)**
+   - js/state.js:137-140: rawLabor = state.people * eff + stickBonus
+   - Слайдеры управляют priests/ww, но computeFoodProduction игнорирует foodWorkers
+   - Все 120 на науке → produced всё равно 120 (баг из task 038, не исправлен)
+
+3. **renderCoreEquipment() — 11 строк, можно разбить**
+   - js/core.js:74-84: calculate eq, render pct, render fill
+   - CODING_RULES 1-2: функция = одна задача, 10-20 строк
+   - 11 строк —边界, но логикаsplit-able
+
+4. **Слайдеры могут суммировать > labor (P0 баг)**
+   - Из task 038: food=23, wood=245, sci=13 → sum=281 > labor=280.80
+   - Нет валидации в setSlider
+
+5. **computeFoodProduction() не покрыт boundary-тестами**
+   - js/tests/ есть computefood_* но нет computefoodproduction_*
+   - Edge cases: eff=0, cap=0, stickCons=0/huge — не протестированы
+
+6. **Все тесты PASS: 5846 PASS, 0 FAIL**
+   - v12.508, architecture.md sync OK
+
+### Actions:
+- Созданы задачи 048-051:
+  - 048 [P2] cleanup-orphan-task-files — убрать 7 осиротевших файлов
+  - 049 [P2] refactor-corejs-split-equipment — разбить renderCoreEquipment
+  - 050 [P1] add-test-computeFoodProduction — boundary-тесты
+  - 051 [P0] fix-slider-sum-exceeds-labor — валидация sum <= labor
+
+### Next: PICK_TASK — очередь: 048 (P2), 049 (P2), 050 (P1), 051 (P0). Взять 051 (P0).
+

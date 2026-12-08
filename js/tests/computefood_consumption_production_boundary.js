@@ -104,6 +104,24 @@ function setState(overrides) {
     check('CPP6: cap=0 → produced=0', prod === 0);
 }
 
+// CPP7: eff=0 → produced=0 (edge efficiency)
+{
+    setState({ people: 100, woodWorkers: 25, literacyLevel: -100 }); // eff = 1 + (-100)×0.01 = 0
+    const eff = 0.0;
+    const prod = API.computeFoodProduction(eff, 120);
+    check('CPP7: eff=0 → produced=0', prod === 0);
+}
+
+// CPP8: huge stickCons → produced capped by cap (stick bonus saturates)
+{
+    setState({ people: 10, woodWorkers: 1000 }); // stickCons = min(4000, 10, 120) = 10
+    const eff = 1.0;
+    const cap = 120;
+    const prod = API.computeFoodProduction(eff, cap);
+    // rawLabor = 10×1 + 10×(1/3)×1 = 10 + 3.33 = 13.33 < 120
+    check('CPP8: huge ww → stickCons clamped, produced < cap', prod < cap && prod > 10);
+}
+
 // Итог
 if (failures > 0) {
     console.log('\nFAILURES: ' + failures);
