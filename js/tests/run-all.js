@@ -166,6 +166,12 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   // v12.311 (test-tickflash-guard-boundary): tickFlash() guard resetTickCycle + gameTick без tick-cycle.js (T1-T8)
   'tickflash_guard_boundary.js',
   // v12.313 (test-markmaxed-boundary): markMaxed() M1-M9 (disabled/text/throw×2/idempotent/custom/mutation/integration)
+// v12.315 (test-tickflash-rapid-restart-boundary): tickFlash() rapid-fire scenarios R1-R7 (reflow-restart ×5+ вызовов)
+'tickflash_rapid_restart_boundary.js',
+// v12.315 (test-blscale-blnums-boundary): blScale/blNums direct boundary S1-S8/N1-N8 (прямые тесты, не через renderBalance)
+'blscale_blnums_boundary.js',
+
+
   'markmaxed_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
