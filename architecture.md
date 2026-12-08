@@ -97,6 +97,11 @@ gameTick():
 - **v12.515** — refactor-state-console-warn (task 069)
 - **v12.516** — refactor-sliders-decomposition complete (task 070)
 - **v12.517** — task_manager refactor + unit tests (task 073)
+- **v12.528** — TD_ROW_ELS кэш для renderTickDeltaPanel (task 085)
+- **v12.529** — DOM-кэш для tickPanelEl (task 086)
+- **v12.530** — tickPanelEl() DOM-кэш (task 089)
+- **v12.531** — tdRowListCache() кэш NodeList (task 090)
+- **v12.532** — remove dead tddeltaCellCacheTest() (task 092)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -104,4 +109,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-08 (v12.517)*
+*Документация обновлена: 2026-12-08 (v12.532)*
