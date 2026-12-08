@@ -239,7 +239,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.396 (test-rendercoresources-boundary): renderCoreResources() оркестратор O1-O12 (делегирование 3 подфункций, noTick-проброс в renderCoreMeta v12.150, food-игнор, idempotent, purity, throw-paths)
 'rendercoresources_boundary.js',
 // v12.401 (test-formatters-getcachedel-boundary): getCachedEl() + domCache + invalidateDomCache B1-B5/C1-C5/D1-D4/E1-E3 (0 прямых тестов, gap v12.400 DOM-кэш)
-'test_formatters_getcachedel_boundary.js']
+'test_formatters_getcachedel_boundary.js',
+// v12.408 (test-state-module-structure-boundary): структура модуля state.js S1-S12 (exports/чистота/idempotent/isolation/smoke)
+'test_state_module_structure_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
