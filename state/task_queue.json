@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 31
+  "queue": [
+    {
+      "id": 32,
+      "file": "/home/u/society/tasks/task_032.md",
+      "title": "refactor-computefood-split",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 33,
+      "file": "/home/u/society/tasks/task_033.md",
+      "title": "docs-sync-v12.501",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 34,
+      "file": "/home/u/society/tasks/task_034.md",
+      "title": "cleanup-done-tasks",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 35
 }

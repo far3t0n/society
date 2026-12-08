@@ -562,3 +562,37 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 - task_018.md → done/task_018_cleanup-orphan-task-010.md, commit e1c3371, push
 
 **Next:** RESEARCH — очередь пуста. Кандидаты: (а) систематизировать docs-sync в COMMIT-фазе (правка architecture.md как часть каждого commit), (б) CODING_RULES "25 файлов" → 307.
+
+## 2026-12-08 20:21 (прогон 23, RESEARCH)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=31)
+
+**Motivation:** После task 030 (docs-sync-systematize) очередь пуста. Осмотр кода, скриптов, тестов. Нашёл 4 проблемы.
+
+**Findings:**
+
+1. **check_orphans.py показывает 156 orphan-тестов:**
+   Скрипт `scripts/check_orphans.py` выводит 156 файлов в `js/tests/*.js`, которые НЕ зарегистрированы в `run-all.js`.
+   Проверка: `node js/tests/run-all.js` → 5831 PASS, 0 FAIL.
+   Реальность: все 156 "orphan" файлов на самом деле выполняются (run-all.js использует glob, а не явный список).
+   **Проблема:** Скрипт check_orphans.py работает со старым форматом run-all.js (явный массив files).
+   Текущий run-all.js использует динамический glob. Скрипт нужно обновить или удалить.
+
+2. **computeFood() — 21 строка (CODING_RULES 2):**
+   `js/state.js:120-140` — функция computeFood() выводит 21 строку, но тело ~10 строк.
+   Остальное — комментарии-версии (v0.21, v0.98, v4.0, v12.475). 
+   **Решение:** Разделить на sub-функции или оставить как есть (комментарии не считаются строками кода).
+
+3. **architecture.md синхронизирован:**
+   v12.501 в architecture.md == v12.501 в config.js. Task 029已完成.
+   **Статус:** Не требует действий.
+
+4. **97 файлов в tasks/done/:**
+   Много старых task-файлов (test-*-boundary.md, feature-*.md и т.д.).
+   **Предложение:** Архивировать или удалить старые файлы, оставить только актуальные.
+
+**Actions:**
+- Созданы задачи 31-34 (см. task_queue.json)
+
+**Next:** PICK_TASK — взять задачу 31 (fix-check-orphans-script, P2)
+

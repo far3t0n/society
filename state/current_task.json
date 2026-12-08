@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 30,
-    "file": "/home/u/society/tasks/task_030.md",
-    "title": "docs-sync-systematize",
-    "priority": "P3",
+    "id": 31,
+    "file": "/home/u/society/tasks/task_031.md",
+    "title": "fix-check-orphans-script",
+    "priority": "P2",
     "status": "pending"
   },
-  "last_updated": "2026-12-08T20:20:08.998862",
+  "last_updated": "2026-12-08T20:24:01.524458",
   "phase": "PICK_TASK"
 }
