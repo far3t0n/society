@@ -38,6 +38,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.292 (test-tickdelta-bars-sci-boundary): renderTickDeltaBars sci-ветка B11-B13
 'tickdelta_bars_boundary.js',
 'optimize_tickdelta_dom_cache_boundary.js',
+// v12.521 (task-079): TD_DELTA_ELS кэш-контракт (tdDeltaEl/tickdelta.js — C1-C6)
+'tddelta_cell_cache_boundary.js',
 // v12.417 (optimize-tickcycle-dom-cache): DOM-кэш часов tick-cycle.js (cycleDomCache/getCycleEl/invalidateTickCycleCache — B1-B5/C1-C4/D1-D4/I1-I4)
 'optimize_tickcycle_dom_cache_boundary.js',
 // v12.308 (test-tickdelta-bars-edge-boundary): renderTickDeltaBars edge-кейсы E1-E15

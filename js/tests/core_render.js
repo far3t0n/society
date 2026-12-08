@@ -2,7 +2,7 @@
 // Файл: js/tests/core_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls, invalidateButtonsDomCache, invalidateUiCache, invalidateHintEls, invalidateProgressEls }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls, invalidateButtonsDomCache, invalidateUiCache, invalidateHintEls, invalidateProgressEls, invalidateTickDeltaCellCache }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -54,9 +54,10 @@ const EPS = API.EPS();
     const savedGet = document.getElementById;
     document.getElementById = (id) => (id === 'people-d' ? null : savedGet(id));
     threw = false;
-    try { API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /tdDeltaCell: нет #people-d/.test(e.message); } // v11.44: Δ через tdDeltaCell
+    try { if (API.invalidateTickDeltaCellCache) API.invalidateTickDeltaCellCache(); API.renderCorePeople(false, {people: 0, sci: 0}); } catch (e) { threw = /tdDeltaCell: нет #people-d/.test(e.message); } // v11.44: Δ через tdDeltaCell; v12.521: сброс TD_DELTA_ELS перед throw-тестом
     document.getElementById = savedGet;
     check('T2 v9.3: renderCorePeople throw на missing #people-d (через tdDeltaCell)', threw);
+    if (API.invalidateTickDeltaCellCache) API.invalidateTickDeltaCellCache(); // v12.521: сбросить TD_DELTA_ELS после throw-теста (null был закеширован)
     // v11.44 (refactor-deltacell-people): baseCls — 5-й аргумент tdDeltaCell
     API.setLastTick({ science: 0, people: 123, net: 0, produced: 120, consumption: 123, tick: 9 });
     API.setState({ ...API.DEFAULT(), people: 125, tick: 9 });
@@ -208,9 +209,10 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     const savedGet2 = document.getElementById;
     document.getElementById = () => null;
     let threwNTR = false;
-    try { API.tdDeltaCell('td-d-people', 1, EPS, false, null, false); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); }
+    try { if (API.invalidateTickDeltaCellCache) API.invalidateTickDeltaCellCache(); API.tdDeltaCell('td-d-people', 1, EPS, false, null, false); } catch (e) { threwNTR = /tdDeltaCell: нет/.test(e.message); } // v12.521: сброс TD_DELTA_ELS перед throw-тестом
     document.getElementById = savedGet2;
     check('v11.12 tdDeltaCell: throw на missing id', threwNTR);
+    if (API.invalidateTickDeltaCellCache) API.invalidateTickDeltaCellCache(); // v12.521: сбросить TD_DELTA_ELS после throw-теста
 }
 // --- v11.14 (refactor-tickdeltafood): tdDeltaTxt REMOVED (dead code, v12.327) ---
 // v12.327: removed tdDeltaTxt tests (function removed, logic inline in tdDeltaCell)

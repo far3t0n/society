@@ -1,3 +1,15 @@
+// v12.521 (task-079): DOM-кэш для tdDeltaCell (td-d-* id — статичны).
+// renderTickDelta → tdDeltaRows → tdDeltaCell ×6 строк/тик — getElementById ×6.
+// Кэш TD_DELTA_ELS: getElementById ×1 на id. invalidate для тестов.
+const TD_DELTA_ELS = {};
+function invalidateTickDeltaCellCache() {
+    for (const k of Object.keys(TD_DELTA_ELS)) delete TD_DELTA_ELS[k];
+}
+function tdDeltaEl(id) {
+    if (!(id in TD_DELTA_ELS)) TD_DELTA_ELS[id] = document.getElementById(id);
+    return TD_DELTA_ELS[id];
+}
+
 // v11.59 (refactor-ui-split): tick-delta панель из ui.js (CODING_RULES 8: один файл = один модуль).
 // renderTickDelta + 6 подфункций + tdDeltaCell/tdDeltaTxt/deltaCls/tdRowCls — перенос дословный, 1:1.
 // v11.5 (refactor-tickdelta-people): Δ-клетка — одна формула (CODING_RULES 3):
@@ -6,7 +18,7 @@
 // renderCorePeople — 'st-delta' (core), td-строки — 'td-delta'. Одна точка Δ-клетки (CODING_RULES 3).
 function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick — явный (было: глобал noTickRender)
     const cls = baseCls || 'td-delta';
-    const el = document.getElementById(id);
+    const el = tdDeltaEl(id); // v12.521 (task-079): кэш TD_DELTA_ELS вместо getElementById ×6/тик
     if (!el) throw new Error('tdDeltaCell: нет #' + id); // v9.3: явный (CODING_RULES 12)
     const on = !noTick && Math.abs(v) > eps && (!posOnly || v > 0);
     // v12.92 (bug-donut-static): Δ=0 — '—' (тире), не пустота: UI живёт
@@ -16,6 +28,58 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
     // v12.150 (test-core-tick-delta): noTick → base-класс без бейджа (stale 'pos' от прошлого тика не живёт)
     el.className = noTick ? cls : cls + (state ? ' ' + state : '');
     return on;
+}
+
+// v12.521 (task-079): boundary-тест TD_DELTA_ELS кэш-контракт (паттерн v12.444 UI_CACHE).
+// Контракт: tdDeltaCell(id) вызывает getElementById(id) ×1 на id (кэш), ×0 при повторных вызовах.
+function tddeltaCellCacheTest() {
+    const results = [];
+    function test(name, fn) {
+        try { fn(); results.push({ name, pass: true }); }
+        catch (e) { results.push({ name, pass: false, error: e.message }); }
+    }
+    // C1: invalidate → пустой кэш
+    test('C1 invalidateTickDeltaCellCache → TD_DELTA_ELS пуст', () => {
+        invalidateTickDeltaCellCache();
+        if (Object.keys(TD_DELTA_ELS).length !== 0) throw new Error('кэш не пуст после invalidate');
+    });
+    // C2: tdDeltaEl(id) ×2 → getElementById ×1 на id
+    test('C2 tdDeltaEl ×2 → getElementById ×1', () => {
+        invalidateTickDeltaCellCache();
+        let calls = 0;
+        const savedGet = document.getElementById;
+        document.getElementById = (id) => { calls++; return savedGet(id); };
+        try {
+            tdDeltaEl('td-d-people');
+            tdDeltaEl('td-d-people');
+            if (calls !== 1) throw new Error('getElementById вызван ×' + calls + ' (ожидание ×1)');
+        } finally { document.getElementById = savedGet; }
+    });
+    // C3: tdDeltaCell → tdDeltaEl (кэш, не getElementById напрямую)
+    test('C3 tdDeltaCell → tdDeltaEl ×1 (кэш)', () => {
+        invalidateTickDeltaCellCache();
+        let calls = 0;
+        const savedGet = document.getElementById;
+        document.getElementById = (id) => { calls++; return savedGet(id); };
+        try {
+            tdDeltaCell('td-d-people', 1, CONFIG.UI.EPSILON, false, null, false);
+            tdDeltaCell('td-d-people', 2, CONFIG.UI.EPSILON, false, null, false);
+            if (calls !== 1) throw new Error('getElementById вызван ×' + calls + ' (ожидание ×1 на id)');
+        } finally { document.getElementById = savedGet; }
+    });
+    // C4: 6 разных id → getElementById ×6 (кэш не схлопывает разные id)
+    test('C4 6 id → getElementById ×6 (разные id не схлопываются)', () => {
+        invalidateTickDeltaCellCache();
+        let calls = 0;
+        const ids = ['td-d-tick', 'td-d-produced', 'td-d-consumption', 'td-d-net', 'td-d-sci', 'td-d-people'];
+        const savedGet = document.getElementById;
+        document.getElementById = (id) => { calls++; return savedGet(id); };
+        try {
+            for (const id of ids) tdDeltaCell(id, 1, CONFIG.UI.EPSILON, false, null, false);
+            if (calls !== 6) throw new Error('getElementById вызван ×' + calls + ' (ожидание ×6)');
+        } finally { document.getElementById = savedGet; }
+    });
+    return results;
 }
 
 
