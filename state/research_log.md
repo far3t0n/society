@@ -852,3 +852,22 @@ function computeFoodProduction(eff, cap) {
 - docs-coding-rules-examples: Добавить примеры violations/fixes в CODING_RULES.md
 
 **Статус:** Переход в PICK_TASK (после создания задач)
+
+## 2026-12-08 22:07:30 (прогон 5)
+**Фаза:** RESEARCH
+**Результат:** Очередь задач пуста. Кодовая база в хорошем состоянии (5862 тестов PASS, v12.512).
+
+**Найденные проблемы:**
+1. **js/sliders.js** — 374 строки, 36 функций. Декомпозиция начата (task 064), но не завершена. Шаг 1 (анализ) выполнен, шаги 2-5 (создание модулей) — нет.
+2. **js/buttons.js** — renderUpgradeBtn разбит (task 062, v12.511). ✓
+3. **Integration-тесты** — добавлены (task 063, v12.512, integration_game_cycle.js). ✓
+4. **js/state.js:45** — console.warn при повреждённом save (minor, можно заменить на logMsg).
+5. **Архитектура** — v12.512, синхронизирована.
+
+**Предложения для новых задач:**
+- refactor-sliders-decompose-completion: Завершить декомпозицию sliders.js (создать slider-cache.js, slider-render.js, slider-input.js)
+- test-save-load-corrupted-boundary: Integration-тесты повреждённых save-данных
+- docs-coding-rules-examples: Примеры violations/fixes в CODING_RULES.md
+- refactor-state-console-warn: Заменить console.warn на logMsg (state.js:45)
+
+**Статус:** Создать 2-3 задачи, перейти в PICK_TASK

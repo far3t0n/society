@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 65
+  "queue": [
+    {
+      "id": 65,
+      "file": "/home/u/society/tasks/task_065.md",
+      "title": "refactor-sliders-decompose-completion",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 66,
+      "file": "/home/u/society/tasks/task_066.md",
+      "title": "test-save-load-corrupted-boundary",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 67,
+      "file": "/home/u/society/tasks/task_067.md",
+      "title": "docs-coding-rules-examples",
+      "priority": "P4",
+      "status": "pending"
+    }
+  ],
+  "next_id": 68
 }

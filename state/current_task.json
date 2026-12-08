@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 64,
-    "file": "/home/u/society/tasks/task_064.md",
-    "title": "refactor-sliders-decompose",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:04:22.784140"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-08T22:04:41.271170"
 }
