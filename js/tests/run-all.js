@@ -114,6 +114,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'territory_cap_integration.js',
 // v12.246 (test-progresslabel-boundary): renderProgress() label-логика — B1-B10 (next/null/idempotent/throw)
 'progresslabel_boundary.js',
+// v12.379 (test-progress-almost-edge-boundary): renderProgress() ALMOST_PCT граница + color E1-E15
+'progress_almost_edge_boundary.js',
 // v12.247 (test-logmsg-content-boundary): logMsg() — [tick]-префикс + 7 prod-текстов сообщений (C1-C7)
 'logmsg_content_boundary.js',
 // v12.306 (test-logmsg-tick-boundary): logMsg() [tick]-префикс при динамическом tick (T1-T5)
