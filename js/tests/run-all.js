@@ -312,7 +312,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'labor_days_stickbonus_boundary.js',
 'woodworkersmax_boundary.js',
 'ensuresliderroot_boundary.js',
-'foodlabor_compute_boundary.js'];
+'foodlabor_compute_boundary.js',
+// v12.531 (task 095): tickdelta_cache_integration — TD_DELTA_ELS кэш в полной сцене renderTickDelta (I1-I6)
+'tickdelta_cache_integration.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

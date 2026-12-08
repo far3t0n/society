@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-08T23:46:48.904420"
+  "current_task": {
+    "id": 95,
+    "file": "tasks/task_095.md",
+    "title": "integration-test-tickdelta-cache",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-08T23:50:29.061330"
 }
