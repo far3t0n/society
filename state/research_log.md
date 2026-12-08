@@ -305,3 +305,18 @@ sliders.js НЕ мёртв — тесты зависят от него.
 
 **Next:** PICK_TASK — взять task 094 (dead-code-audit-scan)
 
+
+## 2026-12-08 23:48 UTC — Fix: version history correction
+
+**Motivation:** При добавлении истории задач обнаружил что v12.529 не существует в git log. Исправил.
+
+**Actions:**
+- Commit b237468: fix version history (remove v12.529, correct v12.530 label)
+- Git push successful (97ca73a..b237468)
+
+**Findings:**
+- v12.529 не существует в истории git (нет commit с этой версией)
+- v12.530 = task 089 (tickPanelEl cache), не task 086
+- Исправлено в architecture.md
+
+**Version:** v12.532 (deployed, git pushed)
