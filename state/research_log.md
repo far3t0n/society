@@ -417,3 +417,50 @@ Task 016 cleanup-root-scripts-and-task-copies.
 
 Замечание (баг state-machine): task_manager.get_next_phase трактует любой status != pending/testing/blocked как COMMIT — 'in_progress' → COMMIT. Правильный статус для IMPLEMENT-фазы — 'pending'. Зафиксировать в task_010 или создать баг-таску.
 Also: tasks/task_015.md был удалён предыдущим прогоном без коммита (D в git status) — восстановлен через git при commit? Нет — commit 90de0d3 включил deletion. Это уже в истории.
+
+## 2026-12-08 19:45 — прогон 18 (task 016 завершён)
+
+Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
+
+**Duration:** ~3 мин
+
+**Findings:**
+1. Task 016 — уборка после task 015. Шаг 1 (3 orphan test-*.md → done/) был выполнен в прогоне 17, commit 90de0d3.
+2. Обнаружен баг в state-machine: task_manager.get_next_phase трактует любой status != pending/testing/blocked как COMMIT — 'in_progress' → COMMIT. Правильный статус для IMPLEMENT-фазы — 'pending'.
+3. Конфликты имён в tasks/: task_001.md и task_003.md в корне (геймдизайн-BLOCKED) vs в done/ (другие таски с теми же номерами).
+4. 10 временных *.py в корне репо засорены; refactor-tickdelta-deltacls-dedup.md — отчёт уже реализован (v12.317).
+
+**Actions:**
+- Перенесены 9 *.py в scripts/ (оставлены: task_manager.py, compact_context.py)
+- task_001.md → done/task_001_slider-food-control_BLOCKED.md
+- task_003.md → done/task_003_wood-efficiency_BONUS_BLOCKED.md
+- refactor-tickdelta-deltacls-dedup.md → tasks/done/
+- .gitignore: добавлен /*.md exclusion (кроме CODING_RULES, TODO, architecture)
+- Bump v12.495 → v12.496
+- Tests: 5831 PASS, 0 FAIL
+- Deploy: rsync → /tmp/far3t0n.github.io/society/
+- Commit 7f2aed6, push в GitHub
+
+**Next:** RESEARCH — очередь пуста, нужно исследовать код и создать новые задачи.
+
+## 2026-12-08 19:45 (прогон 19, RESEARCH)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=17)
+
+**Motivation:** После task 016 (cleanup) очередь пуста. Нужны новые задачи. Осмотр: architecture.md (stale v12.494 vs config.js v12.496), task_manager.py (баг фаз), git status (orphan task_010), корень репо (48 PNG).
+
+**Findings:**
+1. **architecture.md stale:** заявляет v12.494 / 304 tests; реально config.js v12.496, 305 test-файлов (307 всего минус run-all.js и smoke.js). Отставание 2 версии.
+2. **Task 010 orphan:** tasks/task_010.md (docs-architecture-sync-v12.493) не в очереди (queue пуст), superseded tasks 014 (v12.494) и новой задачей (v12.496). Осиротел после previous cleanup.
+3. **Task manager phase bug:** get_next_phase() трактует любой status != pending/testing/blocked как COMMIT. 'in_progress' → COMMIT (неверно). Правильно: in_progress → IMPLEMENT (прогон застрял бы в COMMIT).
+4. **48 PNG в корне:** screenshot_*.png, donut_closeup.png, mobile_view.png и т.д. Все в .gitignore (*.png), но занимают место.
+
+**Actions:**
+- Созданы задачи 17-20:
+  - 17 (P3): docs-sync-architecture-v12.496
+  - 18 (P3): cleanup-orphan-task-010
+  - 19 (P2): fix-task-manager-phase-logic
+  - 20 (P3): cleanup-root-screenshots
+
+**Next:** PICK_TASK — очередь содержит 4 задачи. Взять 19 (P2, fix-task-manager-phase-logic) — единственный P2, баг state-machine влияет на все последующие прогоны.
+

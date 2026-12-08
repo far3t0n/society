@@ -162,6 +162,8 @@ class TaskManager:
                 return "IMPLEMENT"
             elif status == "testing":
                 return "TEST"
+            elif status == "in_progress":
+                return "IMPLEMENT"
             elif status == "blocked":
                 return "ROLLBACK"
             else:

@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 16,
-    "file": "/home/u/society/tasks/task_016.md",
-    "title": "cleanup-root-scripts-and-task-copies",
-    "priority": "P3",
-    "status": "testing"
+    "id": 19,
+    "file": "/home/u/society/tasks/task_019.md",
+    "title": "fix-task-manager-phase-logic",
+    "priority": "P2",
+    "status": "in_progress"
   },
-  "last_updated": "2026-12-08T19:37:29.571437",
-  "phase": "IMPLEMENT"
+  "last_updated": "2026-12-08T19:47:04.245444",
+  "phase": "PICK_TASK"
 }
