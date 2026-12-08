@@ -203,6 +203,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'expandterritory_side_effects_boundary.js',
 // v12.377 (test-expandterritory-buyyield-edge-boundary): expandTerritory/buyYield edge-кейсы E1-E20 (sci<cost, level=MAX-1, level=MAX, log-контракт, idempotent, NaN-контракт)
 'expandterritory_buyyield_edge_boundary.js',
+'hint_ready_contract_boundary.js',
 
 
   'markmaxed_boundary.js',
