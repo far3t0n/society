@@ -1,21 +1,19 @@
-# Task 032: test-gameflow-duplicate-coverage
+# Task 032: refactor-computefood-split
 
 ## Цель
-Проверить дублирование покрытия в 7 gameflow*_boundary тестах
+computeFood() — 21 строка, тело ~10 строк с комментариями. Разделить на sub-функции
 
 ## Контекст
 - Файлы: TBD
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Изучить 7 gameflow*_boundary.js файлов
-2. [ ] Найти дублирующиеся assertions
-3. [ ] Предложить consolidation plan
+1. [ ] TBD
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
 ## Статус: pending
-## Приоритет: P2
-## Создано: 2026-12-08 16:58
+## Приоритет: P3
+## Создано: 2026-12-08 20:22

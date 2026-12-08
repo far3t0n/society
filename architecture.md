@@ -117,6 +117,7 @@ gameTick():
 - **v12.500** — remove dead p4.js (task 027)
 - **v12.501** — TODO.md → ссылка на task_queue.json (task 028)
 - **v12.502** — fix-check-orphans-script: парсинг run-all.js с удалением комментариев (task 031)
+- **v12.503** — refactor-computefood-split: computeFood() → sub-функции computeFoodProduction(), computeFoodConsumption() (CODING_RULES 1-2) (task 032)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
