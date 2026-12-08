@@ -4,7 +4,7 @@
 // B27 (дословно): «Слайдеры. Все три в сумме - это все человеко-дни что есть. И никак иначе.»
 
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['foodcap.js', 'territory.js'], '{ state: () => state, setState: s => { state = s; }, laborTotal, foodVal, sliderSpecs, foodUsed, foodCapSlots, setSlider, renderSliders, DEFAULT: () => DEFAULT_STATE }');
+const API = makeAPI(['foodcap.js', 'territory.js'], '{ state: () => state, setState: s => { state = s; }, laborTotal, foodVal, sliderSpecs, foodCapSlots, setSlider, renderSliders, DEFAULT: () => DEFAULT_STATE }');
 
 const S = () => API.state();
 let pass = 0, fail = 0;

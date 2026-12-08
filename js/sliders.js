@@ -221,10 +221,10 @@ function sliderMaxOther(maxOther, other) {
     return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(maxOther - other)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
 }
 
-// v11.25 (refactor-foodused-dup): foodUsed — единая точка min(labor, cap) (было: 2 дубля в syncSliderMaxVals)
-function foodUsed(labor, cap) {
-    return Math.min(labor, cap);
-}
+// v12.381 (refactor-sliders-audit): foodUsed(labor, cap) УДАЛЁН — мёртвый код (CODING_RULES 11).
+// С v12.286 sliderFoodVal игнорирует foodUsedAmt (обе ветки считают residual labor−ww−pr),
+// единственная цепочка foodUsed(labor, foodCapSlots()) → sliderFoodVal(...) давала 1:1 тот же результат.
+// Аудит sliders.js v12.381: функций >20 строк нет, мёртвый код найден только здесь.
 
 // v11.27 (refactor-syncsliderval): syncSlider — одна точка value/max/label для слайдера (3 слайдера → 1 helper).
 // v10.9: state целые (setSlider round) — round явный (defensive). CODING_RULES 12: guard → throw.
@@ -243,11 +243,13 @@ function sliderFoodMax(labor) {
     return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(labor)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
 }
 
-// v3.10: pinned → labor - ww - priests; no-pin → foodUsedAmt.
+// v3.10: pinned → labor - ww - priests; no-pin → residual.
 // v12.286 (playtest-compare-rules): no-pin → residual (labor - ww - pr), не foodUsedAmt.
 // Баг: при cap < labor foodUsedAmt = cap (644), но sum = cap + ww + pr = 1288 > labor (676).
 // Правило B27: sum слайдеров = labor ВСЕГДА. no-pin: food = остаток после wood/sci.
-function sliderFoodVal(pinned, labor, foodUsedAmt, foodMax) {
+// v12.381 (refactor-sliders-audit): параметр foodUsedAmt УДАЛЁН — мёртвый аргумент (CODING_RULES 11):
+// обе ветки (pinned/no-pin) считали identical residual, foodUsedAmt не использовался в теле.
+function sliderFoodVal(pinned, labor, foodMax) {
     if (pinned) return Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax);
     // v12.286: no-pin → residual (не production cap, а allocation residual)
     return Math.max(0, Math.min(Math.round(labor - state.woodWorkers - state.priests), foodMax));
@@ -260,13 +262,12 @@ function sliderFoodVal(pinned, labor, foodUsedAmt, foodMax) {
 // Было: maxOther = labor - foodUsedAmt = 0 при pinned → max=1 (MIN_MAX) → drag клампится на 1 («DOM прыгает на 0»).
 function sliderSpecs() {
     const labor = laborTotal();
-    const foodUsedAmt = foodUsed(labor, foodCapSlots());
     const pinned = isPinned(); // v12.211: единая точка (было дубль ww===0&&pr===0)
     // v12.277 (bug-slider-sum-exceed-labor): food.max = labor (B27 rule).
     // cap ограничивает ДОБЫЧУ (production), не РАСПРЕДЕЛЕНИЕ. При cap < labor
     // food max = labor (люди могут «пыжиться» на еду сверх cap — это механика).
     const foodMax = sliderFoodMax(labor);
-    const foodVal = sliderFoodVal(pinned, labor, foodUsedAmt, foodMax);
+    const foodVal = sliderFoodVal(pinned, labor, foodMax);
     // v12.205: pinned → maxOther = labor (wood/sci могут взять весь труд, food = остаток)
     // no-pin → maxOther = labor (как было: food не учитывается в max wood/sci)
     const maxOther = labor;

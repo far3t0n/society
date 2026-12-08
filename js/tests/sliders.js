@@ -134,25 +134,25 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 
 {
     // sliderFoodVal: pinned → labor - ww - priests; no-pin → v12.286 остаток (labor - ww - pr)
-    // Setup: p=100, eff=1.0, labor=100, cap=120, foodUsedAmt=100
+    // v12.381: 3-arg контракт (foodUsedAmt удалён как мёртвый аргумент)
+    // Setup: p=100, eff=1.0, labor=100, cap=120
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
     const labor = 100; // 100 × 1.0
-    const foodUsedAmt = 100; // min(100, 120)
     const foodMax = 100;
     
     // v12.286: no-pin → остаток = labor - ww - pr = 100 - 30 - 20 = 50 (было foodUsed=100, ломал B27)
-    const val1 = API.sliderFoodVal(false, labor, foodUsedAmt, foodMax);
+    const val1 = API.sliderFoodVal(false, labor, foodMax);
     check('v12.286: sliderFoodVal(no-pin, ww=30, pr=20) = 50 (остаток)', val1 === 50);
     
     // pinned = true (ww=0, pr=0)
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
-    const val2 = API.sliderFoodVal(true, labor, foodUsedAmt, foodMax);
-    check('v11.77: sliderFoodVal(pinned, 100, 100, 100) = 100 (labor - 0 - 0)', val2 === 100);
+    const val2 = API.sliderFoodVal(true, labor, foodMax);
+    check('v11.77: sliderFoodVal(pinned, 100, 100) = 100 (labor - 0 - 0)', val2 === 100);
     
     // pinned = true, ww=30, pr=20 (labor - 50 = 50)
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 20 });
-    const val3 = API.sliderFoodVal(true, labor, foodUsedAmt, foodMax);
-    check('v11.77: sliderFoodVal(pinned, 100, 100, 100, ww=30, pr=20) = 50 (labor - 50)', val3 === 50);
+    const val3 = API.sliderFoodVal(true, labor, foodMax);
+    check('v11.77: sliderFoodVal(pinned, 100, 100, ww=30, pr=20) = 50 (labor - 50)', val3 === 50);
 }
 
 

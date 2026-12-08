@@ -4,7 +4,10 @@
 // sliderMaxOther: MIN_MAX-кламп + round, otherSliderSpec-инвариант val ≤ max.
 // foodUsed: min(labor, cap) — 3 зоны + cap=0 + дробные.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['foodcap.js','territory.js'], '{ state: () => state, setState: s => { state = s; }, sliderMaxOther, foodUsed, otherSliderSpec, DEFAULT: () => DEFAULT_STATE, SLIDER: () => CONFIG.SLIDER }');
+// v12.381 (refactor-sliders-audit): F1/F2 foodUsed-тесты УДАЛЕНЫ — foodUsed(labor,cap) удалён
+// из sliders.js как мёртвый код (единственный consumer sliderSpecs игнорировал его результат
+// с v12.286). Мин-арифметика cap-ограничения покрыта в foodcap_boundary.js (foodCapSlots).
+const API = makeAPI(['foodcap.js','territory.js'], '{ state: () => state, setState: s => { state = s; }, sliderMaxOther, otherSliderSpec, DEFAULT: () => DEFAULT_STATE, SLIDER: () => CONFIG.SLIDER }');
 
 let failures = 0;
 function check(name, cond, detail='') {
@@ -46,34 +49,6 @@ function check(name, cond, detail='') {
     }
     check('M3: монотонно не растёт по other (0..100, maxOther=150)', down);
 }
-
-// --- F1: foodUsed — min(labor, cap), 3 зоны ---
-{
-    check('F1: foodUsed(100, 120) = 100 (labor < cap)', API.foodUsed(100, 120) === 100, String(API.foodUsed(100, 120)));
-    check('F1: foodUsed(120, 120) = 120 (labor = cap)', API.foodUsed(120, 120) === 120, String(API.foodUsed(120, 120)));
-    check('F1: foodUsed(150, 120) = 120 (labor > cap → cap)', API.foodUsed(150, 120) === 120, String(API.foodUsed(150, 120)));
-    check('F1: foodUsed(0, 120) = 0 (labor=0)', API.foodUsed(0, 120) === 0, String(API.foodUsed(0, 120)));
-    check('F1: foodUsed(100, 0) = 0 (cap=0)', API.foodUsed(100, 0) === 0, String(API.foodUsed(100, 0)));
-    check('F1: foodUsed(100.5, 120) = 100.5 (дробный labor)', Math.abs(API.foodUsed(100.5, 120) - 100.5) < 1e-9);
-}
-
-// --- F2: foodUsed-монотонность + плоская зона cap ---
-{
-    let up = true;
-    let prev = -1;
-    for (let l = 0; l <= 200; l += 5) {
-        const v = API.foodUsed(l, 120);
-        if (v < prev) up = false;
-        prev = v;
-    }
-    check('F2: монотонно неубывает по labor (0..200, cap=120)', up);
-    const plateau = [120, 130, 150, 175, 200].map(l => API.foodUsed(l, 120));
-    check('F2: cap-плато labor≥120 → все = 120', plateau.every(v => v === 120), plateau.join(','));
-}
-
-// v12.291 (refactor-sliderfoodmax-round-contract): дедуп sliderFoodMax — v11.77 блок удалён как дубль slider_foodval_boundary.js F1.
-// v12.335 (test-otherslider-dedup): дедуп otherSliderSpec — I1-дубль T6 (slider_cache_integration.js) удалён.
-// otherSliderSpec покрывается в slider_cache_integration.js T6 (единая точка, v12.71 refactor-slider-specs-dup).
 
 // --- I1: otherSliderSpec — инвариант val ≤ max (через sliderMaxOther) ---
 {
