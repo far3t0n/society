@@ -4,7 +4,7 @@
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
 - **Версия:** v12.368 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
-- **JS-файлы:** 19 (production), 249 (tests)
+- **JS-файлы:** 18 (production), 248 (tests)
 - **Тесты:** 4865 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
@@ -32,7 +32,6 @@
 ### Utilities
 - **js/main.js** — точка входа: setInterval, tickFlash() (пульс UI в момент тика)
 - **js/tick-cycle.js** — визуализация цикла тика (часы с дугей)
-- **js/icons.js** — inline SVG иконки (массив path-доменов)
 - **js/stick.js** — палки (stickProduction/stickConsumption/stickBonusLabor — derived)
 
 ## Ключевые контракты

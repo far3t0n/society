@@ -149,8 +149,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'slider_sum_boundary.js',
 // v12.277 (bug-slider-sum-exceed-labor): regression T1-T6 — food.max=labor при cap<labor (B27)
 'slider_sum_caplabor_boundary.js',
-// v12.280 (test-icons-dead-code-cleanup): ICON_PATHS структура/типы/immutable B1-B7
-'icons_boundary.js',
+// v12.370 (refactor-icons-dead-code-module): icons_boundary.js удалён (js/icons.js — мёртвый модуль удалён)
 // v12.282 (test-foodcapslots-boundary): foodCapSlots() прямые unit-тесты F1-F12
 'foodcapslots_boundary.js','territorycap_boundary.js',
 // v12.284 (test-computefood-capwall-boundary): computeFood() cap-wall интеграция W1-W10
