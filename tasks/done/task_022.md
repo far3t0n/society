@@ -1,17 +1,17 @@
-# Task 022: refactor-sliderfoodval-dedup
+# Task 022: docs-sync-architecture-v12.498
 
 ## Цель
-sliderFoodVal() — pinned/no-pin ветки идентичны после v12.381 (обе: Math.min(round(labor-ww-pr), foodMax), only Math.max(0,...) различается). Упростить до 1 формулы. Поведение 1:1 проверить.
+Architecture.md заявляет v12.496 / 304 tests; реально config.js v12.498, 305 test-файлов. Обновить VERSION, test count, PASS, историю.
 
 ## Контекст
 - Файлы: TBD
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Прочитать sliderFoodVal
-2. [ ] Проверить тесты (pinned vs no-pin)
-3. [ ] Упростить до 1 формулы
-4. [ ] Все тесты PASS
+1. [ ] Запустить node js/tests/run-all.js, зафиксировать PASS
+2. [ ] Обновить architecture.md: VERSION, tests, PASS, дата
+3. [ ] Добавить в История версионирования строки v12.497-v12.498
+4. [ ] Git commit + push
 
 ## Критерии
 - Тесты PASS
@@ -19,4 +19,4 @@ sliderFoodVal() — pinned/no-pin ветки идентичны после v12.3
 
 ## Статус: pending
 ## Приоритет: P3
-## Создано: 2026-12-08 16:25
+## Создано: 2026-12-08 19:55

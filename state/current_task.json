@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 24,
-    "file": "/home/u/society/tasks/task_024.md",
-    "title": "test-task-manager-phase-logic",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "last_updated": "2026-12-08T20:03:02.198391",
-  "phase": "PICK_TASK"
+  "current_task": null,
+  "last_updated": "2026-12-08T20:03:43.074368",
+  "phase": "NO_TASKS"
 }

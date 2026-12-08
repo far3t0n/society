@@ -493,3 +493,23 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 
 **Duration:** ~5 мин
 
+
+---
+
+## Run 2026-12-08 20:02 — task 024 done (v12.499)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT (полный цикл задачи в одном прогоне — задача была мелкая).
+
+**Findings:**
+1. else→COMMIT в get_next_phase() — НЕ баг: done/completed/unknown → COMMIT это осознанный fallback. Задокументирован тестом T8.
+2. Task 018 (cleanup-orphan-task-010) всё ещё orphan: лежит в tasks/, не в очереди, задача trivial (mv в done/).
+3. Queue пуст после 024. Очередь 025-029 уже в done/ — предыдущие прогоны закрывали их пачками.
+
+**Actions:**
+- tests/test_task_manager_phase.py: 12 checks (6 статусов + no-status default + unknown + no-task queue branches + missing files)
+- STATE_DIR monkeypatch — изоляция от реального state
+- JS suite 5831/5831 PASS (регрессии нет)
+- version v12.499, commit 1ce7457, push, deploy
+- task 024 → done/
+
+**Next:** RESEARCH — очередь пуста. Кандидаты: task 018 cleanup (mv task_018.md → done/, 1 минута), architecture.md sync (уже v12.499 — снова stale).
