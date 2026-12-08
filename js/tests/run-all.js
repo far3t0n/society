@@ -241,7 +241,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.401 (test-formatters-getcachedel-boundary): getCachedEl() + domCache + invalidateDomCache B1-B5/C1-C5/D1-D4/E1-E3 (0 прямых тестов, gap v12.400 DOM-кэш)
 'test_formatters_getcachedel_boundary.js',
 // v12.408 (test-state-module-structure-boundary): структура модуля state.js S1-S12 (exports/чистота/idempotent/isolation/smoke)
-'test_state_module_structure_boundary.js']
+'test_state_module_structure_boundary.js',
+// v12.410 (test-main-dom-cache-structure-boundary): main.js DOM-кэш C1-C5/I1-I4/P1-P5/E1-E3 (mainDomCache/getCachedMainEl/invalidateMainDomCache/pulseId — 0 прямых тестов, gap v12.404/405/407)
+'main_dom_cache_structure_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
