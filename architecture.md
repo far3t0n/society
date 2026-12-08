@@ -26,7 +26,7 @@
 ### Actions (действия)
 - **js/actions.js** — payScience(), sciCost() (единая формула стоимости), buyLiteracy()
 - **js/foodcap.js, territory.js** — покупка апгрейдов (buyYield, expandTerritory)
-- **js/prestige.js** — перерождение: doPrestige(), prestigeMult(), prestigeInfo()
+- **js/prestige.js** — перерождение: doPrestige(), prestigeMult()
 - **js/hint.js, progress.js** — подсказки и прогресс-бар (nextTarget() — единая точка)
 
 ### Utilities
