@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 51,
-    "file": "/home/u/society/tasks/task_051.md",
-    "title": "fix-slider-sum-exceeds-labor",
-    "priority": "P0",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T21:39:01.433513"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-08T21:41:39.704191"
 }
