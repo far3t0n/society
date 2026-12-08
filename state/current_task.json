@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "last_updated": "2026-12-08T17:52:00.000000",
-  "phase": "NO_TASKS"
+  "current_task": {
+    "id": 6,
+    "file": "/home/u/society/tasks/task_003.md",
+    "title": "wood-efficiency-bonus",
+    "priority": "P1",
+    "status": "pending"
+  },
+  "last_updated": "2026-12-08T17:52:26.392360",
+  "phase": "PICK_TASK"
 }
