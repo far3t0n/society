@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 31,
-    "file": "/home/u/society/tasks/task_031.md",
-    "title": "fix-check-orphans-script",
-    "priority": "P2",
-    "status": "pending"
+    "id": 32,
+    "file": "/home/u/society/tasks/task_032.md",
+    "title": "refactor-computefood-split",
+    "priority": "P3",
+    "status": "in_progress"
   },
-  "last_updated": "2026-12-08T20:24:01.524458",
-  "phase": "PICK_TASK"
+  "last_updated": "2026-12-08T20:28:17.637213",
+  "phase": "IMPLEMENT"
 }

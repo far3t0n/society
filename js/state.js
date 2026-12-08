@@ -117,27 +117,32 @@ function getLaborEff() {
 // не только base (было base + surplus: eff 1.5 при p=100 → produced 150 > cap 120).
 // Surplus-механика убрана — cap делает свою работу (tasks/bug-cap-broken.md).
 // Wall: p >= cap → produced = cap, net = cap - p <= 0. При p < cap → eff-буст.
+// v12.503 (task 032): разделена на sub-функции (CODING_RULES 1-2: 10-20 строк).
 function computeFood() {
     const eff = getLaborEff();
     const cap = foodCapSlots();
-    // v4.0 (B33): bonus_labor = палки (consumed × 1/3 × eff) — поверх base labor,
-    // cap ограничивает ВЕСЬ harvest (B15/B26: wall = cap).
-    // v12.475 (optimize-stick-consumption-cache): stickCons вычисляется 1×/тик
-    // (было: stickConsumption() ×2/тик в UI + ×1 в stickBonusLabor) — единый computed value.
-    const stickCons = stickConsumption();
-    const rawLabor = state.people * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
-    const produced = Math.min(cap, rawLabor);  // v3.2 (B26): изначальная схема — cap БЕЗ eff. eff-буст поверх cap (v2.6) убран: wall = cap, рост только через territory/yield (upgrade, не snowball).
-    const consumption = state.people * CONFIG.FOOD.CONSUMPTION_PER;
-    // v0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
-    const netSurplus = produced - consumption;
+    const produced = computeFoodProduction(eff, cap);
+    const consumption = computeFoodConsumption();
     return {
         produced,
         consumption,
-        netSurplus,
+        netSurplus: produced - consumption,
         cap,
         eff,
-        stickConsumption: stickCons // v12.475: единый computed value (экономия stickConsumption()×2)
+        stickConsumption: stickConsumption()
     };
+}
+
+// v12.503 (task 032): produced = min(cap, rawLabor). v4.0 (B33): stick bonus.
+function computeFoodProduction(eff, cap) {
+    const stickCons = stickConsumption();
+    const rawLabor = state.people * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
+    return Math.min(cap, rawLabor);
+}
+
+// v12.503 (task 032): consumption = people × CONSUMPTION_PER.
+function computeFoodConsumption() {
+    return state.people * CONFIG.FOOD.CONSUMPTION_PER;
 }
 
 // Было: implicit global (написание без let в ui.js, нигде не объявлен; браузер non-strict —
