@@ -1,21 +1,22 @@
-# Task 009: docs-architecture-v12478
+# Task 009: refactor-tickcycle-dasharray-config
 
 ## Цель
-Обновить architecture.md до v12.478
+Вынести магическое число 565 в CONFIG.TICK_CYCLE.DASH_LEN
 
 ## Контекст
-- Файлы: architecture.md
-- Текущая версия в доке: v12.471
+- Файлы: TBD
+- Баг/фича: TBD
 
 ## Шаги
-1. [x] Обновить версию в architecture.md
-2. [x] Добавить информацию о v12.476 (foodWorkers)
-3. [x] Обновить количество тестов
-4. [x] Обновить список файлов
+1. [ ] Добавить CONFIG.TICK_CYCLE.DASH_LEN = 565
+2. [ ] Заменить 565 в tick-cycle.js (initTickCycle, resetTickCycle)
+3. [ ] Заменить 565 в index.html (если есть)
+4. [ ] Запустить тесты
 
 ## Критерии
-- Документация актуальна
+- Тесты PASS
+- Browser check (если UI)
 
-## Статус: in_progress
-## Приоритет: P2
-## Создано: 2026-12-08
+## Статус: pending
+## Приоритет: P1
+## Создано: 2026-12-08 17:57

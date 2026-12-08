@@ -1,22 +1,21 @@
-# Task 008: test-foodworkers-boundary
+# Task 008: test-gameflow-duplicate-coverage
 
 ## Цель
-Добавить boundary-тесты для foodWorkers синхронизации (v12.476)
+Проверить дублирование покрытия в 7 gameflow*_boundary тестах
 
 ## Контекст
-- Файлы: js/tests/
-- v12.476 добавил foodWorkers, но нет boundary-тестов
+- Файлы: TBD
+- Баг/фича: TBD
 
 ## Шаги
-1. [x] Прочитать js/game.js clampRoles() - там синхронизация foodWorkers
-2. [x] Прочитать js/state.js DEFAULT_STATE - foodWorkers
-3. [ ] Написать тесты edge-кейсов (0, max, overflow)
-4. [ ] Запустить тесты
+1. [ ] Изучить 7 gameflow*_boundary.js файлов
+2. [ ] Найти дублирующиеся assertions
+3. [ ] Предложить consolidation plan
 
 ## Критерии
 - Тесты PASS
-- Покрытие edge-кейсов
+- Browser check (если UI)
 
-## Статус: in_progress
+## Статус: pending
 ## Приоритет: P2
-## Создано: 2026-12-08
+## Создано: 2026-12-08 17:57

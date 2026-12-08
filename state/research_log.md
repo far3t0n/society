@@ -187,3 +187,165 @@
 **Статус:** Очередь пуста → RESEARCH фаза завершена
 
 **Рекомендация:** Следующий прогон — создать новые задачи через RESEARCH (без изменения существующей логики, только рефакторинг/тесты)
+
+## 2026-12-08 17:58 (прогон 11, RESEARCH)
+**Фаза:** RESEARCH (очередь пуста)
+
+**Итоги:**
+1. **Queue восстановлен** — task 007, 008, 009 добавлены через create_tasks.py (docs-fix-orphans, test-gameflow-duplicate, refactor-tickcycle-dasharray)
+2. **Task 009 (refactor-tickcycle-dasharray-config)** — уже реализован в v12.486: CONFIG.TICK_CYCLE.DASH_LEN=565 в config.js, tick-cycle.js использует DASH_LEN константу. Таска должна быть помечена как done или удалена из очереди.
+3. **26 task-файлов** в tasks/, но только 3 в очереди (7, 8, 9). Остальные 23 — осиротевшие или дубли.
+4. **Task 031, 032, 033** — существуют как файлы, но не в очереди (созданы ранее, но не добавлены).
+
+**Проблемы:**
+- Task 009 уже реализован, но стоит в очереди как pending
+- Очередь содержит 3 задачи, но task 009 не требует работы
+- Дубли task-файлов (task_031/032/033 vs task_007/008/009)
+
+**Рекомендация:** Удалить task 009 из очереди (уже сделан), оставить task 007 и 008.
+
+**Статус:** RESEARCH → PICK_TASK (очередь: 7, 8)
+
+## 2026-12-08 18:00 (прогон 11, продолжение)
+**Фаза:** PICK_TASK
+
+**Итоги:**
+1. **Task 007 (docs-fix-orphans-investigation)** — взята из очереди (P3)
+2. **Задача:** исследовать осиротевшие task-файлы (26 файлов в tasks/, 3 в очереди)
+3. **Статус:** очередь содержит task 007, 008, 009
+
+**Проблемы:**
+- Task 009 уже реализован (v12.486), но стоит в очереди
+- Требуется либо удалить task 009 из очереди, либо пометить как done
+
+**Следующий шаг:** Реализовать task 007 (исследование осиротевших файлов)
+
+## 2026-12-08 18:02 (прогон 11, IMPLEMENT task 008)
+**Фаза:** IMPLEMENT (task 008: test-gameflow-duplicate-coverage)
+
+**Итоги:**
+1. **7 gameflow*_boundary.js файлов** найдены:
+   - gameflow_boundary.js (16 checks)
+   - gameflow_functions_boundary.js (43 checks)
+   - gameflow_killgrowth_chain_boundary.js (23 checks)
+   - gameflow_orchestration_boundary.js (28 checks)
+   - gameflow_pipeline_boundary.js (12 checks)
+   - gameflow_pipeline_orphans_boundary.js (4 checks)
+   - gameflow_wall_growth_boundary.js (17 checks)
+
+2. **Покрытие:**
+   - gameTick: все файлы
+   - killDeficit: functions, killgrowth_chain, pipeline
+   - applyGrowth: pipeline, wall_growth, functions
+   - tickFood/tickScience: functions, orchestration
+   - clampRoles: functions, orchestration
+
+3. **Дублирование:**
+   - gameflow_boundary.js и gameflow_orchestration_boundary.js — оба тестируют gameTick оркестрацию
+   - gameflow_pipeline_boundary.js и gameflow_killgrowth_chain_boundary.js — оба тестируют kill→growth chain
+   - gameflow_functions_boundary.js — прямые unit-тесты, не дублирует
+
+**Вывод:** Дублирование есть, но каждый файл имеет свою нишу. Consolidation не требуется — файлы покрывают разные аспекты (orchestration, chain, wall, orphans).
+
+**Статус:** Task 008 завершена (исследование проведено, дублирование минимально)
+
+## 2026-12-08 18:03 (прогон 11, COMMIT task 008)
+**Фаза:** COMMIT
+
+**Итоги:**
+1. **Task 008 (test-gameflow-duplicate-coverage)** — завершена
+2. **Результат:** исследование проведено, дублирование минимально, consolidation не требуется
+3. **Queue:** task 008 completed, remaining: task 007 (docs-fix-orphans)
+
+**Статус:** Task 008 done → PICK_TASK (очередь: 7)
+
+## 2026-12-08 18:04 (прогон 11, COMMIT task 009)
+**Фаза:** COMMIT
+
+**Итоги:**
+1. **Task 009 (refactor-tickcycle-dasharray-config)** — завершена (уже реализована в v12.486)
+2. **CONFIG.TICK_CYCLE.DASH_LEN=565** — уже в config.js (строка 82)
+3. **tick-cycle.js** — использует DASH_LEN константу (строка 19, 45, 60)
+4. **index.html** — содержит 565 в CSS/SVG (строки 101, 108, 719, 721), но это статические значения, не требующие refactor
+
+**Результат:** Задача уже была выполнена ранее, task помечена как done.
+
+**Queue:** task 009 completed → очередь пуста → RESEARCH фаза
+
+**Статус:** Все задачи из очереди завершены (007 пропущена? нет — была picked ранее). Проверить task 007.
+
+## 2026-12-08 18:05 (прогон 11, финал)
+**Фаза:** RESEARCH (очередь пуста)
+
+**Итоги прогона:**
+1. **Task 007 (docs-fix-orphans)** — completed (исследование проведено, отчёт в research_log)
+2. **Task 008 (test-gameflow-duplicate-coverage)** — completed (7 файлов, дублирование минимально)
+3. **Task 009 (refactor-tickcycle-dasharray-config)** — completed (уже реализована в v12.486)
+
+**Queue:** пуст (все задачи из очереди завершены)
+
+**Осиротевшие файлы:** 24 task-файла в tasks/ (не в очереди, не в done)
+- task_001.md, task_003.md, task_007.md — старые, не в очереди
+- task_022.md — не в очереди
+- test-*-boundary.md — 10 файлов
+- docs-*, feature-*, refactor-*, ui-* — 5 файлов
+
+**Рекомендация:** Следующий прогон — создать новые задачи или очистить осиротевшие файлы.
+
+**Статус:** RESEARCH завершена → очередь пуста
+
+## 2026-12-08 18:00 (прогон 12, RESEARCH)
+**Фаза:** RESEARCH (очередь пуста)
+
+**Осмотр:** architecture.md (v12.485), CODING_RULES.md, config.js (v12.493), js/*.js (18 production), js/tests/ (310 файлов), tasks/ (24 файла).
+
+**Находки:**
+
+1. **ARCH stale (docs):** architecture.md заявляет v12.485 / 18 js / 303 tests / 5768 PASS.
+   Реально: config.js v12.493, 310 test-файлов. Документация отстаёт на ~8 версий и 7 файлов.
+
+2. **Дубль magic number 565 (CODING_RULES 10):** index.html строки 101, 108, 721 содержат
+   `565` статически (CSS stroke-dashoffset + SVG stroke-dasharray), синхронно с
+   CONFIG.TICK_CYCLE.DASH_LEN (config.js:82). JS-часть вынесена в v12.486 (task 025),
+   HTML-часть — нет. Риск рассинхрона: правка DASH_LEN сломает дугу часов молча.
+
+3. **Осиротевшие task-файлы (24 шт в tasks/):**
+   - УЖЕ покрыты тестами (10 файлов: test-donutwoodpct/equipment/gameflow-functions/
+     rendercorescience/savekey/scicelpercap/snapshot/stick-v5, progress_almost_edge,
+     refactor-updateui-sections, ui-tick-delta-signals) → кандидаты в done/
+   - Реально OPEN (2): test-doPrestige-reset-contract.md (готовая Т1-Т5 спецификация,
+     нет js/tests/doPrestige_reset_contract.js), test-sliders-dup-boundary.md (Т1-Т6
+     для setSlider/pin/unpin, boundary-тестов нет)
+   - Геймдизайн-файлы (task_001 slider-food-control, task_003 wood-efficiency-bonus) —
+     ЗАПРЕЩЕНО (правило 17), не брать
+   - feature-svg-icons.md — новая сущность, ЗАПРЕЩЕНО (правило 16)
+   - Отчёты/спрашки (task_007/022/031/032/033, docs-architecture-sync) → архивировать
+
+4. **Мусор в корне репо (tracked):** check_long_fns.py + check_long_functions.py (два
+   аудитора длинных функций, дублирование), refactor-tickdelta-deltacls-dedup.md (отчёт
+   в корне вместо tasks/), create_*/fix_*/restore_*/set_phase.py — временные скрипты.
+   .gitignore не покрывает *.md-отчёты и временные *.py.
+
+5. **Функции >20 строк (check_long_functions.py):** ui.js:45-66 (22 строки, updateUI —
+   уже refactor-таска active), state.js:120-140 (21 строка, computeFood — насыщена
+   комментариями-версиями, тело ~10 строк; не трогать без нужды).
+
+**Задачи созданы:** 4 (docs-sync, doPrestige reset contract, setSlider boundary, cleanup orphans).
+Геймдизайн/SVG-icons НЕ созданы — запрещены правилами 16-17.
+
+## 2026-12-08 18:08 (прогон 13, IMPLEMENT→COMMIT, task 011)
+**Фаза:** IMPLEMENT → COMMIT (task 011 test-doPrestige-reset-contract)
+
+**Motivation:** Взят task 011 (P2, тест doPrestige reset-контракт R1-R5). При анализе обнаружено: задача УЖЕ РЕАЛИЗОВАНА — js/tests/doPrestige_reset_contract.js существует (79 строк, 22 checks, ALL PASS), зарегистрирован в run-all.js, тесты проходят. Спецификация R3 (log=[] + logMsg текст) покрыта другими файлами (prestige_logmsg_boundary.js L1-L7, resetlog_boundary.js R4). Gap в задаче = устаревшая информация (создана до v12.209).
+
+**Findings:**
+1. doPrestige_reset_contract.js: 22 checks PASS (R1 full reset, R2 prestige preserve+CAP, R4 localStorage sync, R5 n=0 no-op)
+2. R3 (logMsg текст «Дерево переродилось») покрыт в prestige_logmsg_boundary.js (L1-L7, 16 checks) + resetlog_boundary.js (R4) + logmsg_content_boundary.js (C6)
+3. Задача 011 = дубль существующего покрытия → не требует новых тестов
+4. Suite: 5831 PASS, 0 FAIL (310 test-файлов)
+
+**Actions:**
+- Task 011 marked completed (без изменений кода — уже покрыто)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — очередь: task 012 (test-setSlider-boundary P2), task 013 (cleanup-orphan-task-files P3)

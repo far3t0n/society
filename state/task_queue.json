@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 7
+  "queue": [
+    {
+      "id": 12,
+      "file": "/home/u/society/tasks/task_012.md",
+      "title": "test-setSlider-boundary",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "file": "/home/u/society/tasks/task_013.md",
+      "title": "cleanup-orphan-task-files",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 14
 }
