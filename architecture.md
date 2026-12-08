@@ -93,7 +93,7 @@ gameTick():
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)
-- **v12.x** — тесты (5096 PASS, boundary, integration, regression)
+- **v12.x** — тесты (5167 PASS, boundary, integration, regression)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
