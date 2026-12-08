@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 63,
-      "file": "/home/u/society/tasks/task_063.md",
-      "title": "test-integration-game-cycle",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 64,
       "file": "/home/u/society/tasks/task_064.md",
       "title": "refactor-sliders-decompose",
