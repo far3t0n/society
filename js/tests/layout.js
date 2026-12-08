@@ -41,7 +41,7 @@ check('v5.6: HTML core-people-d node', html.includes('<span class="st-delta" id=
 check('v5.6: CSS .st-delta.pos/.neg', html.includes('.stat-row .st-delta.pos { color: #4aff8a; }') && html.includes('.stat-row .st-delta.neg { color: #ff4a4a; }'));
 check('v5.6: CSS .st-delta.tick-pulse (flash в момент тика)', html.includes('.stat-row .st-delta.tick-pulse { animation: tickpulse 0.6s ease-out; }'));
 check('v5.6+v12.87: ui.js renderCorePeople — people-d = d (из updateUI, tdDeltaCell, noTick явный)', fs.readFileSync(path.join(root, 'js/core.js'),'utf8').includes("tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick)"));
-check('v5.6+v12.88+v12.146: updateUI — noTick + d (const, явные) → UI_SECTIONS PRED renderCore (глобал noTickRender убран, таблица)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('f => renderCore(f[0], f[1], f[2])') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('for (const s of UI_SECTIONS)'));
+check('v5.6+v12.88+v12.146: updateUI — noTick + d (const, явные) → UI_SECTIONS PRED renderCore (глобал noTickRender убран, таблица)', fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('const noTick = state.tick === lastTick.tick;') && fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('for (const s of UI_SECTIONS)') && (fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('f => renderCore(f[0], f[1], f[2])') || fs.readFileSync(path.join(root, 'js/ui.js'),'utf8').includes('(f, s) => renderCore(f[0], f[1], f[2], s)'))); // v12.475: +(f,s) arg
 check('v5.6: main.js tickFlash — people-d pulse', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("['people-d', 'tick-pulse']"));
 check('v6.8: CSS .td-stock ubran (uzel mertv, stok = td-v-dim)', !html.includes('.tick-delta .td-row.td-sci .td-stock {'));
 // media query 720px — 2-col desktop
@@ -163,7 +163,7 @@ check('v10.0: VERSION единая точка (config.js; title без верс�
 check('v5.2 (B24): HTML eq-bar + eq-fill', html.includes('class="eq-bar"') && html.includes('id="eq-fill"'));
 check('v5.2 (B24): CSS .eq-bar .eq-fill (transition 0.4s)', html.includes('.eq-bar .eq-fill {') && html.includes('transition: width 0.4s ease, background 0.5s ease;'));
 check('v5.2 (B24): CSS .eq-bar (5px, overflow hidden)', html.includes('.eq-bar { height: 5px;') && html.includes('overflow: hidden;'));
-check('v5.2 (B24): renderCore eq = stickConsumption/people', uiSrc.includes('stickConsumption() / Math.max(1, state.people)'));
+check('v5.2 (B24): renderCore eq = stickCons/people (v12.475: pre-computed stickCons из food)', uiSrc.includes('stickConsumption() / Math.max(1, state.people)') || uiSrc.includes('stickCons / Math.max(1, state.people)'));
 check('v5.2 (B24): renderCore eq-fill width %', uiSrc.includes("eqFill.style.width = eqPct + '%';"));
 check(String.raw`v5.2 (B24): label «оснащённость» (v12.83: SVG-иконка)`, html.includes(String.raw`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3h6v4l4 7a5 5 0 0 1-5 7h-4a5 5 0 0 1-5-7l4-7V3z"/></svg>оснащённость`));
 check('v5.2 (B24): stat-row «Палки» убрана (v5.2, mutated)', !/stat-label">Палки</.test(html));
@@ -238,17 +238,17 @@ check('v11.5+v11.47: renderTickDeltaPeople — отдельная функция
 
 // v7.0: renderCore split — 2 подфункции (таска refactor-core)
 const ui70 = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8'); // v11.59: core.js (было ui.js)
-check('v7.0+v12.87: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food, noTick, d) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
+check('v7.0+v12.87: ui.js renderCore <= 15 строк (было 46)', (() => { const part = ui70.split('function renderCore(food, noTick, d) {')[1] || ui70.split('function renderCore(food, noTick, d, stickCons)')[1]; return part.split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length; })() <= 15); // v12.475: +stickCons param
 check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud (noTick явный)', ui70.includes('function renderCorePeople(noTick, d)') && ui70.includes("tdDeltaCell('people-d'"));
-check('v7.0+v12.150: ui.js renderCoreResources — eda/nauka/osnashchennost (noTick)', ui70.includes('function renderCoreResources(food, noTick)') && ui70.includes("coreEl('stickTicks'")); // v12.441: getElementById → coreEl (кэш)
-check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food, noTick);'));
+check('v7.0+v12.150: ui.js renderCoreResources — eda/nauka/osnashchennost (noTick)', ui70.includes('function renderCoreResources(food, noTick') && ui70.includes("coreEl('stickTicks'")); // v12.441: getElementById → coreEl (кэш); v12.475: +stickCons param
+check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food, noTick')); // v12.475: +stickCons arg
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
 check('v12.110: renderCoreScience — fmtTick science (был fmtFloor v8.2)', ui70.includes('function renderCoreScience()') && ui70.includes('fmtTick(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
 check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
-check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("coreEl('eqFill'")); // v12.441: getElementById → coreEl (кэш)
+check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment(') && ui70.includes("coreEl('eqFill'")); // v12.441: getElementById → coreEl (кэш); v12.475: +stickCons param
 check('v8.2+v11.72: renderCoreMeta — prestige/tick/version (title → setTitle)', ui70.includes('function renderCoreMeta(noTick)') && ui70.includes('setTitle'));
-check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфункции, не str.len)', ui70.includes('renderCoreScience();') && ui70.includes('renderCoreEquipment();') && ui70.includes('renderCoreMeta(noTick);'));
+check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфункции, не str.len)', ui70.includes('renderCoreScience();') && ui70.includes('renderCoreEquipment(') && ui70.includes('renderCoreMeta(noTick);')); // v12.475: +stickCons arg
 // v7.1 (refactor-buttons): renderButtons (53 строки) → 4 функции
 { const ui = fs.readFileSync(path.join(root, 'js/buttons.js'),'utf8'); // v11.59: buttons.js (было ui.js)
 check('v7.1: renderButtons <= 12 строк (оркестратор)',

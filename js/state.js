@@ -123,7 +123,10 @@ function computeFood() {
     const cap = foodCapSlots();
     // v4.0 (B33): bonus_labor = палки (consumed × 1/3 × eff) — поверх base labor,
     // cap ограничивает ВЕСЬ harvest (B15/B26: wall = cap).
-    const rawLabor = state.people * eff + stickBonusLabor();
+    // v12.475 (optimize-stick-consumption-cache): stickCons вычисляется 1×/тик
+    // (было: stickConsumption() ×2/тик в UI + ×1 в stickBonusLabor) — единый computed value.
+    const stickCons = stickConsumption();
+    const rawLabor = state.people * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
     const produced = Math.min(cap, rawLabor);  // v3.2 (B26): изначальная схема — cap БЕЗ eff. eff-буст поверх cap (v2.6) убран: wall = cap, рост только через territory/yield (upgrade, не snowball).
     const consumption = state.people * CONFIG.FOOD.CONSUMPTION_PER;
     // v0.21: growth = NET surplus (prod - cons). V0.22-баг: growth = gross surplus.
@@ -133,7 +136,8 @@ function computeFood() {
         consumption,
         netSurplus,
         cap,
-        eff
+        eff,
+        stickConsumption: stickCons // v12.475: единый computed value (экономия stickConsumption()×2)
     };
 }
 

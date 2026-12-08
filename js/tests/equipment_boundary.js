@@ -1,7 +1,7 @@
 // v12.114: core.js renderCoreEquipment boundary — E1-E10 (eq/eqPct/eq-fill/eq-0, wall/cap/guard/дробный).
 // Файл: js/tests/equipment_boundary.js
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderCoreEquipment, stickProduction, stickConsumption, foodCapSlots, CONFIG: () => CONFIG }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderCoreEquipment, stickProduction, stickConsumption, computeFood, foodCapSlots, CONFIG: () => CONFIG }');
 const C = API.CONFIG();
 
 let failures = 0;
@@ -15,7 +15,9 @@ function st(people, ww) {
     API.setState({ ...API.DEFAULT(), people, woodWorkers: ww, territoryLevel: 0, yieldLevel: 0 });
 }
 function eqState() {
-    API.renderCoreEquipment();
+    // v12.475: renderCoreEquipment принимает stickCons (единый computed value, computeFood().stickConsumption)
+    const stickCons = API.computeFood ? API.computeFood().stickConsumption : API.stickConsumption();
+    API.renderCoreEquipment(stickCons);
     const txt = String(API.__els['stickTicks'].textContent);
     const width = API.__els['eq-fill'].style.width;
     const eq0 = API.__els['eq-fill'].classList._set.has('eq-0');

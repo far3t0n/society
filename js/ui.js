@@ -20,11 +20,15 @@
 // (CODING_RULES 8: один файл = один модуль). ui.js = форматтеры + оркестратор + balance/log/donut.
 // v12.146 (refactor-updateui-sections): 9 подвызовов → таблица UI_SECTIONS + цикл
 // (паттерн v12.37 flashExternals TARGETS, CODING_RULES 3). Порядок и аргументы 1:1.
+// v12.475 (optimize-stick-consumption-cache): food.stickConsumption — единый computed value.
+// Было: stickConsumption() ×2/тик (core.js:71 eq + ui.js:138 donut-wood) → 2×stickProduction() пересчёт.
+// Стало: computeFood() вычисляет stickCons один раз, UI использует food.stickConsumption.
+// Поведение 1:1 (формулы не тронуты), только оптимизация DOM-операций.
 const UI_SECTIONS = [
-    f => renderCore(f[0], f[1], f[2]),
+    (f, s) => renderCore(f[0], f[1], f[2], s),
     () => renderLog(),
     f => renderTickDelta(f[0], f[2], f[1]),
-    f => renderDonut(f[0].cap),
+    f => renderDonut(f[0].cap, f[0].stickConsumption),
     f => renderButtons(f[0].cap),
     () => renderSliders(),
     f => renderBalance(f[0]),
@@ -35,7 +39,9 @@ function updateUI() {
     const food = computeFood();
     const noTick = state.tick === lastTick.tick; // v11.47: явный параметр (было: глобал noTickRender)
     const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people, tick: state.tick - lastTick.tick }; // v12.88: единая точка Δ (CODING_RULES 3); v12.148: tick
-    for (const s of UI_SECTIONS) s([food, noTick, d]);
+    // v12.475: stickCons — единый computed value (оптимизация: avoid duplicate stickConsumption() calls)
+    const stickCons = food.stickConsumption;
+    for (const s of UI_SECTIONS) s([food, noTick, d], stickCons);
 }
 
 // v3.6 (B23): balans — gorizontalnaya liniya (tasks/feature-balance-line.md).
@@ -117,8 +123,12 @@ function donutFoodPct(foodCap) {
 
 // donutWoodPct — v4.0 (B33): дерево-сегмент = consumption (доля max = people, ненакапливающийся)
 // clamp: сегменты монотонны всегда (v0.38-инвариант)
-function donutWoodPct(foodPercent) {
-    return Math.min(100 - foodPercent, (stickConsumption() / Math.max(1, state.people)) * 100);
+// v12.475: pre-computed stickCons (optimization) — renderDonut/donutWoodPct без internal stickConsumption().
+// Фолбэк на live-значение сохраняет 1:1 поведение для прямых вызовов (тесты, edge-кейсы).
+// v12.475: stickCons — pre-computed из food.stickConsumption (или live stickConsumption())
+function donutWoodPct(foodPercent, stickCons) {
+    if (stickCons === undefined) stickCons = stickConsumption();
+    return Math.min(100 - foodPercent, (stickCons / Math.max(1, state.people)) * 100);
 }
 
 // donutGradient — conic-gradient: еда/дерево/фон (математика 1:1 из renderDonut)
@@ -126,14 +136,16 @@ function donutGradient(foodPercent, woodPercent) {
     return `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
 }
 
-function renderDonut(foodCap) {
+// v12.475: stickCons — pre-computed из food.stickConsumption (или live stickConsumption())
+function renderDonut(foodCap, stickCons) {
+    if (stickCons === undefined) stickCons = stickConsumption();
     const { donut, foodEl, woodEl } = donutEls();
     const foodPercent = donutFoodPct(foodCap);
-    const woodPercent = donutWoodPct(foodPercent);
+    const woodPercent = donutWoodPct(foodPercent, stickCons);
     donut.style.background = donutGradient(foodPercent, woodPercent);
     // v12.92 (bug-donut-static): dd-still — пульс в покое (ww=0: дуга статична,
     // CSS breathe даёт жизнь); ww>0 — дуга ползёт (дробные people), пульс не нужен.
     donut.classList.toggle('dd-still', state.woodWorkers <= 0);
     foodEl.textContent = `${fmtTick(state.people)}/${fmtFloor(foodCap)}`; // v12.92: дробный people — дуга ползёт
-    woodEl.textContent = `${stickProduction()}/${stickConsumption()}`;
+    woodEl.textContent = `${stickProduction()}/${stickCons}`; // v12.475: stickCons pre-computed
 }

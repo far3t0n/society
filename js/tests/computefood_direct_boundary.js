@@ -19,11 +19,11 @@ function setState(overrides) {
     API.setState({ ...API.DEFAULT(), ...overrides });
 }
 
-// F1: shape — объект { produced, consumption, netSurplus, cap, eff } (ровно 5 полей)
+// F1: shape — объект { produced, consumption, netSurplus, cap, eff, stickConsumption } (ровно 6 полей; v12.475: +stickConsumption)
 {
     setState({ people: 100 });
     const f = API.computeFood();
-    check('F1: shape — ровно 5 полей', Object.keys(f).length === 5);
+    check('F1: shape — ровно 6 полей', Object.keys(f).length === 6);
     check('F1: shape — produced/consumption/netSurplus/cap/eff присутствуют',
         'produced' in f && 'consumption' in f && 'netSurplus' in f && 'cap' in f && 'eff' in f);
 }

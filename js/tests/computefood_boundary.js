@@ -84,12 +84,12 @@ function check(name, cond) {
     check('T5c: ww=0 → net=0 (bonus = источник surplus)', Math.abs(API.computeFood().netSurplus) < EPS);
 }
 
-// T6: возвращаемый объект — 5 полей, cap/eff синхронны с foodCapSlots/getLaborEff
+// T6: возвращаемый объект — 6 полей, cap/eff синхронны с foodCapSlots/getLaborEff; v12.475: +stickConsumption
 {
     API.setState({ ...API.DEFAULT(), people: 50, territoryLevel: 2, yieldLevel: 7, literacyLevel: 3 });
     const f = API.computeFood();
-    check('T6a: keys = {produced, consumption, netSurplus, cap, eff}',
-        Object.keys(f).sort().join(',') === 'cap,consumption,eff,netSurplus,produced');
+    check('T6a: keys = {produced, consumption, netSurplus, cap, eff, stickConsumption}',
+        Object.keys(f).sort().join(',') === 'cap,consumption,eff,netSurplus,produced,stickConsumption');
     check('T6b: f.cap = foodCapSlots(), f.eff = getLaborEff()',
         Math.abs(f.cap - API.foodCapSlots()) < EPS && Math.abs(f.eff - API.getLaborEff()) < EPS);
     check('T6c: consumption = p × CONSUMPTION_PER (1)', Math.abs(f.consumption - 50) < EPS);

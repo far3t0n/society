@@ -1,9 +1,10 @@
 // v11.59 (refactor-ui-split): core-рендер из ui.js (CODING_RULES 8: один файл = один модуль).
 // renderCore + 7 подфункций — перенос дословный, поведение 1:1.
 // Ядро: люди, eff, потребление, роли, наука, палки, тик
-function renderCore(food, noTick, d) { // v12.87: d = Δ за тик (единая точка, updateUI)
+// v12.475: accept pre-computed stickCons (optimization — avoid duplicate stickConsumption() call)
+function renderCore(food, noTick, d, stickCons) { // v12.87: d = Δ за тик (единая точка, updateUI)
     renderCorePeople(noTick, d);
-    renderCoreResources(food, noTick);
+    renderCoreResources(food, noTick, stickCons);
 }
 
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
@@ -53,9 +54,10 @@ function invalidateCoreEls() {
 }
 
 // v8.2: renderCoreResources — оркестратор (v7.0: 39 строк → 4 подфункции)
-function renderCoreResources(food, noTick) { // v12.150: noTick (renderCoreTick)
+// v12.475: accept pre-computed stickCons (optimization — avoid duplicate stickConsumption() call)
+function renderCoreResources(food, noTick, stickCons) { // v12.150: noTick (renderCoreTick)
     renderCoreScience();
-    renderCoreEquipment();
+    renderCoreEquipment(stickCons);
     renderCoreMeta(noTick); // v12.150: noTick в цепочку
 }
 // v12.110: renderCoreScience — дробный сток fmtTick (was fmtFloor: остаток <1 скрывался)
@@ -67,8 +69,10 @@ function renderCoreScience() {
 // v11.12: renderCoreRoles УБРАН — узлы #priests/#woodworkers закомментированы в index.html
 // (v1.8 B19: роли = доля труда в ползунках, статик-значения, не данные) — мёртвый код.
 // v8.2: renderCoreEquipment — оснащённость (v5.2 B24: eq = consumed/people, 0→100%)
-function renderCoreEquipment() {
-    const eq = stickConsumption() / Math.max(1, state.people);
+// v12.475: stickCons — pre-computed из food.stickConsumption (или live stickConsumption())
+function renderCoreEquipment(stickCons) {
+    if (stickCons === undefined) stickCons = stickConsumption();
+    const eq = stickCons / Math.max(1, state.people);
     const eqPct = Math.round(pct(eq * 100, 100)); // v11.48: pct — единая точка (refactor-pct-dup)
     const stEl = coreEl('stickTicks', 'renderCoreEquipment'); // v12.441: кэш
     stEl.textContent = eqPct + '%';
