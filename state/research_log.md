@@ -75,3 +75,20 @@
 - task_019: test-rendercorescience-boundary — boundary-тесты renderCoreScience (RS1-RS10)
 
 **Статус:** Переход в PICK_TASK
+
+## 2026-12-08 16:25 (прогон 6)
+**Фаза:** RESEARCH
+**Найденные проблемы:**
+1. **Отсутствие boundary-тестов:** growthPerTick (только косвенно через applyGrowth), gameTick orchestration (только integration), clampRoles (только в gameflow_functions_boundary, нет isolated)
+2. **sliderFoodVal дублирование:** pinned/no-pin ветки идентичны после v12.381 (обе: Math.min(round(labor-ww-pr), foodMax), только Math.max(0,...) различается)
+3. **architecture.md устарел:** v12.479, сейчас v12.483 (не обновлялся с task 013)
+4. **Нет isolated unit-тестов:** gameTick() как оркестратор (только через tickFood/tickScience косвенно)
+
+**Созданные задачи (через task_manager):**
+- task_020: test-growthpertext-boundary — boundary-тесты growthPerTick() (G1-G10)
+- task_021: test-gameflow-orchestration-boundary — boundary-тесты gameTick() (GT1-GT12)
+- task_022: refactor-sliderfoodval-dedup — упростить sliderFoodVal (убрать дубль pinned/no-pin)
+- task_023: test-clamproles-boundary — boundary-тесты clampRoles() (CR1-CR10)
+- task_024: docs-architecture-sync-v12.483 — обновить architecture.md
+
+**Статус:** Переход в PICK_TASK

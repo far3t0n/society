@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 20
+  "queue": [
+    {
+      "id": 21,
+      "file": "/home/u/society/tasks/task_021.md",
+      "title": "test-gameflow-orchestration-boundary",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 22,
+      "file": "/home/u/society/tasks/task_022.md",
+      "title": "refactor-sliderfoodval-dedup",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 23,
+      "file": "/home/u/society/tasks/task_023.md",
+      "title": "test-clamproles-boundary",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 24,
+      "file": "/home/u/society/tasks/task_024.md",
+      "title": "docs-architecture-sync-v12.483",
+      "priority": "P4",
+      "status": "pending"
+    }
+  ],
+  "next_id": 25
 }
