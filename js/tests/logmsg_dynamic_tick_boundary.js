@@ -4,6 +4,7 @@
 // (tick=0 после reset, очень большие tick, tick=NaN/undefined → fallback).
 const { makeAPI } = require('./test_env.js');
 const API = makeAPI(null, '{ logMsg, log: () => log, setLog: l => { log = l; }, state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG }');
+const LOG_LIMIT = API.CONFIG().UI.LOG_LIMIT;
 
 let failures = 0;
 function check(name, cond, detail = '') {
@@ -81,13 +82,13 @@ const fresh = () => API.setState({ ...API.DEFAULT(), people: 100, tick: 0 });
 
 // G10: tick после LOG_LIMIT push → новые сообщения сохраняют свой tick (не переписываются старые)
 { fresh(); API.setLog([]);
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < LOG_LIMIT + 5; i++) {
       API.state().tick = i * 10;
       API.logMsg('msg' + i);
   }
-  check('G10: 15 сообщений → limit=10', API.log().length === API.CONFIG.UI.LOG_LIMIT, String(API.log().length));
-  check('G10: log[0] = newest (tick=140)', API.log()[0].startsWith('[140]'), API.log()[0]);
-  check('G10: log[9] = oldest in limit (tick=50)', API.log()[9].startsWith('[50]'), API.log()[9]); }
+  check('G10: ' + (LOG_LIMIT + 5) + ' сообщений → limit=' + LOG_LIMIT, API.log().length === LOG_LIMIT, String(API.log().length));
+  check('G10: log[0] = newest (tick=' + ((LOG_LIMIT + 4) * 10) + ')', API.log()[0].startsWith('[' + ((LOG_LIMIT + 4) * 10) + ']'), API.log()[0]);
+  check('G10: log[' + (LOG_LIMIT - 1) + '] = oldest in limit (tick=' + (5 * 10) + ')', API.log()[LOG_LIMIT - 1].startsWith('[' + (5 * 10) + ']'), API.log()[LOG_LIMIT - 1]); }
 
 console.log('');
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
