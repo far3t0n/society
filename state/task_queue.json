@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 26,
-      "file": "/home/u/society/tasks/task_026.md",
-      "title": "test-sliderfoodval-dedup-behavior",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 27,
       "file": "/home/u/society/tasks/task_027.md",
       "title": "test-tdrows-table-boundary",

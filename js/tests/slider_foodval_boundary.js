@@ -77,5 +77,30 @@ function check(name, cond, detail='') {
     check('F4: invariance val ≤ max (10 states)', ok);
 }
 
+// --- F5: task_026 (v12.484): residual < 0 — фиксация 1:1 текущей асимметрии pinned/no-pin ---
+// Перед дедупом (task_022) фиксируем контракт: pinned возвращает отрицательное,
+// no-pin — 0-кламп. Если дедуп изменит поведение — этот блок упадёт.
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 80, priests: 30 }); // ww+pr=110 > labor=100
+    check('F5: residual<0 (ww+pr>labor): pinned → отрицательное (−10, без 0-клампа)',
+        API.sliderFoodVal(true, 100, 100) === -10, String(API.sliderFoodVal(true, 100, 100)));
+    check('F5: residual<0 (ww+pr>labor): no-pin → 0 (0-кламп)',
+        API.sliderFoodVal(false, 100, 100) === 0, String(API.sliderFoodVal(false, 100, 100)));
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 200, priests: 0 }); // ww+pr=200 > labor=100 → −100
+    check('F5: residual<0 (ww>labor): pinned → −100 (глубокий минус)',
+        API.sliderFoodVal(true, 100, 100) === -100, String(API.sliderFoodVal(true, 100, 100)));
+    check('F5: residual<0 (ww>labor): no-pin → 0',
+        API.sliderFoodVal(false, 100, 100) === 0, String(API.sliderFoodVal(false, 100, 100)));
+}
+
+// --- F6: task_026 (v12.484): residual > foodMax → foodMax обе ветки ---
+{
+    API.setState({ ...API.DEFAULT(), people: 300, woodWorkers: 0, priests: 0 }); // labor=300 > foodMax=50
+    check('F6: residual>foodMax: pinned → foodMax (50)',
+        API.sliderFoodVal(true, 300, 50) === 50, String(API.sliderFoodVal(true, 300, 50)));
+    check('F6: residual>foodMax: no-pin → foodMax (50)',
+        API.sliderFoodVal(false, 300, 50) === 50, String(API.sliderFoodVal(false, 300, 50)));
+}
+
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures === 0 ? 0 : 1);
