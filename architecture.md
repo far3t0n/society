@@ -2,10 +2,10 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.518 (единая точка: js/config.js VERSION)
+- **Версия:** v12.519 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
 - **JS-файлы:** 18 (production), 307 (tests)
-- **Тесты:** 5890 PASS (node js/tests/run-all.js)
+- **Тесты:** 5916 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
@@ -93,7 +93,7 @@ gameTick():
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)
-- **v12.x** — тесты (5890 PASS, boundary, integration, regression)
+- **v12.x** — тесты (5916 PASS, boundary, integration, regression)
 - **v12.515** — refactor-state-console-warn (task 069)
 - **v12.516** — refactor-sliders-decomposition complete (task 070)
 - **v12.517** — task_manager refactor + unit tests (task 073)

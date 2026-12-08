@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 74,
-    "file": "/home/u/society/tasks/task_074.md",
-    "title": "research-stale-entries-cleanup",
-    "priority": "P3",
+    "id": 75,
+    "file": "/home/u/society/tasks/task_075.md",
+    "title": "test-uncovered-slider-fns",
+    "priority": "P2",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:46:01.664483"
+  "last_updated": "2026-12-08T22:47:17.450640"
 }
