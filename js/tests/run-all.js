@@ -289,7 +289,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.468 (test-gametick-runsci-save-boundary): gameTick → saveState содержит НАКОПЛЕННЫЙ runSci R1-R6 (gross science за run; prestige-множитель; wall; round-trip точный)
 'test_gametick_runsci_save_boundary.js',
 // v12.469 (test-getcachedbarel-boundary): getCachedBarEl() + barDomCache + invalidateTickDeltaBarsCache C1-C14 (0 прямых unit-тестов, gap v12.416 DOM-кэш tickdelta)
-'getcachedbarel_boundary.js']
+'getcachedbarel_boundary.js','renderhint_branch_gate_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
