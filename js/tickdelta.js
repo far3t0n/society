@@ -96,12 +96,30 @@ function tdDeltaRows(food, d, noTick) {
     }
 }
 
+// v12.416 (optimize-tickdelta-dom-cache): DOM-кэш для renderTickDeltaBars (td-*-fill).
+// renderTickDeltaBars вызывается каждый тик (tdDeltaRow ×4 bar-строки), но элементы
+// td-<rowId>-fill статичны (id из TD_ROWS, не пересоздаются).
+// Паттерн v12.404 (main.js) / v12.400 (formatters.js): кэш уменьшает DOM-операции.
+const barDomCache = {};
+
+function getCachedBarEl(rowId) {
+    const key = 'td-' + rowId + '-fill';
+    if (!(key in barDomCache)) {
+        barDomCache[key] = document.getElementById(key);
+    }
+    return barDomCache[key];
+}
+
+function invalidateTickDeltaBarsCache() {
+    for (const k of Object.keys(barDomCache)) delete barDomCache[k];
+}
+
 // v12.129 (refactor-tdrows): flow-полоса строки (prod/cons/net) — из renderTickDeltaFood (строки → tdDeltaRow).
 function renderTickDeltaBars(rowId, ctx) {
     const food = ctx.food;
     // v6.1: flow-polozy — value / max(prod,cons) (dvizhenie tika vidno glazom)
     const flowShare = Math.max(food.produced, food.consumption, 1);
-    const bar = document.getElementById('td-' + rowId + '-fill');
+    const bar = getCachedBarEl(rowId); // v12.416: кэш (getElementById каждый тик, но id статичны)
     if (!bar) throw new Error('renderTickDeltaBars: нет #td-' + rowId + '-fill'); // v9.3: явный (CODING_RULES 12)
     if (rowId === 'net') {
         // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
