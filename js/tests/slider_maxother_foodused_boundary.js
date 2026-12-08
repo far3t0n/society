@@ -71,6 +71,10 @@ function check(name, cond, detail='') {
     check('F2: cap-плато labor≥120 → все = 120', plateau.every(v => v === 120), plateau.join(','));
 }
 
+// v12.291 (refactor-sliderfoodmax-round-contract): дедуп sliderFoodMax — v11.77 блок удалён как дубль slider_foodval_boundary.js F1.
+// v12.335 (test-otherslider-dedup): дедуп otherSliderSpec — I1-дубль T6 (slider_cache_integration.js) удалён.
+// otherSliderSpec покрывается в slider_cache_integration.js T6 (единая точка, v12.71 refactor-slider-specs-dup).
+
 // --- I1: otherSliderSpec — инвариант val ≤ max (через sliderMaxOther) ---
 {
     // val-кламп: otherSliderSpec НЕ клампит val по max (ФАКТ: в live state val≤max
@@ -86,10 +90,7 @@ function check(name, cond, detail='') {
     // direct: val НЕ клампится по max (fact — min отсутствует)
     const over = API.otherSliderSpec(50, 40, 40);
     check('I1: over-state wood.val=40 > wood.max=10 — val не клампится (ФАКТ, min-кламп нет)', over.wood.val === 40 && over.wood.max === 10, over.wood.val + '/' + over.wood.max);
-    const spec = API.otherSliderSpec(100, 30, 20);
-    check('I1: wood.max = sliderMaxOther(100,20) = 80', spec.wood.max === 80, String(spec.wood.max));
-    check('I1: sci.max = sliderMaxOther(100,30) = 70', spec.sci.max === 70, String(spec.sci.max));
-    check('I1: val = round(ww/pr)', spec.wood.val === 30 && spec.sci.val === 20);
+    // v12.335 (test-otherslider-dedup): 3 direct-checks wood.max/sci.max/val удалены — дубль slider_cache_integration.js T6.
 }
 
 console.log('---');
