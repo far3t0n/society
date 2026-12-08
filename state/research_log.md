@@ -901,3 +901,17 @@ function computeFoodProduction(eff, cap) {
 
 ### Next: PICK_TASK — очередь: 068 (P1), 069 (P2), 070 (P2). Взять 068 (P1).
 
+
+---
+
+## 2026-12-08 22:28 UTC — Task 068 завершена (дубликат)
+
+Task 068 требовал разбить renderUpgradeBtn() на подфункции. Проверка показала:
+- v12.511 (commit fb8a705, task 062) уже разбил renderUpgradeBtn на buildUpgradeBtnHtml() + applyUpgradeBtnState()
+- Текущий renderUpgradeBtn() = 3 строки (вызовы двух подфункций)
+- Тесты: 5890 PASS, 0 FAIL
+- Версия v12.514 синхронизирована (config.js == architecture.md)
+
+**Вывод:** research_log (создан в 22:26) содержал устаревшую запись — renderUpgradeBtn() уже не 36 строк. Задача 068 — дубликат task 062. Завершена без изменений кода.
+
+**Next:** PICK_TASK — очередь: 069 (P2 refactor-state-console-warn), 070 (P2 test-slider-decomposition).

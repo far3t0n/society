@@ -42,7 +42,7 @@ function loadState() {
             return sanitizeState(JSON.parse(saved));
         }
     } catch (e) {
-        console.warn('Save corrupted, using defaults');
+        logMsg('Save corrupted, using defaults');
     }
     return { ...DEFAULT_STATE };
 }

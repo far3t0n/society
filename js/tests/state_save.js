@@ -1,6 +1,6 @@
 // test-state-save: saveState/loadState/resetGame — v12.16: фабрика из test_env.js.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, logMsg, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, saveState, loadState, resetGame, snapshot, lastTick, DEFAULT: () => DEFAULT_STATE, log: () => log, setLog: l => { log = l; }, logMsg, sanitize: sanitizeState, SAVE_KEY: () => CONFIG.SAVE_KEY() }');
 const document = API.document; const localStorage = API.localStorage;
 
 
@@ -27,13 +27,12 @@ function check(name, cond) {
   check('loadState: merge — save override, отсутствующие = DEFAULT', s.people === 55 && s.tick === 99 && s.prestige === API.DEFAULT().prestige && s.priests === API.DEFAULT().priests); }
 
 // loadState: corrupt JSON → DEFAULT (не crash)
-{ let warned = false;
-  const origWarn = console.warn;
-  console.warn = () => { warned = true; };
+{ const origLog = API.log().slice();
   localStorage._d[API.SAVE_KEY()] = '{не json';
   const s = API.loadState();
-  console.warn = origWarn;
-  check('loadState: corrupt JSON → DEFAULT + warn, не crash', warned && JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
+  const newLogs = API.log().slice(origLog.length);
+  const logged = newLogs.some(m => m.includes('Save corrupted'));
+  check('loadState: corrupt JSON → DEFAULT + log, не crash', logged && JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
 
 // resetGame: confirm → state = DEFAULT, log = [], saveState вызван
 { API.setState({ ...API.DEFAULT(), people: 200, prestige: 5 });
@@ -51,15 +50,14 @@ function check(name, cond) {
   API.resetGame();
   check('resetGame: decline — state не меняется', API.state().people === 200); }
 
-// loadState: corrupt JSON → DEFAULT + warn (regression: try/catch жив)
-{ let warned = false;
-  const origWarn = console.warn;
-  console.warn = () => { warned = true; };
+// loadState: corrupt JSON → DEFAULT + log (regression: try/catch жив)
+{ const origLog = API.log().slice();
   localStorage._d = {};
   localStorage.setItem(API.SAVE_KEY(), '{не json');
   const s = API.loadState();
-  console.warn = origWarn;
-  check('loadState: corrupt JSON → DEFAULT + warn, не crash', warned && JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
+  const newLogs = API.log().slice(origLog.length);
+  const logged = newLogs.some(m => m.includes('Save corrupted'));
+  check('loadState: corrupt JSON → DEFAULT + log, не crash', logged && JSON.stringify(s) === JSON.stringify(API.DEFAULT())); }
 
 // loadState: partial shape (чужой save) → merge, не replace
 { localStorage._d = {};
@@ -154,6 +152,7 @@ else console.log('ALL PASS');
 // v12.18 (test-logmsg-boundary): logMsg — push/overflow/prefix
 // L1: log пустой → push (1 элемент)
 { API.setState({ ...API.DEFAULT() });
+  API.setLog([]); // очищаем log для теста
   API.logMsg('засуха');
   check('L1: logMsg push — 1 элемент', API.log().length === 1); }
 // L2: overflow — LOG_LIMIT+1 push → length = LOG_LIMIT (pop oldest)
