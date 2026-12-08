@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 28,
-      "file": "/home/u/society/tasks/task_028.md",
-      "title": "refactor-updateui-d-single-point",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 29
 }

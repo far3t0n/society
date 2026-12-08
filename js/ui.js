@@ -35,10 +35,16 @@ const UI_SECTIONS = [
     f => renderHint(f[0].cap),
     () => renderProgress(),
 ];
+// v12.96 (task 028): Δ-объект — единая точка вычислений (CODING_RULES 3).
+// Чистая функция: state + lastTick → { sci, people, tick }. Тестируемая изолированно.
+function deltaObject(s, lt) {
+    return { sci: s.science - lt.science, people: s.people - lt.people, tick: s.tick - lt.tick };
+}
+
 function updateUI() {
     const food = computeFood();
     const noTick = state.tick === lastTick.tick; // v11.47: явный параметр (было: глобал noTickRender)
-    const d = { sci: state.science - lastTick.science, people: state.people - lastTick.people, tick: state.tick - lastTick.tick }; // v12.88: единая точка Δ (CODING_RULES 3); v12.148: tick
+    const d = deltaObject(state, lastTick); // v12.96: task 028 — единая точка Δ
     // v12.475: stickCons — единый computed value (оптимизация: avoid duplicate stickConsumption() calls)
     const stickCons = food.stickConsumption;
     for (const s of UI_SECTIONS) s([food, noTick, d], stickCons);

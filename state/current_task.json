@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 27,
-    "file": "/home/u/society/tasks/task_027.md",
-    "title": "test-tdrows-table-boundary",
-    "priority": "P2",
+    "id": 28,
+    "file": "/home/u/society/tasks/task_028.md",
+    "title": "refactor-updateui-d-single-point",
+    "priority": "P3",
     "status": "pending"
   },
-  "last_updated": "2026-12-08T16:44:01.216624",
+  "last_updated": "2026-12-08T16:46:01.189015",
   "phase": "PICK_TASK"
 }
