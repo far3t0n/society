@@ -12,12 +12,12 @@ Split renderSliders into smaller functions (currently ~30 lines)
 2. [x] Extract syncSliderMaxVals
 3. [x] Extract syncSliderBtns
 4. [x] Extract init guard
-5. [ ] Verify 1:1 behavior
+5. [x] Verify 1:1 behavior
 
 ## Критерии
-- Тесты PASS
+- Тесты PASS (5743/5743)
 - Browser check (если UI)
 
-## Статус: in_progress
+## Статус: done
 ## Приоритет: P2
 ## Создано: 2026-12-08 15:56
