@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 76
+  "queue": [
+    {
+      "id": 76,
+      "file": "/home/u/society/tasks/task_076.md",
+      "title": "close-task-071-duplicate",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 77
 }

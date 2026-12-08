@@ -881,3 +881,40 @@ Task 068 требовал разбить renderUpgradeBtn() на подфунк�
 - **074 [P3]** research-stale-entries-cleanup — чистка research_log + architecture.md
 
 ### Next: PICK_TASK — очередь: 071 (P2), 073 (P2), 072 (P3), 074 (P3). Взять 071 (P2, первое в очереди).
+
+---
+
+## 2026-12-08 23:15 UTC — RESEARCH (прогон 9)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=77)
+
+**Motivation:** После task 075 (test-uncovered-slider-fns) очередь пуста. Осмотр tasks/ и состояния тестов.
+
+**Findings:**
+
+1. **Task 071 (test-slider-modules-unit) — дубликат:**
+   Требует unit-тесты для slider-cache/render/input. Проверка показала: ВСЕ 3 модуля уже покрыты:
+   - slider-cache.js: sliderrootcache_boundary.js (13 тестов)
+   - slider-render.js: sliderrowhtml_boundary.js (24), rendersliders_boundary.js
+   - slider-input.js: setslider_boundary.js (27), sliderfields_boundary.js
+   Всего 64+ тестов, все PASS, все в run-all.js.
+   **Решение:** Создана task 076 (P3) для закрытия 071 как дубликата.
+
+2. **Task 075 завершена (v12.519):**
+   - Созданы 3 boundary-теста: woodworkersmax (8), ensuresliderroot (5), foodlabor_compute (13)
+   - Suite: 5916 PASS, 0 FAIL (было 5890)
+   - architecture.md синхронизирован
+
+3. **Task 074 завершена (v12.518):**
+   - research_log.md очищен (прогоны 2-6 архивированы)
+   - architecture.md: 5831 → 5890 PASS (устаревшее число заменено)
+
+4. **Осиротевшие task-файлы:**
+   - task_001.md (BLOCKED, геймдизайн) — остаётся в tasks/
+   - task_071.md (duplicate) — будет закрыта task 076
+
+**Actions:**
+- Создана task 076 (close-task-071-duplicate, P3)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — очередь: task 076 (P3, закрытие дубликата).

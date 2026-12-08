@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 75,
-    "file": "/home/u/society/tasks/task_075.md",
-    "title": "test-uncovered-slider-fns",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:47:17.450640"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-08T22:48:36.334005"
 }
