@@ -228,7 +228,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.380 (test-confirm-nonstring-boundary): confirmAction() не-строковые аргументы N1-N13 (null/undefined/0/NaN/true/false/123/[]/{} — 1:1 проброс в confirm, return-through, purity)
 'confirm_nonstring_boundary.js',
 // v12.384 (test-invalidatecoreels-boundary): invalidateCoreEls() I1-I7 (cache clear/no-op/idempotent/throw-guard/integration)
-'invalidatecoreels_boundary.js']
+'invalidatecoreels_boundary.js',
+// v12.393 (test-tickdelta-bars-branch-boundary): renderTickDeltaBars() веточное покрытие G1-G21 (net-ветка growthShare=EPS, branch val prod/cons/generic, flowShare-guard, independence, purity)
+'tickdelta_bars_branch_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
