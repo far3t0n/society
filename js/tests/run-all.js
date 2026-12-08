@@ -10,6 +10,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'test_corepeople_peoplefrac_boundary.js', // v12.359 (test-corepeople-peoplefrac-boundary): renderCorePeople дробный people F1-F15 (контракт v12.92 — gap: дробные people не покрыты напрямую)
 'test_renderbalance_edge_boundary.js', // v12.361 (test-renderbalance-edge-boundary): renderBalance() edge-кейсы E1-E9 (NaN/Inf/overflow/fractional/guard/idempotent/purity/BALANCE_MULT)
 'logmsg_render_integration.js', // v12.348 (test-logmsg-render-integration): I1-I10 logMsg→renderLog pipeline (был орфан — не подключён к files)
+'logmsg_nonstring_boundary.js', // v12.373 (test-logmsg-nonstring-boundary): N1-N15 logMsg() non-string аргументы (0/null/undefined/NaN/array/object/±Inf — String coercion, не throw)
 'test_scirace_edge_boundary.js', // v12.346
 'test_otherslider_edge_boundary.js', // v12.351 (P3: otherSliderSpec() edge B1-B20 — maxOther 0/0.4/-10/1e6, дробные, симметрия, idempotency, purity, делегирование sliderMaxOther)
 // v12.171 (fix-runall-orphan-tests): 4 orphan test files added (70 tests silently skipped)
