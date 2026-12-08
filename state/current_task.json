@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 20,
-    "file": "/home/u/society/tasks/task_020.md",
-    "title": "cleanup-root-screenshots",
+    "id": 21,
+    "file": "/home/u/society/tasks/task_021.md",
+    "title": "commit-uncommitted-changes",
     "priority": "P3",
     "status": "pending"
   },
-  "last_updated": "2026-12-08T19:52:01.326931",
+  "last_updated": "2026-12-08T19:57:01.486542",
   "phase": "PICK_TASK"
 }

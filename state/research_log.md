@@ -464,3 +464,32 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 
 **Next:** PICK_TASK — очередь содержит 4 задачи. Взять 19 (P2, fix-task-manager-phase-logic) — единственный P2, баг state-machine влияет на все последующие прогоны.
 
+
+## 2026-12-08 19:55
+## 2026-12-08 19:53 (прогон 20, RESEARCH)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=21)
+
+**Motivation:** После task 020 (cleanup-root-screenshots, v12.498) очередь пуста. Нужны новые задачи. Осмотр: architecture.md (v12.496), config.js (v12.498), git status (uncommitted task_020 changes), task_010/018 orphan files.
+
+**Findings:**
+1. **architecture.md stale (docs):** заявляет v12.496 / 304 tests / 5831 PASS; реально config.js v12.498, 307 test-файлов. Отставание 2 версии.
+2. **Uncommitted changes (git):** task_020.md moved to done/, current_task.json modified — нужно закоммитить.
+3. **Task 010 orphan:** tasks/task_010.md (docs-architecture-sync-v12.493) не в очереди, superseded tasks 014/017. Осиротел.
+4. **Task 018 exists:** tasks/task_018.md (cleanup-orphan-task-010) уже создан, но не в очереди (queue был пуст).
+5. **Task manager phase logic:** get_next_phase() теперь корректно обрабатывает in_progress → IMPLEMENT (исправлено в v12.497, task 019). Но нужны тесты для всех статусов.
+6. **Tick-cycle.js:** тесты есть (tick_cycle_boundary.js, 21 checks, в run-all.js). Покрытие OK.
+7. **Magic numbers:** найдены в tickdelta.js, actions.js, hint.js и др. — но это comment-маркеры версий (v12.xxx), не магические числа. Не проблема.
+8. **Long functions:** check_long_functions.py не выдал результатов — все функции <20 строк или уже в refactor-тасках.
+
+**Actions:**
+- Созданы задачи 21-24:
+  - 21 (P3): commit-uncommitted-changes
+  - 22 (P3): docs-sync-architecture-v12.498
+  - 23 (P3): cleanup-orphan-task-010
+  - 24 (P2): test-task-manager-phase-logic
+
+**Next:** PICK_TASK — очередь содержит 4 задачи. Взять 24 (P2, test-task-manager-phase-logic) — единственная P2, баг state-machine критичен для всех прогонов.
+
+**Duration:** ~5 мин
+

@@ -1,18 +1,16 @@
-# Task 020: test-growthpertext-boundary
+# Task 020: cleanup-root-screenshots
 
 ## Цель
-Boundary-тесты growthPerTick() (G1-G10): 0 net → 0, малый net → 0 (floor), net<1%×p → min, net>1%×p → max(0.01×p), большие p, NaN, отрицательный net, idempotent, purity
+В корне 48 PNG-файлов (screenshot_*.png, donut_closeup.png и т.д.). Все в .gitignore (*.png), но занимают место. Удалить или перенести в screenshots/ (gitignored).
 
 ## Контекст
 - Файлы: TBD
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Создать файл js/tests/growthpertext_boundary.js
-2. [ ] Прямые unit-тесты G1-G10
-3. [ ] Интегрировать в run-all.js
-4. [ ] Все тесты PASS
-5. [ ] Deploy ok
+1. [ ] Создать папку screenshots/
+2. [ ] Перенести все *.png из корня в screenshots/
+3. [ ] Обновить .gitignore если нужно
 
 ## Критерии
 - Тесты PASS
@@ -20,4 +18,4 @@ Boundary-тесты growthPerTick() (G1-G10): 0 net → 0, малый net → 0 
 
 ## Статус: pending
 ## Приоритет: P3
-## Создано: 2026-12-08 16:24
+## Создано: 2026-12-08 19:42
