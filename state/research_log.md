@@ -992,3 +992,22 @@ Task 068 требовал разбить renderUpgradeBtn() на подфунк�
 - Task 078 взята в работу
 
 **Next:** IMPLEMENT — удалить task_manager_old.py
+
+---
+
+## 2026-12-08 22:58 UTC — RESEARCH (прогон 12)
+
+**Фаза:** RESEARCH
+
+**Motivation:** Очередь пуста (task 078 завершена). Нужно исследовать код и создать задачи для улучшения.
+
+**Findings:**
+1. **tickdelta.js DOM-кэш gap:** tdDeltaCell() строка 7-9 вызывает document.getElementById(id) КАЖДЫЙ ТИК (renderTickDelta → tdDeltaRows → tdDeltaCell ×6 строк). ID статичны (td-d-*). Остальные модули уже кэшируют (core.js CORE_ELS, ui.js UI_CACHE, formatters.js domCache, main.js mainDomCache, buttons.js buttonsDomCache, tick-cycle.js cycleDomCache, tickdelta.js barDomCache для bars). Gap: tdDeltaCell + renderTickDelta panelEl + renderTickDeltaPanel querySelector.
+2. **architecture.md stale:** заявляет JS-файлы 18 (production), 307 (tests), 5916 PASS. Реально: 21 production js (wc -l js/*.js), 317 test files (ls js/tests/*.js | wc -l), 5916 PASS. Нужно обновить цифры.
+3. **sliders.js пустой реэкспорт:** v12.516 (task 070) код перенесён в slider-cache/render/input. Файл оставлен "для совместимости (tests, cache-busting)". Проверить: нужны ли ссылки? Если мёртв — удалить (CODING_RULES 11).
+
+**Actions:**
+- Созданы задачи 079 (tdDeltaCell-tickdelta-dom-cache, P2), 080 (architecture-md-stale-v12.520, P3), 081 (sliders-js-empty-reexport, P3), 082 (tickdelta-panel-getElementById, P2)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — очередь: 079 (P2), 082 (P2), 080 (P3), 081 (P3). Взять 079 (tdDeltaCell DOM-кэш).
