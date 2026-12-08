@@ -177,8 +177,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
   'tickflash_guard_boundary.js',
   // v12.313 (test-markmaxed-boundary): markMaxed() M1-M9 (disabled/text/throw×2/idempotent/custom/mutation/integration)
 // v12.315 (test-tickflash-rapid-restart-boundary): tickFlash() rapid-fire scenarios R1-R7 (reflow-restart ×5+ вызовов)
-  // v12.319 (test-tickmovement-boundary): tickMovement(net, d) B1-B14 (0 direct-покрытия)
-  'tickmovement_boundary.js',
+  // v12.319 (test-tickmovement-boundary): tickMovement(net, d) B1-B14 (0 direct-покрытия) — дубль v12.372 убран (был в строке 8 и здесь)
 'tickflash_rapid_restart_boundary.js',
 // v12.315 (test-blscale-blnums-boundary): blScale/blNums direct boundary S1-S8/N1-N8 (прямые тесты, не через renderBalance)
 'blscale_blnums_boundary.js',
@@ -208,7 +207,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.357 (test-isPinned-boundary): isPinned() B1-B14 (0 isolated unit-тестов, только 4 inline-checks в setslider_split_boundary I1-I4)
 'isPinned_boundary.js',
 // v12.360 (test-setroleslider-edge-boundary): setRoleSlider() E1-E15 — 0 direct unit-тестов (только косвенно setSlider dispatch R1-R7): value=0/>labor/negative/дробные, pinned/not-pinned, симметрия wood/sci
-'test_setroleslider_edge_boundary.js','sanitize_minuszero_boundary.js','saveload_roundtrip_boundary.js']
+'test_setroleslider_edge_boundary.js','sanitize_minuszero_boundary.js','saveload_roundtrip_boundary.js',
+// v12.372 (test-runall-manifest-boundary): мета-контракт манифеста M0-M5 (орфаны/битые пути/дубли/EXCLUDED/только .js)
+'runall_manifest_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
