@@ -104,3 +104,22 @@ sliders.js НЕ мёртв — тесты зависят от него.
 Нельзя удалить без рефакторинга всех тестов.
 
 **Next:** PICK_TASK — очередь пуста (083, 084 заблокированы)
+
+## 2026-12-08 23:25 UTC — Task 085 created (tickdelta-panel-queryselector-cache)
+
+**Фаза:** RESEARCH → создание задач
+
+**Motivation:** Очередь пуста. Task 083 (TD_ROW_ELS) создан, но не в очереди. Нужно вернуть его в очередь + создать ещё 1 задачу.
+
+**Findings:**
+1. Task 083 был создан, но не добавлен в очередь (queue.json пуст)
+2. renderTickDeltaPanel: querySelector ×6/тик — кэшируем через TD_ROW_ELS
+3. Тесты патчат document.querySelector — нужен invalidate-паттерн
+4. Browser check: tick-delta panel classes корректны (pos/neg/zero после gameTick)
+
+**Actions:**
+- Создан task 085: tickdelta-panel-queryselector-cache (P2)
+- Создан task 086: research-ui-cache-invalidation (P3)
+- Очередь: 85, 86
+
+**Next:** PICK_TASK — взять task 085 (TD_ROW_ELS кэш)
