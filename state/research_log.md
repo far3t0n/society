@@ -918,3 +918,37 @@ Task 068 требовал разбить renderUpgradeBtn() на подфунк�
 - research_log.md обновлён
 
 **Next:** PICK_TASK — очередь: task 076 (P3, закрытие дубликата).
+
+---
+
+## 2026-12-08 22:52 UTC — RESEARCH (прогон 10)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=77)
+
+**Motivation:** После task 076 (close 071 duplicate) очередь пуста. Осмотр состояния tasks/, git status, поиск сирот и мёртвого кода.
+
+**Findings:**
+
+1. **Сироты в tasks/ (вне очереди, вне done/):**
+   - task_001.md ("Pick Test", пустая, TBD) — тестовая, не из реального бэклога
+   - task_071.md (duplicate) — task 076 завершена (перемещена в done/) но 071 НЕ перемещена. Цель 076 не достигнута!
+   - done/task_001.md — ДРУГАЯ задача ("Complete Test"), конфликт имён
+
+2. **task_076 завершена формально, но цель не выполнена:**
+   - 076 требовала: "Task 071 → closed (duplicate)"
+   - Факт: 071 осталась в tasks/ как сирота
+   - Вывод: complete_task() перемещает только сам task-файл, не цель таски
+
+3. **task_manager_old.py — мёртвый код в корне:**
+   - Добавлен в 615694d (v12.517) при рефакторинге task_manager
+   - Ссылок нет (проверено grep) — можно удалять (CODING_RULES 11)
+
+4. **Состояние чистое:**
+   - 5916 PASS, 0 FAIL
+   - architecture.md v12.519 == config.js v12.519 ✓
+   - git: только state/ и task-файлы (мусора нет)
+
+**Actions:**
+- Созданы задачи 077 (cleanup-orphan-tasks, P2), 078 (remove-task-manager-old, P3)
+
+**Next:** PICK_TASK — очередь: 077 (P2), 078 (P3). Взять 077.

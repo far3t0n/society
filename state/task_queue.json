@@ -1,12 +1,19 @@
 {
   "queue": [
     {
-      "id": 76,
-      "file": "/home/u/society/tasks/task_076.md",
-      "title": "close-task-071-duplicate",
+      "id": 77,
+      "file": "/home/u/society/tasks/task_077.md",
+      "title": "cleanup-orphan-tasks",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 78,
+      "file": "/home/u/society/tasks/task_078.md",
+      "title": "remove-task-manager-old",
       "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 77
+  "next_id": 79
 }
