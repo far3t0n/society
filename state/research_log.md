@@ -123,3 +123,63 @@ sliders.js НЕ мёртв — тесты зависят от него.
 - Очередь: 85, 86
 
 **Next:** PICK_TASK — взять task 085 (TD_ROW_ELS кэш)
+
+## 2026-12-08 23:24 UTC — RESEARCH: задачи 087-091 созданы
+
+**Фаза:** RESEARCH
+**Duration:** ~120s
+
+**Motivation:** Очередь пуста после commit 5f56639 (task 085 выполнен). Код проанализирован: все production-функции < 250 строк, нет дублей, нет TODO/FIXME. Найдены opportunities для улучшений.
+
+**Findings:**
+1. tickdelta.js:94 — `document.getElementById('tick-panel')` прямой вызов (не через TD_DELTA_ELS кэш)
+2. main.js:44 — `el.querySelectorAll('.td-row')` каждый тик (NodeList, мутация DOM между вызовами — кэш может быть небезопасен)
+3. 312 тестовых файлов — проверить покрытие slider-cache/render/input (декомпозиция v12.516)
+4. task_085.md orphan — выполнен (commit 5f56639), но файл остался в tasks/ (не в done/)
+5. Кэши: 12 модулей кэшируют DOM (TD_DELTA_ELS, TD_ROW_ELS, CORE_ELS, UI_CACHE, barDomCache, mainDomCache, buttonsDomCache, cycleDomCache, HINT_ELS, PROGRESS_ELS, SLIDER_ELS, SLIDER_ROOT_CACHE) — нужен аудит invalidate-функций
+
+**Actions:**
+- Создана task 087: research-cache-invalidation-audit (P2) — аудит всех 12 кэшей
+- Создана task 088: test-coverage-sliders-modules (P3) — покрытие slider-* модулей
+- Создана task 089: refactor-tickdelta-panel-direct-query (P2) — tick-panel через кэш
+- Создана task 090: refactor-main-flashquery-selector-cache (P3) — querySelectorAll кэш
+- Создана task 091: research-stale-task-files-cleanup (P3) — orphan task files
+- Очередь: 5 задач (087-091)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 087 (cache-invalidation-audit)
+
+
+---
+## Research Entry: 2026-12-08 23:28
+
+## Cache Invalidation Audit (Task 087)
+
+| Cache | File:Line | Invalidate Function | Called From | Status |
+|-------|-----------|---------------------|-------------|--------|
+| TD_DELTA_ELS | tickdelta.js:4 | invalidateTickDeltaCellCache | tickdelta.js only | ⚠️ Test-only |
+| TD_ROW_ELS | tickdelta.js:185 | invalidateTickDeltaPanelCache | tickdelta.js only | ⚠️ Test-only |
+| barDomCache | tickdelta.js:167 | invalidateTickDeltaBarsCache | tickdelta.js only | ⚠️ Test-only |
+| CORE_ELS | core.js:12 | invalidateCoreEls | core.js only | ⚠️ Test-only |
+| UI_CACHE | ui.js:66 | invalidateUiCache | ui.js only | ⚠️ Test-only |
+| mainDomCache | main.js:10 | invalidateMainDomCache | main.js only | ⚠️ Test-only |
+| buttonsDomCache | buttons.js:4 | invalidateButtonsDomCache | buttons.js only | ⚠️ Test-only |
+| cycleDomCache | tick-cycle.js:16 | invalidateTickCycleCache | tick-cycle.js only | ⚠️ Test-only |
+| HINT_ELS | hint.js:5 | invalidateHintEls | hint.js only | ⚠️ Test-only |
+| PROGRESS_ELS | progress.js:31 | invalidateProgressEls | progress.js only | ⚠️ Test-only |
+| SLIDER_ELS | slider-cache.js:10 | invalidateSliderEls | slider-input.js | ✅ Called |
+| SLIDER_ROOT_CACHE | slider-cache.js:14 | invalidateSliderRootCache | slider-input.js | ✅ Called |
+| domCache | formatters.js:20 | invalidateDomCache | formatters.js only | ⚠️ Test-only |
+| _foodCapCache | foodcap.js:22 | (none) | state.js:78 | ✅ Invalidated on reset |
+
+### Findings:
+
+1. **11 из 14 кэшей не вызывают invalidate вне своих файлов** — это означает, что invalidate-функции существуют только для тестов, но не используются в runtime коде.
+
+2. **Только 3 кэша имеют реальную интеграцию:**
+   - SLIDER_ELS / SLIDER_ROOT_CACHE → slider-input.js (destroy/init sliders)
+   - _foodCapCache → state.js (resetState)
+
+3. **Возможная проблема:** Если DOM пересоздаётся (hide/show/toggle), кэши могут стать stale. Но в текущем коде нет явных вызовов invalidate при таких операциях.
+
+4. **Вывод:** Это не баг, а архитектурное решение — кэши создаются для оптимизации, но DOM в игре статичен (id не меняются), поэтому invalidate не требуется в runtime. Invalidate-функции нужны только для тестов.

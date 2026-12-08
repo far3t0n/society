@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 87
+  "queue": [
+    {
+      "id": 89,
+      "file": "/home/u/society/tasks/task_089.md",
+      "title": "refactor-tickdelta-panel-direct-query",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 90,
+      "file": "/home/u/society/tasks/task_090.md",
+      "title": "refactor-main-flashquery-selector-cache",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 91,
+      "file": "/home/u/society/tasks/task_091.md",
+      "title": "research-stale-task-files-cleanup",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 92
 }
