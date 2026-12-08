@@ -1,28 +1,22 @@
-# Task 094: dead-code-audit-scan
+# Task 094: docs: architecture.md sync — test counts stale
 
-**Priority:** P3  
-**Category:** code-quality  
-**Estimated size:** M (30 min)
+## Цель
+architecture.md claim: 315 test files / 5922 PASS. Reality (run-all.js): 4835 PASS, 0 FAIL; js/tests/*.js on disk: 317 files. Sync lines 7-8 (header), 67 (tests section), 96 (version history). Verify counts by running suite first.
 
-## Problem
-После удаления tddeltaCellCacheTest() (task 092) нужно проверить остальные JS-файлы на мёртвый код.
+## Контекст
+- Файлы: TBD
+- Баг/фича: TBD
 
-## Task
-1. Прогрессировать все js/*.js файлы на unused functions
-2. Проверить exports в modules (если есть) — импортируются ли они?
-3. Найти functions с 0 вызовов во всём коде (prod, tests, index.html)
-4. Создать отчёт с найденными candidates
+## Шаги
+1. [ ] Run node js/tests/run-all.js, capture exact PASS count
+2. [ ] Count js/tests/*.js on disk vs manifest files[]
+3. [ ] Update architecture.md lines 7-8 (header), 67 (tests section), 96 (version history)
+4. [ ] Bump VERSION, commit + push
 
-## Commands
-```bash
-# Для каждой функции: grep -r "functionName" /home/u/society/js/
-# Если 0 результатов кроме определения — кандидат на удаление
-```
+## Критерии
+- Тесты PASS
+- Browser check (если UI)
 
-## Files
-- Все js/*.js (prod code)
-- Все js/tests/*.js (test code)
-
-## Verification
-- Отчёт с candidates (или подтверждение "dead code не найдено")
-- Созданы задачи на удаление если найдены
+## Статус: pending
+## Приоритет: P2
+## Создано: 2026-12-08 23:57

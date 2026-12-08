@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 94,
-    "file": "/home/u/society/tasks/task_094.md",
-    "title": "chore: commit task-095 done-state + next_id fix",
-    "priority": "P1",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T23:57:01.236799"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-08T23:58:12.909200"
 }
