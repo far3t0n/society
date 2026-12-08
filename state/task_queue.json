@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 93
+  "queue": [
+    {
+      "id": 94,
+      "file": "tasks/task_094.md",
+      "title": "dead-code-audit-scan",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 95,
+      "file": "tasks/task_095.md",
+      "title": "integration-test-tickdelta-cache",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 94
 }

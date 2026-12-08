@@ -224,3 +224,84 @@ sliders.js НЕ мёртв — тесты зависят от него.
 **Next:** PICK_TASK — взять task 092 (удалить мёртвую функцию)
 
 **Version:** v12.531 (architecture.md == config.js ✓)
+
+
+## 2026-12-08 23:43 UTC — RESEARCH: tasks 093-095
+
+**Motivation:** Очередь пуста. Обнаружены проблемы в docs и testing coverage.
+
+**Findings:**
+1. architecture.md footer устарел (v12.517 vs actual v12.532) — разрыв 15 версий
+2. Dead code audit не проводился после task 092 — нужно проверить остальные файлы
+3. tickdelta.js кэш не покрыт integration-тестом (только boundary)
+
+**Actions:**
+- Созданы tasks 093-095 (docs-sync, dead-code-audit, integration-test)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 093 (docs-architecture-footer-sync, small)
+
+**Version:** v12.532 (architecture.md footer sync needed)
+
+
+## 2026-12-08 23:45 UTC — RESEARCH: task 096 created
+
+**Motivation:** Очередь пуста после task 092. Найдена задача: architecture.md footer устарел (v12.517 vs actual v12.532).
+
+**Findings:**
+1. architecture.md footer: "Документация обновлена: 2026-12-08 (v12.517)" — разрыв 15 версий
+2. config.js VERSION: v12.532
+3. Recent tasks 090-092 выполнены, но не упомянуты в architecture.md
+4. Все тесты: 4821 PASS, 0 FAIL — baseline чистый
+5. Long functions audit: все < 250 строк, нет критических
+
+**Actions:**
+- Создана task 096: docs-architecture-footer-sync (P3, S-size)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 096 (docs footer sync, small)
+
+**Version:** v12.532 (architecture.md footer sync needed)
+
+
+## 2026-12-08 23:46 UTC — Task 093 RESEARCH+COMMIT (docs-architecture-footer-sync)
+
+**Фаза:** RESEARCH → IMPLEMENT → COMMIT
+
+**Motivation:** Task 093 — обновить footer architecture.md с v12.517 на v12.532, добавить историю задач 085-092.
+
+**Findings:**
+1. architecture.md footer: "Документация обновлена: 2026-12-08 (v12.517)" — устарел на 15 версий
+2. config.js VERSION: v12.532 (актуальная)
+3. Recent tasks: 085 (TD_ROW_ELS), 089 (tickPanelEl cache), 090 (tdRowListCache), 092 (remove dead code)
+4. Test baseline: 4821 PASS, 0 FAIL — чистый
+
+**Actions:**
+1. Обновлён footer: v12.517 → v12.532
+2. Добавлена история версий v12.528-v12.532 (tasks 085-092)
+3. Git commit c60ce41: "docs(architecture): sync footer to v12.532, add tasks 085-092 history"
+4. Task 093 completed через task_manager
+
+**Version:** v12.532 (architecture.md == config.js ✓)
+
+**Next:** PICK_TASK — очередь содержит tasks 094-095
+
+## 2026-12-08 23:47 UTC — Task 093 COMMIT + queue rebuild
+
+**Фаза:** COMMIT → PICK_TASK
+
+**Actions:**
+1. Task 093 (docs-architecture-footer-sync) completed
+2. Commit c60ce41: architecture.md footer sync v12.532
+3. Обнаружены orphan task files (094, 095) — не в очереди
+4. Queue rebuild: tasks 094-095 добавлены обратно
+5. Phase: PICK_TASK (queue has 2 tasks: 094, 095)
+
+**Findings:**
+- Task files exist on disk but queue was empty (inconsistency)
+- Fixed by scanning tasks/*.md and rebuilding queue
+
+**Version:** v12.532 (architecture.md == config.js ✓, deployed)
+
+**Next:** PICK_TASK — взять task 094 (dead-code-audit-scan)
+
