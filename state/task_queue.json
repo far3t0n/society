@@ -1,40 +1,19 @@
 {
   "queue": [
     {
-      "id": 79,
-      "file": "/home/u/society/tasks/task_079.md",
-      "title": "tdDeltaCell-tickdelta-dom-cache",
+      "id": 85,
+      "file": "/home/u/society/tasks/task_085.md",
+      "title": "tickdelta-panel-queryselector-cache",
       "priority": "P2",
       "status": "pending"
     },
     {
-      "id": 80,
-      "file": "/home/u/society/tasks/task_080.md",
-      "title": "architecture-md-stale-v12.520",
+      "id": 86,
+      "file": "/home/u/society/tasks/task_086.md",
+      "title": "research-ui-cache-invalidation",
       "priority": "P3",
       "status": "pending"
-    },
-    {
-      "id": 81,
-      "file": "/home/u/society/tasks/task_081.md",
-      "title": "sliders-js-empty-reexport",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 82,
-      "file": "/home/u/society/tasks/task_082.md",
-      "title": "tickdelta-panel-getElementById",
-      "priority": "P2",
-      "status": "pending",
-      "steps": [
-        "Создать TD_PANEL_ELS кэш для #tick-panel",
-        "renderTickDelta: getElementById → кэш",
-        "renderTickDeltaPanel: querySelector ×6 → кэш TD_ROW_ELS",
-        "invalidateTickDeltaPanelCache() для тестов",
-        "Тесты PASS"
-      ]
     }
   ],
-  "next_id": 83
+  "next_id": 87
 }
