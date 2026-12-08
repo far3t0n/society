@@ -61,7 +61,8 @@ function clampRoles() {
 // tickFood: 1 computeFood за тик (было: 2 — stale + fresh; v11.99 fresh после kill).
 // deficit = 0 → возвращает входной food без пересчёта (behavior 1:1).
 function killDeficit(food) {
-    const deficit = Math.max(0, food.consumption - Math.floor(food.produced));
+    // v12.492 (task 002, шаг 2/5): deficit — единая точка (computeFoodDeficit в sliders.js).
+    const deficit = computeFoodDeficit(food);
     if (deficit <= 0) return food;
     // v12.6 (bug-killdeficit-log-mismatch): kill ограничен ДОСТУПНЫМИ людьми (people - ww - priests),
     // не state.people — иначе distributeKill: people = kill - wood - priests > доступных → state.people < 0.

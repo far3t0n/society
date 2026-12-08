@@ -14,6 +14,13 @@ function foodLabor() {
     return Math.max(0, laborTotal() - state.woodWorkers - state.priests);
 }
 
+// v12.492 (task 002, шаг 1/5): deficit — ЕДИНАЯ точка расчёта нехватки еды.
+// deficit = consumption - floor(produced). Если > 0 — люди умирают (killDeficit).
+// Используется в UI (tickdelta, balance) и в killDeficit (game.js).
+function computeFoodDeficit(food) {
+    return Math.max(0, food.consumption - Math.floor(food.produced));
+}
+
 function laborTotal() {
     return state.people * getLaborEff();
 }
