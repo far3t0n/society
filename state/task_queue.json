@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 61
+  "queue": [
+    {
+      "id": 61,
+      "file": "/home/u/society/tasks/task_061.md",
+      "title": "research-emergent-behavior-opportunities",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 62
 }
