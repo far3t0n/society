@@ -123,8 +123,10 @@ function renderTickDeltaBars(rowId, ctx) {
     if (!bar) throw new Error('renderTickDeltaBars: нет #td-' + rowId + '-fill'); // v9.3: явный (CODING_RULES 12)
     if (rowId === 'net') {
         // v9.7 (refactor-growth-single): net-flow = GROWTH bar — growthPerTick (единая точка game.js)
-        const share = Math.max(growthPerTick(food.netSurplus), CONFIG.UI.EPSILON); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
-        bar.style.width = pct(growthPerTick(food.netSurplus), share) + '%';
+        // v12.463 (refactor-growthpertick-double-call): один вызов на тик вместо двух (было: share + width)
+        const g = growthPerTick(food.netSurplus); // v11.5: Infinity -> net (min(1%p,net)<=net, net<=0 -> 0)
+        const share = Math.max(g, CONFIG.UI.EPSILON);
+        bar.style.width = pct(g, share) + '%';
     } else {
         // v12.170 (bug-tdrows-barid): barId='prod'/'cons' — проверка по barId, не id ('produced'/'consumption')
         const val = rowId === 'prod' ? food.produced : food.consumption;

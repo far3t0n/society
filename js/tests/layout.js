@@ -108,7 +108,7 @@ check('v6.0: CSS .td-sci-bar (3px, bottom, overflow hidden)', html.includes('.ti
 check('v6.0: CSS .td-sci-fill (purple, transition 0.4s)', html.includes('.tick-delta .td-sci-fill { height: 100%; width: 0; background: #b09aff; border-radius: 2px; transition: width 0.4s ease; }'));
 check('v6.0: ui.js renderTickDelta sci-bar width = |d.sci|/scienceRate() (v11.2: через pct)', uiSrc.includes("pct(Math.abs(d.sci), Math.max(rate, CONFIG.UI.EPSILON)) + '%';") || uiSrc.includes("row.bar")); // v12.129: sci-bar → renderTickDeltaBars (row.bar)
 // v6.2: net-bar — growth bar (net-flow v5.9 |net|/max(prod,cons) → growth/min(1%*p,net)-share)
-check('v9.7: ui.js renderTickDelta net-bar = GROWTH (growthPerTick единая точка game.js; v11.2: через pct)', uiSrc.includes("bar.style.width = pct(growthPerTick(food.netSurplus), share) + '%';"));
+check('v9.7: ui.js renderTickDelta net-bar = GROWTH (growthPerTick единая точка game.js; v12.463: один вызов)', uiSrc.includes("bar.style.width = pct(g, share) + '%';"));
 
 check('v6.8: renderTickDelta — set td-v-sci = stok (floor) + td-d-sci = D za tik (td-sci-per-tick ubran v6.8)',
     uiSrc.includes("c.state.science") && uiSrc.includes("c.d.sci") && !uiSrc.includes("set('td-sci-per-tick"));
@@ -182,7 +182,7 @@ check('v6.2: CSS .td-delta.tick-pulse (net-delta flash в момент тика)
 // v11.14 (refactor-tickdeltafood): td-d-net через tdDeltaTxt (3 дубля → 1 формула)
 check('v11.14: tickdelta.js renderTickDeltaFood — td-d-net = tdDeltaTxt(net - lastTick.net) (v11.59: ui.js → tickdelta.js)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes("c.food.netSurplus - c.lastTick.net"));
 // v11.5: Infinity -> net (магическое число, CODING_RULES 10; min(1%p,net)<=net, net<=0 -> 0)
-check('v11.5: tickdelta.js net-bar share = growthPerTick(net) (нет Infinity; v11.59)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('const share = Math.max(growthPerTick(food.netSurplus), CONFIG.UI.EPSILON);'));
+check('v11.5: tickdelta.js net-bar share = growthPerTick(net) (нет Infinity; v12.463: g — один вызов)', fs.readFileSync(path.join(root, 'js/tickdelta.js'),'utf8').includes('const share = Math.max(g, CONFIG.UI.EPSILON);'));
 check('v9.7: game.js growthPerTick — единая точка growth (min(1%*p, net))', fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('function growthPerTick(net)') && fs.readFileSync(path.join(root, 'js/game.js'),'utf8').includes('Math.max(0, Math.min(state.people * CONFIG.FOOD.GROWTH_RATE, net))'));
 check('v9.1: main.js tickFlash — pulse Δ-цели (v12.200: из tdDeltaIds/TD_ROWS)', fs.readFileSync(path.join(root, 'js/main.js'),'utf8').includes("for (const id of tdDeltaIds())"));
 // v6.1 (global-UI): flow-polozy dorycha/potreblenie — value / max(prod,cons)
