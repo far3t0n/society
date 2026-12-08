@@ -179,6 +179,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'workrow_structure_boundary.js',
 // v12.321 (test-stick-v7-boundary): stickProduction/stickConsumption/stickBonusLabor edge cases E1-E25 (дробные/overflow/NaN/monotonicity/purity)
 'stick_v7_boundary.js',
+// v12.324 (test-state-structure-keys-boundary): структура DEFAULT_STATE/state K1-K10 (0 прямых тестов было)
+'state_structure_keys_boundary.js',
 
 
   'markmaxed_boundary.js']
