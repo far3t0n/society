@@ -93,41 +93,10 @@ gameTick():
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)
-- **v12.x** — тесты (5831 PASS, boundary, integration, regression)
-- **v12.480** — optimize foodCapSlots cache (task 012)
-- **v12.481** — refactor-renderSliders-split: ensureSliderRoot extracted (task 013)
-- **v12.482** — test-scicelpercap-boundary (task 015) + test-upgradebuttons-boundary (task 017)
-- **v12.483** — test-donutwoodpct-boundary (task 018)
-- **v12.484** — test-gametick-orchestration-boundary GT1-GT12 (task 021)
-- **v12.485** — test-clamproles-boundary T8-T10 (task 023)
-- **v12.486** — CONFIG.TICK_CYCLE.DASH_LEN=565, tick-cycle.js literals→CONFIG (task 025)
-- **v12.487** — test sliderFoodVal boundary F5-F6 (task 026, pin asymmetry)
-- **v12.488** — test-tdrows-table-boundary TD_ROWS T1-T11
-- **v12.489** — deltaObject() — единая точка Δ-вычислений (task 028)
-- **v12.490** — blNums() inline pos/neg → classifyValue (task 029, CODING_RULES 3)
-- **v12.491** — foodWorkers в DEFAULT_STATE + foodLabor() единая точка (task 001 step 2)
-- **v12.492** — computeFoodDeficit() единая точка deficit, killDeficit использует (task 002)
-- **v12.493** — scienceRate() = priests×PRIEST_MULT×prestigeMult() (task 004)
-- **v12.494** — applyGrowth cap-check + 18 boundary tests (task 005); cleanup orphan task files (task 013)
-- **v12.495** — DOM-cache hint.js + progress.js: HINT_ELS, PROGRESS_ELS, hintEl()/progressEl() helpers, invalidateHintEls()/invalidateProgressEls() (task 015)
-- **v12.496** — cleanup: root scripts → scripts/ (9 temp .py files), orphan task copies → done/, .gitignore /*.md (task 016)
-- **v12.497** — fix get_next_phase() in task_manager.py: in_progress → IMPLEMENT (was COMMIT) (task 019)
-- **v12.498** — cleanup root screenshots (48 PNG → screenshots/) (task 020)
-- **v12.499** — unit-тесты get_next_phase() (task 024)
-- **v12.500** — remove dead p4.js (task 027)
-- **v12.501** — TODO.md → ссылка на task_queue.json (task 028)
-- **v12.502** — fix-check-orphans-script: парсинг run-all.js с удалением комментариев (task 031)
-- **v12.503** — refactor-computefood-split: computeFood() → sub-функции computeFoodProduction(), computeFoodConsumption() (CODING_RULES 1-2) (task 032)
-- **v12.504** — computefood_consumption_production_boundary.js: 11 тестов (task 035)
-- **v12.505** — fix complete_task() silent-fail CLI (task 039)
-- **v12.506** — laborDays учитывает stickBonusLabor (task 040, шаг 3/7)
-- **v12.507** — WOOD_DIV=4: wood workers max = people/4 (task 043)
-- **v12.508** — slider tests updated for WOOD_DIV=4 (task 048)
-- **v12.509** — CPP7-CPP8: computeFoodProduction edge tests (eff=0, huge ww) (task 050)
-- **v12.511** — refactor-buttons-renderupgradebtn-split (task 062)
-- **v12.512** — test-integration-game-cycle (task 063), sliders analysis (task 064)
-- **v12.513** — test-save-load-corrupted-integration C1-C10 (task 066)
-- **v12.514** — docs-coding-rules-examples: добавлены примеры violation→fix в CODING_RULES.md (task 067)
+- **v12.x** — тесты (5890 PASS, boundary, integration, regression)
+- **v12.515** — refactor-state-console-warn (task 069)
+- **v12.516** — refactor-sliders-decomposition complete (task 070)
+- **v12.517** — task_manager refactor + unit tests (task 073)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -135,4 +104,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-08 (v12.514)*
+*Документация обновлена: 2026-12-08 (v12.517)*

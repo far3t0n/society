@@ -1,12 +1,11 @@
 {
   "current_task": {
-    "id": 73,
-    "file": "/home/u/society/tasks/task_073.md",
-    "title": "test-task-manager-unit",
-    "priority": "P2",
-    "status": "in_progress",
-    "block_reason": "Testing phase"
+    "id": 74,
+    "file": "/home/u/society/tasks/task_074.md",
+    "title": "research-stale-entries-cleanup",
+    "priority": "P3",
+    "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:42:18.263597"
+  "last_updated": "2026-12-08T22:46:01.664483"
 }
