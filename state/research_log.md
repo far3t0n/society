@@ -952,3 +952,43 @@ Task 068 требовал разбить renderUpgradeBtn() на подфунк�
 - Созданы задачи 077 (cleanup-orphan-tasks, P2), 078 (remove-task-manager-old, P3)
 
 **Next:** PICK_TASK — очередь: 077 (P2), 078 (P3). Взять 077.
+
+---
+
+## 2026-12-08 22:55 UTC — COMMIT (прогон 11)
+
+**Фаза:** COMMIT (task 077 выполнена)
+
+**Motivation:** Task 077 — cleanup сирот из tasks/. Задача взята в PICK_TASK, реализована за один прогон (мелкая задача). Сироты перемещены, конфликты имён решены, тесты PASS.
+
+**Findings:**
+1. task_001.md (Pick Test) — пустая тестовая задача, перемещена в done/task_001_pick_test.md
+2. task_071.md (duplicate) — закрыта через task 076, но не перемещена. Перемещена в done/task_071_duplicate.md
+3. Конфликт имён: done/task_001.md (Complete Test) переименован в task_001_complete_test.md
+4. Тесты: 5916 PASS, 0 FAIL ✓
+
+**Actions:**
+- Сироты перемещены из tasks/ в done/
+- Конфликт имён решён (переименование done/task_001.md)
+- Git commit fcca4df: "v12.519: task 077 — cleanup orphan tasks"
+- Deploy в /tmp/far3t0n.github.io/society/
+- Task 077 → completed
+
+**Next:** PICK_TASK — очередь: task 078 (remove-task-manager-old, P3). Взять 078.
+
+---
+
+## 2026-12-08 22:55 UTC — PICK_TASK (прогон 11)
+
+**Фаза:** PICK_TASK
+
+**Motivation:** Task 077 завершена. В очереди task 078 (remove-task-manager-old, P3). Взять и выполнить.
+
+**Findings:**
+- Очередь: task 078 (P3)
+- Состояние чистое после task 077
+
+**Actions:**
+- Task 078 взята в работу
+
+**Next:** IMPLEMENT — удалить task_manager_old.py

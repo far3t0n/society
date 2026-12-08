@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-08T22:55:19.473823"
+  "current_task": {
+    "id": 78,
+    "file": "/home/u/society/tasks/task_078.md",
+    "title": "remove-task-manager-old",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-08T22:57:02.604330"
 }

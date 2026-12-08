@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 78,
-      "file": "/home/u/society/tasks/task_078.md",
-      "title": "remove-task-manager-old",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 79
 }
