@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 34,
-    "file": "/home/u/society/tasks/task_034.md",
-    "title": "cleanup-done-tasks",
-    "priority": "P3",
-    "status": "in_progress"
-  },
-  "last_updated": "2026-12-08T20:29:30.129133",
-  "phase": "IMPLEMENT"
+  "current_task": null,
+  "last_updated": "2026-12-08T20:29:41.618290",
+  "phase": "NO_TASKS"
 }
