@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 58,
-      "file": "/home/u/society/tasks/task_058.md",
-      "title": "test-sim-js-split",
-      "priority": "P3",
+      "id": 59,
+      "file": "/home/u/society/tasks/task_059.md",
+      "title": "fix-check-orphans-script-v2",
+      "priority": "P2",
       "status": "pending"
     }
   ],
-  "next_id": 59
+  "next_id": 60
 }
