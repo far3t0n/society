@@ -3,7 +3,7 @@
 // (#tick, глобальный stub getElementById=()=>null); guard'ы #hex-home/#people-d/#donut/
 // #eq-fill/#balance (CODING_RULES 12) недостижимы. Здесь: поочерёдный null каждого узла.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['main.js'], '{ flashExternals, pulse }');
+const API = makeAPI(['main.js'], '{ flashExternals, pulse, invalidateMainDomCache }');
 const __els = API.__els;
 
 let pass = 0, fail = 0;
@@ -18,6 +18,7 @@ function threwMsg(fn) {
 const realGE = API.document.getElementById;
 // per-id null: остальные узлы остаются (AUTO_IDS создаёт их лениво)
 function withMissing(id, fn) {
+    API.invalidateMainDomCache(); // v12.404: сброс кэша перед каждым throw-тестом
     API.document.getElementById = (gid) => gid === id ? null : realGE(gid);
     try { return fn(); } finally { API.document.getElementById = realGE; }
 }
@@ -43,7 +44,8 @@ function withMissing(id, fn) {
   check('T5: null #balance → throw "нет #balance"', msg !== null && msg.includes('нет #balance'), msg); }
 
 // T6: все 6 узлов на месте → не throw + каждый получил свой класс (happy-path регресс)
-{ let crashed = null;
+{ API.invalidateMainDomCache(); // v12.404: сброс кэша для happy-path
+  let crashed = null;
   try { API.flashExternals(); } catch (e) { crashed = e.message; }
   check('T6a: все узлы → не throw', crashed === null, crashed);
   const cls = { 'tick': 'tick-pulse', 'hex-home': 'tick-pulse', 'people-d': 'tick-pulse',

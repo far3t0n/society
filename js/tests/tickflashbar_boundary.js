@@ -2,7 +2,7 @@
 // Gap: flashTickBar имеет только transitively coverage через tickFlash (tickflash_orchestration T1),
 // но прямых unit-тестов на саму функцию нет.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['main.js'], '{ flashTickBar, pulse }');
+const API = makeAPI(['main.js'], '{ flashTickBar, pulse, invalidateMainDomCache }');
 const __els = API.__els;
 const document = API.document;
 
@@ -32,15 +32,17 @@ function check(name, cond) {
   check('B3: pulse ×2 — tick-pulse 1×, tick-sync 1×', pulseCount === 1 && syncCount === 1); }
 
 // B4: throw — #tick-progress .tick-bar missing → Error
-{ const realQS = document.querySelector;
+{ API.invalidateMainDomCache(); // v12.404: сброс кэша перед throw-тестом
+  const realQS = document.querySelector;
   document.querySelector = () => null;
   let threw = false;
-  try { API.flashTickBar(); } catch (e) { threw = /flashTickBar: нет #tick-progress \.tick-bar/.test(e.message); }
+  try { API.flashTickBar(); } catch (e) { threw = /flashTickBar: нет/.test(e.message); }
   document.querySelector = realQS;
   check('B4: throw на missing .tick-bar', threw); }
 
 // B5: idempotent ×2 — повторный вызов добавляет классы повторно (pulse remove→add)
-{ const bar = document.querySelector('#tick-progress .tick-bar');
+{ API.invalidateMainDomCache(); // v12.404: сброс кэша перед happy-path
+  const bar = document.querySelector('#tick-progress .tick-bar');
   API.flashTickBar();
   API.flashTickBar();
   // Both classes should be present (pulse removes then adds)

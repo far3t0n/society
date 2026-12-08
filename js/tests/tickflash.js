@@ -24,7 +24,7 @@ check('v2.8: CSS td-net .td-row-v inherit (color goes to value)', html.includes(
 check('v2.8: CSS .tick-bar.tick-pulse (flash)', html.includes('#tick-progress .tick-bar.tick-pulse { animation: tickbar 1s linear infinite, tickbarflash 0.5s ease-out; }'));
 check('v2.8: keyframes tickbarflash', html.includes('@keyframes tickbarflash'));
 // main.js: flash the bar on tick
-check('v2.8: main.js tickFlash → tick-bar pulse', main.includes("const b = document.querySelector('#tick-progress .tick-bar');"));
+check('v2.8: main.js tickFlash → tick-bar pulse', main.includes("mainDomCache['tick-bar'] = document.querySelector('#tick-progress .tick-bar');"));
 check('v9.1: main.js tickFlash → bar pulse + tick-sync', main.includes('pulse(b, \'tick-pulse\')') && main.includes('pulse(b, \'tick-sync\')'));
 // tdDeltaRows: net row carries pos/neg class (existing behavior, regression)
 const ui = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8'); // v11.59: tickdelta.js (было ui.js)

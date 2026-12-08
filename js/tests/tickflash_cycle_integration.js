@@ -9,7 +9,7 @@
 // T4: resetTickCycle DOM-контракт после tickFlash (dashoffset '565', animationPlayState 'running')
 // T5: gameTick() (полный пайплайн v0.87) → tickFlash → resetTickCycle
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['tick-cycle.js', 'main.js'], '{ tickFlash, resetTickCycle, gameTick }');
+const API = makeAPI(['tick-cycle.js', 'main.js'], '{ tickFlash, resetTickCycle, gameTick, invalidateMainDomCache }');
 const __els = API.__els;
 const paint = __els['tick-cycle-paint'];
 const hand = __els['tick-cycle-hand'];
@@ -59,6 +59,7 @@ check('T2: tickFlash() ×2 → resetTickCycle ×2 (оба раза running)',
 
 // T3: throw-путь #tick-panel → resetTickCycle() НЕ вызван
 resetHand();
+API.invalidateMainDomCache(); // v12.404: сброс кэша перед throw-тестом
 API.document.getElementById = function(id) {
     if (id === 'tick-panel') return null;
     return realGE.call(this, id);
@@ -70,6 +71,7 @@ check('T3: tickFlash() throw → resetTickCycle() НЕ вызван', threw && h
 
 // T4: DOM-контракт reset после tickFlash
 resetHand();
+API.invalidateMainDomCache(); // v12.404: сброс кэша перед happy-path
 API.tickFlash();
 check('T4a: reset animationPlayState running (paint)', paint.style.animationPlayState === 'running');
 check('T4b: reset animationPlayState running (hand)', hand.style.animationPlayState === 'running');
@@ -78,9 +80,11 @@ check('T4d: paint dashoffset 565 (reflow сброс)', paint.style.strokeDashoff
 
 // T5: gameTick() (полный пайплайн v0.87) → tickFlash → resetTickCycle
 resetHand();
+API.invalidateMainDomCache(); // v12.404: сброс кэша перед happy-path
 API.gameTick();
 check('T5: gameTick() → resetTickCycle() (hand.animationPlayState = running)', hand.style.animationPlayState === 'running');
 resetHand();
+API.invalidateMainDomCache(); // v12.404: сброс кэша перед happy-path
 API.gameTick();
 check('T5b: gameTick() ×2 → resetTickCycle ×2', hand.style.animationPlayState === 'running');
 

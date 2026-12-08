@@ -5,7 +5,7 @@
 // T1-T6: side-effects всех 4 подфункций через tickFlash + throw-guard.
 // Порядок extraFiles: tick-cycle.js ДО main.js (main.js исполняет initTickCycle на eval).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['tick-cycle.js', 'main.js'], '{ tickFlash, tdDeltaIds }');
+const API = makeAPI(['tick-cycle.js', 'main.js'], '{ tickFlash, tdDeltaIds, invalidateMainDomCache }');
 const __els = API.__els;
 const document = API.document;
 
@@ -22,11 +22,12 @@ function check(name, cond) {
   check('T1: tickFlash → .tick-bar tick-sync', bar.added.includes('tick-sync')); }
 
 // T2: tickFlash() → все 6 Δ-узлов (tdDeltaIds) получают tick-pulse (flashTickPanel side-effect)
+// v12.404: Δ-id теперь через getCachedMainEl (mainDomCache), не querySelector
 { const deltaIds = API.tdDeltaIds();
   check('T2: tdDeltaIds = 6 узлов', deltaIds.length === 6);
   API.tickFlash();
   const allPulsed = deltaIds.every(id =>
-      __els['tick-delta'].querySelector('#' + id).added.includes('tick-pulse'));
+      __els[id] && __els[id].added.includes('tick-pulse'));
   check('T2: tickFlash → все 6 Δ-узлов tick-pulse', allPulsed); }
 
 // T3: tickFlash() → все 6 externals TARGETS получают свой класс (flashExternals side-effect)
@@ -47,7 +48,9 @@ function check(name, cond) {
   check('T5: tickFlash ×2 → .tick-bar added ×4 (2 на вызов)', bar.added.length === before + 4); }
 
 // T6: throw #tick-panel → ни один side-effect не выполнен (guard до подфункций)
-{ const realGE = document.getElementById;
+// v12.404: сброс кэша перед throw-тестом
+{ API.invalidateMainDomCache();
+  const realGE = document.getElementById;
   document.getElementById = (id) => (id === 'tick-panel' ? null : realGE(id));
   const bar = document.querySelector('#tick-progress .tick-bar');
   const beforeBar = bar.added.length;

@@ -3,6 +3,23 @@
 // flash/pulse сдвигались от реального тика (чувствование тика = мигание В МОМЕНТ тика).
 // v9.1 (refactor-tickflash): pulse — единая точка remove→reflow→add (было 9 дублей в tickFlash).
 // reflow (void offsetWidth) перезапускает CSS-анимацию: без него pulse не мигает повторно.
+
+// v12.404 (optimize-main-dom-cache): DOM-кэш для flash-функций
+// getElementById/querySelector вызываются каждый тик (tickFlash), но элементы статичны.
+// Кэш уменьшает DOM-операции, повышает performance.
+const mainDomCache = {};
+
+function getCachedMainEl(id) {
+    if (!(id in mainDomCache)) {
+        mainDomCache[id] = document.getElementById(id);
+    }
+    return mainDomCache[id];
+}
+
+function invalidateMainDomCache() {
+    for (const k of Object.keys(mainDomCache)) delete mainDomCache[k];
+}
+
 function pulse(el, cls) {
     // v11.8: guard-silence → throw (CODING_RULES 12) — все вызовы с конкретными id, есть в index.html
     if (!el) throw new Error('pulse: нет el');
@@ -12,7 +29,7 @@ function pulse(el, cls) {
 }
 function flashTickPanel() {
     // v3.11 (B25): flash на обёртке #tick-panel (строки мигают, страница не дёргается)
-    const el = document.getElementById('tick-delta');
+    const el = getCachedMainEl('tick-delta');
     // v11.9: if(!el) return → throw (CODING_RULES 12) — узел статичен в index.html
     if (!el) throw new Error('flashTickPanel: нет #tick-delta');
     pulse(el, 'tick-flash');
@@ -21,14 +38,18 @@ function flashTickPanel() {
     // v6.2/v6.6 (global-UI): pulse на Δ-значения (что произошло за тик)
     // v12.200 (refactor-tickflash-delta-ids): Δ-id из TD_ROWS (tickdelta.js, единая точка) —
     // hardcoded список убран; теперь 6 узлов (включая td-d-tick, был пропущен).
+    // v12.404: Δ-id кэшируются (getElementById вызывается каждый тик, но id статичны)
     for (const id of tdDeltaIds()) {
-        pulse(el.querySelector('#' + id), 'tick-pulse');
+        const deltaEl = getCachedMainEl(id);
+        if (!deltaEl) throw new Error('flashTickPanel: нет #' + id);
+        pulse(deltaEl, 'tick-pulse');
     }
 }
 function flashExternals() {
     // v2.0: hex 🏠 — мигает в момент тика (дом = деревня живёт)
     // v11.43: getElementById -> throw (CODING_RULES 12)
     // v12.37 (refactor-flashexternals-table): 4×(getId+throw+pulse) → таблица (CODING_RULES 3)
+    // v12.404: TARGETS элементы кэшируются (getElementById вызывается каждый тик, но id статичны)
     const TARGETS = [
         ['tick', 'tick-pulse'],
         ['hex-home', 'tick-pulse'],
@@ -40,7 +61,7 @@ function flashExternals() {
         ['balance', 'bl-flash'],
     ];
     for (const [id, cls] of TARGETS) {
-        const el = document.getElementById(id);
+        const el = getCachedMainEl(id);
         if (!el) throw new Error('flashExternals: нет #' + id);
         pulse(el, cls);
     }
@@ -51,14 +72,19 @@ function flashTickBar() {
     // полоса заканчивается ДО/ПОСЛЕ фактического тика. Fix: reflow-restart —
     // анимация ВСЕГДА начинается с тика, заканчивается на следующем. UI-only, математика 1:1.
     // v11.43: guard-silence -> throw (CODING_RULES 12) - uzel statichen v index.html
-    const b = document.querySelector('#tick-progress .tick-bar');
+    // v12.404: .tick-bar кэшируется (querySelector вызывается каждый тик, но элемент статичен)
+    if (!('tick-bar' in mainDomCache)) {
+        mainDomCache['tick-bar'] = document.querySelector('#tick-progress .tick-bar');
+    }
+    const b = mainDomCache['tick-bar'];
     if (!b) throw new Error('flashTickBar: нет #tick-progress .tick-bar');
     pulse(b, 'tick-pulse'); pulse(b, 'tick-sync');
 }
 // v11.11: tickFlash 28→оркестратор 3 подфункции (flashTickPanel/flashExternals/flashTickBar)
 function tickFlash() {
     // v11.43: getElementById -> throw (CODING_RULES 12)
-    const panel = document.getElementById('tick-panel');
+    // v12.404: #tick-panel кэшируется (getElementById вызывается каждый тик, но элемент статичен)
+    const panel = getCachedMainEl('tick-panel');
     if (!panel) throw new Error('tickFlash: нет #tick-panel');
     pulse(panel, 'tick-flash');
     flashTickPanel();
