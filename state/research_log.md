@@ -831,3 +831,24 @@ function computeFoodProduction(eff, cap) {
 - Создана задача 053: fix-computeFoodProduction-use-foodWorkers (P0)
 
 ### Next: PICK_TASK — очередь: 053 (P0). Взять 053.
+
+
+## 2026-12-08 22:01:36 (прогон 4)
+**Фаза:** RESEARCH
+**Результат:** Очередь задач пуста. Кодовая база в хорошем состоянии (5848 тестов PASS, v12.510).
+
+**Найденные проблемы:**
+1. **js/sliders.js** — самый большой файл (374 строки, 36 функций), хотя все <25 строк. Возможна декомпозиция на подмодули.
+2. **js/buttons.js:37-73** — renderUpgradeBtn() 36 строк (превышает CODING_RULES 10-20).
+3. **Отсутствие integration-тестов** — только unit/boundary тесты. Нет тестов полного игрового цикла.
+4. **js/state.js:45** — console.warn при повреждённом save (не критично, но может быть заменено на логирование).
+5. **Архитектура** — документация актуальна (v12.510 синхронизирована).
+
+**Предложения для новых задач:**
+- refactor-buttons-renderUpgradeBtn: Разбить renderUpgradeBtn на подфункции (CODING_RULES 2)
+- test-integration-game-cycle: Integration-тесты полного игрового цикла (tick→render→save)
+- refactor-sliders-decompose: Декомпозиция sliders.js на модули (food-labor, role-sliders, slider-cache)
+- test-save-load-integration: Integration-тесты save/load с повреждёнными данными
+- docs-coding-rules-examples: Добавить примеры violations/fixes в CODING_RULES.md
+
+**Статус:** Переход в PICK_TASK (после создания задач)

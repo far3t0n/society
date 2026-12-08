@@ -34,10 +34,14 @@ function markMaxed(btn, costEl, text) {
 
 // v11.88 (refactor-buttons-yield-dup): общая структура upgrade-кнопки (3 дубля → 1 helper).
 // maxed → markMaxed; non-maxed → disabled + costText.
-function renderUpgradeBtn(btnId, costId, maxed, maxedText, cost, txt) {
-    // v12.421: DOM-кэш (getElementById → getCachedButtonsEl, id статичны)
+// v12.511 (task 062): renderUpgradeBtn разбит на buildUpgradeBtnHtml + applyUpgradeBtnState (CODING_RULES 2)
+function buildUpgradeBtnHtml(btnId, maxed, cost) {
     const btn = getCachedButtonsEl(btnId);
     if (!btn) throw new Error('renderUpgradeBtn: нет #' + btnId);
+    return btn;
+}
+
+function applyUpgradeBtnState(btn, costId, maxed, maxedText, cost, txt) {
     const costEl = getCachedButtonsEl(costId);
     if (!costEl) throw new Error('renderUpgradeBtn: нет #' + costId);
     if (maxed) {
@@ -46,6 +50,12 @@ function renderUpgradeBtn(btnId, costId, maxed, maxedText, cost, txt) {
         btn.disabled = state.science < cost;
         costEl.textContent = txt;
     }
+}
+
+function renderUpgradeBtn(btnId, costId, maxed, maxedText, cost, txt) {
+    // v12.421: DOM-кэш (getElementById → getCachedButtonsEl, id статичны)
+    const btn = buildUpgradeBtnHtml(btnId, maxed, cost);
+    applyUpgradeBtnState(btn, costId, maxed, maxedText, cost, txt);
 }
 
 // v11.96 (refactor-buttons-upgrade-dup): 3 дубля upgrade-кнопки → таблица UPGRADES + loop.
