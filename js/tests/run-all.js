@@ -21,6 +21,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tdrowcls_edge_boundary.js',
 // v12.295 (test-tdrow-structure-boundary): TD_ROWS структура E1-E15 (поля cls/posOnly/barId/bar/rate)
 'tdrow_structure_boundary.js',
+// v12.438 (test-renderdelta-lasttick-boundary): renderTickDelta() integration boundary R1-R12 (lastTick snapshot contract)
+'renderdelta_lasttick_boundary.js',
 // v12.297 (test-flashexternals-idempotent): flashExternals() — idempotent ×2/×3 (pulse remove→add)
 'flashexternals_idempotent.js',
 // v12.309 (test-donutwoodpct-boundary): donutWoodPct() W1-W12 (clamp/guard/idempotent/integration)
