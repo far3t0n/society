@@ -47,7 +47,8 @@ function renderCorePeople(noTick, d) {
     els.people.textContent = fmtTick(state.people); // v12.92 (bug-donut-static): дробный people видно
     tdDeltaCell('people-d', d.people, CONFIG.UI.EPSILON, false, 'st-delta', noTick);
     els.labor.textContent = fmtMult(getLaborEff());
-    els.laborDays.textContent = fmtTick(state.people * getLaborEff());
+    // v12.505 (task 040): laborDays = people×eff + stickBonusLabor (палки = bonus labor)
+    els.laborDays.textContent = fmtTick(state.people * getLaborEff() + stickBonusLabor());
 }
 function invalidateCoreEls() {
     for (const k of Object.keys(CORE_ELS)) delete CORE_ELS[k];
