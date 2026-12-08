@@ -301,7 +301,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.494 (test-applygrowth-cap-check-boundary): applyGrowth cap-check C1-C18 — cap не превышается, growth до cap, territory/yield → cap растёт
 'applygrowth_cap_check_boundary.js',
 // v12.96 (task 028): deltaObject(s, lt) — чистая функция Δ-объекта (T1-T6: identical/positive/negative/zero/no-mutate/float)
-'delta_object_boundary.js'];
+'delta_object_boundary.js',
+// v12.504 (task 035, шаг 1/5): computeFoodConsumption/computeFoodProduction — прямые unit-тесты (CPC1-4, CPP1-6)
+'computefood_consumption_production_boundary.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

@@ -596,3 +596,38 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 
 **Next:** PICK_TASK — взять задачу 31 (fix-check-orphans-script, P2)
 
+
+## Run 2026-12-08 20:35 — RESEARCH (прогон 24)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=35)
+
+**Motivation:** Очередь задач пуста после завершения task 034. Осмотр кода через audit-скрипты.
+
+**Findings:**
+
+1. **5 функций с 0 test-coverage:**
+   Скрипт `scripts/audit_untested_funcs.py` показывает 5 prod-функций без прямых тестов:
+   - computeFoodConsumption (state.js) — вынесена из computeFood в task 032
+   - computeFoodProduction (state.js) — вынесена из computeFood в task 032
+   - computeFoodDeficit (sliders.js) — единая точка deficit (task 002)
+   - foodLabor (sliders.js) — единая точка labor (task 001)
+   - ensureSliderRoot (sliders.js) — guard-throw helper (task 013)
+   
+   Косвенное покрытие через computeFood()/gameTick() есть, но прямых unit-тестов нет.
+
+2. **check_long_functions.py дублирует вывод:**
+   Скрипт показывает "ui.js:45-66 (22 строк)" и "ui.js:46-66 (21 строк)" — это один и тот же блок кода, но скрипт выводит его дважды. Причина: brace-counting логика некорректно определяет начало функции (строка 45 vs 46).
+
+3. **Orphan task_031.md в tasks/:**
+   Файл tasks/task_031.md существует, но task 031 уже completed (commit 7e63fcb). complete_task() переместил файл в done/, но не удалил из tasks/. Логическая ошибка в task_manager.py.
+
+4. **check_orphans.py исправлен:**
+   Скрипт работает корректно после task 031 (comment-stripped parsing), показывает 0 orphans.
+
+**Actions:**
+- Созданы задачи 35-37 (см. task_queue.json):
+  - task 035 (P2): test-untested-funcs-coverage — прямые unit-тесты для 5 функций
+  - task 036 (P3): refactor-check-long-functions — исправить дублирование вывода
+  - task 037 (P2): chore-task-manager-orphan-cleanup — исправить complete_task()
+
+**Next:** PICK_TASK — взять задачу 35 (test-untested-funcs-coverage, P2)

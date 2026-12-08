@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 35
+  "queue": [
+    {
+      "id": 36,
+      "file": "/home/u/society/tasks/task_036.md",
+      "title": "refactor-check-long-functions",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 37,
+      "file": "/home/u/society/tasks/task_037.md",
+      "title": "chore-task-manager-orphan-cleanup",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 38
 }

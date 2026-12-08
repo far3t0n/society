@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "last_updated": "2026-12-08T20:29:41.618290",
-  "phase": "NO_TASKS"
+  "current_task": {
+    "id": 35,
+    "file": "/home/u/society/tasks/task_035.md",
+    "title": "test-untested-funcs-coverage",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "last_updated": "2026-12-08T20:34:02.093025",
+  "phase": "PICK_TASK"
 }
