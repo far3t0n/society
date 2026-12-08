@@ -15,6 +15,9 @@ const CYCLE_MS = CONFIG.TICK_MS;
 // Паттерн v12.404 (main.js) / v12.400 (formatters.js): кэш уменьшает DOM-операции.
 const cycleDomCache = {};
 
+// v12.486 (task 025): длина дуги из CONFIG (CODING_RULES 10 — нет магических чисел).
+const DASH_LEN = String(CONFIG.TICK_CYCLE.DASH_LEN);
+
 function getCycleEl(id) {
     if (!(id in cycleDomCache)) {
         cycleDomCache[id] = document.getElementById(id);
@@ -35,11 +38,11 @@ function initTickCycle() {
     const hand = getCycleEl('tick-cycle-hand');
     if (!paint) throw new Error('initTickCycle: нет #tick-cycle-paint');
     if (!hand) throw new Error('initTickCycle: нет #tick-cycle-hand');
-    // CSS animation: дуга растёт 565→0 за CYCLE_MS, стрелка rotate 0→360 за CYCLE_MS, infinite repeat.
+    // CSS animation: дуга растёт DASH_LEN→0 за CYCLE_MS, стрелка rotate 0→360 за CYCLE_MS, infinite repeat.
     paint.style.animation = 'tick-paint ' + CYCLE_MS + 'ms linear infinite';
     hand.style.animation = 'tick-hand ' + CYCLE_MS + 'ms linear infinite';
     // Начальное состояние (animation перезаписывает).
-    paint.style.strokeDashoffset = '565';
+    paint.style.strokeDashoffset = DASH_LEN;
     hand.style.transform = 'rotate(0deg)';
 }
 
@@ -54,7 +57,7 @@ function resetTickCycle() {
     paint.style.animationPlayState = 'paused';
     hand.style.animationPlayState = 'paused';
     // Сброс в стартовое состояние.
-    paint.style.strokeDashoffset = '565';
+    paint.style.strokeDashoffset = DASH_LEN;
     hand.style.transform = 'rotate(0deg)';
     // Reflow (void offsetWidth) — фиксируем сброс перед рестартом.
     void paint.offsetWidth;
@@ -65,5 +68,5 @@ function resetTickCycle() {
 
 // v12.202: export API для тестов (singleton scope, не модуль)
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { CYCLE_MS, initTickCycle, resetTickCycle, getCycleEl, invalidateTickCycleCache, cycleDomCache };
+    module.exports = { CYCLE_MS, DASH_LEN, initTickCycle, resetTickCycle, getCycleEl, invalidateTickCycleCache, cycleDomCache };
 }

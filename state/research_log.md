@@ -92,3 +92,20 @@
 - task_024: docs-architecture-sync-v12.483 — обновить architecture.md
 
 **Статус:** Переход в PICK_TASK
+
+## 2026-12-08 16:40 (прогон 7)
+**Фаза:** RESEARCH
+**Найденные проблемы:**
+1. **Магическое число 565:** js/tick-cycle.js ×2 (initTickCycle, resetTickCycle) + index.html — длина дуги часов без единой точки (CODING_RULES 10)
+2. **sliderFoodVal дубль:** pinned/no-pin ветки идентичны кроме Math.max(0,...) (task_022 зависла без тестов-страховки)
+3. **TD_ROWS без isolated-теста:** таблица-контракт 6 строк проверяется только косвенно через рендер
+4. **Δ-объект inline в updateUI:** 3 вычитания lastTick без единой точки (CODING_RULES 3)
+5. **Осиротевшие task-файлы:** 13 .md в tasks/ не в очереди и не в done (task_022 + 12 старых) — очередь и файлы рассинхронизированы (не чинил: требует решения юзера)
+
+**Созданные задачи (queue 25-28):**
+- task_025: optimize-tickcycle-dasharray-config — CONFIG.TICK_CYCLE.DASH_LEN
+- task_026: test-sliderfoodval-dedup-behavior — boundary-тесты перед дедупом
+- task_027: test-tdrows-table-boundary — структура TD_ROWS
+- task_028: refactor-updateui-d-single-point — deltaObject()
+
+**Статус:** Переход в PICK_TASK

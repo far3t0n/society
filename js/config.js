@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.485',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v12.486',       // v0.66: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {
@@ -76,6 +76,10 @@ const CONFIG = {
     // Тик / старт (v11.64-65: из main.js/state.js — магические числа)
     TICK_MS: 1000,
     START_PEOPLE: 100,       // v0.91 (B11): старт 100 (headroom до cap 120)
+
+    // Часы (v12.486, task 025: магическое число 565 — длина окружности дуги r=90).
+    // Единая точка (CODING_RULES 10); stroke-dasharray="565" в index.html — синхронно.
+    TICK_CYCLE: { DASH_LEN: 565 },
 
     // Сейв: ключ localStorage (единая точка — был дубль в loadState/saveState)
     // v12.13: привязка к VERSION (мажор) — при v13 старый save игнорируется (fresh), не sanitize-0
