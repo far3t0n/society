@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""
+Task Manager для Society
+Машина состояний с ветвлением для автономной разработки
+"""
+
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+
+STATE_DIR = Path("/home/u/society/state")
+TASKS_DIR = Path("/home/u/society/tasks")
+
+class TaskManager:
+    def __init__(self):
+        self.current_task_file = STATE_DIR / "current_task.json"
+        self.queue_file = STATE_DIR / "task_queue.json"
+        self.research_log = STATE_DIR / "research_log.md"
+        
+    def load_current(self):
+        """Загрузить текущее состояние"""
+        if self.current_task_file.exists():
+            with open(self.current_task_file) as f:
+                return json.load(f)
+        return {"current_task": None, "phase": "NO_TASKS"}
+    
+    def save_current(self, state):
+        """Сохранить текущее состояние"""
+        state["last_updated"] = datetime.now().isoformat()
+        with open(self.current_task_file, 'w') as f:
+            json.dump(state, f, indent=2)
+    
+    def load_queue(self):
+        """Загрузить очередь задач"""
+        if self.queue_file.exists():
+            with open(self.queue_file) as f:
+                return json.load(f)
+        return {"queue": [], "next_id": 1}
+    
+    def save_queue(self, queue_data):
+        """Сохранить очередь"""
+        with open(self.queue_file, 'w') as f:
+            json.dump(queue_data, f, indent=2)
+    
+    def add_task(self, title, description, priority="P2", steps=None):
+        """Добавить задачу в очередь"""
+        queue_data = self.load_queue()
+        task_id = queue_data["next_id"]
+        
+        task_file = TASKS_DIR / f"task_{task_id:03d}.md"
+        
+        content = f"""# Task {task_id:03d}: {title}
+
+## Цель
+{description}
+
+## Контекст
+- Файлы: TBD
+- Баг/фича: TBD
+
+## Шаги
+"""
+        if steps:
+            for i, step in enumerate(steps, 1):
+                content += f"{i}. [ ] {step}\n"
+        else:
+            content += "1. [ ] TBD\n"
+        
+        content += f"""
+## Критерии
+- Тесты PASS
+- Browser check (если UI)
+
+## Статус: pending
+## Приоритет: {priority}
+## Создано: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+"""
+        
+        with open(task_file, 'w') as f:
+            f.write(content)
+        
+        queue_data["queue"].append({
+            "id": task_id,
+            "file": str(task_file),
+            "title": title,
+            "priority": priority,
+            "status": "pending"
+        })
+        queue_data["next_id"] += 1
+        
+        self.save_queue(queue_data)
+        return task_id
+    
+    def pick_task(self):
+        """Взять первую задачу из очереди"""
+        queue_data = self.load_queue()
+        
+        # Находим первую pending задачу
+        for i, task in enumerate(queue_data["queue"]):
+            if task["status"] == "pending":
+                # Перемещаем в current
+                state = self.load_current()
+                state["current_task"] = task
+                state["phase"] = "PICK_TASK"
+                self.save_current(state)
+                
+                # Удаляем из очереди
+                queue_data["queue"].pop(i)
+                self.save_queue(queue_data)
+                
+                return task
+        
+        return None
+    
+    def update_task_status(self, task_id, status):
+        """Обновить статус задачи"""
+        state = self.load_current()
+        if state["current_task"] and state["current_task"]["id"] == task_id:
+            state["current_task"]["status"] = status
+            self.save_current(state)
+    
+    def complete_task(self, task_id):
+        """Завершить задачу"""
+        state = self.load_current()
+        if state["current_task"] and state["current_task"]["id"] == task_id:
+            # Перемещаем в done
+            task_file = Path(state["current_task"]["file"])
+            done_dir = TASKS_DIR / "done"
+            done_dir.mkdir(exist_ok=True)
+            
+            done_file = done_dir / task_file.name
+            task_file.rename(done_file)
+            
+            # Обновляем очередь
+            queue_data = self.load_queue()
+            queue_data["queue"] = [t for t in queue_data["queue"] if t["id"] != task_id]
+            self.save_queue(queue_data)
+            
+            # Сбрасываем current
+            state["current_task"] = None
+            state["phase"] = "NO_TASKS"
+            self.save_current(state)
+    
+    def block_task(self, task_id, reason):
+        """Заблокировать задачу"""
+        state = self.load_current()
+        if state["current_task"] and state["current_task"]["id"] == task_id:
+            state["current_task"]["status"] = "blocked"
+            state["current_task"]["block_reason"] = reason
+            self.save_current(state)
+    
+    def get_next_phase(self):
+        """Определить следующую фазу"""
+        state = self.load_current()
+        
+        if state["current_task"]:
+            task = state["current_task"]
+            status = task.get("status", "pending")
+            
+            if status == "pending":
+                return "IMPLEMENT"
+            elif status == "testing":
+                return "TEST"
+            elif status == "blocked":
+                return "ROLLBACK"
+            else:
+                return "COMMIT"
+        else:
+            # Проверяем очередь
+            queue_data = self.load_queue()
+            if queue_data["queue"]:
+                return "PICK_TASK"
+            else:
+                return "RESEARCH"
+    
+    def log_research(self, findings):
+        """Записать результаты исследования"""
+        with open(self.research_log, 'a') as f:
+            f.write(f"\n## {datetime.now().strftime('%Y-%m-%d %H:%M')}\n")
+            f.write(findings)
+            f.write("\n")
+
+def main():
+    """CLI interface"""
+    import sys
+    
+    tm = TaskManager()
+    
+    if len(sys.argv) < 2:
+        print("Usage: task_manager.py <command> [args]")
+        print("Commands:")
+        print("  phase          - показать текущую фазу")
+        print("  pick           - взять задачу из очереди")
+        print("  complete <id>  - завершить задачу")
+        print("  block <id> <reason> - заблокировать задачу")
+        print("  status         - показать статус")
+        print("  queue          - показать очередь")
+        return
+    
+    cmd = sys.argv[1]
+    
+    if cmd == "phase":
+        print(tm.get_next_phase())
+    
+    elif cmd == "pick":
+        task = tm.pick_task()
+        if task:
+            print(f"Picked task {task['id']}: {task['title']}")
+        else:
+            print("No tasks in queue")
+    
+    elif cmd == "complete":
+        if len(sys.argv) < 3:
+            print("Usage: task_manager.py complete <task_id>")
+            return
+        task_id = int(sys.argv[2])
+        tm.complete_task(task_id)
+        print(f"Task {task_id} completed")
+    
+    elif cmd == "block":
+        if len(sys.argv) < 4:
+            print("Usage: task_manager.py block <task_id> <reason>")
+            return
+        task_id = int(sys.argv[2])
+        reason = " ".join(sys.argv[3:])
+        tm.block_task(task_id, reason)
+        print(f"Task {task_id} blocked: {reason}")
+    
+    elif cmd == "status":
+        state = tm.load_current()
+        print(f"Phase: {state['phase']}")
+        if state['current_task']:
+            print(f"Current task: {state['current_task']['id']} - {state['current_task']['title']}")
+            print(f"Status: {state['current_task'].get('status', 'pending')}")
+        else:
+            print("Current task: None")
+    
+    elif cmd == "queue":
+        queue_data = tm.load_queue()
+        print(f"Queue ({len(queue_data['queue'])} tasks):")
+        for task in queue_data['queue']:
+            print(f"  {task['id']}: {task['title']} [{task['priority']}] ({task['status']})")
+    
+    else:
+        print(f"Unknown command: {cmd}")
+
+if __name__ == "__main__":
+    main()
