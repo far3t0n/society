@@ -201,7 +201,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.331 (test-tickdelta-render-integration-boundary): renderTickDelta() интеграционный pipeline R1-R12 (tdDeltaRows/tickMovement/renderTickDeltaPanel/snapshot/stalled/дробные)
 'renderdelta_integration_boundary.js',
 // v12.344 (test-payscience-boundary): payScience() edge/boundary B1-B20 (cost=0/негативный/дробный/Inf/NaN, apply-callback side-effects, idempotent)
-'payscience_boundary.js']
+'payscience_boundary.js',
+// v12.355 (test-rendercorescience-boundary): renderCoreScience() S1-S14 — дробный сток fmtTick (0.49→"0.49"), boundary 0/cелое/NaN/Inf/-0, EPS-порог, idempotent, throw-guard, purity
+'rendercorescience_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
