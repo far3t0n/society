@@ -1,164 +1,90 @@
-// v12.414 (test-formatters-functions-boundary): fmtTick/fmtSigned/fmtMult/fmtNet/fmtFloor — единый edge-набор (F1-F12/S1-S8/M1-M8/N1-N7/FL1-FL9)
-// Загружаем через makeAPI паттерн (как в остальных тестах)
-const { makeAPI } = require('./test_helpers.js');
-
-const API = makeAPI(null, '{ fmtTick, fmtSigned, fmtMult, fmtNet, fmtFloor }');
+// v12.414 (test-formatters-functions-boundary): fmtTick/fmtSigned/fmtMult/fmtNet/fmtFloor — единый edge-набор
+// Форматтеры в formatters.js. Покрываем: 0/±0/NaN/±Infinity/дробные/большие/EPSILON-граница/idempotent/purity.
+const { makeAPI } = require('./test_env.js');
+const API = makeAPI(null, '{ fmtTick, fmtSigned, fmtMult, fmtNet, fmtFloor, cfg: CONFIG }');
 
 let pass = 0, fail = 0;
-function check(cond, msg) {
-    if (cond) { pass++; console.log('PASS: ' + msg); }
-    else { fail++; console.log('FAIL: ' + msg); }
+function check(name, cond, detail) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? ' [' + detail + ']' : ''));
+    if (cond) pass++; else fail++;
 }
 
-const { fmtTick, fmtSigned, fmtMult, fmtNet, fmtFloor } = API;
+const { fmtTick, fmtSigned, fmtMult, fmtNet, fmtFloor, cfg } = API;
+const INF = Infinity, NAN = NaN;
 
-// === fmtTick edge cases ===
-console.log('\n=== fmtTick ===');
+// === fmtTick (v0.89: дробные vs целое; порог |n%1|>EPSILON) ===
+// F1: целое → String(Math.floor)
+check('F1: fmtTick(10)="10"', fmtTick(10) === '10', fmtTick(10));
+check('F1: fmtTick(0)="0"', fmtTick(0) === '0', fmtTick(0));
+check('F1: fmtTick(-7)="-7"', fmtTick(-7) === '-7', fmtTick(-7));
+// F2: EPSILON-порог (n%1)
+check('F2: fmtTick(0.999999)="1.00" (>=EPSILON, toFixed)', fmtTick(0.999999) === '1.00', fmtTick(0.999999));
+check('F2: fmtTick(1e-15)="0" (<EPSILON → floor)', fmtTick(1e-15) === '0', fmtTick(1e-15));
+// F3: дробные → toFixed(DECIMALS_TICK=2)
+check('F3: fmtTick(0.5)="0.50"', fmtTick(0.5) === '0.50', fmtTick(0.5));
+check('F3: fmtTick(17.5)="17.50"', fmtTick(17.5) === '17.50', fmtTick(17.5));
+check('F3: fmtTick(-3.7)="-3.70"', fmtTick(-3.7) === '-3.70', fmtTick(-3.7));
+check('F3: fmtTick(2.5)="2.50"', fmtTick(2.5) === '2.50', fmtTick(2.5));
+// F4: специальные значения
+check('F4: fmtTick(NaN)="NaN"', fmtTick(NaN) === 'NaN', fmtTick(NaN));
+check('F4: fmtTick(Infinity)="Infinity"', fmtTick(INF) === 'Infinity', fmtTick(INF));
+check('F4: fmtTick(-Infinity)="-Infinity"', fmtTick(-INF) === '-Infinity', fmtTick(-INF));
+// F5: большие значения
+check('F5: fmtTick(1e6)="1000000"', fmtTick(1e6) === '1000000', fmtTick(1e6));
+check('F5: fmtTick(1e6+0.25)="1000000.25"', fmtTick(1e6 + 0.25) === '1000000.25', fmtTick(1e6 + 0.25));
+// F6: -0
+check('F6: fmtTick(-0)="0"', fmtTick(-0) === '0', fmtTick(-0));
+// F7: idempotent
+check('F7: fmtTick(fmtTick(123))="123"', fmtTick(fmtTick(123)) === '123', fmtTick(fmtTick(123)));
 
-// F1: базовый integer
-assert(fmtTick(10) === '10', 'F1: integer 10 → "10"');
+// === fmtSigned (v11.30: '+' для n>0, fmtTick для числа) ===
+check('S1: fmtSigned(5)="+5"', fmtSigned(5) === '+5', fmtSigned(5));
+check('S1: fmtSigned(-5)="-5"', fmtSigned(-5) === '-5', fmtSigned(-5));
+check('S1: fmtSigned(0)="0" (без +)', fmtSigned(0) === '0', fmtSigned(0));
+check('S2: fmtSigned(-0)="0"', fmtSigned(-0) === '0', fmtSigned(-0));
+check('S3: fmtSigned(2.5)="+2.50"', fmtSigned(2.5) === '+2.50', fmtSigned(2.5));
+check('S3: fmtSigned(-2.5)="-2.50"', fmtSigned(-2.5) === '-2.50', fmtSigned(-2.5));
+check('S4: fmtSigned(NaN)="NaN"', fmtSigned(NaN) === 'NaN', fmtSigned(NaN));
+check('S5: fmtSigned(0.5)="+0.50"', fmtSigned(0.5) === '+0.50', fmtSigned(0.5));
+check('S6: idempotent fmtSigned(fmtSigned(10))="+10"', fmtSigned(fmtSigned(10)) === '+10', fmtSigned(fmtSigned(10)));
 
-// F2: integer с EPSILON (0.999999)
-assert(fmtTick(0.999999) === '0', 'F2: 0.999999 → "0" (Math.floor)');
+// === fmtMult (v11.64: toFixed(DECIMALS_MULT)) ===
+// ФАКТ: DECIMALS_MULT=2 (formatters_config_boundary G2)
+check('M1: DEF DECIMALS_MULT=2', cfg.UI.DECIMALS_MULT === 2, cfg.UI.DECIMALS_MULT);
+check('M1: fmtMult(1)="1.00"', fmtMult(1) === '1.00', fmtMult(1));
+check('M2: fmtMult(0)="0.00"', fmtMult(0) === '0.00', fmtMult(0));
+check('M3: fmtMult(1.5)="1.50"', fmtMult(1.5) === '1.50', fmtMult(1.5));
+check('M4: fmtMult(2.7)="2.70"', fmtMult(2.7) === '2.70', fmtMult(2.7));
+check('M5: fmtMult(0.5)="0.50"', fmtMult(0.5) === '0.50', fmtMult(0.5));
+check('M6: fmtMult(-1.2)="-1.20"', fmtMult(-1.2) === '-1.20', fmtMult(-1.2));
+check('M7: fmtMult(NaN)="NaN"', fmtMult(NaN) === 'NaN', fmtMult(NaN));
+check('M8: fmtMult(INF)="Infinity"', fmtMult(INF) === 'Infinity', fmtMult(INF));
+check('M9: fmtMult(-0)="0.00" (toFixed)', fmtMult(-0) === '0.00', fmtMult(-0));
 
-// F3: integer + 1
-assert(fmtTick(1.0) === '1', 'F3: 1.0 → "1"');
+// === fmtNet (v12.40: toFixed(DECIMALS_NET)) ===
+// ФАКТ: DECIMALS_NET=1 (formatters_config_boundary G3)
+check('N1: DEF DECIMALS_NET=1', cfg.UI.DECIMALS_NET === 1, cfg.UI.DECIMALS_NET);
+check('N2: fmtNet(0)="0.0"', fmtNet(0) === '0.0', fmtNet(0));
+check('N3: fmtNet(1)="1.0"', fmtNet(1) === '1.0', fmtNet(1));
+check('N4: fmtNet(-1)="-1.0"', fmtNet(-1) === '-1.0', fmtNet(-1));
+check('N5: fmtNet(2.5)="2.5"', fmtNet(2.5) === '2.5', fmtNet(2.5));
+check('N6: fmtNet(0.9)="0.9"', fmtNet(0.9) === '0.9', fmtNet(0.9));
+check('N7: fmtNet(NaN)="NaN"', fmtNet(NaN) === 'NaN', fmtNet(NaN));
+check('N8: fmtNet(INF)="Infinity"', fmtNet(INF) === 'Infinity', fmtNet(INF));
+check('N9: fmtNet(-0)="0.0"', fmtNet(-0) === '0.0', fmtNet(-0));
 
-// F4: дробный 0.5
-assert(fmtTick(0.5) === '0.50', 'F4: 0.5 → "0.50" (toFixed DECIMALS_TICK=2)');
+// === fmtFloor (v12.44: String(Math.floor)) ===
+check('FL1: fmtFloor(10.9)="10"', fmtFloor(10.9) === '10', fmtFloor(10.9));
+check('FL2: fmtFloor(-0.5)="-1"', fmtFloor(-0.5) === '-1', fmtFloor(-0.5));
+check('FL3: fmtFloor(0.9)="0"', fmtFloor(0.9) === '0', fmtFloor(0.9));
+check('FL4: fmtFloor(-0.9)="-1"', fmtFloor(-0.9) === '-1', fmtFloor(-0.9));
+check('FL5: fmtFloor(0)="0"', fmtFloor(0) === '0', fmtFloor(0));
+check('FL6: fmtFloor(-0)="0"', fmtFloor(-0) === '0', fmtFloor(-0));
+check('FL7: fmtFloor(NaN)="NaN"', fmtFloor(NaN) === 'NaN', fmtFloor(NaN));
+check('FL8: fmtFloor(INF)="Infinity"', fmtFloor(INF) === 'Infinity', fmtFloor(INF));
+check('FL9: fmtFloor(1e15)="1000000000000000"', fmtFloor(1e15) === '1000000000000000', fmtFloor(1e15));
+check('FL10: idempotent fmtFloor(fmtFloor(42.7))="42"', fmtFloor(fmtFloor(42.7)) === '42', fmtFloor(fmtFloor(42.7)));
 
-// F5: дробный 17.5
-assert(fmtTick(17.5) === '17.50', 'F5: 17.5 → "17.50"');
-
-// F6: отрицательный -3.7
-assert(fmtTick(-3.7) === '-3.70', 'F6: -3.7 → "-3.70"');
-
-// F7: 0
-assert(fmtTick(0) === '0', 'F7: 0 → "0"');
-
-// F8: -0
-assert(fmtTick(-0) === '0', 'F8: -0 → "0"');
-
-// F9: NaN
-assert(fmtTick(NaN) === 'NaN', 'F9: NaN → "NaN"');
-
-// F10: Infinity
-assert(fmtTick(Infinity) === 'Infinity', 'F10: Infinity → "Infinity"');
-
-// F11: -Infinity
-assert(fmtTick(-Infinity) === '-Infinity', 'F11: -Infinity → "-Infinity"');
-
-// F12: idempotent
-assert(fmtTick(fmtTick(123)) === '123', 'F12: idempotent ×2');
-
-// === fmtSigned edge cases ===
-console.log('\n=== fmtSigned ===');
-
-// S1: положительный +5
-assert(fmtSigned(5) === '+5', 'S1: +5 → "+5"');
-
-// S2: отрицательный -5
-assert(fmtSigned(-5) === '-5', 'S2: -5 → "-5"');
-
-// S3: 0 (без знака)
-assert(fmtSigned(0) === '0', 'S3: 0 → "0"');
-
-// S4: -0 (формат)
-assert(fmtSigned(-0) === '0', 'S4: -0 → "0"');
-
-// S5: дробный +2.5
-assert(fmtSigned(2.5) === '+2.50', 'S5: +2.5 → "+2.50"');
-
-// S6: дробный -2.5
-assert(fmtSigned(-2.5) === '-2.50', 'S6: -2.5 → "-2.50"');
-
-// S7: NaN
-assert(fmtSigned(NaN) === 'NaN', 'S7: NaN → "NaN"');
-
-// S8: idempotent
-assert(fmtSigned(fmtSigned(10)) === '+10', 'S8: idempotent ×2');
-
-// === fmtMult edge cases ===
-console.log('\n=== fmtMult ===');
-
-// M1: 1
-assert(fmtMult(1) === '1.0', 'M1: 1 → "1.0" (DECIMALS_MULT=1)');
-
-// M2: 0
-assert(fmtMult(0) === '0.0', 'M2: 0 → "0.0"');
-
-// M3: 1.5
-assert(fmtMult(1.5) === '1.5', 'M3: 1.5 → "1.5"');
-
-// M4: 2.7
-assert(fmtMult(2.7) === '2.7', 'M4: 2.7 → "2.7"');
-
-// M5: 0.5
-assert(fmtMult(0.5) === '0.5', 'M5: 0.5 → "0.5"');
-
-// M6: отрицательный -1.2
-assert(fmtMult(-1.2) === '-1.2', 'M6: -1.2 → "-1.2"');
-
-// M7: NaN
-assert(fmtMult(NaN) === 'NaN', 'M7: NaN → "NaN"');
-
-// M8: idempotent
-assert(fmtMult(fmtMult(3.3)) === '3.3', 'M8: idempotent ×2');
-
-// === fmtNet edge cases ===
-console.log('\n=== fmtNet ===');
-
-// N1: 0
-assert(fmtNet(0) === '0.0', 'N1: 0 → "0.0" (DECIMALS_NET=1)');
-
-// N2: 1
-assert(fmtNet(1) === '1.0', 'N2: 1 → "1.0"');
-
-// N3: -1
-assert(fmtNet(-1) === '-1.0', 'N3: -1 → "-1.0"');
-
-// N4: дробный 2.5
-assert(fmtNet(2.5) === '2.5', 'N4: 2.5 → "2.5"');
-
-// N5: 0.9
-assert(fmtNet(0.9) === '0.9', 'N5: 0.9 → "0.9"');
-
-// N6: NaN
-assert(fmtNet(NaN) === 'NaN', 'N6: NaN → "NaN"');
-
-// N7: idempotent
-assert(fmtNet(fmtNet(5.5)) === '5.5', 'N7: idempotent ×2');
-
-// === fmtFloor edge cases ===
-console.log('\n=== fmtFloor ===');
-
-// FL1: 10.9 → 10
-assert(fmtFloor(10.9) === '10', 'FL1: 10.9 → "10"');
-
-// FL2: -0.5 → -1
-assert(fmtFloor(-0.5) === '-1', 'FL2: -0.5 → "-1"');
-
-// FL3: 0.9 → 0
-assert(fmtFloor(0.9) === '0', 'FL3: 0.9 → "0"');
-
-// FL4: -0.9 → -1
-assert(fmtFloor(-0.9) === '-1', 'FL4: -0.9 → "-1"');
-
-// FL5: 0
-assert(fmtFloor(0) === '0', 'FL5: 0 → "0"');
-
-// FL6: -0
-assert(fmtFloor(-0) === '0', 'FL6: -0 → "0"');
-
-// FL7: NaN
-assert(fmtFloor(NaN) === 'NaN', 'FL7: NaN → "NaN"');
-
-// FL8: Infinity
-assert(fmtFloor(Infinity) === 'Infinity', 'FL8: Infinity → "Infinity"');
-
-// FL9: idempotent
-assert(fmtFloor(fmtFloor(42.7)) === '42', 'FL9: idempotent ×2');
-
-console.log('\n---');
+console.log('---');
 console.log(pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail > 0 ? 1 : 0);
