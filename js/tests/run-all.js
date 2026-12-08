@@ -243,7 +243,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.408 (test-state-module-structure-boundary): структура модуля state.js S1-S12 (exports/чистота/idempotent/isolation/smoke)
 'test_state_module_structure_boundary.js',
 // v12.410 (test-main-dom-cache-structure-boundary): main.js DOM-кэш C1-C5/I1-I4/P1-P5/E1-E3 (mainDomCache/getCachedMainEl/invalidateMainDomCache/pulseId — 0 прямых тестов, gap v12.404/405/407)
-'main_dom_cache_structure_boundary.js']
+'main_dom_cache_structure_boundary.js',
+// v12.414 (test-formatters-functions-boundary): fmtTick/fmtSigned/fmtMult/fmtNet/fmtFloor — единый edge-набор (F1-F12/S1-S8/M1-M8/N1-N7/FL1-FL9)
+'test_fmt_functions_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
