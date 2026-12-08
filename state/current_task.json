@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 33,
-    "file": "/home/u/society/tasks/task_033.md",
-    "title": "docs-sync-v12.501",
+    "id": 34,
+    "file": "/home/u/society/tasks/task_034.md",
+    "title": "cleanup-done-tasks",
     "priority": "P3",
-    "status": "testing"
+    "status": "in_progress"
   },
-  "last_updated": "2026-12-08T20:29:02.041945",
-  "phase": "TEST"
+  "last_updated": "2026-12-08T20:29:30.129133",
+  "phase": "IMPLEMENT"
 }
