@@ -178,6 +178,24 @@ function invalidateTickDeltaBarsCache() {
     for (const k of Object.keys(barDomCache)) delete barDomCache[k];
 }
 
+// v12.528 (task-085): DOM-кэш для renderTickDeltaPanel (tick-delta row classes).
+// renderTickDeltaPanel вызывается каждый тик, querySelector('#tick-delta .' + cls) ×6.
+// ID классы статичны (td-head, td-prod, td-cons, td-net, td-sci, td-people).
+// Паттерн v12.521 (TD_DELTA_ELS): кэш уменьшает DOM-операции.
+const TD_ROW_ELS = {};
+
+function tdRowEl(cls) {
+    const sel = '#tick-delta .' + cls;
+    if (!(sel in TD_ROW_ELS)) {
+        TD_ROW_ELS[sel] = document.querySelector(sel);
+    }
+    return TD_ROW_ELS[sel];
+}
+
+function invalidateTickDeltaPanelCache() {
+    for (const k of Object.keys(TD_ROW_ELS)) delete TD_ROW_ELS[k];
+}
+
 // v12.129 (refactor-tdrows): flow-полоса строки (prod/cons/net) — из renderTickDeltaFood (строки → tdDeltaRow).
 function renderTickDeltaBars(rowId, ctx) {
     const food = ctx.food;
@@ -205,8 +223,9 @@ function renderTickDeltaBars(rowId, ctx) {
 
 // v12.129 (refactor-tdrows): кассы строк — таблица TD_ROWS (id↔cls), не 4 отдельных вызова (CODING_RULES 3).
 function renderTickDeltaPanel(food, d, noTick) {
-    const rowCls = (sel, cls) => { const r = document.querySelector(sel); if (!r) throw new Error('renderTickDeltaPanel: нет ' + sel); r.className = cls; }; // v9.3: явный (CODING_RULES 12)
-    for (const row of TD_ROWS) rowCls('#tick-delta .' + row.cls, tdRowCls(row.cls, rowVal(row, food, d, noTick)));
+    // v12.528 (task-085): TD_ROW_ELS кэш — querySelector ×6 → ×1 на cls (паттерн TD_DELTA_ELS)
+    const rowCls = (cls, val) => { const r = tdRowEl(cls); if (!r) throw new Error('renderTickDeltaPanel: нет #tick-delta .' + cls); r.className = tdRowCls(cls, val); };
+    for (const row of TD_ROWS) rowCls(row.cls, rowVal(row, food, d, noTick));
 }
 // v12.389 (refactor-rowval-map): map-driven вместо if-chain (CODING_RULES 1-2).
 const ROW_VAL_DEFAULTS = {

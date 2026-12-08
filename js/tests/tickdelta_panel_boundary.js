@@ -2,12 +2,15 @@
 // tickdelta_render.js T1 = интеграция через renderTickDelta (stall/snapshot), tickdelta.js:118 = кассы TD_ROWS.
 // Здесь — касс-контракт TD_ROWS + rowCls throw + idempotent. Код tickdelta.js НЕ тронут.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, snapshot, TD_ROWS, renderTickDeltaPanel, tdRowCls, rowVal }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, snapshot, TD_ROWS, renderTickDeltaPanel, tdRowCls, rowVal, invalidateTickDeltaPanelCache }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
 const _origQS = document.querySelector;
 document.querySelector = (sel) => { if (!__rows[sel]) __rows[sel] = _origQS(sel); return __rows[sel]; };
+
+// v12.528 (task-085): TD_ROW_ELS кэш — invalidate перед каждым тест-кейсом
+// чтобы тесты не зависели от состояния кэша между прогонками
 
 let failures = 0;
 function check(name, cond) {
@@ -27,16 +30,19 @@ const food = (produced, consumption, net) => ({ produced, consumption, netSurplu
 
 // P2: throw на missing row — querySelector → null → throw
 {
+    API.invalidateTickDeltaPanelCache(); // v12.528: сбросить кэш перед throw-тестом
     const savedQ = document.querySelector;
     document.querySelector = (sel) => (sel === '#tick-delta .td-prod' ? null : savedQ(sel));
     let threw = false;
     try { API.renderTickDeltaPanel(food(0, 0), { sci: 0, people: 0 }, true); } catch (e) { threw = /нет #tick-delta \.td-prod/.test(e.message); }
     document.querySelector = savedQ;
+    API.invalidateTickDeltaPanelCache(); // v12.528: сбросить кэш после throw-теста
     check('P2: throw на missing row', threw);
 }
 
 // P3: касс-контракт pos/neg/zero — rowVal → tdRowCls → className
 {
+    API.invalidateTickDeltaPanelCache(); // v12.528
     __rows = {};
     API.setLastTick({ tick: 5, people: 100, science: 10, produced: 100, consumption: 100, net: 0 });
     API.renderTickDeltaPanel(food(110, 100), { sci: 1, people: 2 }, false); // net=+10, d.sci=1, d.people=2
@@ -49,6 +55,7 @@ const food = (produced, consumption, net) => ({ produced, consumption, netSurplu
 
 // P4: noTick=true — prod/cons/tick → zero (rowVal 0)
 {
+    API.invalidateTickDeltaPanelCache(); // v12.528
     __rows = {};
     API.setLastTick({ tick: 5, people: 100, science: 10, produced: 100, consumption: 100, net: 0 });
     API.renderTickDeltaPanel(food(110, 100), { sci: 0, people: 0 }, true);
@@ -59,6 +66,7 @@ const food = (produced, consumption, net) => ({ produced, consumption, netSurplu
 
 // P5: noTick=false дельты — net<0 → neg, sci/people из d.*
 {
+    API.invalidateTickDeltaPanelCache(); // v12.528
     __rows = {};
     API.setLastTick({ tick: 5, people: 100, science: 10, produced: 100, consumption: 100, net: 0 });
     API.renderTickDeltaPanel(food(90, 100), { sci: -1, people: -2 }, false); // net=-10, d.sci=-1, d.people=-2
@@ -79,6 +87,7 @@ const food = (produced, consumption, net) => ({ produced, consumption, netSurplu
 
 // P7: food-объект (регресс v11.53) — food.netSurplus работает (не net-число)
 {
+    API.invalidateTickDeltaPanelCache(); // v12.528
     __rows = {};
     API.setLastTick({ tick: 5, people: 100, science: 10, produced: 100, consumption: 100, net: 0 });
     API.renderTickDeltaPanel({ netSurplus: 7 }, { people: 0, sci: 0 }, false);

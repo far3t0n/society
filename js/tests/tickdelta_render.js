@@ -2,7 +2,7 @@
 // Файл: js/tests/tickdelta_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaCell, tdDeltaRows, TD_ROWS, renderTickDeltaPanel, renderTickDelta, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON, invalidateUiCache }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaCell, tdDeltaRows, TD_ROWS, renderTickDeltaPanel, renderTickDelta, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON, invalidateUiCache, invalidateTickDeltaPanelCache }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -39,11 +39,13 @@ const EPS = API.EPS();
     try { API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true); } catch (e) { threw = /нет/.test(e.message); }
     check('T1 renderTickDeltaPanel: работает на валидных selectors', !threw);
     // v9.3 (refactor-ui-throw): rowCls — явный throw на не-существующую строку (CODING_RULES 12)
+    API.invalidateTickDeltaPanelCache(); // v12.528 (task-085)
     const savedQ = document.querySelector;
     document.querySelector = (sel) => (sel === '#tick-delta .td-prod' ? null : (sel in __rows ? __rows[sel] : (__rows[sel] = { className:'' })));
     threw = false;
     try { API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true); } catch (e) { threw = /нет #tick-delta \.td-prod/.test(e.message); }
     document.querySelector = savedQ; // v11.13: restore (был throw-mock)
+    API.invalidateTickDeltaPanelCache(); // v12.528 (task-085)
     // v11.13 (test-tickdeltapanel): rowCls — кассы строк (pos/neg/zero)
     __rows = {};
     API.renderTickDeltaPanel({ netSurplus: 5 }, { people: 2, sci: 1 }, false);
@@ -51,15 +53,19 @@ const EPS = API.EPS();
     check('v11.13 renderTickDeltaPanel: net>0 → td-net pos', __rows['#tick-delta .td-net'].className === 'td-row td-net pos');
     check('v11.13 renderTickDeltaPanel: d.people>0 → td-people pos', __rows['#tick-delta .td-people'].className === 'td-row td-people pos');
     __rows = {};
+    API.invalidateTickDeltaPanelCache(); // v12.528 (task-085)
     API.renderTickDeltaPanel({ netSurplus: -3 }, { people: -1, sci: 0 }, false);
     check('v11.13 renderTickDeltaPanel: net<0 → td-net neg; people<0 → neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg' && __rows['#tick-delta .td-people'].className === 'td-row td-people neg');
     __rows = {};
+    API.invalidateTickDeltaPanelCache(); // v12.528 (task-085)
     API.renderTickDeltaPanel({ netSurplus: 0 }, { people: 0, sci: 0 }, true);
     check('v11.13 renderTickDeltaPanel: noTick → prod/cons без pos/neg', __rows['#tick-delta .td-prod'].className === 'td-row td-prod zero' && __rows['#tick-delta .td-cons'].className === 'td-row td-cons zero' && __rows['#tick-delta .td-net'].className === 'td-row td-net zero');
     // v11.53 (bug-tdpanel-sig): renderTickDeltaPanel принимает food (объект), не net (число)
     // Регресс: food.netSurplus должен работать (было: net (число) → .netSurplus = undefined)
+    API.invalidateTickDeltaPanelCache(); // v12.528 (task-085)
     API.renderTickDeltaPanel({ netSurplus: 7 }, { people: 0, sci: 0 }, false);
     check('v11.53 renderTickDeltaPanel: food.netSurplus=7 → td-net pos', __rows['#tick-delta .td-net'].className === 'td-row td-net pos');
+    API.invalidateTickDeltaPanelCache(); // v12.528 (task-085)
     API.renderTickDeltaPanel({ netSurplus: -2 }, { people: 0, sci: 0 }, false);
     check('v11.53 renderTickDeltaPanel: food.netSurplus=-2 → td-net neg', __rows['#tick-delta .td-net'].className === 'td-row td-net neg');
     document.querySelector = savedQ;

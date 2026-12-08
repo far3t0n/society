@@ -284,7 +284,7 @@ check('v11.5: tdDeltaCell throw + renderTickDelta throw (tick-panel)', ui93.incl
 check('v9.3: set() throw на missing id', ui93.includes("throw new Error('set: нет #' + id)"));
 check('v9.3: renderTickDeltaFood throw ×3 (bars)', ui93.includes("throw new Error('renderTickDeltaBars: нет #td-' + rowId + '-fill')"));
 check('v9.3+v11.19: renderTickDeltaScience throw #td-sci-fill (td-d-tick → renderTickDeltaTick)', ui93.includes("throw new Error('renderTickDeltaBars: нет #td-' + rowId + '-fill')") && !ui93.includes("renderTickDeltaScience"));
-check('v9.3: rowCls throw на missing row', ui93.includes("throw new Error('renderTickDeltaPanel: нет ' + sel)"));
+check('v9.3: rowCls throw на missing row', ui93.includes("throw new Error('renderTickDeltaPanel: нет #tick-delta .'"));
 check('v9.3: renderLog throw на missing #event-log', ui93.includes("throw new Error('renderLog: нет #event-log')"));
 check('v9.3: renderHint throw на missing #hint', ui93.includes("throw new Error('renderHint: нет #'"));
 // v11.12: v9.3-тест renderCoreRoles guards — инвертирован (функция удалена, узлы commented в HTML)

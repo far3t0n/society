@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 85,
-      "file": "/home/u/society/tasks/task_085.md",
-      "title": "tickdelta-panel-queryselector-cache",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 86,
-      "file": "/home/u/society/tasks/task_086.md",
-      "title": "research-ui-cache-invalidation",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 87
 }

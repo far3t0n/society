@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-08T23:18:04.682471"
+  "current_task": {
+    "id": 86,
+    "file": "/home/u/society/tasks/task_086.md",
+    "title": "research-ui-cache-invalidation",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-08T23:21:03.063475"
 }
