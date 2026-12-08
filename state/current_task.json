@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 63,
-    "file": "/home/u/society/tasks/task_063.md",
-    "title": "test-integration-game-cycle",
+    "id": 64,
+    "file": "/home/u/society/tasks/task_064.md",
+    "title": "refactor-sliders-decompose",
     "priority": "P3",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:03:38.641449"
+  "last_updated": "2026-12-08T22:04:22.784140"
 }

@@ -8,7 +8,7 @@
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Анализ: какие функции группируются по ответственности
+1. [x] Анализ: какие функции группируются по ответственности
 2. [ ] Создать js/slider-cache.js: ensureSliderRoot, invalidateSliderRootCache, sliderEls
 3. [ ] Создать js/slider-render.js: sliderRowHtml, renderSliders, syncSlider
 4. [ ] Обновить imports в main.js и других файлах
