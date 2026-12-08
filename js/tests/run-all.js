@@ -261,7 +261,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.439 (test-hint-subfunctions-boundary): hintMaxedAll/hintCapReached edge cases H1-H15 (fmtFloor fractional/0/1e6, purity, idempotent)
 'hint_subfunctions_boundary.js',
 // v12.441 (optimize-core-resources-dom-cache): CORE_ELS кэш core-узлов B1-B6/C1-C2/D1-D3 (кэш-контракт, структура, invalidate)
-'optimize_core_dom_cache_boundary.js']
+'optimize_core_dom_cache_boundary.js',
+// v12.442 (test-rendercoreversion-boundary): renderCoreVersion() + setTitle() B1-B10 (0 прямых unit-тестов, gap: setTitle/точный текст/#version/idempotent/purity)
+'rendercoreversion_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
