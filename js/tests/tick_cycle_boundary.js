@@ -1,7 +1,7 @@
 // test-tick-cycle: часы с покраской круга (макет A3, v12.202 ui-tick-cycle-implement).
 // makeAPI: tick-cycle.js + main.js (init → initTickCycle, gameTick → tickFlash → resetTickCycle).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['tick-cycle.js', 'main.js'], '{ CYCLE_MS, initTickCycle, resetTickCycle, tick: gameTick, TICK_MS: CONFIG.TICK_MS }');
+const API = makeAPI(['tick-cycle.js', 'main.js'], '{ CYCLE_MS, initTickCycle, resetTickCycle, tick: gameTick, TICK_MS: CONFIG.TICK_MS, invalidateTickCycleCache }');
 const __els = API.__els;
 const intervals = API.intervals;
 const paint = __els['tick-cycle-paint'];
@@ -60,24 +60,32 @@ check('C1: CYCLE_MS = 1000', API.CYCLE_MS === 1000);
 }
 
 // C7: throw-пути (CODING_RULES 12)
+// v12.417: getCycleEl кэширует результат (в т.ч. null) — перед каждым hide сбрасываем кэш,
+// иначе cache-hit минует monkey-patch getElementById.
 { const realGE = API.document.getElementById;
+  API.invalidateTickCycleCache();
   API.document.getElementById = (id) => (id === 'tick-cycle-paint' ? null : realGE(id));
   let threw = false;
   try { API.initTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-paint'); }
   check('C7: throw initTickCycle нет #tick-cycle-paint', threw);
+  API.invalidateTickCycleCache();
   API.document.getElementById = (id) => (id === 'tick-cycle-hand' ? null : realGE(id));
   threw = false;
   try { API.initTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-hand'); }
   check('C7: throw initTickCycle нет #tick-cycle-hand', threw);
+  API.invalidateTickCycleCache();
   API.document.getElementById = (id) => (id === 'tick-cycle-paint' ? null : realGE(id));
   threw = false;
   try { API.resetTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-paint'); }
   check('C7: throw resetTickCycle нет #tick-cycle-paint', threw);
+  API.invalidateTickCycleCache();
   API.document.getElementById = (id) => (id === 'tick-cycle-hand' ? null : realGE(id));
   threw = false;
   try { API.resetTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-hand'); }
   check('C7: throw resetTickCycle нет #tick-cycle-hand', threw);
-  API.document.getElementById = realGE; }
+  API.document.getElementById = realGE;
+  API.invalidateTickCycleCache(); // v12.417: сброс после throw-секции (кэш мог содержат null)
+}
 
 // C8: main.js wiring — initTickCycle до первого тика, resetTickCycle в tickFlash
 { const fs = require('fs'), path = require('path');

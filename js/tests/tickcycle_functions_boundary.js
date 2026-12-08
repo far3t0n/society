@@ -2,7 +2,7 @@
 // Focus: initTickCycle/resetTickCycle direct unit tests + edge cases
 
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['tick-cycle.js'], '{ CYCLE_MS, initTickCycle, resetTickCycle }');
+const API = makeAPI(['tick-cycle.js'], '{ CYCLE_MS, initTickCycle, resetTickCycle, getCycleEl, invalidateTickCycleCache, cycleDomCache }');
 
 let failures = 0;
 function check(name, cond) {
@@ -47,7 +47,8 @@ function check(name, cond) {
 }
 
 // T5: throw-path initTickCycle missing #tick-cycle-paint (CODING_RULES 12 guard)
-{ const realGE = API.document.getElementById;
+{ API.invalidateTickCycleCache(); // v12.417: сброс кэша перед hide (иначе cache-hit минует hide)
+  const realGE = API.document.getElementById;
   API.document.getElementById = (id) => (id === 'tick-cycle-paint' ? null : realGE(id));
   let threw = false;
   try { API.initTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-paint'); }
@@ -55,7 +56,8 @@ function check(name, cond) {
   API.document.getElementById = realGE; }
 
 // T6: throw-path initTickCycle missing #tick-cycle-hand
-{ const realGE = API.document.getElementById;
+{ API.invalidateTickCycleCache(); // v12.417: сброс кэша перед hide
+  const realGE = API.document.getElementById;
   API.document.getElementById = (id) => (id === 'tick-cycle-hand' ? null : realGE(id));
   let threw = false;
   try { API.initTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-hand'); }
@@ -63,7 +65,8 @@ function check(name, cond) {
   API.document.getElementById = realGE; }
 
 // T7: throw-path resetTickCycle missing #tick-cycle-paint
-{ const realGE = API.document.getElementById;
+{ API.invalidateTickCycleCache(); // v12.417: сброс кэша перед hide
+  const realGE = API.document.getElementById;
   API.document.getElementById = (id) => (id === 'tick-cycle-paint' ? null : realGE(id));
   let threw = false;
   try { API.resetTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-paint'); }
@@ -71,7 +74,8 @@ function check(name, cond) {
   API.document.getElementById = realGE; }
 
 // T8: throw-path resetTickCycle missing #tick-cycle-hand
-{ const realGE = API.document.getElementById;
+{ API.invalidateTickCycleCache(); // v12.417: сброс кэша перед hide
+  const realGE = API.document.getElementById;
   API.document.getElementById = (id) => (id === 'tick-cycle-hand' ? null : realGE(id));
   let threw = false;
   try { API.resetTickCycle(); } catch (e) { threw = e.message.includes('нет #tick-cycle-hand'); }
@@ -79,7 +83,8 @@ function check(name, cond) {
   API.document.getElementById = realGE; }
 
 // T9: idempotent initTickCycle ×2
-{ API.initTickCycle(); API.initTickCycle();
+{ API.invalidateTickCycleCache(); // v12.417: сброс кэша (T7/T8 кэшировали null — getCycleEl пишет null до guard-throw)
+  API.initTickCycle(); API.initTickCycle();
   const paint = API.document.getElementById('tick-cycle-paint');
   const hand = API.document.getElementById('tick-cycle-hand');
   check('T9: init ×2 — dashoffset stable', paint.style.strokeDashoffset === '565');

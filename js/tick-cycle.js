@@ -10,12 +10,29 @@
 // «часы крутятся 1 раз и все, пока катятся — проходит 4 тика». Теперь дуга рисуется за 1 тик.
 const CYCLE_MS = CONFIG.TICK_MS;
 
+// v12.417 (optimize-tickcycle-dom-cache): DOM-кэш для часов (tick-cycle-paint/hand).
+// resetTickCycle вызывается каждый тик (tickFlash, main.js), но узлы статичны в index.html.
+// Паттерн v12.404 (main.js) / v12.400 (formatters.js): кэш уменьшает DOM-операции.
+const cycleDomCache = {};
+
+function getCycleEl(id) {
+    if (!(id in cycleDomCache)) {
+        cycleDomCache[id] = document.getElementById(id);
+    }
+    return cycleDomCache[id];
+}
+
+// v12.417: сброс кэша — вызывать при пересоздании DOM (тесты с hide(id) / throw-кейсы).
+function invalidateTickCycleCache() {
+    for (const k of Object.keys(cycleDomCache)) delete cycleDomCache[k];
+}
+
 // v12.202: initTickCycle — CSS animation infinite вместо transition.
 // Bug-fix v12.274: transition не перезапускается при repeat-циклах → стрелка замирает после 1 оборота.
 // Решение: CSS @keyframes animation с infinite (автоматический repeat).
 function initTickCycle() {
-    const paint = document.getElementById('tick-cycle-paint');
-    const hand = document.getElementById('tick-cycle-hand');
+    const paint = getCycleEl('tick-cycle-paint');
+    const hand = getCycleEl('tick-cycle-hand');
     if (!paint) throw new Error('initTickCycle: нет #tick-cycle-paint');
     if (!hand) throw new Error('initTickCycle: нет #tick-cycle-hand');
     // CSS animation: дуга растёт 565→0 за CYCLE_MS, стрелка rotate 0→360 за CYCLE_MS, infinite repeat.
@@ -29,8 +46,8 @@ function initTickCycle() {
 // v12.202: resetTickCycle — синхронизация с тиком (перезапуск animation).
 // Bug-fix v12.274: animation-play-state:running → reset → reflow → running.
 function resetTickCycle() {
-    const paint = document.getElementById('tick-cycle-paint');
-    const hand = document.getElementById('tick-cycle-hand');
+    const paint = getCycleEl('tick-cycle-paint');
+    const hand = getCycleEl('tick-cycle-hand');
     if (!paint) throw new Error('resetTickCycle: нет #tick-cycle-paint');
     if (!hand) throw new Error('resetTickCycle: нет #tick-cycle-hand');
     // Stop animation.
@@ -48,5 +65,5 @@ function resetTickCycle() {
 
 // v12.202: export API для тестов (singleton scope, не модуль)
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { CYCLE_MS, initTickCycle, resetTickCycle };
+    module.exports = { CYCLE_MS, initTickCycle, resetTickCycle, getCycleEl, invalidateTickCycleCache, cycleDomCache };
 }
