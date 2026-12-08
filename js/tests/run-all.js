@@ -122,6 +122,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'savekey_usage_boundary.js',
 // v12.253 (test-loadstate-boundary): loadState() edge-случаи L1-L10 (empty/corrupted/partial/extra/NaN/null/negative/idempotent/roundtrip)
 'loadstate_boundary.js',
+// v12.513 (task 066): integration-тесты save → corrupt → load → recovery (C1-C10: truncated/null/array/partial/extra/non-numeric/negative/zero/empty/large)
+'save_load_corrupted_integration.js',
 // v12.256 (test-territory-cap-integration): territory → cap → food → growth chain TC1-TC12
 'territory_cap_integration.js',
 // v12.246 (test-progresslabel-boundary): renderProgress() label-логика — B1-B10 (next/null/idempotent/throw)

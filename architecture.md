@@ -2,10 +2,10 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.510 (единая точка: js/config.js VERSION)
+- **Версия:** v12.513 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
-- **JS-файлы:** 18 (production), 305 (tests)
-- **Тесты:** 5848 PASS (node js/tests/run-all.js)
+- **JS-файлы:** 18 (production), 307 (tests)
+- **Тесты:** 5890 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
@@ -124,6 +124,9 @@ gameTick():
 - **v12.507** — WOOD_DIV=4: wood workers max = people/4 (task 043)
 - **v12.508** — slider tests updated for WOOD_DIV=4 (task 048)
 - **v12.509** — CPP7-CPP8: computeFoodProduction edge tests (eff=0, huge ww) (task 050)
+- **v12.511** — refactor-buttons-renderupgradebtn-split (task 062)
+- **v12.512** — test-integration-game-cycle (task 063), sliders analysis (task 064)
+- **v12.513** — test-save-load-corrupted-integration C1-C10 (task 066)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -131,4 +134,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-08 (v12.509)*
+*Документация обновлена: 2026-12-08 (v12.513)*

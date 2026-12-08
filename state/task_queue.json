@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 66,
-      "file": "/home/u/society/tasks/task_066.md",
-      "title": "test-save-load-corrupted-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 67,
       "file": "/home/u/society/tasks/task_067.md",
       "title": "docs-coding-rules-examples",

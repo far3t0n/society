@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 65,
-    "file": "/home/u/society/tasks/task_065.md",
-    "title": "refactor-sliders-decompose-completion",
+    "id": 66,
+    "file": "/home/u/society/tasks/task_066.md",
+    "title": "test-save-load-corrupted-boundary",
     "priority": "P3",
-    "status": "testing"
+    "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:10:22.158151"
+  "last_updated": "2026-12-08T22:20:05.522741"
 }
