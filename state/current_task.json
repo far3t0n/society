@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 91,
-    "file": "/home/u/society/tasks/task_091.md",
-    "title": "research-stale-task-files-cleanup",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T23:39:02.093523"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-08T23:42:42.492866"
 }

@@ -183,3 +183,44 @@ sliders.js НЕ мёртв — тесты зависят от него.
 3. **Возможная проблема:** Если DOM пересоздаётся (hide/show/toggle), кэши могут стать stale. Но в текущем коде нет явных вызовов invalidate при таких операциях.
 
 4. **Вывод:** Это не баг, а архитектурное решение — кэши создаются для оптимизации, но DOM в игре статичен (id не меняются), поэтому invalidate не требуется в runtime. Invalidate-функции нужны только для тестов.
+
+## 2026-12-08 23:39 UTC — Task 091 IMPLEMENT+COMMIT (research-stale-task-files-cleanup)
+
+**Фаза:** PICK_TASK → IMPLEMENT → COMMIT
+
+**Motivation:** Task 091 — проверить orphan task-файлы. Обнаружены 2 osиротевших файла.
+
+**Findings:**
+1. task_085.md — осиротел: выполнен в commit 5f56639 (v12.528, TD_ROW_ELS), но файл не перемещён в done/
+2. task_090.md — git mv в done/ сделан, но commit 1a5bd48 (v12.531) не застейджил перемещение
+3. task_091.md — текущая задача, completed через task_manager
+4. Queue пуст, next_id=92 — новые задачи не создавались с 23:26
+
+**Actions:**
+- task_085.md → tasks/done/ (git mv)
+- task_090.md перемещение закоммичено (было unstaged)
+- Commit a456405: chore(task-091): cleanup orphan task files
+- task_manager.py complete 91 — задача закрыта
+- research_log.md обновлён
+
+**Next:** RESEARCH — очередь пуста, создать новые задачи
+
+**Version:** v12.531 (architecture.md == config.js ✓)
+
+## 2026-12-08 23:42 UTC — RESEARCH: dead code + task 092
+
+**Motivation:** Очередь пуста после task 091. Поиск новых задач.
+
+**Findings:**
+1. js/tickdelta.js:35-85 — tddeltaCellCacheTest() (50 строк) МЕРТВАЯ: 0 вызовов во всём коде (prod, tests, index.html). Дублирует js/tests/tddelta_cell_cache_boundary.js (живой boundary-тест C1-C4, v12.521)
+2. Тесты: 4821 PASS, 0 FAIL — baseline чистый
+3. Long functions: только tddeltaCellCacheTest (dead). Остальные <20 строк
+4. architecture.md: "Документация обновлена v12.517" — footer устарел (текущая v12.531), косметика
+
+**Actions:**
+- Создана task 092: remove-dead-tddeltaCellCacheTest (P3)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 092 (удалить мёртвую функцию)
+
+**Version:** v12.531 (architecture.md == config.js ✓)

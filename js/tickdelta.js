@@ -30,60 +30,6 @@ function tdDeltaCell(id, v, eps, posOnly, baseCls, noTick) { // v11.47: noTick �
     return on;
 }
 
-// v12.521 (task-079): boundary-тест TD_DELTA_ELS кэш-контракт (паттерн v12.444 UI_CACHE).
-// Контракт: tdDeltaCell(id) вызывает getElementById(id) ×1 на id (кэш), ×0 при повторных вызовах.
-function tddeltaCellCacheTest() {
-    const results = [];
-    function test(name, fn) {
-        try { fn(); results.push({ name, pass: true }); }
-        catch (e) { results.push({ name, pass: false, error: e.message }); }
-    }
-    // C1: invalidate → пустой кэш
-    test('C1 invalidateTickDeltaCellCache → TD_DELTA_ELS пуст', () => {
-        invalidateTickDeltaCellCache();
-        if (Object.keys(TD_DELTA_ELS).length !== 0) throw new Error('кэш не пуст после invalidate');
-    });
-    // C2: tdDeltaEl(id) ×2 → getElementById ×1 на id
-    test('C2 tdDeltaEl ×2 → getElementById ×1', () => {
-        invalidateTickDeltaCellCache();
-        let calls = 0;
-        const savedGet = document.getElementById;
-        document.getElementById = (id) => { calls++; return savedGet(id); };
-        try {
-            tdDeltaEl('td-d-people');
-            tdDeltaEl('td-d-people');
-            if (calls !== 1) throw new Error('getElementById вызван ×' + calls + ' (ожидание ×1)');
-        } finally { document.getElementById = savedGet; }
-    });
-    // C3: tdDeltaCell → tdDeltaEl (кэш, не getElementById напрямую)
-    test('C3 tdDeltaCell → tdDeltaEl ×1 (кэш)', () => {
-        invalidateTickDeltaCellCache();
-        let calls = 0;
-        const savedGet = document.getElementById;
-        document.getElementById = (id) => { calls++; return savedGet(id); };
-        try {
-            tdDeltaCell('td-d-people', 1, CONFIG.UI.EPSILON, false, null, false);
-            tdDeltaCell('td-d-people', 2, CONFIG.UI.EPSILON, false, null, false);
-            if (calls !== 1) throw new Error('getElementById вызван ×' + calls + ' (ожидание ×1 на id)');
-        } finally { document.getElementById = savedGet; }
-    });
-    // C4: 6 разных id → getElementById ×6 (кэш не схлопывает разные id)
-    test('C4 6 id → getElementById ×6 (разные id не схлопываются)', () => {
-        invalidateTickDeltaCellCache();
-        let calls = 0;
-        const ids = ['td-d-tick', 'td-d-produced', 'td-d-consumption', 'td-d-net', 'td-d-sci', 'td-d-people'];
-        const savedGet = document.getElementById;
-        document.getElementById = (id) => { calls++; return savedGet(id); };
-        try {
-            for (const id of ids) tdDeltaCell(id, 1, CONFIG.UI.EPSILON, false, null, false);
-            if (calls !== 6) throw new Error('getElementById вызван ×' + calls + ' (ожидание ×6)');
-        } finally { document.getElementById = savedGet; }
-    });
-    return results;
-}
-
-
-
 // v12.530 (task-089): DOM-кэш для #tick-panel в renderTickDelta (класс td-stall).
 // renderTickDelta вызывается каждый тик, но #tick-panel статичен (id из index.html).
 // Паттерн TD_DELTA_ELS (v12.521): getElementById ×1 на id вместо ×1/тик.
