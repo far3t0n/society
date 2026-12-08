@@ -195,7 +195,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.330 (test-logmsg-dynamic-tick-orphan): logMsg() [tick]-префикс при динамическом tick G1-G10 — орфан-тест v12.322 подключён к suite (16 tests silently skipped)
 'logmsg_dynamic_tick_boundary.js',
 // v12.331 (test-tickdelta-render-integration-boundary): renderTickDelta() интеграционный pipeline R1-R12 (tdDeltaRows/tickMovement/renderTickDeltaPanel/snapshot/stalled/дробные)
-'renderdelta_integration_boundary.js']
+'renderdelta_integration_boundary.js',
+// v12.344 (test-payscience-boundary): payScience() edge/boundary B1-B20 (cost=0/негативный/дробный/Inf/NaN, apply-callback side-effects, idempotent)
+'payscience_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
