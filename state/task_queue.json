@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 57,
-      "file": "/home/u/society/tasks/task_057.md",
-      "title": "docs-architecture-sync-v12.510",
-      "priority": "P2",
+      "id": 58,
+      "file": "/home/u/society/tasks/task_058.md",
+      "title": "test-sim-js-split",
+      "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 58
+  "next_id": 59
 }
