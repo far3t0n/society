@@ -2,9 +2,9 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.496 (единая точка: js/config.js VERSION)
+- **Версия:** v12.498 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
-- **JS-файлы:** 18 (production), 304 (tests)
+- **JS-файлы:** 18 (production), 305 (tests)
 - **Тесты:** 5831 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
@@ -64,7 +64,7 @@ gameTick():
 - **js/tests/run-all.js** — запуск всех тестов (files array)
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 304 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 305 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
@@ -111,6 +111,8 @@ gameTick():
 - **v12.494** — applyGrowth cap-check + 18 boundary tests (task 005); cleanup orphan task files (task 013)
 - **v12.495** — DOM-cache hint.js + progress.js: HINT_ELS, PROGRESS_ELS, hintEl()/progressEl() helpers, invalidateHintEls()/invalidateProgressEls() (task 015)
 - **v12.496** — cleanup: root scripts → scripts/ (9 temp .py files), orphan task copies → done/, .gitignore /*.md (task 016)
+- **v12.497** — fix get_next_phase() in task_manager.py: in_progress → IMPLEMENT (was COMMIT) (task 019)
+- **v12.498** — cleanup root screenshots (48 PNG → screenshots/) (task 020)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -118,4 +120,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-08 (v12.496)*
+*Документация обновлена: 2026-12-08 (v12.498)*
