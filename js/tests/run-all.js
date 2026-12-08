@@ -13,6 +13,7 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'logmsg_nonstring_boundary.js', // v12.373 (test-logmsg-nonstring-boundary): N1-N15 logMsg() non-string аргументы (0/null/undefined/NaN/array/object/±Inf — String coercion, не throw)
 'test_scirace_edge_boundary.js', // v12.346
 'test_otherslider_edge_boundary.js', // v12.351 (P3: otherSliderSpec() edge B1-B20 — maxOther 0/0.4/-10/1e6, дробные, симметрия, idempotency, purity, делегирование sliderMaxOther)
+'test_gameflow_log_accum_boundary.js', // v12.386 (test-gameflow-log-accumulation-boundary): gameTick ×N — накопление log-событий через реальные тики (LOG_LIMIT, tick-префиксы, kill/growth/wall)
 // v12.171 (fix-runall-orphan-tests): 4 orphan test files added (70 tests silently skipped)
 'nexttarget_progress_boundary.js','snapshot_boundary.js','stickconsume_caplit_boundary.js',// v12.333 (test-flashexternals-throw-boundary): flashExternals() throw-ветки guard'ов TARGETS 2-6
 'flashexternals_throw_boundary.js',// v12.294 (test-tdrowcls-edge-boundary): tdRowCls() edge-кейсы E1-E12 (все 6 cls TD_ROWS + Inf/NaN/-0/subnormal)
