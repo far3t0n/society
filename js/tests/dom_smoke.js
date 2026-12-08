@@ -34,7 +34,7 @@ const document = window.document;
 // Все js-файлы в том же порядке, что <script> в index.html — concat + ОДИН eval
 // в shared vm-контексте window: const CONFIG/let state видны на window (indirect
 // eval на каждый файл не работает — const не привязывается к window).
-const FILES = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','formatters.js','tick-cycle.js','core.js','tickdelta.js','buttons.js','hint.js','sliders.js','ui.js','main.js'];
+const FILES = ['config.js','state.js','actions.js','foodcap.js','territory.js','stick.js','game.js','prestige.js','progress.js','formatters.js','tick-cycle.js','core.js','tickdelta.js','buttons.js','hint.js','slider-cache.js','slider-render.js','slider-input.js','sliders.js','ui.js','main.js'];
 const allJs = FILES.map(f => fs.readFileSync(path.join(dir, 'js', f), 'utf8')).join('\n');
 
 // DOM-ноды существуют (в реальном index.html, не в моке) — до исполнения js.

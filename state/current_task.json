@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 69,
-    "file": "/home/u/society/tasks/task_069.md",
-    "title": "refactor-state-console-warn",
+    "id": 70,
+    "file": "/home/u/society/tasks/task_070.md",
+    "title": "test-slider-decomposition",
     "priority": "P2",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:30:03.759390"
+  "last_updated": "2026-12-08T22:33:01.413999"
 }

@@ -3,6 +3,7 @@
 // v12.445: SLIDER_ROOT_CACHE — кэш root-элементов (#sliders, #sl-food) — getElementById ×2/тик → кэш ×1.
 // v11.95: SLIDER_ELS — кэш элементов слайдеров (было: 15 getElementById/тик).
 
+
 // v11.40: CODING_RULES 12 — каждый getElementById → явный throw (было: без guard, молча null).
 // v11.95: ленивое заполнение (sliders создаются в initSliders); destroySliders() → invalidate.
 // CODING_RULES 3: DOM-query не дублируются каждый тик.
