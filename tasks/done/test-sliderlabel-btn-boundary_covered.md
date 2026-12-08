@@ -1,5 +1,7 @@
 # test-sliderlabel-btn-boundary — sliderLabelEl/sliderBtnEl happy-path + idempotency + all workers
 
+> **STATUS: duplicate/covered** — перенесено 2026-12-08 (task_016 cleanup). Покрыто sliderlabelbtn_boundary.js (17 checks), не выполнялось как таска.
+
 **Приоритет:** P3 (сгенерированная таска — test)  
 **Тип:** test  
 **Функции:** `sliderLabelEl(id)` (js/sliders.js:176), `sliderBtnEl(id)` (js/sliders.js:181)  

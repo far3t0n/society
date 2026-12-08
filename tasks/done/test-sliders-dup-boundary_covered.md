@@ -1,5 +1,7 @@
 # test-sliders-dup-boundary
 
+> **STATUS: duplicate/covered** — перенесено 2026-12-08 (task_016 cleanup). Покрыто setslider_boundary.js (21 checks), не выполнялось как таска.
+
 **Приоритет: 3 (глубина)**
 
 ## Проблема

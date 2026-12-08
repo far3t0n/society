@@ -1,5 +1,7 @@
 # test-doPrestige-reset-contract (P3, тест)
 
+> **STATUS: duplicate/covered** — перенесено 2026-12-08 (task_016 cleanup). Покрыто существующими тестами (prestige_n_clamp_boundary.js), не выполнялось как таска.
+
 Генерация: 2026-12-03 cron (нет active-тасок P0-P4).
 Gap: doPrestige() — единственный путь resetState(true) (preservePrestige).
 Покрыто косвенно (prestige.js v11.31, prestige_n_clamp D1-D3): prestige/people/science/tick.
