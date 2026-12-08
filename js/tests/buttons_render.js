@@ -106,6 +106,48 @@ API.el('ub-test-btn'); API.el('ub-test-cost');
     check('v11.97 B5: cost-текст = floor(cost)', __els[COST].textContent === '100 nauka → x');
 })();
 
+// v12.388 (test-renderupgradbtn-edge-boundary): renderUpgradeBtn edge-кейсы B6-B12
+(function() {
+    const BTN = 'ub-edge-btn', COST = 'ub-edge-cost';
+    API.el(BTN); API.el(COST);
+    
+    // B6: sci=0, cost=100 → disabled (минимальное значение science)
+    API.setState({ ...API.DEFAULT(), science: 0 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', 100, '100 наука → x');
+    check('B6: sci=0, cost=100 → disabled', __els[BTN].disabled === true);
+    
+    // B7: sci=100, cost=0 → enabled (бесплатный апгрейд)
+    API.setState({ ...API.DEFAULT(), science: 100 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', 0, '0 наука → x');
+    check('B7: sci=100, cost=0 → enabled (бесплатно)', __els[BTN].disabled === false);
+    
+    // B8: sci=50, cost=NaN → enabled (FACT: 50 < NaN = false → disabled=false)
+    API.setState({ ...API.DEFAULT(), science: 50 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', NaN, 'NaN наука → x');
+    check('B8: sci=50, cost=NaN → enabled (FACT: NaN comparison)', __els[BTN].disabled === false);
+    
+    // B9: sci=50, cost=Infinity → disabled (50 < Infinity)
+    API.setState({ ...API.DEFAULT(), science: 50 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', Infinity, 'Inf наука → x');
+    check('B9: sci=50, cost=Infinity → disabled', __els[BTN].disabled === true);
+    
+    // B10: sci=10000, cost=100 → enabled (большой surplus)
+    API.setState({ ...API.DEFAULT(), science: 10000 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', 100, '100 наука → x');
+    check('B10: sci=10000, cost=100 → enabled (surplus)', __els[BTN].disabled === false);
+    
+    // B11: txt='' (пустая строка) → costEl.textContent=''
+    API.setState({ ...API.DEFAULT(), science: 100 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', 50, '');
+    check('B11: txt="" → costEl.textContent=""', __els[COST].textContent === '');
+    
+    // B12: txt='очень-длинный-текст' ×50 → preserved
+    const longTxt = 'очень-длинный-текст-'.repeat(50);
+    API.setState({ ...API.DEFAULT(), science: 100 });
+    API.renderUpgradeBtn(BTN, COST, false, 'max', 50, longTxt);
+    check('B12: txt=очень-длинный → preserved', __els[COST].textContent === longTxt);
+})();
+
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 
 process.exit(failures === 0 ? 0 : 1);
