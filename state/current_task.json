@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 15,
-    "file": "/home/u/society/tasks/task_015.md",
-    "title": "optimize-hint-progress-dom-cache",
-    "priority": "P2",
-    "status": "pending"
+    "id": 16,
+    "file": "/home/u/society/tasks/task_016.md",
+    "title": "cleanup-root-scripts-and-task-copies",
+    "priority": "P3",
+    "status": "testing"
   },
-  "last_updated": "2026-12-08T19:32:01.411868",
-  "phase": "PICK_TASK"
+  "last_updated": "2026-12-08T19:37:29.571437",
+  "phase": "IMPLEMENT"
 }

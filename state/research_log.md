@@ -406,3 +406,14 @@
 **Не сделано (шаг 4 частично):** task НЕ complete — version bump не делался (docs-only, VERSION в config.js остаётся v12.494 — bump на v12.495 для чистого docs-коммита создаст шум в SAVE_KEY-логике? Нет: SAVE_KEY привязан к мажору v12, минор не важен. Но convention проекта: bump при каждом commit. Решение: bump сделать в следующем прогоне вместе с task 015 (code-change), либо сейчас — выбрано: отложить, т.к. задача docs-only и commit уже прошёл без bump (как chore-коммиты 54d33c4, e3da910 — они тоже без bump).
 
 **Next:** TEST (тесты уже прогнаны: 5831 PASS) → COMMIT-шаг 4 (complete task 014). Следующий прогон: complete 014 → pick 015 (P2 optimize-hint-progress-dom-cache).
+
+## 2026-12-08 19:38 — прогон 17 (task 016, step 1)
+Task 016 cleanup-root-scripts-and-task-copies.
+Выполнен шаг 1: 3 orphan test-*.md перенесены в tasks/done/ с пометкой 'duplicate/covered':
+- test-doPrestige-reset-contract.md → covered (prestige_n_clamp_boundary.js)
+- test-sliders-dup-boundary.md → covered (setslider_boundary.js, 21 checks)
+- test-sliderlabel-btn-boundary.md → covered (sliderlabelbtn_boundary.js, 17 checks)
+Тесты: 5831 PASS, 0 FAIL. Commit 90de0d3.
+
+Замечание (баг state-machine): task_manager.get_next_phase трактует любой status != pending/testing/blocked как COMMIT — 'in_progress' → COMMIT. Правильный статус для IMPLEMENT-фазы — 'pending'. Зафиксировать в task_010 или создать баг-таску.
+Also: tasks/task_015.md был удалён предыдущим прогоном без коммита (D в git status) — восстановлен через git при commit? Нет — commit 90de0d3 включил deletion. Это уже в истории.

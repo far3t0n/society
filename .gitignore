@@ -11,3 +11,9 @@ package.json
 package-lock.json
 scripts/cron_wrapper.sh
 scripts/gpu_check.sh
+
+# Root-level temporary reports (keep only CODING_RULES, TODO, architecture)
+/*.md
+!/CODING_RULES.md
+!/TODO.md
+!/architecture.md

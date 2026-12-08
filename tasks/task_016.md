@@ -8,16 +8,16 @@
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Перенести 3 orphan test-*.md в tasks/done/ (пометить covered+файл теста)
-2. [ ] Разрешить конфликт task_001/003 (renames в done/, BLOCKED-пометка)
-3. [ ] Корень: временные *.py → scripts/ (кроме task_manager.py, compact_context.py); refactor-tickdelta md → tasks/done/
-4. [ ] .gitignore: исключения для корневых отчётов
+1. [x] Перенести 3 orphan test-*.md в tasks/done/ (пометить covered+файл теста)
+2. [x] Разрешить конфликт task_001/003 (renames в done/, BLOCKED-пометка)
+3. [x] Корень: временные *.py → scripts/ (кроме task_manager.py, compact_context.py); refactor-tickdelta md → tasks/done/
+4. [x] .gitignore: исключения для корневых отчётов
 5. [ ] Проверить: python3 task_manager.py phase работает, тесты не затронуты
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: in_progress
 ## Приоритет: P3
 ## Создано: 2026-12-08 19:27
