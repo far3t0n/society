@@ -108,6 +108,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'test_render_tickdelta_contract.js',
 // v12.238 (test-gameflow-orchestration-boundary): gameTick/tickFood/tickScience/clampRoles integration G1-G5/T1-T4/S1-S5/C1-C5/P1-P3/I1-I3
 'gameflow_orchestration_boundary.js',
+// v12.480 (test-gametick-orchestration-boundary): gameTick() orchestration GT1-GT12 (tick increment, порядок, save/UI/flash, noTick, lastTick, idempotent)
+'gametick_orchestration_boundary.js',
 // v12.239 (test-bindsliderlisteners-boundary): bindSliderListeners() happy-path B1-B12 (pin/input/up/dn clicks)
 'bindsliderlisteners_boundary.js',
 // v12.240 (test-labortotal-boundary): laborTotal() direct unit boundary B1-B12 (0 direct-покрытия до этой таски)

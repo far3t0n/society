@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 21,
-      "file": "/home/u/society/tasks/task_021.md",
-      "title": "test-gameflow-orchestration-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 22,
       "file": "/home/u/society/tasks/task_022.md",
       "title": "refactor-sliderfoodval-dedup",

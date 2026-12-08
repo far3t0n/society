@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 20,
-    "file": "/home/u/society/tasks/task_020.md",
-    "title": "test-growthpertext-boundary",
+    "id": 21,
+    "file": "/home/u/society/tasks/task_021.md",
+    "title": "test-gameflow-orchestration-boundary",
     "priority": "P3",
     "status": "pending"
   },
-  "last_updated": "2026-12-08T16:27:03.312763",
+  "last_updated": "2026-12-08T16:29:02.926639",
   "phase": "PICK_TASK"
 }
