@@ -123,8 +123,13 @@ function splitRestLabor(labor) {
 }
 
 // v12.203: еда = остаток после wood/sci (единая точка, тот же контракт что sliderFoodVal при pinned).
+// v12.510 (task 051, шаг 1/4): foodVal() — clamp sum > labor (bug 038: 281 > 280.80)
+// labor - ww - pr может быть дробным (eff>1) → round() может превысить labor (201.2 → 201)
+// Фикс: Math.floor() — food = остаток labor после ww+pr, но не больше labor (floor, не round/ceil)
 function foodVal() {
-    return Math.max(0, Math.round(laborTotal() - state.woodWorkers - state.priests));
+    const food = laborTotal() - state.woodWorkers - state.priests;
+    // v12.510: если food < 0 → 0; если food > 0 → floor (не round, чтобы не превысить labor)
+    return food <= 0 ? 0 : Math.floor(food);
 }
 
 function unpinFood() {

@@ -36,21 +36,21 @@ const setState = (over) => API.setState({ ...API.DEFAULT(), ...over });
     check('F3: laborTotal()=101 (проверка входа)', API.laborTotal() === 101, API.laborTotal());
 }
 
-// F4: round ПОСЛЕ вычитания — labor=100.6, ww=0.4, pr=0.2 → round(100)=100 (не 100.0? — round)
+// F4: floor ПОСЛЕ вычитания — labor=100.6, ww=0.4, pr=0.2 → floor(99.999...)=99 (v12.510: floor, не round; FP-артефакт)
 {
-    setState({ people: 100.6, woodWorkers: 0.4, priests: 0.2 });
-    // labor = 100.6 (eff=1) → 100.6 - 0.4 - 0.2 = 100.0 → round = 100
-    check('F4: round(100.6-0.4-0.2)=round(100)=100', API.foodVal() === 100, API.foodVal());
+    setState({ ...API.DEFAULT(), people: 100.6, woodWorkers: 0.4, priests: 0.2 });
+    // labor = 100.6 (eff=1) → 100.6 - 0.4 - 0.2 = 99.99999999999999 (FP) → floor = 99
+    check('F4: floor(99.999...)=99 (v12.510: floor)', API.foodVal() === 99, API.foodVal());
 }
-// F4b: half-up — labor=101.5, ww=0, pr=0 → round(101.5)=102
+// F4b: floor — labor=101.5, ww=0, pr=0 → floor(101.5)=101 (v12.510: prevent sum > labor)
 {
     setState({ people: 101.5, woodWorkers: 0, priests: 0 });
-    check('F4b: round(101.5)=102 (half-up)', API.foodVal() === 102, API.foodVal());
+    check('F4b: floor(101.5)=101 (v12.510: prevent sum > labor)', API.foodVal() === 101, API.foodVal());
 }
-// F4c: round вниз — labor=100.4 → round(100.4)=100
+// F4c: floor — labor=100.4 → floor(100.4)=100 (v12.510: prevent sum > labor)
 {
     setState({ people: 100.4, woodWorkers: 0, priests: 0 });
-    check('F4c: round(100.4)=100', API.foodVal() === 100, API.foodVal());
+    check('F4c: floor(100.4)=100 (v12.510: prevent sum > labor)', API.foodVal() === 100, API.foodVal());
 }
 
 // F5: idempotent — 2 вызова подряд = одно значение
@@ -60,7 +60,7 @@ const setState = (over) => API.setState({ ...API.DEFAULT(), ...over });
     check('F5: idempotent (2 вызова = одно значение)', a === b, a + '/' + b);
 }
 
-// F6: 1:1 с локальным дубль-выражением Math.max(0, laborTotal() - ww - pr) — 8 состояний
+// F6: 1:1 с локальным дубль-выражением floor(max(0, labor−ww−pr)) — 8 состояний (v12.510: floor prevents sum > labor)
 {
     const states = [
         { people: 100, woodWorkers: 0, priests: 0 },
@@ -76,11 +76,10 @@ const setState = (over) => API.setState({ ...API.DEFAULT(), ...over });
     for (const over of states) {
         setState(over);
         const dup = Math.max(0, API.laborTotal() - S().woodWorkers - S().priests);
-        if (API.foodVal() !== Math.round(dup * 1000) / 1000 && Math.abs(API.foodVal() - dup) > 0.5) { all = false; break; }
-        // точное равенство с round-контрактом:
-        if (API.foodVal() !== Math.max(0, Math.round(API.laborTotal() - S().woodWorkers - S().priests))) { all = false; break; }
+        // v12.510: floor (не round) — prevent sum > labor
+        if (API.foodVal() !== Math.floor(dup)) { all = false; console.log('  violation: ' + JSON.stringify(over) + ' foodVal=' + API.foodVal() + ' floor=' + Math.floor(dup)); break; }
     }
-    check('F6: 1:1 round(max(0, labor−ww−pr)) × 8 состояний', all);
+    check('F6: 1:1 floor(max(0, labor−ww−pr)) × 8 состояний', all);
 }
 
 // F7: через unpinFood — food остаётся на текущем значении (контракт v12.203)
