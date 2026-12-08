@@ -211,7 +211,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.372 (test-runall-manifest-boundary): мета-контракт манифеста M0-M5 (орфаны/битые пути/дубли/EXCLUDED/только .js)
 'runall_manifest_boundary.js',
 // v12.373 (test-settitle-boundary): setTitle() T1-T10 (document.title, special chars, idempotent, purity)
-'settitle_boundary.js']
+'settitle_boundary.js',
+// v12.374 (test-config-structure-boundary): CONFIG structure tests (C1-C15: top-level keys, FOOD/SCI/LIT/TERR/YLD/STICK/SLIDER/PRESTIGE/UI validation, VERSION/SAVE_KEY consistency)
+'test_config_structure.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
