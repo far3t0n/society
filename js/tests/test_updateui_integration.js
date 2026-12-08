@@ -2,7 +2,7 @@
 // v12.146: updateUI() разбит на таблицу UI_SECTIONS + цикл (CODING_RULES 3)
 // Покрытие: U1-U10 — вызов всех секций, параметры, noTick-ветка, throw-контракт
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, computeFood, UI_SECTIONS, invalidateCoreEls }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, computeFood, UI_SECTIONS, invalidateCoreEls, invalidateUiCache }');
 const __els = API.__els;
 API.el('event-log'); // innerHTML-setter mock prunes non-id-prefixed children
 
@@ -76,6 +76,10 @@ function hide(id, fn) {
     // v12.270: coreEls() кэш сбросить при скрытии #people/#labor/#labor-days
     if (id === 'people' || id === 'labor' || id === 'labor-days') {
         if (API.invalidateCoreEls) API.invalidateCoreEls();
+    }
+    // v12.444: UI_CACHE сбросить при скрытии #balance/#donut (renderBalance/donutEls кэшируют)
+    if (id === 'balance' || id === 'donut' || id === 'donut-food' || id === 'donut-wood' || id === 'event-log') {
+        if (API.invalidateUiCache) API.invalidateUiCache();
     }
     const ok = fn();
     API.document.getElementById = r;

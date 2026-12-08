@@ -3,7 +3,7 @@
 // max = Math.max(CONFIG.UI.BALANCE_MULT × cons, produced, 1) (v11.65: BALANCE_MULT — из CONFIG.UI),
 // innerHTML = blScale(food,max) + blNums(food,max), guard-throw #balance (v9.3).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderBalance, blScale, blNums, UI: () => CONFIG.UI }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderBalance, renderLog, renderDonut, blScale, blNums, CONFIG: () => CONFIG, invalidateUiCache }');
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -38,7 +38,7 @@ const food = (cons, prod, net) => ({ consumption: cons, produced: prod, netSurpl
 }
 
 // B5: BALANCE_MULT — масштаб из CONFIG.UI (2): width = cons/(MULT×cons)×100 = 50%
-{ const mult = API.UI().BALANCE_MULT;
+{ const mult = API.CONFIG().UI.BALANCE_MULT;
   check('B5a: CONFIG.UI.BALANCE_MULT = 2', mult === 2, String(mult));
   API.renderBalance(food(30, 30, 0));
   const html = API.__els['balance'].innerHTML;
@@ -62,9 +62,10 @@ const food = (cons, prod, net) => ({ consumption: cons, produced: prod, netSurpl
 { const realGE = API.document.getElementById;
   API.document.getElementById = (id) => (id === 'balance' ? null : realGE(id));
   let threw = false;
-  try { API.renderBalance(food(1, 1, 0)); } catch (e) { threw = /renderBalance: нет #balance/.test(e.message); }
+  try { if (API.invalidateUiCache) API.invalidateUiCache(); API.renderBalance(food(1, 1, 0)); } catch (e) { threw = /renderBalance: нет #balance/.test(e.message); } // v12.444: UI_CACHE сброс
   API.document.getElementById = realGE;
   check('B8: throw renderBalance нет #balance', threw);
+  if (API.invalidateUiCache) API.invalidateUiCache(); // v12.444: null-кэш сбросить (B9 требует живую ссылку)
 }
 
 // B9: idempotent — 2 вызова подряд = один и тот же HTML

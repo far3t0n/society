@@ -2,7 +2,7 @@
 // Файл: js/tests/core_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls, invalidateButtonsDomCache }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, fmtMult, ui: updateUI, setLastTick: lt => { lastTick = lt; }, renderCorePeople, renderCoreResources, renderCoreScience, renderCoreEquipment, renderCoreTick, renderCoreVersion, renderCore, set, tdDeltaCell, tdDeltaRows, renderLog, logMsg, setLog: l => { log = l; }, renderDonut, renderProgress, renderBalance, blScale, blNums, renderHint, renderUpgradeButtons, literacyCost, pct, setTitle, VERSION: () => CONFIG.VERSION, EPS: () => CONFIG.UI.EPSILON, invalidateCoreEls, invalidateButtonsDomCache, invalidateUiCache }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -93,14 +93,18 @@ const EPS = API.EPS();
     check('v11.38 renderCoreEquipment throw на missing #stickTicks', threw);
     document.getElementById = (id) => (id === 'balance' ? null : savedGet(id));
     threw = false;
-    try { API.renderBalance(food0()); } catch (e) { threw = /renderBalance: нет #balance/.test(e.message); }
+    try { if (API.invalidateUiCache) API.invalidateUiCache(); API.renderBalance(food0()); } catch (e) { threw = /renderBalance: нет #balance/.test(e.message); } // v12.444: UI_CACHE сброс
     document.getElementById = savedGet;
     check('T2 v9.3: renderBalance throw на missing #balance', threw);
+    // v12.444: UI_CACHE сбросить после throw-секции (null закеширован — паттерн v12.400;
+    // последующие renderLog-контент-тесты требуют актуальной ссылки на #event-log)
+    if (API.invalidateUiCache) API.invalidateUiCache();
     document.getElementById = (id) => (id === 'event-log' ? null : savedGet(id));
     threw = false;
-    try { API.renderLog(); } catch (e) { threw = /renderLog: нет #event-log/.test(e.message); }
+    try { if (API.invalidateUiCache) API.invalidateUiCache(); API.renderLog(); } catch (e) { threw = /renderLog: нет #event-log/.test(e.message); } // v12.444: UI_CACHE сброс
     document.getElementById = savedGet;
     check('T2 v9.3: renderLog throw на missing #event-log', threw);
+    if (API.invalidateUiCache) API.invalidateUiCache(); // v12.444: null-кэш сбросить (donut throw-секция ниже)
     // v11.58 (test-renderlog): контент-тесты renderLog
     API.logMsg('засуха');
     API.renderLog();
@@ -116,17 +120,17 @@ const EPS = API.EPS();
     // v11.23 (bug-donut-noguard): renderDonut 3 узла → throw (CODING_RULES 12)
     document.getElementById = (id) => (id === 'donut' ? null : savedGet(id));
     threw = false;
-    try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut/.test(e.message); }
+    try { if (API.invalidateUiCache) API.invalidateUiCache(); API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut/.test(e.message); } // v12.444: UI_CACHE сброс
     document.getElementById = savedGet;
     check('T2 v11.23: renderDonut throw на missing #donut', threw);
     document.getElementById = (id) => (id === 'donut-food' ? null : savedGet(id));
     threw = false;
-    try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-food/.test(e.message); }
+    try { if (API.invalidateUiCache) API.invalidateUiCache(); API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-food/.test(e.message); } // v12.444: UI_CACHE сброс
     document.getElementById = savedGet;
     check('T2 v11.23: renderDonut throw на missing #donut-food', threw);
     document.getElementById = (id) => (id === 'donut-wood' ? null : savedGet(id));
     threw = false;
-    try { API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-wood/.test(e.message); }
+    try { if (API.invalidateUiCache) API.invalidateUiCache(); API.renderDonut(200); } catch (e) { threw = /renderDonut: нет #donut-wood/.test(e.message); } // v12.444: UI_CACHE сброс
     document.getElementById = savedGet;
     check('T2 v11.23: renderDonut throw на missing #donut-wood', threw);
     // v11.24 (bug-log-buttons-noguard): renderButtons* 6 узлов → throw (CODING_RULES 12)
@@ -303,6 +307,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
     check('v11.48 renderProgress: science > cost → clamp 100%', __els['progress-bar'].style.width === '100%');
     // ui.js renderDonut: foodPercent = pct(people, cap)
     API.setState({ ...API.DEFAULT(), people: 50 });
+    if (API.invalidateUiCache) API.invalidateUiCache(); // v12.444: null-кэш #donut-wood сбросить (throw-секция выше)
     API.renderDonut(200);
     const g = __els['donut'].style.background;
     check('v11.48 renderDonut: people 50/cap 200 → food 25%', g.includes('0% 25%'));

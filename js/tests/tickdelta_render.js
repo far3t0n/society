@@ -2,7 +2,7 @@
 // Файл: js/tests/tickdelta_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaCell, tdDeltaRows, TD_ROWS, renderTickDeltaPanel, renderTickDelta, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaCell, tdDeltaRows, TD_ROWS, renderTickDeltaPanel, renderTickDelta, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON, invalidateUiCache }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;
@@ -70,6 +70,9 @@ const EPS = API.EPS();
 // conic-gradient монотонен: food% ≤ food%+wood% ≤ 100 (v0.38-инвариант)
 (function () {
     const savedGet = document.getElementById;
+    // v12.444: UI_CACHE сбросить — donut-узлы пересоздаются ниже (mock-объекты),
+    // иначе renderDonut возьмёт старые ссылки из кэша (background не установится)
+    if (API.invalidateUiCache) API.invalidateUiCache();
     const donut = { style: {}, classList: { add(){}, remove(){}, toggle(){} } }; // v12.92: dd-still toggle
     const foodEl = { textContent: '' };
     const woodEl = { textContent: '' };

@@ -45,9 +45,24 @@ function updateUI() {
 // produced — marker (posle tika). Chislo: net (+N / -N / 0).
 // UI-only, mat 1:1 (net/produced/consumption — computeFood, edinaya tochka).
 // v9.8: renderBalance — оркестратор (CODING_RULES 1-2: 27→12, blScale+blNums)
+// v12.444 (test-uidomcache-boundary): ui.js DOM-кэш UI_CACHE — renderBalance (#balance),
+// renderLog (#event-log), donutEls (#donut/#donut-food/#donut-wood).
+// Gap: эти 5 getElementById вызывались КАЖДЫЙ ТИК (updateUI → 3 render-функции),
+// id статичны в index.html. Паттерн v12.400 (formatters domCache) / v12.404 (main) /
+// v12.421 (buttons) / v12.441 (core CORE_ELS): getElementById ×1 на id вместо ×тик.
+// invalidateUiCache — сброс при пересоздании DOM (hide-хелперы ui_throw.js).
+const UI_CACHE = {};
+function uiEl(id) {
+    if (!(id in UI_CACHE)) UI_CACHE[id] = document.getElementById(id);
+    return UI_CACHE[id];
+}
+function invalidateUiCache() {
+    for (const k of Object.keys(UI_CACHE)) delete UI_CACHE[k];
+}
+
 function renderBalance(food) {
-    const el = document.getElementById('balance');
-    if (!el) throw new Error('renderBalance: нет #balance'); // v9.3: явный (CODING_RULES 12)
+    const el = uiEl('balance');
+    if (!el) throw new Error('renderBalance: нет #balance'); // v9.3: явный (CODING_RULES 12); v12.444: кэш UI_CACHE
     const max = Math.max(CONFIG.UI.BALANCE_MULT * food.consumption, food.produced, 1); // v11.65: 2 → CONFIG.UI.BALANCE_MULT
     el.innerHTML = blScale(food, max) + blNums(food, max);
 }
@@ -73,8 +88,8 @@ function blNums(food, max) {
 
 // v0.13: панель логов (последние события)
 function renderLog() {
-    const logEl = document.getElementById('event-log');
-    if (!logEl) throw new Error('renderLog: нет #event-log'); // v9.3: явный (CODING_RULES 12)
+    const logEl = uiEl('event-log');
+    if (!logEl) throw new Error('renderLog: нет #event-log'); // v9.3: явный (CODING_RULES 12); v12.444: кэш UI_CACHE
     logEl.innerHTML = log.map(m => `<div>${m}</div>`).join('');
 }
 
@@ -84,12 +99,13 @@ function renderLog() {
 // Сейчас: доля от 100% (не 50), сегменты монотонны всегда.
 // v11.83 (refactor-renderdonut-split): 17 строк → 4 подфункции (CODING_RULES 1-2).
 // donutEls — guard: 3 узла, throw-явно (v11.23-поведение 1:1)
+// v12.444: uiEl() — кэш UI_CACHE (паттерн renderBalance/renderLog выше)
 function donutEls() {
-    const donut = document.getElementById('donut');
+    const donut = uiEl('donut');
     if (!donut) throw new Error('renderDonut: нет #donut');
-    const foodEl = document.getElementById('donut-food');
+    const foodEl = uiEl('donut-food');
     if (!foodEl) throw new Error('renderDonut: нет #donut-food');
-    const woodEl = document.getElementById('donut-wood');
+    const woodEl = uiEl('donut-wood');
     if (!woodEl) throw new Error('renderDonut: нет #donut-wood');
     return { donut, foodEl, woodEl };
 }

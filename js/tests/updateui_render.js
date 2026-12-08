@@ -5,7 +5,7 @@
 // (все 8 подфункций: core/log/tickdelta/donut/buttons/sliders/balance/hint/progress)
 // + throw-integration (missing id → updateUI роняется через цепочку).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, renderCore, computeFood, fmtTick, invalidateCoreEls, invalidateDomCache, invalidateButtonsDomCache }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, setLastTick: lt => { lastTick = lt; }, updateUI, renderCore, computeFood, fmtTick, invalidateCoreEls, invalidateDomCache, invalidateButtonsDomCache, invalidateUiCache }');
 const __els = API.__els;
 API.el('event-log'); // v12.111: явное создание (innerHTML-setter mock-фабрики prunes non-id-prefixed children)
 
@@ -29,6 +29,8 @@ function hide(id, fn) {
     if (API.invalidateDomCache) API.invalidateDomCache();
     // v12.421: buttonsDomCache сбросить (hidden id не должен быть закеширован)
     if (API.invalidateButtonsDomCache) API.invalidateButtonsDomCache();
+    // v12.444: UI_CACHE сбросить (hidden id не должен быть закеширован)
+    if (API.invalidateUiCache) API.invalidateUiCache();
     const ok = fn();
     API.document.getElementById = r;
     return ok;

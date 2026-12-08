@@ -265,7 +265,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.442 (test-rendercoreversion-boundary): renderCoreVersion() + setTitle() B1-B10 (0 прямых unit-тестов, gap: setTitle/точный текст/#version/idempotent/purity)
 'rendercoreversion_boundary.js',
 // v12.443 (test-buttonsdomcache-boundary): buttonsDomCache кэш js/buttons.js B1-E12 (0 dedicated unit-тестов, gap: кэш-контракт/null-кэш/populate ×6/invalidate)
-'buttonsdomcache_boundary.js']
+'buttonsdomcache_boundary.js',
+// v12.444 (optimize-ui-dom-cache): UI_CACHE кэш ui.js B1-E5 (renderBalance/renderLog/donutEls — 5 getElementById ×тик → uiEl ×1 на id)
+'uidomcache_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
