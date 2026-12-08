@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 50,
-    "file": "/home/u/society/tasks/task_050.md",
-    "title": "add-test-computeFoodProduction",
-    "priority": "P1",
-    "status": "in_progress"
+    "id": 51,
+    "file": "/home/u/society/tasks/task_051.md",
+    "title": "fix-slider-sum-exceeds-labor",
+    "priority": "P0",
+    "status": "pending"
   },
-  "phase": "IMPLEMENT",
-  "last_updated": "2026-12-08T21:36:18.554387"
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-08T21:39:01.433513"
 }
