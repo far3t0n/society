@@ -44,7 +44,7 @@ const CONFIG = {
     // Палки
     STICK: {
         PER_WORKER: 4,        // v7.3: палки на дровосека/тик (было 4 в stick.js)
-        BONUS_FRACTION: 1 / 3, // v7.3: доля consumed палок -> bonus_labor
+        BONUS_FRACTION: 4 / 3, // v12.496 (task 003): +1.33 eff за вложенную единицу (было 1/3)
     },
 
     // Ползунки труда (v12.35: из sliders.js — магические числа, CODING_RULES 10)
