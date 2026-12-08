@@ -124,12 +124,21 @@ function renderTickDeltaPanel(food, d, noTick) {
     const rowCls = (sel, cls) => { const r = document.querySelector(sel); if (!r) throw new Error('renderTickDeltaPanel: нет ' + sel); r.className = cls; }; // v9.3: явный (CODING_RULES 12)
     for (const row of TD_ROWS) rowCls('#tick-delta .' + row.cls, tdRowCls(row.cls, rowVal(row, food, d, noTick)));
 }
+// v12.389 (refactor-rowval-map): map-driven вместо if-chain (CODING_RULES 1-2).
+const ROW_VAL_DEFAULTS = {
+    produced: { noTick: 0, tick: 1 },
+    consumption: { noTick: 0, tick: -1 },
+    tick: { noTick: 0, fromDelta: 'tick' },
+    net: { fromFood: 'netSurplus' },
+    sci: { fromDelta: 'sci' },
+    people: { fromDelta: 'people' }
+};
+
 function rowVal(row, food, d, noTick) {
-    if (row.id === 'produced') return noTick ? 0 : 1;
-    if (row.id === 'consumption') return noTick ? 0 : -1;
-    if (row.id === 'tick') return noTick ? 0 : d.tick; // v12.252: был hardcoded 1 — Δ-клетка tick мёртвая (TD_ROWS.d(tick)=разность v12.148)
-    if (row.id === 'net') return food.netSurplus;
-    if (row.id === 'sci') return d.sci;
-    return d.people; // people
+    const spec = ROW_VAL_DEFAULTS[row.id] || { fromDelta: 'people' };
+    if (spec.noTick !== undefined && noTick) return spec.noTick;
+    if (spec.fromDelta) return d[spec.fromDelta];
+    if (spec.fromFood) return food[spec.fromFood];
+    return spec.tick || 0;
 }
 
