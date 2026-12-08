@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 52,
-      "file": "/home/u/society/tasks/task_052.md",
-      "title": "research-food-production-bug",
-      "priority": "P0",
+      "id": 54,
+      "file": "/home/u/society/tasks/task_054.md",
+      "title": "architectural-discussion-foodProduction",
+      "priority": "P1",
       "status": "pending"
     }
   ],
-  "next_id": 53
+  "next_id": 55
 }
