@@ -121,7 +121,7 @@ class TaskManager:
             self.save_current(state)
     
     def complete_task(self, task_id):
-        """Завершить задачу"""
+        """Завершить задачу. Возвращает True если успех, False иначе"""
         state = self.load_current()
         if state["current_task"] and state["current_task"]["id"] == task_id:
             # Перемещаем в done
@@ -141,6 +141,8 @@ class TaskManager:
             state["current_task"] = None
             state["phase"] = "NO_TASKS"
             self.save_current(state)
+            return True
+        return False
     
     def block_task(self, task_id, reason):
         """Заблокировать задачу"""
@@ -217,8 +219,10 @@ def main():
             print("Usage: task_manager.py complete <task_id>")
             return
         task_id = int(sys.argv[2])
-        tm.complete_task(task_id)
-        print(f"Task {task_id} completed")
+        if tm.complete_task(task_id):
+            print(f"Task {task_id} completed")
+        else:
+            print(f"Task {task_id} not completed (no current task or id mismatch)")
     
     elif cmd == "block":
         if len(sys.argv) < 4:
