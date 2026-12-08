@@ -83,12 +83,12 @@ const EPS = API.EPS();
     check('v11.38 renderCorePeople throw на missing #labor-days', threw);
     document.getElementById = (id) => (id === 'science' ? null : savedGet(id));
     threw = false;
-    try { API.renderCoreScience(); } catch (e) { threw = /renderCoreScience: нет #science/.test(e.message); }
+    try { if (API.invalidateCoreEls) API.invalidateCoreEls(); API.renderCoreScience(); } catch (e) { threw = /renderCoreScience: нет #science/.test(e.message); } // v12.441: cache сброс перед throw-тестом
     document.getElementById = savedGet;
     check('v11.38 renderCoreScience throw на missing #science', threw);
     document.getElementById = (id) => (id === 'stickTicks' ? null : savedGet(id));
     threw = false;
-    try { API.renderCoreEquipment(); } catch (e) { threw = /renderCoreEquipment: нет #stickTicks/.test(e.message); }
+    try { if (API.invalidateCoreEls) API.invalidateCoreEls(); API.renderCoreEquipment(); } catch (e) { threw = /renderCoreEquipment: нет #stickTicks/.test(e.message); } // v12.441: cache сброс
     document.getElementById = savedGet;
     check('v11.38 renderCoreEquipment throw на missing #stickTicks', threw);
     document.getElementById = (id) => (id === 'balance' ? null : savedGet(id));
@@ -249,7 +249,7 @@ console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 
     document.getElementById = (id) => (id === 'version' ? null : savedGet(id));
     let threw = false;
-    try { API.renderCoreVersion(); } catch (e) { threw = /renderCoreVersion: нет #version/.test(e.message); }
+    try { if (API.invalidateCoreEls) API.invalidateCoreEls(); API.renderCoreVersion(); } catch (e) { threw = /renderCoreVersion: нет #version/.test(e.message); } // v12.441: cache сброс
     document.getElementById = savedGet;
     check('v11.23 renderCoreVersion: throw на missing #version', threw);
 }

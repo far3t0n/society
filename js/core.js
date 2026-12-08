@@ -9,7 +9,16 @@ function renderCore(food, noTick, d) { // v12.87: d = Δ за тик (едина
 // v7.0: renderCorePeople — население + Δ (v5.6) + труд (v1.7/v2.6)
 // v12.87: d — из updateUI (единая точка), не lastTick (stale).
 // v12.270 (refactor-dom-query-cache-corepeople): кэш DOM-элементов (паттерн sliders.js SLIDER_ELS)
+// v12.441 (optimize-core-resources-dom-cache): CORE_ELS — единый кэш всех core-узлов
+// (люди/труд/наука/оснащение/тик/версия). Все id статичны в index.html.
+// Паттерн v12.400 (formatters.js) / v12.404 (main.js) / v12.416 (tickdelta.js).
 const CORE_ELS = {};
+// v12.441: id-таблица core-узлов (CODING_RULES 3: единая точка id) — используется coreEl().
+const CORE_EL_IDS = {
+    people: 'people', labor: 'labor', laborDays: 'labor-days',
+    science: 'science', stickTicks: 'stickTicks', eqFill: 'eq-fill',
+    tick: 'tick', version: 'version',
+};
 function coreEls() {
     if (CORE_ELS.people) return CORE_ELS;
     const people = document.getElementById('people');
@@ -22,6 +31,17 @@ function coreEls() {
     if (!laborDays) throw new Error('coreEls: нет #labor-days');
     CORE_ELS.laborDays = laborDays;
     return CORE_ELS;
+}
+// v12.441 (optimize-core-resources-dom-cache): coreEl(key, fnName) — getElementById ×1 на ключ
+// (кэш CORE_ELS); throw-guard с ЯВНЫМ именем функции (CODING_RULES 12 + layout.js v9.3
+// проверяет точный текст throw'а). Поведение 1:1 с getElementById + throw; кэш даёт
+// повторный вызов без getElementById.
+function coreEl(key, fnName) {
+    if (key in CORE_ELS) return CORE_ELS[key];
+    const el = document.getElementById(CORE_EL_IDS[key]);
+    if (!el) throw new Error(fnName + ': нет #' + CORE_EL_IDS[key]);
+    CORE_ELS[key] = el;
+    return el;
 }
 
 function renderCorePeople(noTick, d) {
@@ -42,9 +62,9 @@ function renderCoreResources(food, noTick) { // v12.150: noTick (renderCoreTick)
     renderCoreMeta(noTick); // v12.150: noTick в цепочку
 }
 // v12.110: renderCoreScience — дробный сток fmtTick (was fmtFloor: остаток <1 скрывался)
+// v12.441 (optimize-core-resources-dom-cache): coreEl('science') — кэш #science (было getElementById ×тик)
 function renderCoreScience() {
-    const sciEl = document.getElementById('science');
-    if (!sciEl) throw new Error('renderCoreScience: нет #science'); // v9.3: явный (CODING_RULES 12)
+    const sciEl = coreEl('science', 'renderCoreScience');
     sciEl.textContent = fmtTick(state.science); // v12.110 (ui-science-stock-fmt): дробный сток (tickScience += rate — дробный, паттерн v12.106 td-v-sci)
 }
 // v11.12: renderCoreRoles УБРАН — узлы #priests/#woodworkers закомментированы в index.html
@@ -53,11 +73,9 @@ function renderCoreScience() {
 function renderCoreEquipment() {
     const eq = stickConsumption() / Math.max(1, state.people);
     const eqPct = Math.round(pct(eq * 100, 100)); // v11.48: pct — единая точка (refactor-pct-dup)
-    const stEl = document.getElementById('stickTicks');
-    if (!stEl) throw new Error('renderCoreEquipment: нет #stickTicks'); // v9.3: явный (CODING_RULES 12)
+    const stEl = coreEl('stickTicks', 'renderCoreEquipment'); // v12.441: кэш
     stEl.textContent = eqPct + '%';
-    const eqFill = document.getElementById('eq-fill');
-    if (!eqFill) throw new Error('renderCoreEquipment: нет #eq-fill'); // v9.3: явный (CODING_RULES 12)
+    const eqFill = coreEl('eqFill', 'renderCoreEquipment'); // v12.441: кэш
     eqFill.style.width = eqPct + '%';
     // v12.92 (bug-donut-static): eq-0 — тонкая пульсирующая линия при 0% (не мёртвая полоса)
     eqFill.classList.toggle('eq-0', eqPct <= 0);
@@ -73,8 +91,7 @@ function renderCoreMeta(noTick) { // v12.150: noTick в цепочку
 // v11.4: renderCoreTick — номер тика + Δ-бейдж (v12.148 ui-tick-delta-signals, паттерн renderCorePeople):
 // #tick = tdDeltaCell (Δ=1 pos-бейдж — сигнал тика v11.19, noTick → ''), номер тика = state.tick (fmtTick).
 function renderCoreTick(noTick) {
-    const tickEl = document.getElementById('tick');
-    if (!tickEl) throw new Error('renderCoreTick: нет #tick'); // v9.3: явный (CODING_RULES 12)
+    const tickEl = coreEl('tick', 'renderCoreTick'); // v12.441: кэш
     tdDeltaCell('tick', 1, CONFIG.UI.EPSILON, true, 'st-delta', noTick);
     tickEl.textContent = fmtTick(state.tick); // v11.19: signal = className (pos), text = номер тика (паттерн tickdelta_signals T1: '5' + st-delta pos)
 }
@@ -90,7 +107,8 @@ function setTitle(txt) {
 function renderCoreVersion() {
     const txt = 'Society ' + CONFIG.VERSION;
     setTitle(txt);
-    const verEl = document.getElementById('version');
-    if (!verEl) throw new Error('renderCoreVersion: нет #version');
+    const verEl = coreEl('version', 'renderCoreVersion'); // v12.441: кэш
     verEl.textContent = txt;
 }
+
+if (typeof module !== 'undefined') module.exports = { CORE_ELS, CORE_EL_IDS, coreEls, coreEl, invalidateCoreEls };

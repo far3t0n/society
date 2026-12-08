@@ -1,8 +1,10 @@
 // v12.355 (test-rendercorescience-boundary): renderCoreScience() (js/core.js:45)
 // прямые boundary-тесты S1-S12. Gap: 0 прямых unit-тестов (только 1 check P2b
 // в core_render_boundary.js science=0 → "0").
+// v12.441 (optimize-core-resources-dom-cache): renderCoreScience() — кэш #science через CORE_ELS.
+// S11 (throw #science) + новые B1-B5 (кэш-контракт: 1 getElementById/ключ, cache-hit, throw после invalidate).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ renderCoreScience, state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE }');
+const API = makeAPI(null, '{ renderCoreScience, state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CORE_ELS, invalidateCoreEls }'); // v12.441: + кэш-экспорты
 const __els = API.__els;
 
 let failures = 0;
@@ -14,8 +16,11 @@ function threw(fn, msgPart) {
     try { fn(); return false; }
     catch (e) { return e.message.includes(msgPart); }
 }
+// v12.441: CORE_ELS-кэш — #science кэшируется; throw-тесты требуют сброса кэша.
+function invalidate() { if (API.invalidateCoreEls) API.invalidateCoreEls(); }
 // hide(id) — временный missing-DOM узел
 function hide(id, fn) {
+    invalidate(); // v12.441: cache сброс перед hide-тестом (иначе coreEl вернёт закешенный элемент)
     const r = API.document.getElementById;
     API.document.getElementById = (i) => i === id ? null : r(i);
     try { return fn(); } finally { API.document.getElementById = r; }

@@ -240,13 +240,13 @@ check('v11.5+v11.47: renderTickDeltaPeople — отдельная функция
 const ui70 = fs.readFileSync(path.join(root, 'js/core.js'), 'utf8'); // v11.59: core.js (было ui.js)
 check('v7.0+v12.87: ui.js renderCore <= 15 строк (было 46)', (ui70.split('function renderCore(food, noTick, d) {')[1].split(String.fromCharCode(10)+'}')[0].split(String.fromCharCode(10)).length) <= 15);
 check('v7.0+v11.47: ui.js renderCorePeople — население + delta + trud (noTick явный)', ui70.includes('function renderCorePeople(noTick, d)') && ui70.includes("tdDeltaCell('people-d'"));
-check('v7.0+v12.150: ui.js renderCoreResources — eda/nauka/osnashchennost (noTick)', ui70.includes('function renderCoreResources(food, noTick)') && ui70.includes("document.getElementById('stickTicks')"));
+check('v7.0+v12.150: ui.js renderCoreResources — eda/nauka/osnashchennost (noTick)', ui70.includes('function renderCoreResources(food, noTick)') && ui70.includes("coreEl('stickTicks'")); // v12.441: getElementById → coreEl (кэш)
 check('v7.0+v11.47: renderCore vyzyvayet obe podfunktsii (noTick)', ui70.includes('renderCorePeople(noTick, d);') && ui70.includes('renderCoreResources(food, noTick);'));
 // v8.2 (refactor-coreresources): renderCoreResources (39→5 строк) → 4 подфункции
 check('v12.110: renderCoreScience — fmtTick science (был fmtFloor v8.2)', ui70.includes('function renderCoreScience()') && ui70.includes('fmtTick(state.science)'));
 // v11.12 (refactor-coresroles-dead): renderCoreRoles УБРАН (узлы #priests/#woodworkers commented в HTML — мёртвый код)
 check('v11.12: renderCoreRoles удалён (мёртвый: узлы commented в HTML)', !ui70.includes('function renderCoreRoles') && !ui70.includes("getElementById('priests')"));
-check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("getElementById('eq-fill')"));
+check('v8.2: renderCoreEquipment — eq-fill + stickTicks', ui70.includes('function renderCoreEquipment()') && ui70.includes("coreEl('eqFill'")); // v12.441: getElementById → coreEl (кэш)
 check('v8.2+v11.72: renderCoreMeta — prestige/tick/version (title → setTitle)', ui70.includes('function renderCoreMeta(noTick)') && ui70.includes('setTitle'));
 check('v8.2+v11.84: renderCoreResources = оркестратор (3 подфункции, не str.len)', ui70.includes('renderCoreScience();') && ui70.includes('renderCoreEquipment();') && ui70.includes('renderCoreMeta(noTick);'));
 // v7.1 (refactor-buttons): renderButtons (53 строки) → 4 функции
@@ -277,8 +277,8 @@ check('v12.27: sliderRowHtml(w) без 3-х аргументов (WORKER_ROW т�
 const ui93 = fs.readFileSync(path.join(root, 'js/ui.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/core.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/hint.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/formatters.js'), 'utf8'); // v11.59: split, v12.38: formatters.js
 check('v9.3: renderBalance throw на missing #balance', ui93.includes("throw new Error('renderBalance: нет #balance')"));
 check('v9.3: renderCorePeople throw на missing #people-d (v11.44: через tdDeltaCell)', ui93.includes("throw new Error('tdDeltaCell: нет #'"));
-check('v9.3: renderCoreEquipment throw на missing #eq-fill', ui93.includes("throw new Error('renderCoreEquipment: нет #eq-fill')"));
-check('v11.4+v12.187: renderCoreMeta throw ×2 (tick/version) — prestige удалён', ui93.includes("throw new Error('renderCoreTick: нет #tick')") && ui93.includes("throw new Error('renderCoreVersion: нет #version')"));
+check('v9.3: renderCoreEquipment throw на missing #eq-fill', ui93.includes("coreEl('eqFill', 'renderCoreEquipment')")); // v12.441: throw-guard через coreEl (явный текст fnName)
+check('v11.4+v12.187: renderCoreMeta throw ×2 (tick/version) — prestige удалён', ui93.includes("coreEl('tick', 'renderCoreTick')") && ui93.includes("coreEl('version', 'renderCoreVersion')")); // v12.441: throw-guard через coreEl
 // v11.5: td-d-people throw переехал в tdDeltaCell (единая точка)
 check('v11.5: tdDeltaCell throw + renderTickDelta throw (tick-panel)', ui93.includes("throw new Error('tdDeltaCell: нет #'") && ui93.includes("throw new Error('renderTickDelta: нет #tick-panel')"));
 check('v9.3: set() throw на missing id', ui93.includes("throw new Error('set: нет #' + id)"));

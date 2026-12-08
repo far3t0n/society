@@ -1,7 +1,7 @@
 // v12.212 (test-rendercoremeta-boundary): renderCoreMeta() — 0 direct unit-coverage
 // (только transitively через renderCoreResources + layout-текст). M1-M5.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, renderCoreMeta, renderCoreTick, renderCoreVersion, CONFIG: () => CONFIG }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, renderCoreMeta, renderCoreTick, renderCoreVersion, CONFIG: () => CONFIG, invalidateCoreEls }'); // v12.441: invalidateCoreEls — сброс CORE_ELS перед throw-тестами
 const __els = API.__els;
 
 let failures = 0;
@@ -33,6 +33,7 @@ function check(name, cond) {
 
 // M4: throw при missing #tick (через renderCoreTick в renderCoreMeta)
 { const realGE = API.document.getElementById;
+  if (API.invalidateCoreEls) API.invalidateCoreEls(); // v12.441: cache сброс перед throw-тестом
   API.document.getElementById = (id) => (id === 'tick' ? null : realGE(id));
   let threw = false;
   try { API.renderCoreMeta(false); } catch (e) { threw = e.message.includes('renderCoreTick: нет #tick'); }
@@ -41,6 +42,7 @@ function check(name, cond) {
 
 // M5: throw при missing #version (через renderCoreVersion в renderCoreMeta)
 { const realGE = API.document.getElementById;
+  if (API.invalidateCoreEls) API.invalidateCoreEls(); // v12.441: cache сброс
   API.document.getElementById = (id) => (id === 'version' ? null : realGE(id));
   let threw = false;
   try { API.renderCoreMeta(false); } catch (e) { threw = e.message.includes('renderCoreVersion: нет #version'); }

@@ -259,7 +259,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.437 (test-territorycost-boundary): territoryCost() (js/territory.js:5) TC1-TC10 — прямые boundary-тесты обёртки (0 dedicated: gap scicost_boundary S9b — только finite(MAX-1))
 'territorycost_boundary.js',
 // v12.439 (test-hint-subfunctions-boundary): hintMaxedAll/hintCapReached edge cases H1-H15 (fmtFloor fractional/0/1e6, purity, idempotent)
-'hint_subfunctions_boundary.js']
+'hint_subfunctions_boundary.js',
+// v12.441 (optimize-core-resources-dom-cache): CORE_ELS кэш core-узлов B1-B6/C1-C2/D1-D3 (кэш-контракт, структура, invalidate)
+'optimize_core_dom_cache_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
