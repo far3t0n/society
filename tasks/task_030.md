@@ -8,14 +8,15 @@ architecture.md рассинхронизируется с config.js каждые
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Правка cron-промпта (COMMIT-фаза): сверка VERSION перед commit
-2. [ ] CODING_RULES.md: "25 файлов" → 307
-3. [ ] Верификация: architecture.md VERSION == config.js VERSION
+1. [x] Правка cron-промпта (COMMIT-фаза): сверка VERSION перед commit
+2. [x] CODING_RULES.md: "25 файлов" → 307
+3. [x] Верификация: architecture.md VERSION == config.js VERSION (v12.501 == v12.501 ✓)
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done
 ## Приоритет: P3
 ## Создано: 2026-12-08 20:18
+## Завершено: 2026-12-08 20:22
