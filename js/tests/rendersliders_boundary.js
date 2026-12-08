@@ -3,7 +3,7 @@
 // slider_cache_integration.js (кэш), sliders_throw.js (throw), syncsliderval/syncsliderbtns
 // (подфункции), но оркестрация (initSliders-branch + sync-вызовы) напрямую не покрыта.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(['foodcap.js', 'territory.js'], '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderSliders, destroySliders, initSliders, sliderSpecs, laborTotal, invalidateSliderEls }');
+const API = makeAPI(['foodcap.js', 'territory.js'], '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderSliders, destroySliders, initSliders, sliderSpecs, laborTotal, invalidateSliderEls, invalidateSliderRootCache }');
 const __els = API.__els;
 
 let failures = 0;
@@ -92,9 +92,11 @@ API.setState({ ...API.DEFAULT(), people: 100 });
 
 // --- E7: throw при missing #sliders (guard) ---
 {
+    API.invalidateSliderRootCache(); // v12.445: сброс root-кэша перед hide (cache держит ссылку)
     const restore = hide('sliders');
     check('E7: throw нет #sliders', threw(() => API.renderSliders(), 'renderSliders: нет #sliders'));
     restore();
+    API.invalidateSliderRootCache(); // v12.445: сброс после restore (cache мог заполниться null-ом)
 }
 
 // --- E8: syncSliderMaxVals → value/max установлены для food/wood/sci ---

@@ -1,7 +1,7 @@
 // v1.8 (B19) — ползунки труда: headless-тесты (tasks/feature-sliders.md)
 // v12.17: фабрика из test_env.js (refactor-tests-fabrics-dup).
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, clampSliderValue, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, DEFAULT: () => DEFAULT_STATE, ui: updateUI, setSlider, pinFood, unpinFood, laborTotal, renderSliders, computeFood, sciRate: scienceRate, sliderMaxOther, sliderFoodMax, sliderFoodVal, clampSliderValue, EPS: () => CONFIG.UI.EPSILON, invalidateSliderRootCache }');
 const __els = API.__els;
 const S = () => API.state();
 const EPS = API.EPS();
@@ -11,6 +11,7 @@ function slidersNoAuto(v) {
     if (!v) { API.noAuto(false); return; }
     API.noAuto(true);
     for (const id of ['people','labor','labor-days','science','tick','stickTicks','eq-fill','event-log','version','prestige','prestige-cost','balance','balance-food','balance-people','balance-net','people-d','tick-panel','sliders','btn-yield','btn-territory','btn-lit','btn-prestige','hint','progress','donut','donut-food','donut-wood','td-v-produced','td-v-consumption','td-v-net','td-v-people','td-v-sci','td-v-sci-rate','td-v-tick','td-d-produced','td-d-consumption','td-d-net','td-d-people','td-d-sci','td-d-tick','td-cons-fill','td-net-fill','td-prod-fill','td-sci-fill','stick','tick-delta','yield-cost','territory-cost','literacy-cost','cost','progress-bar','progress-label','progress-pct','tick-progress','hex-home','btn','btn-literacy']) API.el(id);
+    API.invalidateSliderRootCache(); // v12.445: сброс root-кэша ПЕРЕД delete (cache может держать ссылки)
     for (const id of SLIDER_IDS) delete API.__els[id];
 }
 let failures = 0;

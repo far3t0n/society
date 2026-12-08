@@ -266,7 +266,7 @@ const slidersJs = fs.readFileSync(path.join(root, 'js/sliders.js'),'utf8');
 check('v9.2: sliders.js initSliders на месте', slidersJs.includes('function initSliders(el)'));
 check('v9.2: sliders.js syncSliderMaxVals на месте', slidersJs.includes('function syncSliderMaxVals()'));
 check('v9.2: sliders.js syncSliderBtns на месте', slidersJs.includes('function syncSliderBtns()'));
-check('v9.2: renderSliders = оркестратор (init → maxVals → btns)', slidersJs.includes("if (!document.getElementById('sl-food')) initSliders(el);") && slidersJs.includes('syncSliderMaxVals();') && slidersJs.includes('syncSliderBtns();'));
+check('v9.2: renderSliders = оркестратор (init → maxVals → btns)', slidersJs.includes("if (!root.foodInput) initSliders(root.sliders);") && slidersJs.includes('syncSliderMaxVals();') && slidersJs.includes('syncSliderBtns();')); // v12.445: getElementById → getCachedSliderRoot (кэш)
 check('v9.2: destroySliders жив (re-init, T9)', slidersJs.includes('function destroySliders()'));
 // v12.27 (refactor-initSliders-loop): sliderRowHtml(w) — label+pin из WORKER_ROW, literal-вызовы с аргументами убраны
 check('v12.27: sliderRowHtml(w) без 3-х аргументов (WORKER_ROW таблица)',

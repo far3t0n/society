@@ -134,6 +134,7 @@ function destroySliders() {
     if (!el) throw new Error('destroySliders: нет #sliders');
     el.innerHTML = '';
     invalidateSliderEls(); // v11.95: кэш stale после destroy
+    invalidateSliderRootCache(); // v12.445: root-кэш stale после destroy
 }
 
 // v11.57 (refactor-sliders-dup): WORKERS — единая точка id (было: литералы x3 места)
@@ -161,6 +162,9 @@ function sliderRowHtml(w) {
 // Ленивое заполнение (sliders создаются в initSliders); destroySliders() → invalidate.
 // CODING_RULES 3: DOM-query не дублируются каждый тик.
 const SLIDER_ELS = {};
+// v12.445 (optimize-sliders-root-cache): кэш root-элементов (#sliders, #sl-food) — 
+// getElementById ×2/тик в renderSliders → кэш ×1 на id. Паттерн v12.400/v12.404/v12.441/v12.444.
+const SLIDER_ROOT_CACHE = { sliders: null, foodInput: null, __missing__: false };
 function sliderEls() {
     if (SLIDER_ELS.pin) return SLIDER_ELS;
     const pin = document.getElementById('sl-pin');
@@ -172,6 +176,23 @@ function sliderEls() {
         SLIDER_ELS[w] = { inp, v: sliderLabelEl(w), up: sliderBtnEl('sl-' + w + '-p'), dn: sliderBtnEl('sl-' + w + '-m') };
     }
     return SLIDER_ELS;
+}
+// v12.445: getCachedSliderRoot — ленивое заполнение кэша root-элементов.
+// Кэшируется только #sliders (throw-контракт: null → renderSliders throw).
+// #sl-food не кэшируется как null: initSliders() инвалидирует кэш → следующий
+// вызов заполнит foodInput уже созданным (поведение 1:1 со старым getElementById).
+function getCachedSliderRoot() {
+    if (SLIDER_ROOT_CACHE.sliders) return SLIDER_ROOT_CACHE;
+    const sliders = document.getElementById('sliders');
+    if (!sliders) return null;
+    SLIDER_ROOT_CACHE.sliders = sliders;
+    SLIDER_ROOT_CACHE.foodInput = document.getElementById('sl-food');
+    return SLIDER_ROOT_CACHE;
+}
+// v12.445: invalidateSliderRootCache — сброс кэша при destroy/re-init.
+function invalidateSliderRootCache() {
+    SLIDER_ROOT_CACHE.sliders = null;
+    SLIDER_ROOT_CACHE.foodInput = null;
 }
 function sliderLabelEl(w) {
     const el = document.getElementById('sl-' + w + '-v');
@@ -212,6 +233,7 @@ function initSliders(el) {
         '<div class="sl-title">Trud: raspredelenie (summa = p \u00d7 eff)</div>' +
         WORKERS.map(w => sliderRowHtml(w)).join("");
     invalidateSliderEls(); // v12.17: кэш stale после re-init (destroy → init)
+    invalidateSliderRootCache(); // v12.445: root-кэш stale после re-init
     bindSliderListeners();
 }
 
@@ -302,10 +324,10 @@ function syncSliderBtns() {
 }
 
 function renderSliders() {
-    const el = document.getElementById('sliders');
+    const root = getCachedSliderRoot();
     // v11.6 (refactor-sliders-throw): guard-silence -> yaunyi throw (CODING_RULES 12)
-    if (!el) throw new Error('renderSliders: нет #sliders');
-    if (!document.getElementById('sl-food')) initSliders(el);
+    if (!root) throw new Error('renderSliders: нет #sliders');
+    if (!root.foodInput) initSliders(root.sliders);
     syncSliderMaxVals();
     syncSliderBtns();
 }
