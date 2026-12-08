@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 25
+  "queue": [
+    {
+      "id": 28,
+      "file": "/home/u/society/tasks/task_028.md",
+      "title": "cleanup-stale-todo",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 29,
+      "file": "/home/u/society/tasks/task_029.md",
+      "title": "docs-sync-architecture-v12.499",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 30
 }

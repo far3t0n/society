@@ -1,23 +1,32 @@
-# Task 025: optimize-tickcycle-dasharray-config
+# Task 025: fix-check-orphans-regex
 
 ## Цель
-Магическое число 565 (длина окружности дуги часов) захардкожено в 3 местах js/tick-cycle.js (initTickCycle:42, resetTickCycle:57) + index.html (stroke-dasharray="565"). CODING_RULES 10: нет магических чисел — константа в CONFIG (единая точка).
+check_orphans.py сломан: regex r"const files = \[(.*?)\]\s*
+let pass" не матчит run-all.js, потому что между ] и let pass стоит ; (закрывающая точка с запятой массива).
+
+Скрипт падает: AssertionError: files array not found.
+
+Фикс: изменить regex на r"const files = \[(.*?)\];\s*
+let pass" (добавить ; перед \s*).
+
+Шаги:
+1. Исправить regex в scripts/check_orphans.py
+2. Запустить скрипт — должен вывести орфаны/битые пути без падения
+3. Проверить что вывод корректен (орфаны: sim_env, test_env — они EXCLUDED)
 
 ## Контекст
-- Файлы: js/config.js, js/tick-cycle.js, index.html (stroke-dasharray — НЕ менять, только JS)
-- Поведение 1:1: значение 565 остаётся тем же, меняется только источник (CONFIG.TICK_CYCLE.DASH_LEN)
-- Тесты: js/tests/tick_cycle_boundary.js, tickcycle_functions_boundary.js (проверить, не захардкожен ли 565 в ожидании)
+- Файлы: TBD
+- Баг/фича: TBD
 
 ## Шаги
-1. [ ] Добавить CONFIG.TICK_CYCLE.DASH_LEN = 565 в js/config.js (рядом с TICK_MS)
-2. [ ] js/tick-cycle.js: заменить literals '565' на String(CONFIG.TICK_CYCLE.DASH_LEN)
-3. [ ] Boundary-тест: DASH_LEN === 565 (регрессия значения) + initTickCycle/resetTickCycle используют CONFIG
-4. [ ] node js/tests/run-all.js → ALL PASS
+1. [ ] Исправить regex в check_orphans.py
+2. [ ] Запустить скрипт — проверить что не падает
+3. [ ] Верифицировать вывод (орфаны = EXCLUDED helpers)
 
 ## Критерии
 - Тесты PASS
-- Нет literals 565 в js/tick-cycle.js
+- Browser check (если UI)
 
 ## Статус: pending
 ## Приоритет: P2
-## Создано: 2026-12-08 16:40
+## Создано: 2026-12-08 20:07

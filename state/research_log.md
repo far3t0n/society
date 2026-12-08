@@ -513,3 +513,32 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 - task 024 → done/
 
 **Next:** RESEARCH — очередь пуста. Кандидаты: task 018 cleanup (mv task_018.md → done/, 1 минута), architecture.md sync (уже v12.499 — снова stale).
+
+---
+
+## Run 2026-12-08 20:05 — RESEARCH (прогон 21)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=25)
+
+**Motivation:** После task 024 (v12.499) очередь пуста. Осмотр кода, скриптов, тестов. Нашёл 5 проблем: 1 мёртвый скрипт, 2 дубля, 1 stale TODO, 1 orphan task.
+
+**Findings:**
+
+1. **check_orphans.py сломан (bug):** regex `r"const files = \[(.*?)\]\s*\nlet pass"` не матчит — в run-all.js между `]` и `let pass` стоит `;` (закрывающая точка с запятой массива). Скрипт падает с `AssertionError: files array not found`. Фикс: `r"\[(.*?)\];\s*\nlet pass"`.
+
+2. **Дубли скриптов (CODING_RULES 3):**
+   - `check_long_fns.py` ≈ `check_long_functions.py` — оба ищут функции >20 строк, но разные regex-стратегии. check_long_functions.py корректнее (readlines).
+   - `audit_untested_funcs.py` ≈ `find_untested_tmp.py` — оба ищут непокрытые функции.
+   - `p4.js` (root) — ad-hoc JSDOM smoke-скрипт, 0 ссылок в коде/доках. Мёртвый.
+
+3. **TODO.md stale:** содержит только одну запись от v12.272 (test-gameflow-functions-boundary). Все 300+ тестов не отражены. Файл не обновлялся с v12.272.
+
+4. **task_018.md orphan:** лежит в tasks/, статус pending, но не в очереди. Trivial: mv → done/.
+
+5. **architecture.md stale:** заявляет v12.498, реально v12.499. Отставание 1 версия (повторяется из прошлых прогонов — нужно систематизировать sync).
+
+**Actions:**
+- Созданы задачи 25-29 (см. task_queue.json)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять задачу 25 (fix-check-orphans-regex, P2, баг скрипта)
