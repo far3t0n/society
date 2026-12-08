@@ -19,17 +19,14 @@ const CORE_EL_IDS = {
     science: 'science', stickTicks: 'stickTicks', eqFill: 'eq-fill',
     tick: 'tick', version: 'version',
 };
+// v12.472 (refactor-coreels-use-coreel): coreEls() через coreEl() — дедуп getElementById + throw-guard.
+// Было: 3 прямых getElementById + 3 inline-throw (дубль coreEl v12.441). Стало: coreEl('people','coreEls') ×3.
+// Поведение 1:1: throw-тексты 'coreEls: нет #<id>' (fnName='coreEls'), кэш CORE_ELS, ключи = CORE_EL_IDS.
 function coreEls() {
     if (CORE_ELS.people) return CORE_ELS;
-    const people = document.getElementById('people');
-    if (!people) throw new Error('coreEls: нет #people');
-    CORE_ELS.people = people;
-    const labor = document.getElementById('labor');
-    if (!labor) throw new Error('coreEls: нет #labor');
-    CORE_ELS.labor = labor;
-    const laborDays = document.getElementById('labor-days');
-    if (!laborDays) throw new Error('coreEls: нет #labor-days');
-    CORE_ELS.laborDays = laborDays;
+    CORE_ELS.people = coreEl('people', 'coreEls');
+    CORE_ELS.labor = coreEl('labor', 'coreEls');
+    CORE_ELS.laborDays = coreEl('laborDays', 'coreEls');
     return CORE_ELS;
 }
 // v12.441 (optimize-core-resources-dom-cache): coreEl(key, fnName) — getElementById ×1 на ключ
