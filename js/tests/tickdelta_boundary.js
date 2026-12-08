@@ -1,6 +1,6 @@
 // test-tickdelta-boundary: tdDeltaCell/tdDeltaTxt/deltaCls/tickMovement/tdRowCls — v12.48.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tdDeltaCell, tdDeltaTxt, deltaCls, tickMovement, tdRowCls, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tdDeltaCell, deltaCls, tickMovement, tdRowCls, DEFAULT: () => DEFAULT_STATE, EPS: () => CONFIG.UI.EPSILON }');
 
 let failures = 0;
 function check(name, cond) {
@@ -58,20 +58,7 @@ const eps = API.EPS();
     check('T6: noTick → class="td-delta"', el.className === 'td-delta');
 }
 
-// T7: tdDeltaTxt noTick=true → ''
-{
-    check('T7: tdDeltaTxt noTick → ""', API.tdDeltaTxt(true, 5) === '');
-}
-
-// T8: tdDeltaTxt noTick=false, d=5 → '+5'
-{
-    check('T8: tdDeltaTxt d=5 → "+5"', API.tdDeltaTxt(false, 5) === '+5');
-}
-
-// T9: tdDeltaTxt noTick=false, d=0 → '' (|d| не > eps)
-{
-    check('T9: tdDeltaTxt d=0 → — (v12.93: zero-бейдж)', API.tdDeltaTxt(false, 0) === '—');
-}
+// v12.327: T7-T9 removed (tdDeltaTxt function removed, dead code)
 
 // T10: deltaCls(0) → ''
 {

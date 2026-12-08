@@ -405,7 +405,7 @@ check('v12.93: CSS .donut outer glow (glavnyy geroi)', html.includes('.donut { b
 check('v12.93: CSS slider track gradient (dim→bright)', html.includes('::-webkit-slider-runnable-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }') && html.includes('::-moz-range-track { background: linear-gradient(90deg, #1a1a2e, #2a2a3e); }'));
 const td93 = fs.readFileSync(path.join(root, 'js/tickdelta.js'), 'utf8');
 check('v12.93: tickdelta.js tdDeltaCell — Δ=0 → zero-бейдж (cls + zero)', td93.includes("const state = on ? deltaCls(v) : (noTick ? '' : 'zero');") && td93.includes("el.className = noTick ? cls : cls + (state ? ' ' + state : '');"));
-check('v12.93: tickdelta.js tdDeltaTxt — Δ=0 → — (zero-бейдж), noTick → пусто', td93.includes("if (noTick) return '';") && td93.includes("return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';"));
+// v12.327 (refactor-tickdelta-cleanup): tdDeltaTxt removed (dead code, logic inline in tdDeltaCell)
 
 // v12.132 (bug-donut-static-P0): donut/eq-fill в покое — живые (pulse + glow + transition)
 check('v12.132: CSS .eq-fill transition width+background', html.includes('transition: width 0.4s ease, background 0.5s ease;'));

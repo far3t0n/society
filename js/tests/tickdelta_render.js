@@ -2,7 +2,7 @@
 // Файл: js/tests/tickdelta_render.js
 const { makeAPI } = require('./test_env.js');
 const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaRows, tdDeltaRow, TD_ROWS, renderTickDeltaPanel, renderTickDelta, tdDeltaCell, tdDeltaTxt, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, tick: gameTick, computeFood, DEFAULT: () => DEFAULT_STATE, fmtTick, fmtSigned, ui: updateUI, setLastTick: lt => { lastTick = lt; }, tdDeltaCell, tdDeltaRows, TD_ROWS, renderTickDeltaPanel, renderTickDelta, deltaCls, tdRowCls, tickMovement, renderDonut, donutEls, donutFoodPct, donutWoodPct, donutGradient, stickProduction, stickConsumption, renderSliders, destroySliders, syncSlider, syncSliderBtns, setTitle, bindSliderListeners, EPS: () => CONFIG.UI.EPSILON }');
 const document = API.document;
 const __els = API.__els;
 let __rows = API.__rowsData;

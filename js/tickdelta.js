@@ -35,11 +35,6 @@ function renderTickDelta(food, d, noTick) {
 }
 
 // v11.14 (refactor-tickdeltafood): Δ-текст строки — одна формула (было: 3 дубля в renderTickDeltaFood).
-function tdDeltaTxt(noTick, d) {
-    // v12.93 (feature-ui-visual): Δ-бейдж — +N/-N/— (zero=серый бейдж), не пустота (UI живёт)
-    if (noTick) return '';
-    return Math.abs(d) > CONFIG.UI.EPSILON ? fmtSigned(d) : '—';
-}
 
 // v12.317 (refactor-tickdelta-deltacls-dedup): единая классификация pos/neg/zero.
 // emptyForZero=true → deltaCls-контракт ('' для нуля), emptyForZero=false → tdRowCls-контракт ('zero').

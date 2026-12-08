@@ -124,7 +124,6 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tickflash_orchestration_boundary.js',
 // v12.264 (test-tickcycle-functions-boundary): initTickCycle/resetTickCycle direct boundary T1-T16
 'tickcycle_functions_boundary.js',
-'tickdeltatxt_boundary.js',
 // v12.266 (test-tickflash-bar-boundary): flashTickBar() direct unit-покрытие B1-B8 (0 direct до этой таски)
 'tickflashbar_boundary.js',
 // v12.267 (test-growthpertick-edge-boundary): growthPerTick() edge E1-E12
