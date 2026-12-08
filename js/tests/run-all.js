@@ -194,6 +194,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'resetstate_preserve_boundary.js',
 // v12.329 (test-expandterritory-side-effects-boundary): expandTerritory side-effect-контракт T1-T14 (payScience saveState/updateUI, no-op early-return, save round-trip)
 'expandterritory_side_effects_boundary.js',
+// v12.377 (test-expandterritory-buyyield-edge-boundary): expandTerritory/buyYield edge-кейсы E1-E20 (sci<cost, level=MAX-1, level=MAX, log-контракт, idempotent, NaN-контракт)
+'expandterritory_buyyield_edge_boundary.js',
 
 
   'markmaxed_boundary.js',
