@@ -234,6 +234,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'test_setroleslider_edge_boundary.js','sanitize_minuszero_boundary.js','saveload_roundtrip_boundary.js',
 // v12.372 (test-runall-manifest-boundary): мета-контракт манифеста M0-M5 (орфаны/битые пути/дубли/EXCLUDED/только .js)
 'runall_manifest_boundary.js',
+// v12.458 (test-runall-manifest-completeness-boundary): полнота manifest-а C1-C20 (EXCLUDED-existence/documentation, точное соответствие files[] ↔ disk, стабильность ×3, completeness)
+'runall_manifest_completeness_boundary.js',
 // v12.373 (test-settitle-boundary): setTitle() T1-T10 (document.title, special chars, idempotent, purity)
 'settitle_boundary.js',
 // v12.374 (test-config-structure-boundary): CONFIG structure tests (C1-C15: top-level keys, FOOD/SCI/LIT/TERR/YLD/STICK/SLIDER/PRESTIGE/UI validation, VERSION/SAVE_KEY consistency)
