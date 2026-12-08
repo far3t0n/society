@@ -34,8 +34,8 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // v12.205: pinned → wood/sci max = labor (drag wood освобождает еду)
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0 }); // labor 200, cap 120
   const s = API.sliderSpecs();
-  check('T4: cap<labor — food.max = labor (v12.277 B27: 200)', s.food.max === 200);
-  check('T4: cap<labor — food.val = min(round(labor-0-0), max) = 200', s.food.val === 200);
+  check('T4: cap<labor — food.max = min(labor,cap) = 120', s.food.max === 120);
+  check('T4: cap<labor — food.val = min(labor-0-0, cap) = 120', s.food.val === 120);
   check('T4: cap<labor — wood.max = labor (v12.205: 200)', s.wood.max === 200); }
 
 // --- T5: wood.max floor — pr ≥ maxOther → MIN_MAX ---

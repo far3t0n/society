@@ -102,8 +102,8 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   slidersNoAuto(true);
   API.ui();
   slidersNoAuto(false);
-  check('v12.277: p=200 — sl-food.max = labor 200 (B27)', __els['sl-food'].max === 200);
-  check('v12.277: p=200 — sl-food.value = 200 (pinned: весь labor)', __els['sl-food'].value === 200); }
+  check('v12.443: p=200 — sl-food.max = min(labor,cap) = 120', __els['sl-food'].max === 120);
+  check('v12.443: p=200 — sl-food.value = 120 (cap)', __els['sl-food'].value === 120); }
 
 // v3.10 (B31): T8/T9 — cap vs labor (tasks/test-sliders.md)
 // T8: lit1 → eff 1.01 (LITERACY_STEP 0.01) → labor = 101. Food max = cap 120 (не режет labor).

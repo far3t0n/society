@@ -262,7 +262,10 @@ function syncSlider(w, val, max, pinnedMark) {
 // eff>1 → labor>cap → sum = labor). v3.26 (B34): food max = min(labor, cap).
 // v12.296 (refactor-sliderfoodmax-labor): переименован параметр foodUsedAmt → labor (аргумент уже labor из sliderSpecs:267).
 function sliderFoodMax(labor) {
-    return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(labor)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
+    // v12.443 (user-fix): food max = min(labor, territory cap).
+    // rules.md: "Еда: кап = территория". Food не может превышать territory cap.
+    const cap = foodCapSlots();
+    return Math.max(CONFIG.SLIDER.MIN_MAX, Math.min(Math.round(labor), Math.round(cap))); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
 }
 
 // v3.10: pinned → labor - ww - priests; no-pin → residual.

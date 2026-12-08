@@ -26,8 +26,8 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // v12.205: pinned → wood/sci max = labor (drag wood освобождает еду: food = остаток)
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0 });
   const s = API.sliderSpecs();
-  check('S3: cap-wall pinned — food.val = min(round(labor-0-0), max) = 200', s.food.val === 200);
-  check('S3: cap-wall pinned — food.max = labor (v12.277 B27: 200)', s.food.max === 200);
+  check('S3: cap-wall pinned — food.val = min(labor-0-0, cap) = 120', s.food.val === 120);
+  check('S3: cap-wall pinned — food.max = min(labor,cap) = 120', s.food.max === 120);
   check('S3: cap-wall pinned — wood.max = labor (v12.205: 200)', s.wood.max === 200);
   check('S3: cap-wall pinned — sci.max = labor (v12.205: 200)', s.sci.max === 200); }
 
@@ -57,7 +57,7 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
 // --- S8: cap-wall no-pin — v12.277: food.max = labor (B27), val = min(foodUsed, max) ---
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0, woodWorkers: 50, priests: 30 });
   const s = API.sliderSpecs();
-  check('S8: cap-wall no-pin — food.max = labor (v12.277 B27: 200)', s.food.max === 200);
+  check('S8: cap-wall no-pin — food.max = min(labor,cap) = 120', s.food.max === 120);
   check('S8: cap-wall no-pin — food.val = min(foodUsed=120, foodMax=200) = 120', s.food.val === 120);
   check('S8: cap-wall no-pin — wood.max = round(200-30) = 170', s.wood.max === 170); }
 

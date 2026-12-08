@@ -63,8 +63,8 @@ const max = id => Number(inp(id).max);
 // M6: cap-wall — v12.277 (B27): p=200, ww=0 pr=0: food val = labor (200), food.max = labor
 { API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0 });
   API.syncSliderMaxVals();
-  check('M6: cap-wall food val = 200 (pinned: весь labor, v12.277 B27)', val('sl-food') === 200, 'val=' + val('sl-food'));
-  check('M6: cap-wall food max = 200 (labor, v12.277 B27)', max('sl-food') === 200);
+  check('M6: cap-wall food val = 120 (cap)', val('sl-food') === 120, 'val=' + val('sl-food'));
+  check('M6: cap-wall food max = 120 (cap)', max('sl-food') === 120);
   check('M6: cap-wall wood max = labor (200, v12.205)', max('sl-wood') === 200); }
 
 // M7: 1:1 sliderSpecs() — DOM после syncSliderMaxVals = specs (val/max) для всех 3 слотов

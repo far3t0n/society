@@ -24,7 +24,7 @@ console.log('=== Bug repro: food.max = labor при cap < labor (B27) ===');
     const cap = API.foodCapSlots();
     const specs = API.sliderSpecs();
     check('T1: task repro — labor > cap', labor > cap, `labor=${labor} cap=${cap}`);
-    check('T1: food.max = round(labor) = 676 (не cap 644)', specs.food.max === 676, `foodMax=${specs.food.max}`);
+    check('T1: food.max = min(labor,cap) = 644', specs.food.max === 644, `foodMax=${specs.food.max}`);
 }
 
 // T2: cap < labor, no-pin — sum food+wood+sci <= labor (invariant B27)
@@ -65,7 +65,7 @@ console.log('=== Bug repro: food.max = labor при cap < labor (B27) ===');
     fresh({ people: 644, literacyLevel: 5, territoryLevel: 9, yieldLevel: 13 });
     API.renderSliders();
     const el = API.document.getElementById('sl-food');
-    check('T6: renderSliders — sl-food.max = 676', Number(el.max) === 676, `max=${el.max}`);
+    check('T6: renderSliders — sl-food.max = 644 (min(labor,cap))', Number(el.max) === 644, `max=${el.max}`);
 }
 
 console.log('\n---');
