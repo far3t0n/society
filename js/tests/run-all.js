@@ -182,6 +182,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'state_structure_keys_boundary.js',
 // v12.325 (test-coreels-boundary): coreEls() direct boundary B1-B11 (структура/throw-ветки/idempotent)
 'coreels_boundary.js',
+// v12.328 (test-resetstate-preserve-boundary): resetState(preservePrestige) — прямые boundary-тесты R1-R10 (prestige preserve/reset, idempotent, DEFAULT immutability)
+'resetstate_preserve_boundary.js',
 
 
   'markmaxed_boundary.js']
