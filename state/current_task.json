@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 12,
-    "file": "/home/u/society/tasks/task_012.md",
-    "title": "optimize-foodcapslots-cache",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "last_updated": "2026-12-08T16:03:01.496826",
-  "phase": "PICK_TASK"
+  "current_task": null,
+  "last_updated": "2026-12-08T16:08:26.689917",
+  "phase": "NO_TASKS"
 }

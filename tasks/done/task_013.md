@@ -8,16 +8,16 @@ Split renderSliders into smaller functions (currently ~30 lines)
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Identify logical groups
-2. [ ] Extract syncSliderMaxVals
-3. [ ] Extract syncSliderBtns
-4. [ ] Extract init guard
+1. [x] Identify logical groups
+2. [x] Extract syncSliderMaxVals
+3. [x] Extract syncSliderBtns
+4. [x] Extract init guard
 5. [ ] Verify 1:1 behavior
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: in_progress
 ## Приоритет: P2
 ## Создано: 2026-12-08 15:56
