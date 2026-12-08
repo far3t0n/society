@@ -209,7 +209,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.360 (test-setroleslider-edge-boundary): setRoleSlider() E1-E15 — 0 direct unit-тестов (только косвенно setSlider dispatch R1-R7): value=0/>labor/negative/дробные, pinned/not-pinned, симметрия wood/sci
 'test_setroleslider_edge_boundary.js','sanitize_minuszero_boundary.js','saveload_roundtrip_boundary.js',
 // v12.372 (test-runall-manifest-boundary): мета-контракт манифеста M0-M5 (орфаны/битые пути/дубли/EXCLUDED/только .js)
-'runall_manifest_boundary.js']
+'runall_manifest_boundary.js',
+// v12.373 (test-settitle-boundary): setTitle() T1-T10 (document.title, special chars, idempotent, purity)
+'settitle_boundary.js']
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
