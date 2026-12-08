@@ -99,6 +99,8 @@ function growthPerTick(net) {
     return Math.max(0, Math.min(state.people * CONFIG.FOOD.GROWTH_RATE, net));
 }
 
+// v12.494 (task 005, шаг 2/4): applyGrowth — cap-check (не больше foodCapSlots).
+// growthPerTick не учитывает cap — нужен явный clamp перед ростом.
 function applyGrowth(food) {
     if (food.netSurplus <= 0) return;
     // v0.76 (B10): Math.max(1,...) убран — был +1/тик вечно при net>0 (B5: "растут вечно").
@@ -109,6 +111,11 @@ function applyGrowth(food) {
     // БЫЛО v12.92: дробные people (остаток <1 копился) — «костыль для дуги кольца».
     // Фикс: только целая часть (floor), UI показывает целые числа.
     const n = Math.floor(growth);
-    state.people += n;
-    logMsg(`👶 +${n} (net ${fmtNet(food.netSurplus)})`); // v12.40: fmtNet (formatters.js, была .toFixed(DECIMALS_NET))
+    // v12.494: cap-check — рост до cap (territory/yield → cap), не за foodCapSlots.
+    const cap = foodCapSlots();
+    const maxN = Math.max(0, cap - state.people);
+    if (maxN < 1) return; // cap достигнут — нет роста
+    const actual = Math.min(n, maxN);
+    state.people += actual;
+    logMsg(`👶 +${actual} (net ${fmtNet(food.netSurplus)})`); // v12.40: fmtNet (formatters.js, была .toFixed(DECIMALS_NET))
 }

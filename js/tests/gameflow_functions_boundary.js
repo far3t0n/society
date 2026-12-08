@@ -200,10 +200,10 @@ API.applyGrowth({ netSurplus: -10 });
 check('applyGrowth: net<0 → no change', API.state().people === 100);
 
 reset();
-API.setState({ ...API.DEFAULT(), people: 1000 });
-// net=20 → growth=min(10, 20)=10 → floor(10)=10 → people=1010
+API.setState({ ...API.DEFAULT(), people: 1000, territoryLevel: 10 }); // cap=620, p=1000 > cap
+// net=20 → growth=min(10, 20)=10 → cap-wall → no-op
 API.applyGrowth({ netSurplus: 20 });
-check('applyGrowth: people=1000, net=20 → +10', API.state().people === 1010);
+check('applyGrowth: p=1000 cap=620 net=20 → no-op (cap-wall)', API.state().people === 1000);
 
 reset();
 API.setState({ ...API.DEFAULT(), people: 100 });

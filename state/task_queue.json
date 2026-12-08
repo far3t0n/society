@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 5,
-      "file": "/home/u/society/tasks/task_005.md",
-      "title": "population-growth-rule",
-      "priority": "P1",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 6
 }

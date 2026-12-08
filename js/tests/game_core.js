@@ -53,12 +53,18 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
 { API.setState({ ...API.DEFAULT(), people: 100 });
   API.applyGrowth(food(200, 100)); // net = 100, min(1, 100) = 1 → +1
   check('applyGrowth: min(1%×100, 100) = 1 → +1', API.state().people === 101); }
-{ API.setState({ ...API.DEFAULT(), people: 1000 });
-  API.applyGrowth(food(1100, 1000)); // net = 100, min(10, 100) = 10 → +10
-  check('applyGrowth: p=1000, net=100 → +10 (1%×p лимит)', API.state().people === 1010); }
-{ API.setState({ ...API.DEFAULT(), people: 1000 });
-  API.applyGrowth(food(1005, 1000)); // net = 5, min(10, 5) = 5 → +5
-  check('applyGrowth: p=1000, net=5 → +5 (net лимит)', API.state().people === 1005); }
+{ API.setState({ ...API.DEFAULT(), people: 1000, territoryLevel: 10 }); // terr 10 → cap 620, p=1000 > cap
+  API.applyGrowth(food(1100, 1000)); // net = 100, growth=10, cap-wall → no-op
+  check('applyGrowth: p=1000 cap=620 → no-op (cap-wall)', API.state().people === 1000); }
+{ API.setState({ ...API.DEFAULT(), people: 1000, territoryLevel: 10 }); // cap 620 < p → no-op
+  API.applyGrowth(food(1100, 1000)); // p=1000 > cap 620 → no-op
+  check('applyGrowth: p=1000 cap=620 → no-op (нет роста за cap)', API.state().people === 1000); }
+{ API.setState({ ...API.DEFAULT(), people: 500, territoryLevel: 10 }); // cap 620, p=500 < cap
+  API.applyGrowth(food(600, 500)); // net=100, growth=min(5,100)=5 → +5
+  check('applyGrowth: p=500 terr=10 net=100 → +5 (до cap 620)', API.state().people === 505); }
+{ API.setState({ ...API.DEFAULT(), people: 1000, territoryLevel: 10 }); // cap=620, p=1000 > cap
+  API.applyGrowth(food(1005, 1000)); // net = 5, growth=5, cap-wall → no-op
+  check('applyGrowth: p=1000 cap=620 net=5 → no-op (cap-wall)', API.state().people === 1000); }
 
 // clampRoles: sum > people — пропорционально
 { API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 60, priests: 50 }); // sum 110
@@ -179,9 +185,13 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   API.applyGrowth(food(120, 120)); // net = 0 → wall: роста нет
   check('applyGrowth A3: p=119 → +1 → 120 (cap), дальше net=0 → wall', a3 === 120 && API.state().people === 120); }
 // A4: дробный growth — floor
-{ API.setState({ ...API.DEFAULT(), people: 150 });
-  API.applyGrowth(food(152, 150)); // v12.179: net = 2 > 0, min(1.5,2)=1.5 → только целая часть (floor) → 151
-  check('applyGrowth A4: дробный 1.5 → people=151 (v12.179: целые people, floor)', API.state().people === 151); }
+{ API.setState({ ...API.DEFAULT(), people: 150, territoryLevel: 0, yieldLevel: 0 }); // cap=120, p=150 > cap
+  API.applyGrowth(food(152, 150)); // net=2, growth=min(1.5,2)=1.5 → floor=1, но cap-wall → no-op
+  check('applyGrowth A4: p=150 cap=120 → no-op (cap-wall)', API.state().people === 150); }
+// A4b: дробный growth до cap — floor
+{ API.setState({ ...API.DEFAULT(), people: 100, territoryLevel: 10, yieldLevel: 0 }); // cap=620, p=100 < cap
+  API.applyGrowth(food(102, 100)); // net=2, growth=min(1,2)=1 → floor=1 → +1 → p=101
+  check('applyGrowth A4b: p=100 terr=10 net=2 → +1 (floor(1))', API.state().people === 101); }
 
 // killDeficit: возвращает FRESH food (v12.2: 1 computeFood за тик)
 { API.setState({ ...API.DEFAULT(), people: 130, woodWorkers: 50, priests: 0, territoryLevel: 0, yieldLevel: 0 });

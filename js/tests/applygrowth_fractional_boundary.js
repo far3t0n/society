@@ -45,12 +45,12 @@ console.log('=== E3: growth=1 boundary ===');
 
 // === E4: floor(growth) — дробный growth округляется вниз ===
 console.log('=== E4: floor semantics ===');
-{ fresh({ people: 1000 }); API.applyGrowth({ netSurplus: 12.7 }); // growth=min(10,12.7)=10 (cap 1%×p)
-  check('E4a: p=1000 net=12.7 → cap 1%×p=10 → +10', API.state().people === 1010); }
-{ fresh({ people: 1000 }); API.applyGrowth({ netSurplus: 9.99 }); // growth=9.99<10 → floor=9
-  check('E4b: p=1000 net=9.99 → floor(9.99)=9 → +9', API.state().people === 1009); }
-{ fresh({ people: 500 }); API.applyGrowth({ netSurplus: 300 }); // growth=min(5,300)=5
-  check('E4c: p=500 net=300 → cap 1%×p=5 → +5', API.state().people === 505); }
+{ fresh({ people: 1000, territoryLevel: 10 }); API.applyGrowth({ netSurplus: 12.7 }); // cap=620, p=1000>cap → no-op
+  check('E4a: p=1000 cap=620 net=12.7 → no-op (cap-wall)', API.state().people === 1000); }
+{ fresh({ people: 1000, territoryLevel: 10 }); API.applyGrowth({ netSurplus: 9.99 }); // cap-wall → no-op
+  check('E4b: p=1000 cap=620 net=9.99 → no-op (cap-wall)', API.state().people === 1000); }
+{ fresh({ people: 500, territoryLevel: 10 }); API.applyGrowth({ netSurplus: 300 }); // cap=620, p=500<cap → +5
+  check('E4c: p=500 terr=10 cap=620 net=300 → +5 (growth=min(5,300))', API.state().people === 505); }
 
 // === E5: integer-контракт v12.179 — people остаётся ЦЕЛЫМ после любого applyGrowth ===
 console.log('=== E5: integer people contract (v12.179) ===');
@@ -58,8 +58,8 @@ console.log('=== E5: integer people contract (v12.179) ===');
   check('E5a: net=4.37 дробный → people целое', Number.isInteger(API.state().people), `p=${API.state().people}`); }
 { fresh({ people: 100 }); API.applyGrowth({ netSurplus: 0.5 }); API.applyGrowth({ netSurplus: 0.5 });
   check('E5b: остаток <1 НЕ копится (2×0.5 → no-op ×2)', API.state().people === 100); }
-{ fresh({ people: 250 }); API.applyGrowth({ netSurplus: 7.9 }); // growth=min(2.5,7.9)=2.5 → floor=2
-  check('E5c: p=250 net=7.9 → growth 2.5 → floor → +2, integer', API.state().people === 252 && Number.isInteger(API.state().people)); }
+{ fresh({ people: 250, territoryLevel: 10 }); API.applyGrowth({ netSurplus: 7.9 }); // cap=620, p=250<cap, growth=min(2.5,7.9)=2.5 → floor=2
+  check('E5c: p=250 terr=10 net=7.9 → growth 2.5 → floor → +2, integer', API.state().people === 252 && Number.isInteger(API.state().people)); }
 
 // === E6: growthPerTick — единая точка формулы min(1%×p, net) ===
 console.log('=== E6: growthPerTick contract ===');
@@ -85,13 +85,13 @@ console.log('=== E7: log contract ===');
   check('E7d: формат (net X.X) через fmtNet', /\(net .+\)/.test(API.log()[0]), API.log()[0]); }
 { fresh({ people: 100 }); API.applyGrowth({ netSurplus: 100 });
   check('E7e: +N в логе = реально добавлено', API.log()[0].includes('+1'), API.log()[0]); }
-{ fresh({ people: 1000 }); API.applyGrowth({ netSurplus: 25 }); // growth=min(10,25)=10
-  check('E7f: +10 в логе (cap 1%×p, не +25)', API.log()[0].includes('+10'), API.log()[0]); }
+{ fresh({ people: 500, territoryLevel: 10 }); API.applyGrowth({ netSurplus: 25 }); // cap=620, p=500<cap, growth=min(5,25)=5
+  check('E7f: +5 в логе (cap 1%×p, не +25)', API.log()[0].includes('+5'), API.log()[0]); }
 
 // === E8: большие значения ===
 console.log('=== E8: large values ===');
-{ fresh({ people: 1e6 }); API.applyGrowth({ netSurplus: 1e6 }); // growth=min(10000,1e6)=10000
-  check('E8a: p=1e6 net=1e6 → +10000', API.state().people === 1010000); }
+{ fresh({ people: 500, territoryLevel: 10 }); API.applyGrowth({ netSurplus: 1e6 }); // cap=620, p=500<cap, growth=min(5,1e6)=5
+  check('E8a: p=500 terr=10 cap=620 net=1e6 → +5', API.state().people === 505); }
 { fresh({ people: 100 }); API.applyGrowth({ netSurplus: 1e15 }); // growth=min(1,1e15)=1
   check('E8b: p=100 net=1e15 → cap 1 → +1', API.state().people === 101); }
 

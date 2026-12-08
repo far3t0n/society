@@ -298,6 +298,8 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 'tickcycle-dashlen-config-boundary.js',
 // v12.478 (test-tdrows-table-boundary): TD_ROWS таблица-контракт T1-T11 (порядок↔id↔Δ-id 1:1, bar/signed/posOnly/rate согласованность)
 'tdrows_table_boundary.js',
+// v12.494 (test-applygrowth-cap-check-boundary): applyGrowth cap-check C1-C18 — cap не превышается, growth до cap, territory/yield → cap растёт
+'applygrowth_cap_check_boundary.js',
 // v12.96 (task 028): deltaObject(s, lt) — чистая функция Δ-объекта (T1-T6: identical/positive/negative/zero/no-mutate/float)
 'delta_object_boundary.js'];
 let pass = 0, fail = 0, failedFiles = [];
