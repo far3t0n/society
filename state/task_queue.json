@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 54,
-      "file": "/home/u/society/tasks/task_054.md",
-      "title": "architectural-discussion-foodProduction",
-      "priority": "P1",
+      "id": 56,
+      "file": "/home/u/society/tasks/task_056.md",
+      "title": "decision-slider-food-production",
+      "priority": "P0",
       "status": "pending"
     }
   ],
-  "next_id": 55
+  "next_id": 57
 }

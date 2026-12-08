@@ -795,3 +795,39 @@ function computeFoodProduction(eff, cap) {
 
 ### Next: PICK_TASK — очередь: 048 (P2), 049 (P2), 050 (P1), 051 (P0). Взять 051 (P0).
 
+
+---
+
+## 2026-12-08 21:50 — Research run (queue empty, RESEARCH phase)
+
+### Motivation:
+Очередь пуста после completе 051-052. Нужно исследовать код и создать задачи.
+
+### Findings:
+
+1. **computeFoodProduction() не использует foodWorkers (P0 баг)**
+   - js/state.js:137-140: rawLabor = state.people * eff + stickBonus
+   - Слайдеры управляют priests/ww, но computeFoodProduction игнорирует foodWorkers
+   - Все 120 на науке → produced всё равно 120 (баг из task 038, не исправлен)
+   - Research-отчёт: /tmp/research_food.md
+
+2. **state.foodWorkers объявлен, но не используется (P1)**
+   - js/state.js:10: foodWorkers: 0 в DEFAULT_STATE
+   - task 001 (v12.491) добавил это поле, но не завершил интеграцию
+   - computeFoodProduction() не использует state.foodWorkers
+
+3. **foodVal() (derived) не используется в production (P1)**
+   - js/sliders.js:129: foodVal() = laborTotal() - ww - pr
+   - Это остаток labor после wood+priests
+   - Но computeFoodProduction() не использует foodVal()
+
+4. **Слайдеры могут суммировать > labor (P0, исправлено в 051)**
+   - v12.510: foodVal() floor вместо round — prevent sum > labor ✓
+
+5. **Все тесты PASS: 5848 PASS, 0 FAIL**
+   - v12.510, architecture.md sync OK
+
+### Actions:
+- Создана задача 053: fix-computeFoodProduction-use-foodWorkers (P0)
+
+### Next: PICK_TASK — очередь: 053 (P0). Взять 053.
