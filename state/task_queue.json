@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 18,
-      "file": "/home/u/society/tasks/task_018.md",
-      "title": "test-donutwoodpct-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 19,
-      "file": "/home/u/society/tasks/task_019.md",
-      "title": "test-rendercorescience-boundary",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 20
 }
