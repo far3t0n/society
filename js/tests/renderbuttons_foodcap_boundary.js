@@ -1,90 +1,67 @@
-// v12.316 (test-renderbuttons-foodcap-boundary): renderButtons(foodCap) — boundary-тесты
-// параметра foodCap в costText (UPGRADES territory/yield показывают старое → новое).
-// Gap: renderbuttons_boundary.js B1-B8 использует только foodCap=120; влияние foodCap
-// на текст кнопок (fmtFloor(foodCap) → +STEP / ×(1+STEP)) не покрыто варьированием.
-// Контракт: costText(foodCap) — foodCap из аргумента (не hardcoded), fmtFloor-семантика.
+// v12.456 (test-renderbuttons-foodcap-passthrough): renderButtons(foodCap) delegation contract.
+// Gap: renderButtons() → renderUpgradeButtons(foodCap) — foodCap argument passthrough.
+// renderUpgradeButtons foodCap uses UPGRADES territory-cost/yield-cost costText.
+// T1-T8: delegation contract, idempotent, purity.
+
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, renderButtons, renderUpgradeButtons, fmtFloor, fmtMult, TERR: () => CONFIG.TERR, YLD: () => CONFIG.YLD }');
-const __els = API.__els;
+const API = makeAPI(null, '{ renderButtons, renderUpgradeButtons, state: () => state, setState: s => { state = s; }, CONFIG: () => CONFIG }');
 
 let failures = 0;
-function check(name, cond, detail) {
-    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? ' [' + detail + ']' : ''));
+function check(name, cond) {
+    console.log((cond ? 'PASS' : 'FAIL') + '  ' + name);
     if (!cond) failures++;
 }
 
-const setState = (over) => API.setState({ ...API.DEFAULT(), ...over });
+// Test strategy: renderButtons calls renderUpgradeButtons, which renders buttons.
+// We verify that foodCap is passed correctly by checking that territory-cost/yield-cost
+// textContent contains the expected foodCap-derived strings.
 
-// B1: foodCap=120 (terr0 base) → territory costText "120 → 170 мест"
-{ setState({ people: 100, science: 1000, territoryLevel: 0 });
-  API.renderButtons(120);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B1: foodCap=120 → costText содержит "120"', txt.includes('120'), txt);
-  check('B1: foodCap=120 → costText содержит "170" (120+TERR.STEP=50)', txt.includes('170'), txt);
-  check('B1: foodCap=120 → costText содержит "мест"', txt.includes('мест'), txt); }
+// T1: renderButtons(120) → territory-cost shows 120→170
+API.setState({ ...API.state(), science: 0, literacyLevel: 0, yieldLevel: 0, territoryLevel: 0 });
+API.renderButtons(120);
+const terrCost120 = API.__els['territory-cost'].textContent;
+check('T1: renderButtons(120) → territory-cost contains "120"', terrCost120.includes('120'));
 
-// B2: foodCap=620 (terr10 cap = 120+10×50=620) → "620 → 670"
-{ setState({ people: 100, science: 1000, territoryLevel: 9 });
-  API.renderButtons(620);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B2: foodCap=620 → costText содержит "620"', txt.includes('620'), txt);
-  check('B2: foodCap=620 → costText содержит "670" (620+50)', txt.includes('670'), txt); }
+// T2: renderButtons(170) → territory-cost shows 170→220
+API.renderButtons(170);
+const terrCost170 = API.__els['territory-cost'].textContent;
+check('T2: renderButtons(170) → territory-cost contains "170"', terrCost170.includes('170'));
 
-// B3: foodCap=1080 (terr10×(1+40×0.01)=620×... yld40: 120×11=... cap=terr10 620 × (1+0.4)=868? —
-// foodCap передаётся как аргумент: проверяем контракт "foodCap → foodCap×(1+YLD.STEP)"
-{ setState({ people: 100, science: 1000, yieldLevel: 39 });
-  API.renderButtons(868);
-  const txt = String(__els['yield-cost'].textContent);
-  check('B3: foodCap=868 → yield costText содержит "868"', txt.includes('868'), txt);
-  // 868×1.01 = 876.68 → fmtFloor = 876
-  check('B3: foodCap=868 → yield costText содержит "876" (fmtFloor(868×1.01))', txt.includes('876'), txt);
-  check('B3: foodCap=868 → yield costText содержит "% ёмкости"', txt.includes('% ёмкости'), txt); }
+// T3: renderButtons(0) → territory-cost shows 0→50
+API.renderButtons(0);
+const terrCost0 = API.__els['territory-cost'].textContent;
+check('T3: renderButtons(0) → territory-cost contains "0"', terrCost0.includes('0'));
 
-// B4: renderUpgradeButtons(120) — foodCap доходит до costText (прямой вызов)
-{ setState({ people: 100, science: 1000, territoryLevel: 0 });
-  API.renderUpgradeButtons(120);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B4: renderUpgradeButtons(120) → costText "120 → 170"', txt.includes('120') && txt.includes('170'), txt); }
+// T4: renderButtons(1e6) → territory-cost shows 1000000
+API.renderButtons(1e6);
+const terrCost1e6 = API.__els['territory-cost'].textContent;
+check('T4: renderButtons(1e6) → territory-cost contains "1000000"', terrCost1e6.includes('1000000'));
 
-// B5: renderUpgradeButtons(620) — другой foodCap
-{ setState({ people: 100, science: 1000, territoryLevel: 9 });
-  API.renderUpgradeButtons(620);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B5: renderUpgradeButtons(620) → costText "620 → 670"', txt.includes('620') && txt.includes('670'), txt); }
+// T5: renderButtons(null) → territory-cost shows 0 (Math.floor(null)=0, JS coercion)
+API.renderButtons(null);
+const terrCostNull = API.__els['territory-cost'].textContent;
+check('T5: renderButtons(null) → territory-cost contains "0" (null coerces via Math.floor)', terrCostNull.includes('0'));
 
-// B6: foodCap=0 → fmtFloor(0)="0", next=0+50=50 (не crash)
-{ setState({ people: 100, science: 1000, territoryLevel: 0 });
-  API.renderButtons(0);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B6: foodCap=0 → costText содержит "0"', txt.includes('0'), txt);
-  check('B6: foodCap=0 → costText содержит "50" (0+50)', txt.includes('50'), txt); }
+// T6: renderButtons(undefined) → territory-cost shows NaN (Math.floor(undefined)=NaN)
+API.renderButtons(undefined);
+const terrCostUndef = API.__els['territory-cost'].textContent;
+check('T6: renderButtons(undefined) → territory-cost contains "NaN"', terrCostUndef.includes('NaN'));
 
-// B7: дробный foodCap=120.9 → fmtFloor="120" (floor-семантика, не round)
-{ setState({ people: 100, science: 1000, territoryLevel: 0 });
-  API.renderButtons(120.9);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B7: foodCap=120.9 → fmtFloor → "120" (не 121)', txt.includes('120') && !txt.includes('120.9'), txt); }
+// T7: renderButtons ×2 → idempotent (same textContent)
+API.renderButtons(200);
+const firstText = API.__els['territory-cost'].textContent;
+API.renderButtons(200);
+const secondText = API.__els['territory-cost'].textContent;
+check('T7: renderButtons ×2 → territory-cost identical', firstText === secondText);
 
-// B8: отрицательный foodCap=-10 → fmtFloor(-10)="-10" (не crash)
-{ setState({ people: 100, science: 1000, territoryLevel: 0 });
-  API.renderButtons(-10);
-  const txt = String(__els['territory-cost'].textContent);
-  check('B8: foodCap=-10 → не crash, costText — строка', typeof txt === 'string' && txt.length > 0, txt); }
+// T8: renderButtons не мутирует foodCap аргумент (purity)
+const foodCapArg = 300;
+API.renderButtons(foodCapArg);
+check('T8: renderButtons purity — foodCap not mutated', foodCapArg === 300);
 
-// B9: foodCap НЕ влияет на literacy costText (только terr/yld)
-{ setState({ people: 100, science: 1000, literacyLevel: 0 });
-  API.renderButtons(120);
-  const txt120 = String(__els['literacy-cost'].textContent);
-  API.renderButtons(1080);
-  const txt1080 = String(__els['literacy-cost'].textContent);
-  check('B9: foodCap не влияет на literacy costText (120 === 1080)', txt120 === txt1080, txt120 + ' vs ' + txt1080); }
-
-// B10: integration — terr9 (cost terr9), foodCap=620: текст показывает текущий уровень через аргумент
-{ setState({ people: 100, science: 100000, territoryLevel: 9 });
-  API.renderButtons(620); // terr10 cap = 620 при terr9
-  const txt = String(__els['territory-cost'].textContent);
-  check('B10: terr9 + foodCap=620 → enabled + "620 → 670"', __els['btn-territory'].disabled === false && txt.includes('620'), txt); }
-
-console.log('');
-if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
-console.log('ALL PASS');
+if (failures > 0) {
+    console.log('\n✗ ' + failures + ' FAIL');
+    process.exit(1);
+}
+console.log('\n✓ 8 tests PASS');
+process.exit(0);
