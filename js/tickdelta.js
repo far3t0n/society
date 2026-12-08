@@ -84,6 +84,22 @@ function tddeltaCellCacheTest() {
 
 
 
+// v12.530 (task-089): DOM-кэш для #tick-panel в renderTickDelta (класс td-stall).
+// renderTickDelta вызывается каждый тик, но #tick-panel статичен (id из index.html).
+// Паттерн TD_DELTA_ELS (v12.521): getElementById ×1 на id вместо ×1/тик.
+const TD_PANEL_ELS = {};
+
+function tickPanelEl() {
+    if (!('tick-panel' in TD_PANEL_ELS)) {
+        TD_PANEL_ELS['tick-panel'] = document.getElementById('tick-panel');
+    }
+    return TD_PANEL_ELS['tick-panel'];
+}
+
+function invalidateTickPanelCache() {
+    for (const k of Object.keys(TD_PANEL_ELS)) delete TD_PANEL_ELS[k];
+}
+
 function renderTickDelta(food, d, noTick) {
     // v3.22 (B25): innerHTML перестройка УБРАНА — статичный скелет строк в index.html
     // (id td-v-*/td-d-*). Каждый тик меняется ТОЛЬКО textContent + классы строк.
@@ -91,7 +107,7 @@ function renderTickDelta(food, d, noTick) {
     const net = food.netSurplus;
     tdDeltaRows(food, d, noTick); // v12.129 (refactor-tdrows): 4 подфункции строк → tdDeltaRow × таблица TD_ROWS
     const stalled = !noTick && !tickMovement(net, d);
-    const panelEl = document.getElementById('tick-panel');
+    const panelEl = tickPanelEl(); // v12.530 (task-089): кэш TD_PANEL_ELS вместо getElementById каждый тик
     if (!panelEl) throw new Error('renderTickDelta: нет #tick-panel');
     panelEl.classList.toggle('td-stall', stalled);
     renderTickDeltaPanel(food, d, noTick);

@@ -3,7 +3,7 @@
 // (v12.87: lastTick = state для следующего тика) + noTick-ветка stalled.
 // Gap: tickdelta_render v11.18 — spy на toggle (не итог), ui_throw — throw-path.
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, computeFood, renderTickDelta, setLastTick: lt => { lastTick = lt; }, lastTick: () => lastTick, snapshot: (food) => snapshot(food) }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, computeFood, renderTickDelta, setLastTick: lt => { lastTick = lt; }, lastTick: () => lastTick, snapshot: (food) => snapshot(food), invalidateTickPanelCache }');
 const panel = API.el('tick-panel'); // явное создание (AUTO_IDS lazy — getElementById при первом render)
 
 let failures = 0;
@@ -76,6 +76,7 @@ function setStallState() {
 
 // T6: throw при отсутствии #tick-panel (регрессия ui_throw, direct)
 {
+    API.invalidateTickPanelCache(); // v12.530 (task-089): сбросить кэш перед mock-тестом
     const realGE = API.document.getElementById;
     API.document.getElementById = function(id) {
         if (id === 'tick-panel') return null;
@@ -88,6 +89,7 @@ function setStallState() {
         threw = /нет #tick-panel/.test(e.message);
     }
     API.document.getElementById = realGE;
+    API.invalidateTickPanelCache(); // v12.530: сбросить кэш после throw-теста
     check('T6: throw при отсутствии #tick-panel', threw);
 }
 

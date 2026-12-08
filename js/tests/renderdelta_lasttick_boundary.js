@@ -4,7 +4,7 @@
 // R1-R12: snapshot contract после renderTickDelta() (v12.87 snapshot-контракт).
 
 const { makeAPI } = require('./test_env.js');
-const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, computeFood, renderTickDelta, setLastTick: lt => { lastTick = lt; }, lastTick: () => lastTick, snapshot: (food) => snapshot(food) }');
+const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, computeFood, renderTickDelta, setLastTick: lt => { lastTick = lt; }, lastTick: () => lastTick, snapshot: (food) => snapshot(food), invalidateTickPanelCache }');
 
 let failures = 0;
 function check(name, cond) {
@@ -92,6 +92,7 @@ function check(name, cond) {
 
 // R8: Stale-state contract: lastTick НЕ обновляется при throw (early-exit до mutation)
 {
+    API.invalidateTickPanelCache(); // v12.530 (task-089): сбросить кэш перед mock-тестом
     API.setState({ ...API.DEFAULT(), people: 100, science: 5, tick: 3 });
     const food = API.computeFood();
     API.setLastTick({ tick: 0, people: 0, science: 0, net: 0, produced: 0, consumption: 0 });
@@ -102,6 +103,7 @@ function check(name, cond) {
     };
     try { API.renderTickDelta(food, { people: 0, sci: 0 }, false); } catch (e) {}
     API.document.getElementById = realGE;
+    API.invalidateTickPanelCache(); // v12.530: сбросить кэш после throw-теста
     check('R8: lastTick не обновлён при throw (early-exit до mutation)',
         API.lastTick().tick === 0 && API.lastTick().people === 0);
 }
