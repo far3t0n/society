@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 27,
-      "file": "/home/u/society/tasks/task_027.md",
-      "title": "test-tdrows-table-boundary",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 28,
       "file": "/home/u/society/tasks/task_028.md",
       "title": "refactor-updateui-d-single-point",

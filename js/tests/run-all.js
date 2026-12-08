@@ -295,7 +295,9 @@ const files = ['smoke.js','hintcap_boundary.js','sim.js','sliders.js','sliders_b
 // v12.469 (test-getcachedbarel-boundary): getCachedBarEl() + barDomCache + invalidateTickDeltaBarsCache C1-C14 (0 прямых unit-тестов, gap v12.416 DOM-кэш tickdelta)
 'getcachedbarel_boundary.js','renderhint_branch_gate_boundary.js','clampprestige_boundary.js',
 // v12.486 (task 025): CONFIG.TICK_CYCLE.DASH_LEN — единая точка магического числа 565 (T1-T8)
-'tickcycle-dashlen-config-boundary.js'];
+'tickcycle-dashlen-config-boundary.js',
+// v12.478 (test-tdrows-table-boundary): TD_ROWS таблица-контракт T1-T11 (порядок↔id↔Δ-id 1:1, bar/signed/posOnly/rate согласованность)
+'tdrows_table_boundary.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

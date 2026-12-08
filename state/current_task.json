@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 26,
-    "file": "/home/u/society/tasks/task_026.md",
-    "title": "test-sliderfoodval-dedup-behavior",
+    "id": 27,
+    "file": "/home/u/society/tasks/task_027.md",
+    "title": "test-tdrows-table-boundary",
     "priority": "P2",
     "status": "pending"
   },
-  "last_updated": "2026-12-08T16:42:01.969455",
+  "last_updated": "2026-12-08T16:44:01.216624",
   "phase": "PICK_TASK"
 }
