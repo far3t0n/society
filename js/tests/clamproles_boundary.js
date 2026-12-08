@@ -80,4 +80,31 @@ function check(name, cond) {
     check('T7b: round — pr=p-ww=1', API.state().priests === 1);
 }
 
+// T8: отрицательные роли (CR7) — edge case, ww=-10, pr=20
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: -10, priests: 20 });
+    API.clampRoles();
+    // total = 10 <= 100 → no-op (отрицательные не вызывают overflow)
+    check('T8a: negative ww=-10, pr=20 → no-op (total<=p)', 
+        API.state().woodWorkers === -10 && API.state().priests === 20);
+}
+
+// T9: NaN guard (CR8) — ww=NaN
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: NaN, priests: 20 });
+    API.clampRoles();
+    // NaN + 20 = NaN, NaN > 100 = false → no-op
+    check('T9a: NaN ww → no-op (NaN comparison false)', 
+        isNaN(API.state().woodWorkers) && API.state().priests === 20);
+}
+
+// T10: purity (CR10) — clamp mutates только ww/pr, не people
+{
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 80, priests: 60 });
+    const peopleBefore = API.state().people;
+    API.clampRoles();
+    check('T10a: purity — people не мутируется', 
+        API.state().people === peopleBefore);
+}
+
 process.exit(failures ? 1 : 0);
