@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 67,
-    "file": "/home/u/society/tasks/task_067.md",
-    "title": "docs-coding-rules-examples",
-    "priority": "P4",
-    "status": "testing"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-08T22:23:20.080429"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-08T22:28:19.630130"
 }

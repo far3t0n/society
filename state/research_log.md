@@ -871,3 +871,33 @@ function computeFoodProduction(eff, cap) {
 - refactor-state-console-warn: Заменить console.warn на logMsg (state.js:45)
 
 **Статус:** Создать 2-3 задачи, перейти в PICK_TASK
+
+
+## 2026-12-08 22:25 — Research run (прогон 6)
+
+**Фаза:** RESEARCH
+**Результат:** Очередь пуста. Кодовая база в хорошем состоянии (5862+ тестов PASS, v12.514).
+
+### Motivation:
+Нужно исследовать код и создать задачи для улучшений. Прошлые прогоны создали задачи 048-067, все completed.
+
+### Findings:
+
+1. **js/buttons.js:renderUpgradeBtn()** — 36 строк (превышает CODING_RULES 2: 10-20 строк). Требуется разбивка на подфункции.
+
+2. **js/state.js:45** — console.warn при повреждённом save. CODING_RULES 12: "явно, не молча" — лучше logMsg.
+
+3. **Декомпозиция sliders.js** — task 064 (анализ) выполнен, но модули slider-cache.js, slider-render.js, slider-input.js не созданы (или созданы, но не интегрированы).
+
+4. **Архитектура** — v12.514, синхронизирована с config.js. ✓
+
+5. **Тесты** — 5862+ PASS, 0 FAIL. Покрытие хорошее.
+
+### Actions:
+- Созданы задачи 068-070:
+  - 068 [P1] refactor-buttons-renderUpgradeBtn-split — разбить renderUpgradeBtn
+  - 069 [P2] refactor-state-console-warn — console.warn → logMsg
+  - 070 [P2] test-slider-decomposition — проверить/завершить декомпозицию sliders
+
+### Next: PICK_TASK — очередь: 068 (P1), 069 (P2), 070 (P2). Взять 068 (P1).
+

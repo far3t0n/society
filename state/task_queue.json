@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 68
+  "queue": [
+    {
+      "id": 69,
+      "file": "/home/u/society/tasks/task_069.md",
+      "title": "refactor-state-console-warn",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 70,
+      "file": "/home/u/society/tasks/task_070.md",
+      "title": "test-slider-decomposition",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 71
 }
