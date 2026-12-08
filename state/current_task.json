@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 19,
-    "file": "/home/u/society/tasks/task_019.md",
-    "title": "fix-task-manager-phase-logic",
-    "priority": "P2",
-    "status": "in_progress"
+    "id": 20,
+    "file": "/home/u/society/tasks/task_020.md",
+    "title": "cleanup-root-screenshots",
+    "priority": "P3",
+    "status": "pending"
   },
-  "last_updated": "2026-12-08T19:47:04.245444",
+  "last_updated": "2026-12-08T19:52:01.326931",
   "phase": "PICK_TASK"
 }
