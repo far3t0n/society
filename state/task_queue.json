@@ -1,19 +1,19 @@
 {
   "queue": [
     {
-      "id": 38,
-      "file": "/home/u/society/tasks/task_038.md",
-      "title": "investigate-food-production-bug",
-      "priority": "P0",
+      "id": 44,
+      "file": "/home/u/society/tasks/task_044.md",
+      "title": "ui-remove-bottom-panel",
+      "priority": "P1",
       "status": "pending"
     },
     {
-      "id": 39,
-      "file": "/home/u/society/tasks/task_039.md",
-      "title": "fix-complete-task-silent-fail",
-      "priority": "P2",
+      "id": 45,
+      "file": "/home/u/society/tasks/task_045.md",
+      "title": "ui-labor-days-add-sticks",
+      "priority": "P1",
       "status": "pending"
     }
   ],
-  "next_id": 40
+  "next_id": 46
 }

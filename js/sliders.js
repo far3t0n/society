@@ -45,10 +45,13 @@ function clampSliderValue(value, labor) {
 // v12.7: round ПОСЛЕ min — целое в state (labor дробный при eff>1)
 // v12.204: убран дубль inline-клампа в setSlider (CODING_RULES 3)
 // v12.205 (ui-sliders-broken): Number.isFinite НЕ коэрсит строки — DOM input.value = string → 0.
-function clampRoleValue(value, labor, otherValue) {
+// v12.507 (task 043): wood clamp ≤ people/4 (каждый 4-й человек делает палки).
+function clampRoleValue(value, labor, otherValue, role) {
     const n = Number(value); // v12.205: коэрсия строки → число
     if (!Number.isFinite(n)) return 0;
-    return Math.max(0, Math.round(Math.min(n, Math.max(0, labor - otherValue))));
+    let max = Math.max(0, labor - otherValue);
+    if (role === 'wood') max = Math.min(max, woodWorkersMax()); // v12.507: wood ≤ people/4
+    return Math.max(0, Math.round(Math.min(n, max)));
 }
 
 // v12.185 (refactor-setslider-unpin): pinned-ветка → splitRestLabor (единая точка v12.9,
@@ -75,13 +78,14 @@ function setFoodSlider(value, labor, pinned) {
 // v12.211 (refactor-setslider-split): ветка wood/sci из setSlider (поведение 1:1).
 // B27c: при pin food фиксирован = labor, первый drag wood/sci → food = labor-value, other=0.
 // B27d: no-pin — увеличение одного уменьшает другие (clamp с учётом state[other]).
+// v12.507 (task 043): role → clampRoleValue (wood ≤ people/4).
 function setRoleSlider(which, value, labor, pinned) {
     const { mine, other } = sliderFields(which);
     if (pinned) {
-        state[mine] = clampRoleValue(value, labor, 0);
+        state[mine] = clampRoleValue(value, labor, 0, which);
         state[other] = 0;
     } else {
-        state[mine] = clampRoleValue(value, labor, state[other]);
+        state[mine] = clampRoleValue(value, labor, state[other], which);
     }
 }
 
@@ -255,6 +259,12 @@ function initSliders(el) {
 // v11.21: sliderMaxOther — единая точка max для wood/sci (2 дубля Math.max(1, round(maxOther-X)) → 1)
 function sliderMaxOther(maxOther, other) {
     return Math.max(CONFIG.SLIDER.MIN_MAX, Math.round(maxOther - other)); // v12.35: 1 → CONFIG.SLIDER.MIN_MAX
+}
+
+// v12.507 (task 043, шаг 1/5): лимит wood workers — каждый WOOD_DIV-й человек делает палки.
+// people=100 → wood_max=25. Используется в clampRoleValue (setSlider) и sliderSpecs (UI max).
+function woodWorkersMax() {
+    return Math.floor(state.people / CONFIG.SLIDER.WOOD_DIV);
 }
 
 // v12.381 (refactor-sliders-audit): foodUsed(labor, cap) УДАЛЁН — мёртвый код (CODING_RULES 11).

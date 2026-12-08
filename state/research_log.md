@@ -650,3 +650,57 @@ Phase: TEST → COMMIT (task 016 cleanup-root-scripts-and-task-copies)
 - Создана таска 039 (P2): fix complete_task() silent-fail CLI bug
 
 **Next:** PICK_TASK — очередь: task 038 (P0 investigate-food-production-bug), task 039 (P2 CLI bug). Взять 038 (P0).
+
+## v12.505 - Research for task 038 (investigate-food-production-bug)
+
+### Найден корень бага:
+
+**state.foodWorkers существует в DEFAULT_STATE, но НЕ используется в computeFoodProduction()**
+
+Файл: js/state.js:137-140
+```javascript
+function computeFoodProduction(eff, cap) {
+    const stickCons = stickConsumption();
+    const rawLabor = state.people * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
+    return Math.min(cap, rawLabor);
+}
+```
+
+Проблема:
+- rawLabor = state.people * eff + stick bonus
+- НЕ использует foodWorkers из слайдеров
+- Все 120 людей на науке → produced всё равно = min(cap, 120 * 1.0) = 120
+- Слайдеры управляют state.priests и state.woodWorkers, но food production от них НЕ зависит
+
+### Что должны делать слайдеры (по архитектуре):
+
+1. Сечь палки → bonus_labor
+2. Общий труд → laborTotal()
+3. Распределить труд → setSlider('sci', 120) → state.priests = 120
+4. Производство → **computeFoodProduction ДОЛЖЕН использовать foodWorkers**
+5. Потребление → consumption = people * CONSUMPTION_PER
+6. Смерть/рост → killDeficit
+7. Обновить запасы
+
+### Где баг:
+
+Шаг 4 сломан: computeFoodProduction игнорирует foodWorkers.
+
+**Правильно:**
+```javascript
+function computeFoodProduction(eff, cap) {
+    const stickCons = stickConsumption();
+    const rawLabor = state.foodWorkers * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
+    return Math.min(cap, rawLabor);
+}
+```
+
+Или foodWorkers должен вычисляться как labor - ww - priests (остаток).
+
+### Следующие шаги:
+
+1. Реализовать исправление computeFoodProduction
+2. Добавить проверку: food + wood + sci <= labor
+3. Тесты
+4. Browser check (визуально проверить что еда падает когда все на науке)
+

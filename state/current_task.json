@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "last_updated": "2026-12-08T20:38:53.981114",
-  "phase": "NO_TASKS"
+  "current_task": {
+    "id": 43,
+    "file": "/home/u/society/tasks/task_043.md",
+    "title": "ui-wood-labor-limit",
+    "priority": "P1",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-08T21:03:05.880279"
 }

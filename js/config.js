@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.506',       // v0.67: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v12.507',       // v0.67: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {
@@ -51,6 +51,7 @@ const CONFIG = {
     SLIDER: {
         MIN_MAX: 1,           // v12.35: min max-value ползунка (sliderMaxOther/sliderFoodMax)
         SPLIT_FRACTION: 0.5,  // v12.35: доля для wood в splitRestLabor (rest = priests)
+        WOOD_DIV: 4,          // v12.507 (task 043): максимум wood = people / WOOD_DIV (каждый 4-й делает палки)
     },
 
     // Prestige (v11.10: из prestige.js — config.js = все константы)
