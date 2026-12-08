@@ -85,20 +85,16 @@ function setRoleSlider(which, value, labor, pinned) {
     }
 }
 
-// v12.495 (task 001, шаг 3/6): setSlider — прямое управление каждой ролью (без pin-логики).
-// Слайдер 'food' = сколько людей работает на еду (state.foodWorkers, 0..labor).
-// Слайдер 'wood'/'sci' = сколько людей на дереве/науке (state.woodWorkers/priests).
-// Сумма foodWorkers + woodWorkers + priests <= labor (clamp через clampRoles + foodWorkers clamp).
+// setSlider('food'|'wood'|'sci', value) — UI-handler ползунка
+// v3.5 (B21): свой ползунок = value (rest в другой). v10.9: round ПОСЛЕ min (labor дробный).
+// v12.205 (ui-sliders-broken): B27 pin semantics — food фиксирован при pin, wood/sci делят остаток.
+// v12.211 (refactor-setslider-split): 28→14 строк — ветки food/role в хелперах (CODING_RULES 2).
 function setSlider(which, value) {
     const labor = laborTotal();
-    const v = clampSliderValue(value, labor);
-    if (which === 'food') {
-        state.foodWorkers = v; // прямое управление food-долей труда
-    } else if (which === 'wood') {
-        state.woodWorkers = Math.min(v, Math.max(0, labor - state.foodWorkers - state.priests));
-    } else if (which === 'sci') {
-        state.priests = Math.min(v, Math.max(0, labor - state.foodWorkers - state.woodWorkers));
-    }
+    const pinned = isPinned();
+    value = clampSliderValue(value, labor);
+    if (which === 'food') setFoodSlider(value, labor, pinned);
+    else setRoleSlider(which, value, labor, pinned);
     clampRoles();
     saveState();
     updateUI();
