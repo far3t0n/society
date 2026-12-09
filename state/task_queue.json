@@ -1,12 +1,26 @@
 {
   "queue": [
     {
-      "id": 141,
-      "file": "/home/u/society/tasks/task_141.md",
-      "title": "docs-architecture-sync-v12555",
+      "id": 142,
+      "file": "/home/u/society/tasks/task_142.md",
+      "title": "audit-performance-tick",
       "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 143,
+      "file": "/home/u/society/tasks/task_143.md",
+      "title": "test-edge-cases-computefood",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 144,
+      "file": "/home/u/society/tasks/task_144.md",
+      "title": "audit-css-inline-styles",
+      "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 142
+  "next_id": 145
 }
