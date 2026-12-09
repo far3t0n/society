@@ -585,3 +585,56 @@ Deploy synced (verify_deploy.sh exit 1, но только из-за diff в arch
 
 ### Next
 COMMIT staged changes (state/ files + task_216 rename) → PICK_TASK task 217 (deploy-sync-v12596, P2)
+## 2026-12-09 08:16 UTC — RESEARCH: post-219 audit
+
+**Phase:** RESEARCH (queue пуста после task 219, next_id=220)
+
+**Context:**
+Tasks 217-219 завершены (deploy-sync-v12596, footer-changelog-sync, refactor-taskmanager-print-usage).
+Version v12.597. Source repo clean (HEAD=cd7622f, up to date with origin/main).
+Deploy drift: architecture.md footer v12.596 vs source v12.597, state/ files differ.
+
+### Findings
+
+1. **Deploy drift после task 219 (P2, повторный класс бага)**
+   - verify_deploy.sh exit 1 (deploy has differences)
+   - Diff:
+     - architecture.md — deploy header v12.596, footer v12.596; source v12.597
+     - js/config.js — deploy v12.596, source v12.597 (cache-bust lag)
+     - state/current_task.json — deploy показывает task 219 done, source task_queue.json clean
+     - task_manager.py — deploy v12.596 (до refactor print_usage), source v12.597 (с _print_commands + _print_usage)
+   - Cause: task 219 COMMIT phase сделал git commit+push в source, но cp в deploy НЕ сделан
+   - Fix: cp source → deploy, git commit + push → verify exit 0
+   - Action: создан task 220 (fix-deploy-sync-v12597, P2)
+
+2. **architecture.md changelog: v12.596 отсутствует (P3, minor gap)**
+   - Changelog содержит v12.590-595, 597. v12.596 MISSING.
+   - v12.596 = task 215 (refactor-taskmanager-add-task-register, commit 9041a13)
+   - Precedent: task 194 (docs-architecture-changelog-gaps) — task 189-191 gaps
+   - Action: добавить запись v12.596 в changelog при ближайшем docs sync
+
+3. **Changelog versioning confusion (P3, process issue)**
+   - v12.597 записан как "task 215" в changelog, но task 215 bump до v12.596
+   - Task 219 bump до v12.597, но changelog v12.597 = task 215
+   - Cause: task 215 сделал version bump ДО commit, task 218 docs-sync обновил footer/changelog но НЕ добавил запись для task 219
+   - Root cause: COMMIT phase не всегда добавляет changelog entry для новой версии
+   - Fix: проверить, есть ли запись v12.597 для task 219; если нет — добавить
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 17 Python tests OK (python3 -m unittest discover tests/)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans (check_orphans.py PASS)
+   - 0 TODO/FIXME в production JS
+
+5. **Blocked tasks: 2 (P3, низкий приоритет)**
+   - task_154 (research-visual-core, P3): mockups готовы, ждёт user approval для геймдизайна
+   - task_179 (fix-computefoodproduction-uses-foodworkers, P0): баг уже исправлен в task 199 (foodWorkers → state.people? проверить)
+   - Action: проверить task 179 актуальность; если баг фиксен — unblock + close
+
+### Actions
+- Создан task 220 (fix-deploy-sync-v12597, P2)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 220 (fix-deploy-sync-v12597, P2): быстрый фикс, cp + git commit в deploy, verify exit 0. Разблокирует clean deploy state.
