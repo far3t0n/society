@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 217,
-      "file": "/home/u/society/tasks/task_217.md",
-      "title": "fix-deploy-sync-v12596",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 218,
       "file": "/home/u/society/tasks/task_218.md",
       "title": "docs-footer-changelog-sync-v12596",

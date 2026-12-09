@@ -19,6 +19,6 @@ Deploy repo рассинхронизирован с source (verify_deploy.sh exi
 - verify_deploy.sh: exit 0 ("Deploy is in sync with source")
 - GitHub Pages servит v12.596 (после CDN cache TTL)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 08:04

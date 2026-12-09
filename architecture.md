@@ -165,6 +165,10 @@ gameTick():
 - **v12.590** — task 205: changelog sync v12.586-589 + footer v12.589, header/footer == config.js VERSION
 - **v12.591** — task 207: cleanup-unused-scripts (commit d2fa6b0)
 - **v12.592** — task 206: refactor-taskmanager-long-funcs (commit a2404c1)
+- **v12.593** — task 213: verify_deploy.sh __pycache__ exclude
+- **v12.594** — task 213: verify_deploy.sh __pycache__ exclude
+- **v12.595** — task 214: compact_context refactor
+- **v12.596** — task 215: task_manager refactor add_task/register_existing_tasks
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -172,4 +176,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.594)*
+*Документация обновлена: 2026-12-09 (v12.596)*
