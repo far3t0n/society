@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 344,
-    "file": "/home/u/society/tasks/task_344.md",
-    "title": "bug-input-sanitization",
-    "priority": "P1",
-    "status": "in_progress"
-  },
-  "phase": "IMPLEMENT",
-  "last_updated": "2026-12-09T15:59:02.306909"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T16:01:42.365522"
 }

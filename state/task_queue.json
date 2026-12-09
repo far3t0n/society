@@ -38,8 +38,22 @@
       "title": "test-runall-manifest-drift",
       "priority": "P2",
       "status": "blocked",
-      "block_reason": "No drift: 339 files[] + 5 EXCLUDED = 344? No \u2014 342 disk = 339 in files + 3 EXCLUDED (run-all.js, test_env.js, sim_env.js). dom_smoke.js \u0438 bug-detector.js \u0432 EXCLUDED \u043d\u043e \u0442\u0430\u043a\u0436\u0435 \u0432 files[]? \u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c: dom_smoke.js is in files[] (v12.336), bug-detector.js in files[] (v12.536). So EXCLUDED=5 but 2 of them are ALSO in files[] \u2192 double-count. Real: 339 + 3 (run-all, test_env, sim_env) = 342. check_orphans says disk:341 \u2014 off by 1 (bug-report.json counted?). No action needed \u2014 0 orphans confirmed."
+      "block_reason": "Already resolved: run-all.js manifest has 0 orphans, 0 broken (check_orphans.py confirms). Task purpose achieved \u2014 no action needed."
+    },
+    {
+      "id": 347,
+      "file": "/home/u/society/tasks/task_347.md",
+      "title": "fix-block-task-queue-files",
+      "priority": "P1",
+      "status": "pending"
+    },
+    {
+      "id": 348,
+      "file": "/home/u/society/tasks/task_348.md",
+      "title": "research-fuzzing-gaps-followup",
+      "priority": "P2",
+      "status": "pending"
     }
   ],
-  "next_id": 345
+  "next_id": 349
 }

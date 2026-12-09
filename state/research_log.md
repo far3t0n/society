@@ -713,3 +713,55 @@ Median: 0.032ms
 
 ### Next
 Задача 342 завершена. Очередь: 343 (fuzz-negative-extreme-inputs, P2) — следующая.
+
+## 2026-12-09 16:02 — RESEARCH (cron)
+
+**Duration:** ~120s
+**Task:** none
+
+### Motivation
+Очередь: все 5 задач blocked, phase=RESEARCH. Проверил состояние репо, нашёл рассинхрон tasks/ ↔ queue и создал задачи на исправление.
+
+### Findings
+
+#### 1. **Task queue drift: blocked files remain in tasks/**
+- Queue: 287,288,297,299,326 — все blocked
+- На диске `tasks/`: task_326.md (остальные 4 уже в done/blocked/)
+- `tasks/done/blocked/`: 16 файлов (включая 287,288,297,299)
+- **Проблема:** block_task() для queue items НЕ перемещает файл в done/blocked/ и НЕ обновляет статус-строку. Итог: disk tasks/ != queue status.
+- **Причина:** task 223 (v12.600) добавил block для queue items, но забыл archive+status update (есть только в _block_current_task для current tasks).
+
+#### 2. **Task 326 (manifest drift) — уже решён**
+- Заблокировал: check_orphans.py confirms 0 orphans, 0 broken
+- research_log.md (task 343) уже noted: "Task 326 уже решён"
+- **Действие:** blocked через task_manager.py block 326
+
+#### 3. **Research log task 343 (fuzzing gaps) — не реализован**
+- Создана task 343 (fuzz-negative-extreme-inputs) в research_log, но не в queue
+- research_log говорит: "Перейти в PICK_TASK → взять задачу 343"
+- **Проблема:** task 343 не существует в task_manager queue (next_id=345 до этого прогона)
+- **Решение:** создать task 348 (research-fuzzing-gaps-followup) для проверки/реализации
+
+#### 4. **Version sync OK**
+- config.js: v12.636
+- architecture.md: v12.636
+- ✅ Синхронизированы
+
+#### 5. **Tests OK**
+- `node js/tests/run-all.js`: 6710 PASS, 0 FAIL
+- `python3 -m unittest discover -s tests`: 4 tests OK
+- ✅ Всё зелёное
+
+### Actions
+
+1. **Заблокирована task 326** (manifest drift already resolved)
+2. **Создана task 347: fix-block-task-queue-files [P1]**
+   - Цель: block_task() для queue items должен archive файл + update status
+   - Миграция 5现有 файлов (287,288,297,299,326) → done/blocked/
+   - Тест на block queue item behavior
+3. **Создана task 348: research-fuzzing-gaps-followup [P2]**
+   - Проверить bug-detector.js coverage negative/fractional inputs
+   - Реализовать task 343 или пометить blocked
+
+### Next
+Phase → PICK_TASK. Взять task 347 (fix-block-task-queue-files, P1) — критичный баг в task_manager, блокирует нормальную работу очереди.
