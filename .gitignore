@@ -22,3 +22,5 @@ scripts/gpu_check.sh
 /*.py
 !/task_manager.py
 !/compact_context.py
+# Task-generator scripts (one-off, not needed in repo)
+scripts/create_task_dead_foodworkers.py

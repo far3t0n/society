@@ -18,6 +18,6 @@ Untracked Python-скрипты в корне source repo: create_urgent_fix_tas
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 05:19

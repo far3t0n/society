@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 185,
-    "file": "/home/u/society/tasks/task_185.md",
-    "title": "cleanup-untracked-scripts",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T05:27:03.879193"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T05:27:53.357223"
 }
