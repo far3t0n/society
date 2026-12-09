@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 105,
-      "file": "/home/u/society/tasks/task_105.md",
-      "title": "review-single-call-functions",
-      "priority": "P4",
-      "status": "pending"
-    },
-    {
       "id": 81,
       "file": "/home/u/society/tasks/task_081.md",
       "title": "sliders-js-empty-reexport",
