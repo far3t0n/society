@@ -178,3 +178,50 @@ Next: TEST — запустить node js/tests/run-all.js чтобы убеди
 ### Next
 
 PICK_TASK — очередь содержит 5 задач. Взять task 110 (cleanup-orphan-task-files, P3, quick win).
+
+## 2026-12-09 01:00 UTC - RESEARCH: Orphan task files discovered
+
+**Phase:** RESEARCH  
+**Status:** ✅ Found infrastructure issue
+
+### Motivation
+Queue пуст (phase=RESEARCH), но tasks/task_112.md и tasks/task_113.md существуют на диске. 
+Нужно расследовать: это осиротевшие файлы или баг task_manager?
+
+### Findings
+
+1. **Orphan task files (112, 113)**
+   - task_112.md: "docs-architecture-sync-v12.540" (P2) — создан в commit 265b837
+   - task_113.md: "refactor-single-call-functions-tickdelta" (P4) — создан в commit 265b837
+   - Оба файла добавлены в task_queue.json в commit 265b837
+   - Оба удалены из queue в commit 4f5fe61 (task 114 completion)
+   - **Но файлы НЕ перемещены в done/** — остались в tasks/ root
+
+2. **Root cause: commit 4f5fe61 очистил весь queue**
+   - В commit 4f5fe61 task_queue.json изменился: [112, 113, 114] → []
+   - Это означает, что task 114 complete() удалил ВСЕ задачи из queue, не только 114
+   - complete_task() должен удалять только текущую задачу, а не весь queue
+   - **Возможный баг в task_manager.py** или ручная правка queue
+
+3. **Tests: 4954 PASS, 0 FAIL** ✅
+   - node js/tests/run-all.js — все тесты зелёные
+   - 318 test-файлов на диске (1 helper: sim_env.js — исключён из suite)
+
+4. **Version sync: v12.543** ✅
+   - config.js: v12.543
+   - architecture.md: v12.543 (обновлён в commit 4f5fe61)
+
+5. **Git clean** ✅
+   - Working tree clean
+   - No uncommitted changes
+
+### Actions
+
+**Создана задача 115:** cleanup-orphan-tasks-112-113 (P2)
+- Цель: переместить task_112.md и task_113.md в tasks/done/
+- Причина: файлы осиротели после commit 4f5fe61, который очистил queue
+
+### Next
+
+PICK_TASK — взять задачу 115 (cleanup orphan files, quick win)
+

@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 115
+  "queue": [
+    {
+      "id": 115,
+      "file": "/home/u/society/tasks/task_115.md",
+      "title": "cleanup-orphan-tasks-112-113",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 116
 }
