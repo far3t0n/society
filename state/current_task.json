@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 254,
-    "file": "/home/u/society/tasks/task_254.md",
-    "title": "test-gamejs-purity",
-    "priority": "P3",
-    "status": "in_progress"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T10:30:01.546466"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T10:31:06.595402"
 }
