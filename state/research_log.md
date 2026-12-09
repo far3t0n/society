@@ -723,3 +723,40 @@ Tasks 192-194 завершены (deploy-commit-missing-v12585, docs-footer-arch
 
 ### Next
 PICK_TASK — task 195 (unify-deploy-gitignore-sync, P2): highest priority (infra drift, может сбить будущие deploy commits)
+
+## 2026-12-09 06:25 UTC
+### Findings (RESEARCH post-197 audit, 2026-12-09 06:21 UTC)
+
+**Context:** Queue empty after task 197. Version v12.586. Source clean (git status empty), deploy synced (verify exit 0). 6306 PASS, 0 FAIL.
+
+1. **state/research_findings_20261209_0540.md: stale one-off file (P3)**
+   - Created during manual research run at 05:40 UTC (tasks 186-188)
+   - Not referenced by any script/test/doc, content already in research_log.md
+   - Tracked in source git + copied to deploy
+   - CODING_RULES 11: remove dead code/files
+
+2. **tasks/done_old_20261208/: 97 stale .md files (396K, P3)**
+   - December 8 done tasks, tar.gz removed (task 196) but directory kept
+   - Not referenced by any script/test/doc
+   - Tracked in source git (97 files) + deploy git (97 files)
+   - CODING_RULES 11: cleanup dead files
+
+3. **research/*.png: source ignores, deploy tracks (P3)**
+   - Source .gitignore: *.png ignored (0 png tracked)
+   - Deploy git: 10 png files tracked (added before task 195 .gitignore mirror)
+   - Divergence: source won't commit png, deploy has them in git
+   - verify_deploy.sh: diff -rq sees files on disk, not git状态
+   - Fix: deploy git rm --cached research/*.png (keep on disk for Pages) OR accept deploy tracks png
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL
+   - 0 dead functions, 0 untested (audit_untested_funcs.py: 0)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - VERSION sync: config.js=v12.586, architecture.md=v12.586, index.html=v12.586 (23 скрипта)
+
+### Actions
+- Созданы tasks 198-200 (cleanup-oneoff-research-findings P3, archive-done-old-tasks P3, fix-png-git-divergence P3)
+- research_log.md обновлён (этот блок)
+
+### Next
+PICK_TASK — task 198 (cleanup-oneoff-research-findings, P3): highest priority (smallest cleanup, unblocks git hygiene)
