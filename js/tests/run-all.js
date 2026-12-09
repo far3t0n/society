@@ -365,6 +365,8 @@ const files = ['bug-detector.js','foodcap_cache_invalidation.js', 'smoke.js','hi
 'actions_negative_people.js',
 // v12.631 (task 336): fractional_inputs — buy-functions с fractional inputs (science=1.5, level=0.5)
 'fractional_inputs.js',
+// v12.632 (task 337): extreme_values_fuzz — extreme boundaries (people=1, science=1e308, tick=1e9)
+'extreme_values_fuzz.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 

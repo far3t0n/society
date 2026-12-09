@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 336,
-    "file": "/home/u/society/tasks/task_336.md",
-    "title": "test-buy-functions-fractional-inputs",
+    "id": 337,
+    "file": "/home/u/society/tasks/task_337.md",
+    "title": "research-fuzzing-state-boundaries",
     "priority": "P3",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T15:34:55.340715"
+  "last_updated": "2026-12-09T15:36:32.480250"
 }

@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.632',       // v12.632 (task-336): fractional_inputs.js — buy-functions с fractional inputs (30 тестов)
+    VERSION: 'v12.633',       // v12.633 (task-337): extreme_values_fuzz.js — extreme boundaries (33 теста)
 
     // Еда + рост
     FOOD: {
