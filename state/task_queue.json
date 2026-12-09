@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 165,
-      "file": "/home/u/society/tasks/task_165.md",
-      "title": "fix-cache-bust-sync-v12573",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 166,
       "file": "/home/u/society/tasks/task_166.md",
       "title": "fix-cron-workflow-cache-bust-guard",

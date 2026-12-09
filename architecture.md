@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.572 (единая точка: js/config.js VERSION)
+- **Версия:** v12.573 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 327 (tests)
 - **Тесты:** 6306 PASS (node js/tests/run-all.js)
@@ -143,8 +143,8 @@ gameTick():
 - **v12.568** — bump cache-bust sync (task 156)
 - **v12.569** — fix-cache-bust-sync (task 157): ?v= в index.html рассинхронизирован с CONFIG.VERSION (третий случай класса: 145, 150, 156)
 - **v12.570** — task-158: fix check_orphans EXCLUDED — bug-detector.js и dom_smoke.js реально в run-all.js, не helpers
-- **v12.571** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
-- **v12.572** — docs-changelog-phantom-and-missing (task 163): removed phantom v12.551, added v12.529/v12.542/v12.560/v12.565
+- **v12.573** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
+- **v12.573** — docs-changelog-phantom-and-missing (task 163): removed phantom v12.551, added v12.529/v12.542/v12.560/v12.565
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -152,4 +152,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.571)*
+*Документация обновлена: 2026-12-09 (v12.573)*
