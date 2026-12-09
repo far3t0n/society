@@ -1,26 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 221,
-      "file": "/home/u/society/tasks/task_221.md",
-      "title": "fix-cache-bust-sync-v12598",
-      "priority": "P1",
-      "status": "blocked"
-    },
-    {
-      "id": 225,
-      "file": "/home/u/society/tasks/task_225.md",
-      "title": "task-file-blocked-movement",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 226,
-      "file": "/home/u/society/tasks/task_226.md",
-      "title": "deploy-state-sync-after-223",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 227
 }

@@ -20,4 +20,5 @@ index.html ?v= рассинхронизирован: v12.303 vs config v12.598. 
 ## Статус: blocked
 ## Причина: FALSE POSITIVE — v12.303 это code comments (overflow fix), не cache-bust. Все 23 script tags уже v12.598.
 ## Приоритет: P1
+## Статус: done (2026-12-09)
 ## Создано: 2026-12-09 08:24
