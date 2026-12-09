@@ -54,3 +54,10 @@ function computeFoodProduction(eff, cap) {
 ## Статус: pending
 ## Приоритет: P0
 ## Создано: 2026-12-09 04:57
+
+---
+## RESOLVED (2026-12-09)
+
+**Причина:** Task 180 удалил foodWorkers из DEFAULT_STATE (v12.579). Текущий код корректен: state.people × eff — геймдизайн, где все люди участвуют в производстве.
+
+**Действие:** Unblock + move to done/
