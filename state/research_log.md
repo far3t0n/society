@@ -225,3 +225,61 @@ Queue пуст (phase=RESEARCH), но tasks/task_112.md и tasks/task_113.md с�
 
 PICK_TASK — взять задачу 115 (cleanup orphan files, quick win)
 
+
+## 2026-12-09 01:01 UTC - RESEARCH: Queue empty, identified test coverage gaps
+
+**Phase:** RESEARCH  
+**Status:** ✅ Found 4 untested functions
+
+### Motivation
+Queue empty after task 115 completion. Research phase to identify next work.
+
+### Findings
+
+1. **4 untested production functions** (scripts/audit_untested_funcs.py)
+   - `buildUpgradeBtnHtml` (js/buttons.js:38) — returns cached DOM element
+   - `applyUpgradeBtnState` (js/buttons.js:44) — applies maxed/non-maxed state
+   - `tdRowEl` (js/tickdelta-cache.js:41) — cached querySelector for .td-row elements
+   - `tickPanelEl` (js/tickdelta-cache.js:16) — cached getElementById for #tick-panel
+   
+2. **Indirect coverage** — all 4 functions tested via integration:
+   - `buildUpgradeBtnHtml` + `applyUpgradeBtnState` called by `renderUpgradeBtn` (tested in buttons_render.js)
+   - `tdRowEl` + `tickPanelEl` called by `renderTickDeltaPanel` (tested in tickdelta_cache_integration.js)
+   
+3. **Priority assessment**
+   - P3: Unit tests for these 4 functions would improve coverage clarity
+   - Not critical (indirect coverage exists), but CODING_RULES 4: "Тест на каждую функцию"
+
+4. **Code quality** ✅
+   - No long functions (scripts/long_funcs_scan.py — empty output)
+   - All functions <25 lines
+   - CODING_RULES 1-2 (10-20 lines per function) respected
+
+5. **Version sync** ✅
+   - config.js: v12.543
+   - architecture.md: v12.543
+   - Tests: 4954 PASS, 0 FAIL
+
+6. **No magic numbers** ✅
+   - CONFIG.TICK_CYCLE.DASH_LEN = 565 (task 109 completed)
+   - No TODO/FIXME in production code
+
+### Actions
+
+**Created 3 tasks:**
+
+1. **Task 116** (P3): test-buildupgradebtnhtml-boundary
+   - Unit tests for `buildUpgradeBtnHtml` (cached DOM element return)
+   - Test cases: cached id hit, cached id miss, null element throw
+
+2. **Task 117** (P3): test-applyupgradebtnstate-boundary
+   - Unit tests for `applyUpgradeBtnState` (maxed vs non-maxed)
+   - Test cases: maxed → markMaxed, non-maxed → disabled + costText, null costEl throw
+
+3. **Task 118** (P3): test-tickdelta-cache-selectors
+   - Unit tests for `tdRowEl` + `tickPanelEl` (DOM cache selectors)
+   - Test cases: cached hit, cached miss, querySelector vs getElementById
+
+### Next
+
+PICK_TASK — очередь содержит 3 задачи. Взять task 116 (test-buildupgradebtnhtml-boundary, P3, quick win, small scope).
