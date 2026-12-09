@@ -555,3 +555,26 @@ PICK_TASK — взять задачу 305 (test-bindworkerslider-direct, P2).
 
 ### Next
 RESEARCH — очередь пуста, нужно создать новые задачи или завершить прогон.
+
+## 2026-12-09 13:41 — RESEARCH phase (после task 307)
+
+**Phase:** RESEARCH (очередь: 4 blocked, created 308-311)
+
+### Motivation
+Queue содержит только 4 blocked задачи (287, 288, 297, 299 — duplicate coverage). Нужны новые задачи. Обнаружены git dirty + deploy diff.
+
+### Findings
+1. **Git dirty:** index.html unstaged (cache-bust v12.624→v12.625), state files staged (current_task.json, task_queue.json, task_307.md rename)
+2. **Deploy diff:** state/audit_blocked_tasks_148.json в deploy, не в source (archived в task 304)
+3. **Docs stale:** architecture.md footer/changelog v12.624, header/config v12.625, test count 6551 vs реально 6558
+4. **Research log:** 557 строк (<1000, ротация не нужна)
+5. **Code quality:** ✅ 0 long functions, 0 orphans, 6558 PASS
+
+### Actions
+- Task 308 [P1]: commit-unstaged-changes — git add + commit + push
+- Task 309 [P2]: docs-sync-v12.625 — sync footer/changelog/test count
+- Task 310 [P2]: deploy-sync-state — remove stale file from deploy
+- Task 311 [P3]: research-log-rotation — audit
+
+### Next
+PICK_TASK — очередь: 308, 309, 310, 311. Взять 308 (P1).
