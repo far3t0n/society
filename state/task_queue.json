@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 168,
-      "file": "/home/u/society/tasks/task_168.md",
-      "title": "docs-deploy-commit-sync",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 169,
       "file": "/home/u/society/tasks/task_169.md",
       "title": "task-manager-state-commit-gap",
