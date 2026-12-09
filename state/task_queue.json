@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 208,
-      "file": "/home/u/society/tasks/task_208.md",
-      "title": "docs-footer-architecture-sync-v12592",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 209,
-      "file": "/home/u/society/tasks/task_209.md",
-      "title": "cleanup-debug-check-long-funcs",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 210
 }
