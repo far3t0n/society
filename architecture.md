@@ -194,6 +194,8 @@ gameTick():
 - **v12.607** — task 245: test-clamproles-scaling — edge-case tests для clampRoles (overflow < ww, > ww, = ww)
 - **v12.608** — task 247: fix-deploy-sync — синхронизация deploy repo (state files + test files)
 - **v12.609** — task 250: refactor-clamproles-clarity — scaleRolesDown() вынесена из clampRoles(), комментарий упрощён
+- **v12.610** — task 254: test-gamejs-purity — 6 PASS, unit-тесты purity gameTick() (нет мутаций globals вне state; mock side effects)
+- **v12.611** — task 251: test-clamproles-integration — 13 PASS, интеграционные тесты clampRoles() (gameTick×100 + sliders: priests+ww ≤ people)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -201,4 +203,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.609)*
+*Документация обновлена: 2026-12-09 (v12.612)*

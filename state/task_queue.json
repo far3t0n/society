@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 256,
-      "file": "/home/u/society/tasks/task_256.md",
-      "title": "docs-architecture-changelog-v610-v611",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 257
 }
