@@ -772,3 +772,65 @@ COMMIT — task 252 is audit-only, no code changes. Complete task, move to PICK_
 
 ### Next
 RESEARCH — очередь пуста (next_id=255). Нужно создать новые задачи для улучшения.
+
+## 2026-12-09 10:38
+## 2026-12-09 10:37 UTC — RESEARCH: post-251 audit (queue пуста → 1 task, next_id=256)
+
+**Phase:** RESEARCH (очередь пуста после task 251, version v12.611)
+
+### Context
+Task 251 (test-clamproles-integration) завершён в 10:32 (commit 044a371). Version v12.611. 
+Source repo: committed. Deploy repo: needs sync (research_log.md DIFF).
+
+### Findings
+
+1. **Untested function: scaleRolesDown (P3)**
+   - audit_untested_funcs.py: 167 prod functions, 1 untested — scaleRolesDown (js/game.js)
+   - scaleRolesDown() вынесена из clampRoles() в task 250 (refactor-clamproles-clarity)
+   - Функция: 6 строк, proportional scaling priests+ww при overflow
+   - Coverage gap: нет прямых unit-тестов, только через clampRoles() integration
+   - Fix: created task 255 (test-scalerole-down, P3)
+
+2. **Deploy repo: research_log.md DIFF (P3)**
+   - verify_deploy.sh: state/research_log.md differs
+   - Source: 774 lines (обновлён в task 251)
+   - Deploy: stale version
+   - Причина: task 251 COMMIT phase не сделал cp research_log.md в deploy
+   - Fix: sync в следующем COMMIT или вручную
+
+3. **Code quality: ✅ чисто**
+   - 6390 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 329 entries parsed, 331 disk)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+
+4. **VERSION sync: ✅**
+   - config.js: v12.611
+   - architecture.md header: v12.611
+   - architecture.md footer: v12.609 — **STALE** (см. finding 4)
+   - index.html cache-bust: ?v=v12.611 (все 23 скрипта синхронны)
+
+5. **architecture.md footer drift (P3)**
+   - Footer (line 205): "Документация обновлена: 2026-12-09 (v12.609)"
+   - Header (line 5): v12.611
+   - Precedent: tasks 193/222/241/245 — тот же класс бага (docs-footer-sync)
+   - Changelog: последняя запись v12.609 (task 250)
+   - Отсутствуют: v12.610/v12.611 (tasks 251-254)
+   - Fix: created task 256 (docs-architecture-changelog-v610-v611, P3)
+
+6. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 256} (после создания task 255)
+   - research_log.md: 774 строки (порог ротации: 1000)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Создана task 255 (test-scalerole-down, P3): unit-тесты для scaleRolesDown()
+- Создана task 256 (docs-architecture-changelog-v610-v611, P3): footer sync + changelog
+- Audit завершён: код чист, тесты зелёные, VERSION header OK, footer STALE
+
+### Next
+PICK_TASK — очередь: task 255 (test-scalerole-down), task 256 (docs-sync).
+Рекомендация: task 256 (P3, docs-sync, быстрый фикс 5 минут).
+
