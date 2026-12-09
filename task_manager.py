@@ -286,6 +286,7 @@ def main():
         print("  block <id> <reason> - заблокировать задачу")
         print("  status         - показать статус")
         print("  queue          - показать очередь")
+        print("  register       - синхронизировать очередь с task_*.md на диске")
         return
     
     cmd = sys.argv[1]
@@ -333,6 +334,10 @@ def main():
         print(f"Queue ({len(queue_data['queue'])} tasks):")
         for task in queue_data['queue']:
             print(f"  {task['id']}: {task['title']} [{task['priority']}] ({task['status']})")
+    
+    elif cmd == "register":
+        n = tm.register_existing_tasks()
+        print(f"Registered {n} task files from disk into queue")
     
     else:
         print(f"Unknown command: {cmd}")
