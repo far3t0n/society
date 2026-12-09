@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 232,
-      "file": "/home/u/society/tasks/task_232.md",
-      "title": "audit-slider-split-completeness",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 233
 }

@@ -20,6 +20,6 @@ slider-input.js (138 строк) + slider-render.js (132 строки) — пр�
 - slider-render.js: только render logic (renderSlider, updateSliderUI)
 - Тесты: 6306 PASS, 0 FAIL
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 08:56
