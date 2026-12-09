@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 129,
-      "file": "/home/u/society/tasks/task_129.md",
-      "title": "test-distributep-kill-count",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 130,
       "file": "/home/u/society/tasks/task_130.md",
       "title": "audit-zero-pass-files",
