@@ -72,6 +72,36 @@ def main():
     got = mgr.get_next_phase()
     check('T: no task + queue non-empty -> PICK_TASK (got ' + got + ')', got == "PICK_TASK")
 
+    # T13: очередь со всеми blocked -> RESEARCH (task 294: blocked != pickable)
+    mgr = make_manager(state_tmp, tasks_tmp)
+    set_state(mgr, None)
+    mgr.save_queue({"queue": [
+        {"id": 287, "status": "blocked", "block_reason": "dup coverage"},
+        {"id": 288, "status": "blocked", "block_reason": "dup coverage"},
+    ], "next_id": 289})
+    got = mgr.get_next_phase()
+    check('T: all-blocked queue -> RESEARCH (got ' + got + ')', got == "RESEARCH")
+
+    # T14: смешанная очередь blocked+pending -> PICK_TASK (pending есть)
+    mgr = make_manager(state_tmp, tasks_tmp)
+    set_state(mgr, None)
+    mgr.save_queue({"queue": [
+        {"id": 1, "status": "blocked", "block_reason": "dup"},
+        {"id": 2, "status": "pending"},
+    ], "next_id": 3})
+    got = mgr.get_next_phase()
+    check('T: blocked+pending queue -> PICK_TASK (got ' + got + ')', got == "PICK_TASK")
+
+    # T15: pick_task не берёт blocked задачи -> current остаётся None
+    mgr = make_manager(state_tmp, tasks_tmp)
+    set_state(mgr, None)
+    mgr.save_queue({"queue": [
+        {"id": 287, "status": "blocked", "block_reason": "dup"},
+    ], "next_id": 288})
+    picked = mgr.pick_task()
+    st = mgr.load_current()
+    check('T: pick skips blocked -> None (got ' + str(picked) + ')', picked is None and st["current_task"] is None)
+
     # T11: current state файл отсутствует -> дефолт NO_TASKS, очередь пуста -> RESEARCH
     tmp = tempfile.mkdtemp()
     tmp_tasks = tempfile.mkdtemp()

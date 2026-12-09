@@ -322,8 +322,12 @@ class TaskManager:
             return "COMMIT"
     
     def _phase_for_queue(self, queue_data):
-        """Task 206: фаза когда нет current task — по очереди."""
-        if queue_data["queue"]:
+        """Task 206: фаза когда нет current task — по очереди.
+        Task 294 (fix-phase-blocked-queue): blocked != pickable. Если в очереди
+        есть только blocked задачи, фаза = RESEARCH (иначе cron зацикливается на
+        PICK_TASK, а pick_task() эти задачи пропускает)."""
+        has_pickable = any(t.get("status") == "pending" for t in queue_data["queue"])
+        if has_pickable:
             return "PICK_TASK"
         else:
             return "RESEARCH"
