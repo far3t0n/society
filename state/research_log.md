@@ -658,3 +658,43 @@ Task 246 (deploy-push-unpushed-commit) завершён в 09:57. Source repo: s
 
 ### Next
 RESEARCH — очередь пуста (next_id=247), need to create new tasks for improvement.
+
+## 2026-12-09 10:20 UTC — RESEARCH: post-250 audit (queue пуста, next_id=251)
+
+**Phase:** RESEARCH (очередь пуста после task 250, version v12.609)
+
+### Context
+Task 250 (refactor-clamproles-clarity) завершён в 10:18. scaleRolesDown() вынесена из clampRoles(), комментарий упрощён. Tests: 6369 PASS. Source repo: commit ae57d93 + pushed. Deploy repo: commit afccb3b + pushed. Version v12.609.
+
+### Findings
+
+1. **Code quality: ✅ чисто**
+   - 6369 PASS, 0 FAIL (node js/tests/run-all.js)
+   - scaleRolesDown() — 6 строк (CODING_RULES compliance)
+   - clampRoles() — 3 строки (if → scaleRolesDown())
+   - Комментарий упрощён: убраны примеры (ww 60/pr 61.2), оставлен key insight (v3.9 bug fix + v12.117 round-not-floor)
+
+2. **VERSION sync: ✅**
+   - config.js: v12.609
+   - architecture.md header: v12.609
+   - architecture.md footer: v12.609
+   - index.html cache-bust: ?v=v12.609 (все 23 скрипта синхронны)
+
+3. **Deploy sync: ✅**
+   - verify_deploy.sh: exit 0 (synced)
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: clean, pushed to origin/main
+   - GitHub Pages CDN: кэширует (x-origin-cache HIT), обновится через ~10 минут
+
+4. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 251}
+   - research_log.md: ~650 строк (порог ротации: 1000)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Task 250 completed → done/
+- Audit завершён: код чист, тесты зелёные, VERSION synced, deploy synced
+
+### Next
+PICK_TASK — очередь пуста (next_id=251), нужно создать новые задачи для улучшения.
