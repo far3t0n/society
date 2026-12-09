@@ -511,3 +511,43 @@ Tasks 328-331 завершены (docs-architecture-api-ref-sync, test-api-refer
 ### Next
 PICK_TASK — очередь: 332 (P2), 333 (P3), 334 (P3). Взять 332 (fix-check-orphans-excluded-sync — быстро, P2).
 RESEARCH phase завершена.
+
+## 2026-12-09 15:25 UTC (cron)
+
+### Task 334: research-fuzzing-coverage-gaps
+
+**Анализ coverage gaps из task 320:**
+
+1. **test_infinity_inputs.js** — покрывает Infinity/NaN inputs для buy-functions:
+   - T1-T13: buyYield(Inf), buyLiteracy(Inf), expandTerritory(Inf)
+   - NaN propagation check
+   - MAX_LEVEL boundary
+   - ✅ **Покрытие: GOOD**
+
+2. **bug-detector.js fuzzing (500 seeds)**:
+   - Random state + random actions (tick, buy*, setWood/Priest, prestige, reset)
+   - 20 invariants (people >= 0, priests+ww <= people, no NaN, etc.)
+   - ✅ **Покрытие: GOOD** (всё PASS, 0 violations)
+
+**Реальные gaps:**
+
+1. **Negative inputs** (people=-10):
+   - sim.js S4 тестирует free clamp >= 0
+   - save_load_corrupted_integration C7: people=-5
+   - ❌ **GAP: нет comprehensive негативных inputs для всех полей**
+
+2. **Fractional inputs** (science=1.5, level=0.5):
+   - test_infinity_inputs: только Inf/NaN
+   - ❌ **GAP: fractional levels не покрыты**
+
+3. **Extreme boundaries** (people=1, science=1e308):
+   - bug-detector: random range, не extreme
+   - ❌ **GAP: boundary fuzzing отсутствует**
+
+**Созданы задачи:**
+- 335: test-actions-negative-people (P3)
+- 336: test-buy-functions-fractional-inputs (P3)
+- 337: research-fuzzing-state-boundaries (P3)
+- 338: test-state-sanitize-negative-values (P3)
+
+**Next:** RESEARCH phase завершена → очередь пуста → новые задачи созданы
