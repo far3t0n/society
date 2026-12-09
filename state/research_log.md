@@ -733,3 +733,42 @@ PICK_TASK — очередь пуста (next_id=251), нужно создать
 
 ### Next
 COMMIT — task 252 is audit-only, no code changes. Complete task, move to PICK_TASK (tasks 253/254 remain in queue).
+
+## 2026-12-09 10:32 UTC — Task 251: test-clamproles-integration (PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+**Task:** 251 (test-clamproles-integration)
+**Duration:** ~180s
+
+### Motivation
+Очередь была пуста (после task 254), но register нашёл 2 task-файла на диске (248, 251). Task 248 уже был реализован в previous run (commit 4812c92, benchmark_gametick.js с baseline+regression checks) — заблокирован как duplicate. Task 251: интеграционный тест clampRoles().
+
+### Findings
+1. **Task 248 duplicate:** benchmark_gametick.js уже содержит Regression Check (BASELINE_TARGET=1.0ms, REGRESSION_LIMIT=2.0ms, PASS/FAIL lines). Task file не перемещён в done/ в previous run.
+2. **Task 251:** goal — integration test для clampRoles() из gameTick() + sliders. Contract: после 100 тиков с hunger sum(priests+ww) <= people всегда.
+3. **Existing coverage:** bug-detector.js (I5 invariant), clamproles_boundary.js (unit tests), clamproles_growth_seq.js (growth sequence). Missing: explicit integration test с 100 ticks + slider operations.
+4. **Orphan test:** test_gamejs_purity.js (task 254) не добавлен в run-all.js в previous commit — fixed в этом run.
+
+### Actions
+- Task 248: blocked (duplicate, already implemented)
+- Task 251: implemented test_clamproles_integration.js (13 tests: C1-C10)
+  - C1: 100 ticks hunger → roles <= people (invariant check)
+  - C2-C4: setSlider overflow → ww cap enforced
+  - C5: pinFood/unpinFood paths → roles <= people
+  - C6-C7: NaN/Infinity guard + string coercion
+  - C8: food slider (pinned) → no-op
+  - C9: 4 overflow scenarios → sum <= people
+  - C10: splitRestLabor(-5) latent bug (documented, NOT reachable in prod)
+- test_gamejs_purity.js added to run-all.js (orphan from task 254)
+- Version bump: v12.610 → v12.611 (config.js, architecture.md, index.html cache-bust)
+- All 6390 PASS, 0 FAIL
+- Git commit 044a371 + push
+- Deploy to /tmp/far3t0n.github.io/society/ + commit + push
+- verify_deploy.sh: exit 0 (synced)
+
+### Test results
+- test_clamproles_integration.js: 13 PASS, 0 FAIL
+- run-all.js: 6390 PASS, 0 FAIL (было 6369 → +21 tests: +13 clamproles_integration, +6 gamejs_purity, +2 benchmark fixes)
+
+### Next
+RESEARCH — очередь пуста (next_id=255). Нужно создать новые задачи для улучшения.
