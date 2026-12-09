@@ -205,6 +205,9 @@ gameTick():
 - **v12.623** — task 294: fix-phase-blocked-queue — phase RESEARCH при all-blocked очереди, 15 PASS phase tests
 - **v12.624** — task 298: test-foodcap-cache-invalidation — C1-C5 тесты
 - **v12.625** — task 308: cache-bust-sync + state sync (commit 7a0e0bb)
+- **v12.625** — task 309: docs-sync-v12.625 — header/footer v12.625, test count 6558, changelog entry v12.625 (commit 0b21f46)
+- **v12.625** — task 312: cleanup-blocked-task-files — mv 287,288,297,299 → done/blocked/ + tasks 312-315 created (commit 90e2145)
+- **v12.625** — task 313: cleanup-deploy-stale-files — removed 16 stale deploy files, deploy synced (commit eb67d60)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
