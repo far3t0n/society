@@ -474,3 +474,53 @@ PICK_TASK — task 210 (refactor-taskmanager-remaining-funcs, P2): highest prior
 ### Следующая фаза:
 TEST — запустить node js/tests/run-all.js для проверки полного прогона
 
+
+## 2026-12-09 07:50
+## 2026-12-09 07:47 UTC — RESEARCH: post-212 audit (queue created)
+
+### Context
+Tasks 210-212 завершены. Version v12.593. Source clean (65c0018). Deploy synced (e753198). 6306 JS PASS, 17 PY PASS. Browser check OK (v12.593, 204 elements, 0 errors, no NaN/undefined).
+
+### Findings
+
+1. **verify_deploy.sh: ложные DIFF из-за __pycache__**
+   - diff -rq не исключает __pycache__ → scripts/ всегдаshows DIFF
+   - verify_deploy.sh exit 1 даже когда всё синхронизировано
+   - **Создана task 213 (P2)**
+
+2. **compact_context.py: 3 функции >20 строк + мёртвый код**
+   - extract_task(44), extract_code(39), main(29) — CODING_RULES 2 violation
+   - Скрипт в корне, tracked, но никто не вызывает (grep пуст)
+   - CODING_RULES 19 ссылается на него, но architecture.md — нет
+   - Task 072 (cleanup-root-scripts) был backfilled, но скрипт остался
+   - **Создана task 214 (P3)**
+
+3. **task_manager.py: 2 функции всё ещё >20 строк**
+   - add_task(24), register_existing_tasks(25) — task 210 рефакторил 5 функций, но эти 2 остались
+   - **Создана task 215 (P2)**
+
+4. **rotate_research_log.py: hardcoded one-shot script**
+   - Пути hardcoded, дата hardcoded (2026-12-09), cutoff_hour=6
+   - Не вызывается нигде, нет тестов
+   - Либо generalize + integrate в cron, либо удалить
+   - **Создана task 216 (P3)**
+
+5. **Code quality: ✅ чисто**
+   - 0 функций >20 строк в js/ (check_long_functions.py PASS)
+   - 0 TODO/FIXME в production JS
+   - 0 orphans (check_orphans.py PASS)
+   - VERSION sync: config.js=v12.593, architecture.md=v12.593
+   - Browser: v12.593 рендерит корректно, 0 JS errors
+
+6. **Deploy: synced (e753198)**
+   - rsync --delete выполнен, git commit+push
+   - verify_deploy.sh показывает DIFF только из-за __pycache__ (task 213)
+
+### Actions
+- Созданы tasks 213-216
+- research_log.md обновлён
+- Deploy synced + pushed
+
+### Next
+PICK_TASK — task 213 (fix-verify-deploy-pycache, P2): быстрый фикс, разблокирует clean verify_deploy.sh output.
+

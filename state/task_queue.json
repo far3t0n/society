@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 213
+  "queue": [
+    {
+      "id": 213,
+      "file": "/home/u/society/tasks/task_213.md",
+      "title": "fix-verify-deploy-pycache",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 214,
+      "file": "/home/u/society/tasks/task_214.md",
+      "title": "refactor-compact-context-long-funcs",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 215,
+      "file": "/home/u/society/tasks/task_215.md",
+      "title": "refactor-taskmanager-add-task-register",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 216,
+      "file": "/home/u/society/tasks/task_216.md",
+      "title": "cleanup-rotate-research-log",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 217
 }
