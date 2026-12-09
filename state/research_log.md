@@ -726,3 +726,26 @@ Task 315 завершён (dead-code audit), но есть незакоммич�
 
 ### Next
 PICK_TASK — очередь: 316 (fix corrupted steps P2). Взять 316 (fix _format_steps bug — быстро, P2).
+
+## 2026-12-09 14:17 — RESEARCH phase (после task 316 completion)
+
+**Phase:** RESEARCH (очередь была: 4 blocked + 0 pending)
+
+### Motivation
+Task 316 завершён (fix-task315-corrupted-steps), но completion не закоммичен (staged changes: current_task.json + task_316.md rename). Deploy рассинхронизирован. Нужно: закоммитить хвосты, создать новые задачи для проверки исправления.
+
+### Findings
+1. **Task 316 completion не закоммичен:** git status показывает staged changes (current_task.json + task_316.md rename в done/).
+2. **Deploy рассинхронизирован:** /tmp/far3t0n.github.io/society/state/current_task.json и tasks/done/task_316.md отличаются от source.
+3. **Architecture.md footer:** рассинхронизирован с header (header v12.626, footer v12.625).
+4. **Code quality:** ✅ 0 long functions (>20), 0 orphans, 6558 PASS, 0 TODO/FIXME.
+5. **_format_steps() fix:** task 316 исправил steps parsing (argv[5:] join + split ';'), но нет явного теста для multi-step задач.
+
+### Actions
+1. **Commit task 316 completion:** git commit 9f0b43d (rename task_316.md + state update), git push.
+2. **Deploy sync:** cp state/*.json + tasks/done/task_316.md → deploy, deploy git commit f1134a4, push.
+3. **Create task 317 [P3]:** test-task316-steps-join — верификация _format_steps() fix (multi-step tasks, semicolon separator).
+4. **Research log:** обновлён (этот блок).
+
+### Next
+PICK_TASK — очередь: 317 (test-task316-steps-join P3). Взять 317 (проверить steps parsing fix — быстро, P3).
