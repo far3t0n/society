@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 192
+  "queue": [
+    {
+      "id": 194,
+      "file": "/home/u/society/tasks/task_194.md",
+      "title": "docs-architecture-changelog-gaps",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 195
 }

@@ -155,6 +155,9 @@ gameTick():
 - **v12.579** — remove-dead-foodworkers-key (task 180): foodWorkers удалён из DEFAULT_STATE (11→10 ключей)
 - **v12.580** — docs-sync-tick-contract (task 183) + docs-scienceRate-formula-sync (task 184)
 - **v12.582** — tooling-verify-deploy-git-sync-check (task 188): fetch + behind check в verify_deploy.sh
+- **v12.583** — fix-python-tests-unittest-discover (task 189): sys.exit → if __name__=='__main__' guard
+- **v12.584** — cleanup-research-log-rotation (task 190): 76KB→33KB, archive synced
+- **v12.585** — remove-ignored-oneoff-scripts (task 191): удалён create_urgent_fix_task.py + create_task_dead_foodworkers.py
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -162,4 +165,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.582)
+*Документация обновлена: 2026-12-09 (v12.586)

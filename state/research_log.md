@@ -590,3 +590,60 @@ Tasks 186-188 завершены (docs-footer-sync, bug-report-untrack, verify-d
 
 ### Next
 PICK_TASK — task 189 (fix-python-tests-unittest-discover, P2): highest priority (active bug, affects CI).
+
+## 2026-12-09 06:02 UTC - RESEARCH: post-191 audit (queue empty, created tasks 192-194)
+
+**Phase:** RESEARCH (queue пуста после task 191, next_id=192)
+
+### Context
+Tasks 189-191 завершены (unittest-discover fix, research-log-rotation, oneoff-scripts cleanup). 
+Version v12.585. Source repo clean (git status пустой, HEAD=b59a513).
+Deploy repo: dirty (M society/index.html, M society/js/config.js) — cp сделан, commit+push НЕ сделан.
+
+### Findings
+
+1. **Deploy repo uncommitted после task 191 (P1, ACTIVE BUG)**
+   - /tmp/far3t0n.github.io: git status показывает M society/index.html, M society/js/config.js
+   - Source repo: clean (v12.585 committed + pushed)
+   - verify_deploy.sh: "Deploy has differences — run cp to sync" (но cp уже сделан, commit missing)
+   - Cause: task 191 COMMIT phase сделал cp в deploy, но НЕ запустил deploy_commit.sh
+   - GitHub Pages servит v12.584 (deploy repo HEAD=ff1ba25, origin/main=ff1ba25)
+   - Fix: created task 192 (deploy-commit-missing-v12585, P1)
+
+2. **architecture.md footer STALE (P2, footer drift — повторный класс бага)**
+   - Footer bottom (line 592): "Документация обновлена: 2026-12-09 (v12.582)"
+   - Header line 5: "Версия: v12.585"
+   - Inconsistency: header=v12.585, footer=v12.582
+   - VERSION sync: config.js=v12.585, architecture.md header=v12.585, footer=v12.582 (STALE)
+   - index.html cache-bust: v12.585 (OK)
+   - Precedents: tasks 153, 161, 167, 170, 186 — footer drift классический баг
+   - Fix: created task 193 (docs-footer-architecture-sync-v12585, P2)
+
+3. **architecture.md changelog gaps (P3)**
+   - Changelog содержит записи до v12.582 (task 188)
+   - Отсутствуют: v12.583 (task 189), v12.584 (task 190), v12.585 (task 191)
+   - Все tasks завершены (done/ статус), но не задокументированы
+   - Fix: created task 194 (docs-architecture-changelog-gaps, P3)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans, 0 TODO/FIXME, 0 console.log в production
+   - 164 production functions, 0 untested
+   - Python tests: unittest discover OK (task 189 fixed)
+
+5. **research_log.md: 33KB, 592 строк (OK)**
+   - Task 190 сделал rotation (76KB → 33KB)
+   - Archive: 1224 строк (research_log_archive.md)
+   - Log manageable, не требует ротации
+
+6. **Deploy repo: stray .py files REMOVED (task 191 verified)**
+   - /tmp/far3t0n.github.io/society/: только compact_context.py, task_manager.py
+   - create_urgent_fix_task.py + create_task_dead_foodworkers.py — удалены (OK)
+
+### Actions
+- Созданы tasks 192-194 (deploy-commit P1, footer-sync P2, changelog-gaps P3)
+- research_log.md обновлён (этот блок)
+
+### Next
+PICK_TASK — task 192 (deploy-commit-missing-v12585, P1): highest priority (active bug, Pages servит старую версию).
