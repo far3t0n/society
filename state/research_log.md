@@ -987,3 +987,58 @@ Queue пуст (0 задач). Previous run completed task 167 but left dirty st
 
 ### Next
 PICK_TASK — task 169 (P2) выше приоритета чем 168 (P3).
+
+## 2026-12-09 04:29 UTC - RESEARCH: Post-v12.576 audit
+
+**Phase:** RESEARCH (queue empty after task 169, next_id=173)
+
+### Context
+Task 169 completed (task-manager-state-commit-gap). Version v12.576. Queue empty.
+Recent work: deploy verification (task 168), state commit fix (task 169), cache-bust guard (task 166).
+
+### Findings
+
+1. **architecture.md footer STALE (P2)**
+   - Footer (line 155): "v12.575", но VERSION=v12.576
+   - Changelog: нет записи v12.576 (task 169)
+   - Создана task 170: docs-architecture-footer-sync-v12576
+
+2. **Deploy repo uncommitted после task 169 (P2, ACTIVE BUG)**
+   - /tmp/far3t0n.github.io/society/: 6 dirty files (CODING_RULES.md, architecture.md, index.html, config.js, core.js, formatters.js, main.js, state.js, bug-detector.js, 2 deleted .py)
+   - verify_deploy.sh показывает: source v12.576, deploy v12.575
+   - COMMIT phase копирует файлы, но НЕ коммитит deploy repo
+   - GitHub Pages serving v12.574 (deploy repo last commit 7ffabeb, но не push в origin)
+   - Создана task 171: deploy-commit-missing-v12576
+
+3. **Deploy repo stray .py files (P3)**
+   - js/tests/check_long_fns.py и js/tests/find_long_fns.py — удалены из source в task 159, но не удалены из deploy
+   - verify_deploy.sh не проверяет deletion (только modification)
+   - Создана task 172: js-tests-stray-py-files-deploy
+
+4. **Browser check: game работает ✅**
+   - Live site: CONFIG.VERSION=v12.574 (deploy lag)
+   - gameTick: OK, updateUI: OK, state: OK (people=100, tick=25)
+   - Нет ошибок в консоли
+
+5. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log в production
+   - 6306 PASS, 0 FAIL (node suite)
+   - 164 production functions, 0 untested
+   - 23 production JS files, все <165 строк
+
+6. **VERSION sync: ✅ в source, ❌ в deploy**
+   - config.js: v12.576
+   - architecture.md footer: v12.575 (STALE)
+   - index.html cache-bust: v12.576 (OK)
+   - Deploy (GitHub Pages): v12.574 (STALE — deploy repo uncommitted + unpushed)
+
+### Actions
+- Созданы tasks 170-172
+- Queue зарегистрирован через task_manager.py add_task
+- Browser check: game работает (v12.574 live)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 170 (docs-architecture-footer-sync, P2) или task 171 (deploy-commit-missing, P2)

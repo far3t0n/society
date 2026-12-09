@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 170
+  "queue": [
+    {
+      "id": 170,
+      "file": "/home/u/society/tasks/task_170.md",
+      "title": "docs-architecture-footer-sync-v12576",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 171,
+      "file": "/home/u/society/tasks/task_171.md",
+      "title": "deploy-commit-missing-v12576",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 172,
+      "file": "/home/u/society/tasks/task_172.md",
+      "title": "js-tests-stray-py-files-deploy",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 173
 }
