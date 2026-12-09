@@ -463,3 +463,54 @@ Task 137 completed (flashTickPanel decomposed), version v12.561. Queue empty, bl
 
 ### Next
 PICK_TASK — task 149 (test-flashTickPanelHelpers) is the only actionable finding.
+
+## 2026-12-09 02:51 UTC - RESEARCH: Post-v12.563 audit
+
+**Phase:** RESEARCH (queue empty, next_id=150)
+
+### Context
+Task 149 completed (test-flashTickPanelHelpers), version v12.563. Queue empty, blocked directory empty. Fresh audit after state sync commit.
+
+### Findings
+
+1. **check_orphans.py — regex bug (P3, tooling)**
+   - Script reports 57 "orphans" (test files in disk NOT in run-all.js)
+   - Root cause: line 7 of run-all.js has inline comment AFTER strings:
+     `'getcachedsliderroot_boundary.js', // comment 'updateui_d_boundary.js', ...`
+   - `re.sub(r'//.*$', '', line)` strips from `//` to EOL, eating 118 quoted strings (real filenames)
+   - Those 118 strings include: updateui_d_boundary.js, scicost_boundary.js, gameflow_boundary.js, etc.
+   - Result: script thinks these files are "not in run-all" → false positive orphans
+   - Real orphans: 0 (verified via comm method)
+   - Impact: misleading audit output, but no production code affected
+   - Priority: **P3** (tooling bug, not blocking)
+
+2. **Code quality: ✅ clean**
+   - 0 functions >20 lines (audit_long_funcs.py PASS)
+   - 0 TODO/FIXME/XXX markers in production code
+   - 5184 PASS, 0 FAIL (run-all.js)
+   - VERSION sync: config.js=v12.563, architecture.md=v12.563, index.html cache-bust=v12.563
+   - 326 test files (matches architecture.md claim)
+   - 0 duplicate function names
+   - 0 console.log/console.warn/debugger in production
+   - 0 eval/new Function in production
+   - 3 `var` declarations in foodcap.js (documented: test_env.js double-load workaround)
+
+3. **Task management: ✅ healthy**
+   - Queue empty, next_id=150
+   - No blocked tasks (tasks/done/blocked/ empty)
+   - All previous tasks completed or archived
+   - State sync committed (task 149 move + current_task.json reset)
+
+4. **No new actionable findings**
+   - No untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - No long functions, no dead code, no magic numbers
+   - No XSS vectors (logMsg content = internal strings only, no user input)
+   - No broken save/load contracts
+
+### Actions
+- Research log updated
+- State sync commit (task 149 completion)
+- No new tasks created (queue healthy, no actionable findings)
+
+### Next
+RESEARCH — queue empty, no findings to act on. Next run: fresh audit or wait for new tasks.
