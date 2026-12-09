@@ -1376,3 +1376,51 @@ RESEARCH — осмотреть код для новых находок (баг�
 
 ### Next
 PICK_TASK — task 182 (deploy-sync-v12579, P1): закоммитить v12.579 файлы в deploy repo + push
+
+## 2026-12-09 05:40 UTC - RESEARCH: post-185 audit (queue empty, next_id=186)
+
+**Phase:** RESEARCH (queue пуста после task 185, created tasks 186-188)
+
+### Context
+Task 185 завершён (cleanup untracked scripts). Version v12.580. Queue пуста.
+Live site: v12.580 (OK, проверено curl). Deploy repo: clean, HEAD=4ac93b3, origin/main sync. Source repo: clean (git status пустой).
+
+### Findings
+
+1. **architecture.md footer STALE + changelog gaps (P2)**
+   - Footer (line 161): "v12.576", но VERSION=v12.580 (config.js)
+   - Changelog последние записи: v12.577 (task 175). Отсутствуют:
+     - v12.578 — backfill-done-status (task 178, commit 01f9e38)
+     - v12.579 — remove-dead-foodworkers-key (task 180, commit 49dfb6a)
+     - v12.580 — docs-sync-tick-contract (task 183, commit 4e8f2a6) + docs-scienceRate-formula-sync (task 184, commit bb493d4)
+   - Класс бага повторился (footer drift) — см. tasks 153, 161, 167
+
+2. **Deploy repo: bug-report.json tracked (P2, infra)**
+   - bug-detector.js пишет bug-report.json в js/tests/ при КАЖДОМ suite прогоне
+   - Source repo: в .gitignore (OK)
+   - Deploy repo: файл tracked → verify_deploy.sh ловит diff каждый прогон → ложный alert
+   - История: task 174 сделал временный exclude в verify_deploy.sh; корень не закрыт
+   - Fix: git rm --cached + deploy .gitignore (task 187)
+
+3. **verify_deploy.sh не проверяет git sync (P2, tooling)**
+   - Проверяет только diff файлов, НЕ git log HEAD vs origin/main
+   - Прецеденты: task 176 (deploy 7 commits behind), task 182 (486 commits behind) — verify показывал "in sync", Pages servил старую версию
+   - Fix: добавить fetch + rev-list --count HEAD..origin/main (task 188)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - Live site v12.580 = source = deploy (все sync)
+   - 0 done/-файлов со статусом "pending" (backfill task 178 сработал)
+
+5. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Статус: заблокирована до решения user
+
+### Actions
+- Созданы задачи 186-188 (docs-footer-sync P2, bug-report-untrack P2, verify-deploy-git-sync P2)
+- research_log.md обновлён (этот блок)
+
+### Next
+PICK_TASK — task 186 (docs-footer-architecture-sync-v12580): docs-only, низкий риск, закрывает footer drift + changelog gaps.
