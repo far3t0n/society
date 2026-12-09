@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 258
+  "queue": [
+    {
+      "id": 259,
+      "file": "/home/u/society/tasks/task_259.md",
+      "title": "test-tickdelta-people-row",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 260,
+      "file": "/home/u/society/tasks/task_260.md",
+      "title": "docs-index-html-565-sync",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 261
 }

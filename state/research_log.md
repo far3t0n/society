@@ -886,3 +886,95 @@ Version v12.612.
 
 ### Next
 PICK_TASK — очередь: task 257 (docs-sync, P3, быстрый фикс).
+
+
+## 2026-12-09 10:51 UTC — RESEARCH: post-257 audit (queue пуста, version v12.612, next_id=258)
+
+**Phase:** RESEARCH (очередь пуста после task 257, version v12.612)
+
+### Context
+Task 257 (docs-architecture-test-count-sync) завершён в 10:47 (commit 1751622). 
+Source repo: committed + pushed. Deploy repo: synced (verify_deploy.sh exit 0).
+Version v12.612.
+
+### Findings
+
+1. **Code quality: ✅ чисто**
+   - 6412 PASS, 0 FAIL (node js/tests/run-all.js, 333 test files)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 330 entries parsed, 332 disk)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - 0 untested functions (audit_untested_funcs.py: 167 prod funcs, 0 untested)
+
+2. **VERSION sync: ✅**
+   - config.js: v12.612
+   - architecture.md header (line 5): v12.612
+   - architecture.md footer: v12.612 — SYNC
+   - index.html cache-bust: synced
+
+3. **Deploy status: ✅**
+   - verify_deploy.sh: exit 0 (synced после ручного cp state/*)
+   - No unpushed commits
+   - Deploy repo not behind origin/main
+
+4. **Browser check: ✅ работает**
+   - Игра запускается, тики происходят (tick 18+, 1 тик/сек)
+   - Tick cycle анимируется (paint + hand)
+   - UI рендерится: люди, еда, наука, слайдеры, кнопки
+   - Tick-delta панель обновляется (#17, добыча 100, потребление 100, net 0)
+   - Нет JS ошибок в консоли
+   - Слайдеры: food=100, wood=0, sci=0 (所有 labor в food)
+   - computeFood: produced=100, consumption=100, net=0 (стабильно)
+
+5. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 258}
+   - research_log.md: 888 строк (порог ротации: 1000)
+
+6. **Blocked tasks: 0**
+   - tasks/done/blocked/ пуст
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Deploy state synced (cp -r state/* в deploy)
+- Browser check пройден: игра работает, UI рендерится, тики происходят
+
+### Next
+RESEARCH — очередь пуста, нужно создать новые задачи для улучшения кода/тестов/документации.
+
+
+## 2026-12-09 10:52 UTC — RESEARCH: task creation (queue: 3 tasks)
+
+**Phase:** RESEARCH (очередь пуста → созданы 3 задачи)
+
+### Context
+После audit v12.612 (все проверки зелёные), созданы задачи для улучшения покрытия тестов и документации.
+
+### Findings
+
+1. **Tickdelta coverage gap (P3)**
+   - TD_ROWS: 6 строк (tick, produced, consumption, net, sci, people)
+   - существующие тесты: tickrowval_boundary (R1-R6), tddeltarow_boundary (D1-D13), tickdelta_signals (T1-T4)
+   - gap: people row lacks dedicated v-cell tests in boundary files
+   - sci row покрыт (R4, D10-D13), но people row — только через core_render.js tdDeltaCell
+
+2. **index.html 565 occurrences (P3)**
+   - 4 occurrences: CSS @keyframes (2), SVG stroke-dasharray/dashoffset (2)
+   - CONFIG.TICK_CYCLE.DASH_LEN = 565 (единая точка)
+   - test tickcycle-dashlen-config-boundary T8 проверяет HTML sync
+   - нужно verify все 4 covered
+
+3. **Code quality: ✅**
+   - 0 функций >20 строк
+   - 0 orphans
+   - 0 TODO/FIXME
+   - 6412 PASS
+
+### Actions
+- Создана task 258 (test-tickdelta-tdrows-coverage, P3): boundary tests for sci/people rows
+- Создана task 259 (test-tickdelta-people-row, P3): dedicated people row tests
+- Создана task 260 (docs-index-html-565-sync, P3): verify 565 occurrences sync
+
+### Next
+PICK_TASK — очередь: 258, 259, 260. Рекомендация: task 258 ( comprehensive coverage).

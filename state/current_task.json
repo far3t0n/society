@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T10:49:48.166319"
+  "current_task": {
+    "id": 258,
+    "file": "/home/u/society/tasks/task_258.md",
+    "title": "test-tickdelta-tdrows-coverage",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T11:14:02.619970"
 }
