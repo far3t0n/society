@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 186
+  "queue": [
+    {
+      "id": 187,
+      "file": "/home/u/society/tasks/task_187.md",
+      "title": "tests-bug-report-json-untrack-deploy",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 188,
+      "file": "/home/u/society/tasks/task_188.md",
+      "title": "tooling-verify-deploy-git-sync-check",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 189
 }
