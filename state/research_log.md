@@ -289,3 +289,89 @@ System stable, no immediate issues. Queue empty. Ready for new feature requests 
 
 ### Next
 PICK_TASK — очередь: 284 (browser vision UI, P3), 286 (commit, P2), 289 (state-sync audit, P2). Priorитет: 286 (commit unstaged — чистит рабочее дерево).
+
+## 2026-12-09 12:56 — Task 290: audit-code-quality-290 (RESEARCH → PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Phase:** RESEARCH (очередь пуста после task 289, version v12.621)
+
+### Context
+Tasks 287-289 завершены. Version v12.621. Source repo: committed (6199952) + pushed. Tests: 6533 PASS.
+
+### Actions
+1. **RESEARCH:** Создана task 290 (audit-code-quality-290) — проверка кода на 4 критерия
+2. **PICK_TASK:** task 290 picked
+3. **IMPLEMENT:** Аудит production кода:
+   - check_long_functions.py: OK (0 функций >20 строк)
+   - check_orphans.py: OK (0 orphans, 336 entries)
+   - Magic numbers: все через CONFIG (0 hardcoded в production JS)
+   - Дублирование: НЕ НАЙДЕНО (единые точки для sciCost, computeFood, format)
+   - console.log/TODO/FIXME: 0
+4. **TEST:** verify_deploy.sh → EXIT 1 (state differs) → cp sync → EXIT 0
+5. **COMMIT:** 
+   - git commit 6199952: "audit: task 290 code quality audit - all checks passed"
+   - git commit fa0cdaa: "task 290 completed: code quality audit passed"
+   - git push: origin/main updated
+   - Deploy: synced
+
+### Findings
+Код чистый. Все CODING_RULES соблюдены:
+- Функции <20 строк ✅
+- Нет дублирования ✅
+- Magic numbers → CONFIG ✅
+- Guard-throw паттерн ✅
+- DOM-кэш ✅
+- Test coverage 6533 PASS ✅
+
+**Проблем НЕ НАЙДЕНО.**
+
+### Next
+PICK_TASK — очередь пуста (next_id=291), нужна новая задача. Система стабильна.
+
+
+## 2026-12-09 12:57 — Task 290 COMPLETED (audit-code-quality-290)
+
+**Duration:** ~60s (RESEARCH → PICK_TASK → IMPLEMENT → TEST → COMMIT)  
+**Version:** v12.621 (unchanged, no code changes)  
+**Commits:** 6199952, fa0cdaa (pushed to origin/main)
+
+### Audit Results:
+✅ **ALL CHECKS PASSED**
+- Long functions: 0 (check_long_functions.py)
+- Test coverage: 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+- Magic numbers: все через CONFIG (94 строки config.js)
+- Duplicate code: НЕ НАЙДЕНО
+- console.log/TODO/FIXME: 0
+- DOM caching: 9 модулей используют кэш паттерн
+- VERSION sync: config.js = architecture.md = v12.621
+
+### System Status:
+- **Tests:** 6533 PASS ✅
+- **Deploy:** synced (verify_deploy.sh exit 0) ✅
+- **Git:** clean, all pushed ✅
+- **Code quality:** чистый ✅
+
+**Вывод:** Система стабильна, код соответствует CODING_RULES, проблем нет.
+
+
+## 2026-12-09 13:00 — RESEARCH phase
+
+**Duration:** ~120s  
+**Phase:** RESEARCH (очередь была пуста после блокировки 287, 288)
+
+### Motivation
+После task 290 (code quality audit) очередь пуста. Нужно создать новые задачи для улучшения кода.
+
+### Findings
+1. **1 untested функция:** bindWorkerSlider (js/slider-input.js) — косвенное покрытие через bindSliderListeners, но нет прямого unit-теста
+2. **research_log.md dirty:** git status показывает modified, не закоммичен
+3. **architecture.md:** нужно проверить синхронизацию с config.js VERSION
+4. **Код чистый:** 0 длинных функций, 0 orphan tests, 6533 PASS
+
+### Actions
+Созданы задачи:
+- **Task 291** [P2]: test-bindWorkerSlider-direct — прямой unit-тест для единственной untested функции
+- **Task 292** [P2]: docs-architecture-sync-v12.621 — проверка синхронизации VERSION
+- **Task 293** [P1]: cleanup-research-log-dirty — закоммитить research_log.md
+
+### Next
+PICK_TASK — взять задачу 293 (P1, самый приоритетный) или 291 (тест для покрытия)

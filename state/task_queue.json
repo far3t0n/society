@@ -15,7 +15,21 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate coverage: clampRoles already tested by 10+ files (clamproles_boundary, clamproles_v2_boundary, test_clamproles_integration, test_scale_roles_down, clamproles_growth_seq, clamprolevalue_boundary, etc.)"
+    },
+    {
+      "id": 292,
+      "file": "/home/u/society/tasks/task_292.md",
+      "title": "docs-architecture-sync-v12.621",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 293,
+      "file": "/home/u/society/tasks/task_293.md",
+      "title": "cleanup-research-log-dirty",
+      "priority": "P1",
+      "status": "pending"
     }
   ],
-  "next_id": 291
+  "next_id": 294
 }

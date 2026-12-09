@@ -357,6 +357,8 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 'test-slidercache-direct-boundary.js',
 // v12.621 (task 271): test-tickcycle-direct-boundary — прямые unit-тесты tick-cycle.js TC1-TC16
 'test-tickcycle-direct-boundary.js',
+// v12.622 (task 291): test_bindWorkerSlider — прямые unit-тесты bindWorkerSlider D1-D13
+'test_bindWorkerSlider.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 
