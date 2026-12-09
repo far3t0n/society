@@ -23,7 +23,29 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate coverage: computeFoodDeficit \u0443\u0436\u0435 \u043f\u043e\u043a\u0440\u044b\u0442 \u0432 js/tests/foodlabor_compute_boundary.js (CD1-CD5: cons/prod \u043a\u043e\u043c\u0431\u0438\u043d\u0430\u0446\u0438\u0438, deficit=0/positive)"
+    },
+    {
+      "id": 299,
+      "file": "/home/u/society/tasks/task_299.md",
+      "title": "docs-architecture-sync-v12.624",
+      "priority": "P2",
+      "status": "blocked",
+      "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
+    },
+    {
+      "id": 303,
+      "file": "/home/u/society/tasks/task_303.md",
+      "title": "audit-blocked-coverage",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 304,
+      "file": "/home/u/society/tasks/task_304.md",
+      "title": "archive-stale-audit-file",
+      "priority": "P3",
+      "status": "pending"
     }
   ],
-  "next_id": 302
+  "next_id": 305
 }

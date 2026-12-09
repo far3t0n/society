@@ -465,3 +465,30 @@ Queue содержит только 3 blocked задачи (287, 288, 297) — �
 
 ### Next
 PICK_TASK — очередь: 299, 300 (pending). Взять 299 (docs sync).
+
+
+## 2026-12-09 13:27 — RESEARCH phase (после task 301)
+
+**Phase:** RESEARCH (очередь: 4 blocked, next_id=302)
+
+### Motivation
+Queue: 3 blocked (287/288/297 duplicates) + task 299 (stale duplicate task 301). Нужны новые задачи. Аудит: tooling, deploy, coverage gaps.
+
+### Findings
+1. **Task 299 stale:** идентична закрытой 301 (docs-architecture-sync-v12.624) → blocked duplicate
+2. **Deploy diff:** state/current_task.json + task_queue.json differ (register добавил 299, deploy застрял на 301)
+3. **check_long_functions:** OK (0 нарушений, 23 файла)
+4. **check_orphans:** OK (338 entries, 340 files, 0 orphans)
+5. **formatters domCache:** покрыт (test_formatters_getcachedel_boundary.js)
+6. **pct():** покрыт (3 файла: pct_formatters_boundary, pct_boundary, pct_edge_boundary)
+7. **audit_blocked_tasks_148.json:** устарел (task 099-138), можно архивировать
+
+### Actions
+- Task 299 [P2]: blocked (duplicate 301)
+- Создать 3 задачи:
+  - 302 [P1]: deploy-sync-state — cp state/ в deploy, verify exit 0
+  - 303 [P2]: audit-blocked-coverage — проверить gap в 287/288/297
+  - 304 [P3]: archive-stale-audit — audit_blocked_tasks_148.json → archive
+
+### Next
+PICK_TASK — очередь: 302, 303, 304 (pending). Взять 302 (deploy-sync, P1, быстро).
