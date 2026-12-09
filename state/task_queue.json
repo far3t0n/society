@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 275,
-      "file": "/home/u/society/tasks/task_275.md",
-      "title": "audit-test-coverage-gaps",
-      "priority": "P2",
+      "id": 277,
+      "file": "/home/u/society/tasks/task_277.md",
+      "title": "deploy-sync-post-275",
+      "priority": "P1",
       "status": "pending"
     }
   ],
-  "next_id": 276
+  "next_id": 278
 }
