@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 204,
-      "file": "/home/u/society/tasks/task_204.md",
-      "title": "add-pyc-to-gitignore",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 205
 }
