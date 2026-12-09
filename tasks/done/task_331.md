@@ -14,6 +14,6 @@ architecture.md changelog: v12.627 (task 324 API_REFERENCE), v12.626 (task 316, 
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 15:06

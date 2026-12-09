@@ -214,6 +214,8 @@ gameTick():
 - **v12.625** — task 313: cleanup-deploy-stale-files — removed 16 stale deploy files, deploy synced (commit eb67d60)
 - **v12.626** — task 316: fix-task316-corrupted-steps + task 317: test-task316-steps-join (commits 6b43e7d, 3c4862a, ed1f017)
 - **v12.627** — task 324: docs-api-reference — API_REFERENCE.md generated (21 modules, 168 exports), test count 6590
+- **v12.627** — task 325: docs-api-reference-full — API_REFERENCE.md expanded to full coverage (commit 39051b9)
+- **v12.627** — task 327: docs-arch-test-count-sync — architecture.md test count synced 340→341 (commits a740123, 30521e3)
 - **v12.628** — task 328: docs-architecture-api-ref-sync — test count 341→342, nextTarget() added to единая точка
 
 ## Ограничения
