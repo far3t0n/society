@@ -17,6 +17,6 @@ task_manager.py: add_task(24) и register_existing_tasks(25) всё ещё >20 �
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 07:50

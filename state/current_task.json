@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 215,
-    "file": "/home/u/society/tasks/task_215.md",
-    "title": "refactor-taskmanager-add-task-register",
-    "priority": "P2",
-    "status": "testing"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T07:59:35.767233"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T08:01:26.660721"
 }
