@@ -64,11 +64,14 @@ const st = (people, ww, extra = {}) => API.setState({ ...API.DEFAULT(), people, 
 }
 
 // F8: computeFood net — дробный (produced = p + bonus, cons = p → net = bonus)
+// v12.680 (task 179): foodLabor() fix — only food workers produce. p=25.3, ww=7 → foodLabor=18.3.
+// produced = min(cap, foodLabor×eff + stickCons/3×eff) = min(120, 18.3 + 25.3/3) = 26.73
+// net = 26.73 - 25.3 = 1.43
 {
     st(25.3, 7);
     const f = API.computeFood();
-    check('F8a: p=25.3 → produced=25.3+25.3/3 (дробный)', approx(f.produced, 25.3 + 25.3 / 3));
-    check('F8b: net=25.3/3 (дробный surplus)', approx(f.netSurplus, 25.3 / 3));
+    check('F8a: p=25.3 → produced=26.73 (foodLabor+bonus, дробный)', approx(f.produced, 26.733333333333334));
+    check('F8b: net=1.43 (дробный surplus)', approx(f.netSurplus, 1.4333333333333336));
 }
 
 // F9: дробный p + lit (eff>1): bonus = consumed × 1/3 × eff
