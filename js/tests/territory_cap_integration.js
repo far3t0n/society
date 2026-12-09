@@ -56,13 +56,14 @@ const approx = (a, b) => Math.abs(a - b) < EPS;
 }
 
 // === TC5: Growth with sticks bonus — ww>0 → bonus_labor > 0 ===
+// v12.680 (task 179): foodLabor() fix — ww=50 → foodLabor=150, produced=216.67, net=16.67.
 {
-    API.setState({ ...API.DEFAULT(), people: 200, territoryLevel: 5, yieldLevel: 20, woodWorkers: 100, priests: 0 });
+    API.setState({ ...API.DEFAULT(), people: 200, territoryLevel: 5, yieldLevel: 20, woodWorkers: 50, priests: 0 });
     const food = API.computeFood();
-    // eff = 1.0, rawLabor = 200×1.0 + stickBonus (100×4×1/3×1.0) = 200 + 133.33 = 333.33
-    // produced = min(444, 333.33) = 333.33
+    // eff = 1.0, foodLabor = 200×1.0 - 50 - 0 = 150, stickBonus = 200×1/3×1.0 = 66.67
+    // produced = min(444, 150 + 66.67) = 216.67
     // consumption = 200
-    // net = 333.33 - 200 = 133.33 > 0
+    // net = 216.67 - 200 = 16.67 > 0
     check('TC5a: net > 0 with sticks', food.netSurplus > 0);
     check('TC5b: produced includes stick bonus', food.produced > 200);
 
@@ -144,12 +145,14 @@ const approx = (a, b) => Math.abs(a - b) < EPS;
 }
 
 // === TC12: Efficiency from literacy — eff > 1 → produced > p ===
+// v12.680 (task 179): foodLabor() fix — laborTotal=p×eff, foodLabor=laborTotal-ww-pr, produced=foodLabor×eff.
+// p=100, ww=0, pr=0, lit=10 → eff=1.1, laborTotal=110, foodLabor=110, produced=min(370, 110×1.1)=121.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, territoryLevel: 5, yieldLevel: 0, literacyLevel: 10 });
+    API.setState({ ...API.DEFAULT(), people: 100, territoryLevel: 5, yieldLevel: 0, literacyLevel: 10, woodWorkers: 0, priests: 0 });
     const food = API.computeFood();
-    // eff = 1.0 + 10×0.01 = 1.1, rawLabor = 100×1.1 = 110, produced = min(370, 110) = 110
-    // NOTE: float64 — 110.00000000000001 (IEEE754), use approx
-    check('TC12: literacy eff boosts production', approx(food.produced, 110));
+    // eff = 1.0 + 10×0.01 = 1.1, laborTotal = 100×1.1 = 110, foodLabor = 110, produced = min(370, 110×1.1) = 121
+    // NOTE: float64 — 121.00000000000003 (IEEE754), use approx
+    check('TC12: literacy eff boosts production', approx(food.produced, 121));
 }
 
 console.log(`\n=== test-territory-cap-integration: ${12 - failures} PASS, ${failures} FAIL ===`);
