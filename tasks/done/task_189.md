@@ -17,6 +17,6 @@ Python tests (test_task_manager_phase.py, test_task_manager_complete.py) выз�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 05:53

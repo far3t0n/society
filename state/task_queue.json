@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 190,
-      "file": "/home/u/society/tasks/task_190.md",
-      "title": "cleanup-research-log-rotation",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 191,
       "file": "/home/u/society/tasks/task_191.md",
       "title": "remove-ignored-oneoff-scripts",

@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 189,
-    "file": "/home/u/society/tasks/task_189.md",
-    "title": "fix-python-tests-unittest-discover",
-    "priority": "P2",
+    "id": 190,
+    "file": "/home/u/society/tasks/task_190.md",
+    "title": "cleanup-research-log-rotation",
+    "priority": "P3",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T05:55:01.472654"
+  "last_updated": "2026-12-09T05:58:10.382055"
 }

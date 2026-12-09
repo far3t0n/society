@@ -328,3 +328,897 @@ Task 101 (tickdelta.js → 3 подмодуля) completed in commit cb1584e (v1
 ### Next
 
 PICK_TASK — take task 102 (docs sync, low risk, improves documentation accuracy)
+## 2026-12-09 01:54 UTC - RESEARCH: Code quality audit
+
+**Phase:** RESEARCH (queue empty after task_136)
+
+### Context
+All previous tasks completed (106 done). Queue empty. Time to identify new improvement opportunities.
+
+### Findings
+
+1. **4 functions exceed CODING_RULES 10-20 line limit**
+   - `js/ui.js:45-66` (22 lines) — needs decomposition
+   - `js/ui.js:46-66` (21 lines) — duplicate detection, same function
+   - `js/main.js:29-61` (33 lines) — initialization logic, likely needs splitting
+   - `js/tickdelta-render.js:17-38` (22 lines) — render function, candidate for sub-functions
+   - Impact: CODING_RULES violation (rule 2: 10-20 lines, 30 ok with comment)
+   - Priority: **P2** (code style, not functional bug)
+
+2. **No untested production functions** ✅
+   - audit_untested_funcs.py reports 162 functions, 0 untested
+   - Coverage good despite gaps in specific edge cases
+
+3. **No TODO/FIXME debt** ✅
+   - Clean codebase, no technical debt markers
+
+4. **No console.log in production** ✅
+   - Clean separation (debug removed or never added)
+
+5. **VERSION sync** ✅
+   - config.js: v12.554
+   - architecture.md: v12.554
+   - Sync OK
+
+6. **No duplicate function names** ✅
+   - All 162 functions have unique names (good modular design)
+
+7. **Test coverage**
+   - 323 test files for 23 production files
+   - Ratio: ~14:1 (excellent coverage density)
+
+### Potential task ideas (not created yet)
+- Decompose long functions in ui.js, main.js, tickdelta-render.js
+- Add property-based tests for edge cases (0, Infinity, NaN already covered in some)
+- Performance audit if tick cycle becomes bottleneck (currently <0.1s per tick in fuzzing)
+- Accessibility audit (ARIA labels, keyboard navigation)
+
+### Actions
+- Research log updated
+- No tasks created yet (waiting for more specific findings)
+
+### Next
+PICK_TASK — but queue empty, so RESEARCH continues or task creation phase
+
+---
+
+## RESEARCH — 2026-12-09 02:00 UTC (cron run)
+
+**Phase:** RESEARCH (queue empty, next_id=140)
+
+### Context
+Queue empty after tasks 137-139 blocked. Previous research found no long functions, no magic numbers, no dead code. This run: deeper audit for drift/sync issues.
+
+### Findings
+
+1. **index.html ?v= cache-bust STALE** (P1)
+   - config.js VERSION: v12.554
+   - index.html script tags: 19× v=v12.516, 4× v=v12.536
+   - bump-deploy.sh exists (syncs ?v= on bump) but NEVER used by cron workflow
+   - No test verifies ?v= ↔ CONFIG.VERSION sync
+   - Risk: browser serves stale JS after deploy (cache not busted)
+   - Deployed copy (/tmp/far3t0n.github.io/society/) also stale
+
+2. **Tasks 137-139 blocked without commit** (P2)
+   - Created 01:55, then moved to tasks/done/blocked/ — uncommitted
+   - Queue emptied (task_queue.json: queue=[], next_id=140)
+   - Git status: D tasks/task_137-139.md, ?? tasks/done/blocked/task_137-139.md
+   - These tasks were "refactor long functions" but audit found 0 functions >20 lines
+   - They should be closed as "not needed" not "blocked"
+
+3. **Code quality: clean** ✅
+   - 0 functions >20 lines (brace-count scan)
+   - 0 magic numbers outside config.js
+   - 0 dead code (no commented blocks, no unused exports)
+   - 5151 PASS, 0 FAIL (run-all.js)
+   - Manifest: 320 entries = 320 disk files (bijection OK)
+
+### Actions
+- Research log updated
+- Creating task 140: fix-cache-bust-sync (sync index.html ?v= with CONFIG.VERSION)
+
+### Next
+PICK_TASK — task 140 (cache-bust sync) was completed in this run.
+
+---
+
+## RESEARCH — 2026-12-09 02:05 UTC (cron run)
+
+**Phase:** RESEARCH (queue empty, next_id=141)
+
+### Context
+Task 140 (fix-cache-bust-sync) completed and committed. All 5155 tests PASS. Code quality clean (0 functions >20 lines, 0 magic numbers, 0 TODO/FIXME, 0 console.log in production).
+
+### Findings
+
+1. **architecture.md stats STALE** (P2)
+   - States: "323 (tests)" and "5151 PASS"
+   - Reality: 324 test files, 5155 PASS (cache_bust_sync_boundary added in task 140)
+   - Risk: documentation drift, not functional
+   - Priority: **P2** (docs sync)
+
+2. **Test coverage: 7 modules have ZERO dedicated test files** (P3, false alarm)
+   - slider-cache.js, slider-input.js, slider-render.js: 0 dedicated tests
+   - tick-cycle.js: 0 dedicated tests  
+   - tickdelta-cache.js, tickdelta-core.js, tickdelta-render.js: 0 dedicated tests
+   - **However:** generic tests exist (slider_*.js, tickdelta_*.js, tickcycle_*.js) that indirectly cover these modules
+   - Not a real gap — module split happened after tests written, tests still valid
+   - Priority: **P3** (no action needed)
+
+3. **Code quality: excellent** ✅
+   - 0 functions >20 lines (audit_long_funcs.py confirms)
+   - 0 magic numbers outside config.js
+   - 0 TODO/FIXME/HACK markers
+   - 0 console.log/console.warn in production
+   - 23 production JS files, all <165 lines
+   - 5155 PASS, 0 FAIL (run-all.js)
+
+4. **CONFIG: 50 top-level keys** ✅
+   - Well-organized into FOOD/SCI/EFF/LIT/TERR/YLD/UI/PRESTIGE namespaces
+   - No obvious missing constants
+
+### Actions
+- Research log updated
+- Created task 141: docs-architecture-sync-v12555 (update stats to 324 tests / 5155 PASS)
+
+### Next
+PICK_TASK — task 141 (docs sync) is the only actionable finding. P2 priority, low risk.
+
+## 2026-12-09 02:10 UTC - RESEARCH: Audit after v12.555
+
+**Phase:** RESEARCH (queue empty)
+
+### Context
+Все предыдущие задачи завершены (141 done). Код чистый после серии рефакторингов.
+
+### Findings
+
+1. **Code quality: ✅ чисто**
+   - Все функции <25 строк (проверено scripts/long_funcs_scan.py)
+   - Все ?v= в index.html синхронизированы с CONFIG.VERSION (23 instances, все v12.555)
+   - VERSION согласован: config.js=v12.555, architecture.md=v12.555
+   - Нет TODO/FIXME/XXX
+   - Нет console.log в production
+   - Нет дублей имён функций
+   - invalidate* функции используются в тестах (не мёртвый код)
+
+2. **Test coverage: ✅ отлично**
+   - 324 test files, 5155 PASS, 0 FAIL
+   - Ratio: ~14:1 (тестов к production-коду)
+   - Bug-detector (fuzzing): 500 seeds × 20 ticks, <0.1s
+
+3. **Новые возможности для улучшения:**
+   - Performance audit: проверить что gameTick <10ms
+   - Edge-case tests: boundary для computeFood (0, Infinity, negative)
+   - CSS audit: inline-styles → вынести в <style>
+
+### Actions
+- Созданы задачи 142-144
+- research_log.md обновлён
+
+### Next: PICK_TASK — взять задачу 142 (audit-performance-tick, P2)
+
+## 2026-12-09 02:20 UTC - RESEARCH: queue desync fix
+
+**Phase:** RESEARCH → PICK_TASK (queue was desynced from disk)
+
+### Findings
+
+1. **Queue desync (P1, FIXED)**
+   - tasks/task_143.md + task_144.md существовали на диске, но queue=[] (пусто)
+   - Причина: предыдущий прогон (02:10) создал файлы задач, но не добавил их в queue
+   - Следствие: task_manager phase возвращал RESEARCH вместо PICK_TASK, cron зацикливался
+   - Метод register_existing_tasks() существовал, но НЕ был доступен через CLI
+   - **Action:** зарегистрировал задачи через Python API + добавил CLI-команду `register`
+
+2. **CLI fix: register command (P2, DONE)**
+   - task_manager.py: добавлена команда `register` для синхронизации disk↔queue
+   - Теперь: `python3 task_manager.py register` → сканирует tasks/*.md и добавляет в queue
+   - Usage: `register       - синхронизировать очередь с task_*.md на диске`
+
+3. **Code quality: ✅ clean**
+   - Все функции <25 строк
+   - 0 magic numbers
+   - 0 TODO/FIXME
+   - 5155 PASS (tests run 02:10, code unchanged since)
+
+### Actions
+- Queue синхронизирован: tasks 143-144 → queue
+- CLI: добавлена команда `register` в task_manager.py
+- research_log.md обновлён
+
+### Next
+PICK_TASK — ready to pick task 143 (test-edge-cases-computefood, P2)
+
+## 2026-12-09 02:26 UTC - RESEARCH: Cache-bust desync after v12.558
+
+**Phase:** RESEARCH (queue empty, next_id=145)
+
+### Findings
+
+1. **index.html cache-bust STALE (P1, ACTIVE BUG)**
+   - config.js VERSION: v12.558
+   - index.html: все 23 скрипта ?v=v12.557 (СТАРАЯ)
+   - Тест cache_bust_sync_boundary.js: **FAIL (2 fail)**
+   - Suite: 5176 PASS, 2 FAIL
+   - Deploy копия (/tmp/far3t0n.github.io/society/) тоже рассинхронизирован
+   - Причина: task 144 bumpнул config.js, но не синхронизировал index.html
+   - bump-deploy.sh существует, но не используется в workflow
+
+2. **architecture.md statistics STALE (P2)**
+   - Заявляет: 324 test files, 5177 PASS
+   - Реально: 326 test files на диске
+   - После task 145 будет: 5178 PASS
+   - Footer: v12.555 (устарел на 4 версии)
+
+3. **check_orphans.py: ЛЖЕПОЛОЖИТЕЛЬНЫЕ срабатывания**
+   - Скрипт показывает 58 "orphans", но все они ЕСТЬ в run-all.js
+   - Причина: regex парсит multiline array неверно (comments contain quotes)
+   - Реальных orphan tests: 0
+   - Priority: P3 (tooling bug, не blocking)
+
+4. **Code quality: ✅ чисто**
+   - 0 functions >20 lines
+   - 0 magic numbers
+   - 0 TODO/FIXME
+   - 23 production files, all <165 lines
+
+### Actions
+
+- Создана task 145: fix-cache-bust-sync-v12558 (P1)
+- Создана task 146: docs-architecture-sync-v12559 (P2)
+- Queue зарегистрирован через `task_manager.py register`
+
+### Next
+
+PICK_TASK — task 145 (cache-bust sync) first, then task 146 (docs sync)
+
+## 2026-12-09 02:34 UTC - RESEARCH: Python test failures + task hygiene
+
+**Phase:** RESEARCH (queue empty, next_id=147)
+
+### Findings
+
+1. **Python tests FAILING (P1, ACTIVE BUG)**
+   - `tests/test_task_manager_phase.py`: 2 FAIL (T11, T12)
+   - Причина: тесты monkeypatch `tm_module.STATE_DIR`, но task 073 refactor убрал module-level STATE_DIR
+   - Текущий API: `TaskManager(state_dir=..., tasks_dir=...)` или env `SOCIETY_STATE_DIR`
+   - Тесты сломаны с момента refactor (v12.517), но не замечены — не в CI
+   - Impact: нет confidence в task_manager logic при изменениях
+
+2. **Blocked tasks накопились (P2, hygiene)**
+   - 7 задач в `tasks/done/blocked/`: 099, 120, 123, 125, 137, 138, 139
+   - Причём 137-139 — refactor tasks (long functions), созданы 01:55 сегодня
+   - Вопрос: почему заблокированы? Нет истории причин в block_reason
+   - Риск: задачи теряются,没人 их триггерит
+
+3. **Research docs есть, но не реализованы (P3, strategic)**
+   - `research/village-visual-core.md`: 5 концепций визуального ядра (изометрия, башня, donut→village-wheel, canvas, SVG)
+   - `research/tick-cycle-ui-concepts.md`: 5 концепций тик-цикла (часы, солнце/луна, костёр, дерево, компас)
+   - `research/` содержит mockups (PNG/HTML) — дизайн-исследования сделаны
+   - Но: ни одна концепция не выбрана, не начата реализация
+   - Это самый большой потенциал для "emergent behavior" игры
+
+4. **Code quality: ✅ чисто**
+   - 5177 PASS, 0 FAIL (node suite)
+   - VERSION синхронизирован: config.js=v12.559, index.html cache-bust=v12.559, architecture.md=v12.559
+   - Deploy копия синхронизирована
+   - 8 функций 21-28 строк (buttons.js:renderUpgradeBtn, main.js:flashTickPanel, ui.js:updateUI и др.) — но это borderline, не критично
+   - 0 TODO/FIXME
+
+5. **check_orphans.py: всё ещё лжёт (P3, tooling)**
+   - Показывает ~58 "orphans", но все они ЕСТЬ в run-all.js
+   - Причина: regex парсит multiline array неверно
+   - Реальных orphan tests: 0
+   - Не blocking, но misleading
+
+6. **Queue corruption detected and fixed**
+   - После создания задач через Python API, queue содержал corrupted entry (id=1, без file/title)
+   - Исправлено: renumbered to 147/148, renamed task files, fixed next_id=149
+
+### Actions
+- Создана task 147: fix-python-tests-task-manager (P1) — починить T11/T12
+- Создана task 148: audit-blocked-tasks (P2) — разобрать 7 blocked задач
+- research_log.md обновлён
+- Queue corruption fixed
+
+### Next
+PICK_TASK — task 147 (fix-python-tests) first, затем 148 (audit-blocked)
+
+## 2026-12-09 02:41 UTC - TASK 148: audit-blocked-tasks COMPLETED
+
+**Task:** 148 (audit-blocked-tasks, P2)
+**Duration:** ~120s
+**Status:** COMPLETED
+
+### Motivation
+7 задач в tasks/done/blocked/ без понятных причин блокировки. Нужно определить: актуальны ли, можно ли разблокировать или архивировать.
+
+### Audit Results
+
+1. **task_099** (fix-foodcap-var-to-const)
+   - Status: ARCHIVED
+   - Reason: var в foodcap.js intentional (v12.480 comment: test_env.js double-load → SyntaxError с let)
+   - Action: moved to tasks/archive/
+
+2. **task_120** (refactor-fmttick-split)
+   - Status: COMPLETED (already done)
+   - Reason: fmtTick уже разбит на fmtTickFractional/fmtTickInteger (v12.548)
+   - Action: moved to tasks/done/
+
+3. **task_123** (test-fmttick-boundary)
+   - Status: COMPLETED (tests exist)
+   - Reason: boundary tests уже есть: fmttick_boundary.js, test_fmttick_subfuncs_boundary.js
+   - Action: moved to tasks/done/
+
+4. **task_125** (test-complete-task-isolation)
+   - Status: COMPLETED (tests exist)
+   - Reason: tests/test_task_manager_complete.py уже покрывает complete_task() isolation
+   - Action: moved to tasks/done/
+
+5. **task_137** (refactor-main-init)
+   - Status: VALID (unblocked)
+   - Reason: flashTickPanel (27 lines total, 17 code) и tickFlash (22 lines total, 8 code) — всё ещё >20 строк если считать comments
+   - Action: unblocked → queue (P3 priority)
+
+6. **task_138** (refactor-ui-updateui)
+   - Status: COMPLETED (already refactored)
+   - Reason: updateUI теперь 8 lines (было 22, уже разбит)
+   - Action: moved to tasks/done/
+
+7. **task_139** (refactor-tickdelta-render)
+   - Status: COMPLETED (already refactored)
+   - Reason: renderTickDelta теперь 10 lines (было 22, уже разбит)
+   - Action: moved to tasks/done/
+
+### Actions
+- task_099 → tasks/archive/ (invalid)
+- task_120, 123, 125, 138, 139 → tasks/done/ (completed)
+- task_137 → tasks/ + queue (unblocked, P3)
+- task_148 → tasks/done/ (audit completed)
+- research_log.md updated
+- state/current_task.json → phase=COMMIT
+
+### Next
+COMMIT — task 148 done, но нужно:
+1. Git commit изменений (moved files, queue update)
+2. Deploy? (нет, это только task management)
+3. Перейти в PICK_TASK (task 137 в очереди)
+
+
+## 2026-12-09 02:42 UTC - TASK 137: refactor-main-init (PICKED)
+
+**Task:** 137 (refactor-main-init, P2)
+**Phase:** PICK_TASK → IMPLEMENT
+**Status:** picked, ready to implement
+
+### Context
+main.js:29-61 (33 lines) — flashTickPanel function exceeds CODING_RULES 20-line limit.
+Need to decompose into smaller functions.
+
+### Current State
+- flashTickPanel: 27 lines total (17 code lines + 10 comment lines)
+- tickFlash: 22 lines total (8 code lines + 14 comment lines)
+- Both functions handle tick-related UI flashes
+
+### Plan
+1. Extract logical blocks from flashTickPanel:
+   - Panel flash (tick-delta element)
+   - Row pulses (td-row elements)
+   - Delta value pulses (td-d-* elements)
+2. Create helper functions for each block
+3. Verify tests still pass
+4. Browser check (visual: tick flashes still work)
+
+### Next
+IMPLEMENT — start decomposing flashTickPanel
+
+
+## 2026-12-09 02:55 UTC - TASK 137: refactor-main-init (COMPLETED)
+
+**Task:** 137 (refactor-main-init, P3)
+**Phase:** IMPLEMENT → TEST → COMMIT
+**Duration:** ~8 minutes
+
+### Motivation
+Фаза = IMPLEMENT (task 137 picked, status=pending). Цель: decompose flashTickPanel (27 lines, exceeds CODING_RULES 20-line limit).
+
+### Actions
+1. **IMPLEMENT**: Извлёк два хелпера из flashTickPanel:
+   - `flashTickPanelRows()` (5 строк): pulse на .td-row элементы
+   - `flashTickPanelDeltas()` (9 строк): pulse на tdDeltaIds()
+   - `flashTickPanel()` теперь 9 строк (оркестратор: guard + flash + 2 вызова)
+2. **TEST**: Все targeted tests PASS (main_tickflash, tickflash_orchestration_boundary, main_dom_cache_structure_boundary, test_pulse_guard, tickflash.js, layout.js, main_init.js, tickflashbar_boundary, tickflash_guard_boundary, tickflash_rapid_restart_boundary, tickflash_cycle_integration)
+3. **FIX cache_bust_sync**: Обнаружил pre-existing FAIL — index.html ?v=v12.559, CONFIG.VERSION=v12.560 (из task 147). Sync: sed 's/?v=v12.559/?v=v12.560/g'
+4. **BUMP VERSION**: v12.560 → v12.561 (version bump + cache-bust sync для новой версии)
+5. **COMMIT**: 
+   - git commit 971a729 "task 137: refactor-main-init — flashTickPanel decomposed"
+   - git push origin/main
+   - Deploy: cp index.html + js/*.js в /tmp/far3t0n.github.io/society/
+   - architecture.md updated: v12.561 changelog entry
+   - task_manager.py complete 137 → phase=RESEARCH
+
+### Findings
+1. **flashTickPanel** был 27 строк (17 code + 10 comments) → decomposed до 9 строк (оркестратор)
+2. **tickFlash** (22 строки) не трогал — уже ≤20 after v12.404 refactor (8 code + 14 comments)
+3. **check_long_fns.py** PASS: все функции в js/ ≤20 строк
+4. **cache_bust_sync_boundary.js** FAIL был pre-existing (из task 147, config bump без index.html sync) — fixed в этом прогоне
+5. **5177 JS tests PASS** (полный прогон после всех изменений)
+
+### Next
+RESEARCH — очередь пуста (task 137 completed, нет других pending). Следующий прогон: исследовать код, создать новые задачи.
+
+
+## 2026-12-09 02:46 UTC - RESEARCH: Post-v12.561 audit
+
+**Phase:** RESEARCH (queue empty, next_id=149)
+
+### Context
+Task 137 completed (flashTickPanel decomposed), version v12.561. Queue empty, blocked directory empty. Time for fresh audit.
+
+### Findings
+
+1. **Untested production functions (P2)**
+   - audit_untested_funcs.py: 2 functions with 0 test mentions
+     - `flashTickPanelRows` (js/main.js) — new function from task 137
+     - `flashTickPanelDeltas` (js/main.js) — new function from task 137
+   - Both are new helpers extracted in task 137, no dedicated tests yet
+   - Impact: no regression guard for these specific code paths
+   - Priority: **P2** (test coverage gap)
+
+2. **check_orphans.py false positives (P3, tooling)**
+   - Script reports ~29 "orphans" (tests in disk not in run-all.js)
+   - Previous research (02:34) confirmed: regex parsing multiline array fails
+   - Real orphans: 0 (all tests are in run-all.js)
+   - Not blocking, but misleading output
+   - Priority: **P3** (tooling bug, not production code)
+
+3. **Code quality: ✅ clean**
+   - 0 functions >20 lines (audit_long_funcs.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 5177 PASS, 0 FAIL (run-all.js)
+   - VERSION sync: config.js=v12.561, architecture.md=v12.561
+   - 326 test files (matches architecture.md claim)
+
+4. **Task management: ✅ healthy**
+   - Queue empty, next_id=149
+   - No blocked tasks (tasks/done/blocked/ empty)
+   - All previous tasks completed or archived
+
+### Actions
+- Research log updated
+- Creating task 149: test-flashTickPanelHelpers (P2) — add unit tests for new helpers from task 137
+
+### Next
+PICK_TASK — task 149 (test-flashTickPanelHelpers) is the only actionable finding.
+
+## 2026-12-09 02:51 UTC - RESEARCH: Post-v12.563 audit
+
+**Phase:** RESEARCH (queue empty, next_id=150)
+
+### Context
+Task 149 completed (test-flashTickPanelHelpers), version v12.563. Queue empty, blocked directory empty. Fresh audit after state sync commit.
+
+### Findings
+
+1. **check_orphans.py — regex bug (P3, tooling)**
+   - Script reports 57 "orphans" (test files in disk NOT in run-all.js)
+   - Root cause: line 7 of run-all.js has inline comment AFTER strings:
+     `'getcachedsliderroot_boundary.js', // comment 'updateui_d_boundary.js', ...`
+   - `re.sub(r'//.*$', '', line)` strips from `//` to EOL, eating 118 quoted strings (real filenames)
+   - Those 118 strings include: updateui_d_boundary.js, scicost_boundary.js, gameflow_boundary.js, etc.
+   - Result: script thinks these files are "not in run-all" → false positive orphans
+   - Real orphans: 0 (verified via comm method)
+   - Impact: misleading audit output, but no production code affected
+   - Priority: **P3** (tooling bug, not blocking)
+
+2. **Code quality: ✅ clean**
+   - 0 functions >20 lines (audit_long_funcs.py PASS)
+   - 0 TODO/FIXME/XXX markers in production code
+   - 5184 PASS, 0 FAIL (run-all.js)
+   - VERSION sync: config.js=v12.563, architecture.md=v12.563, index.html cache-bust=v12.563
+   - 326 test files (matches architecture.md claim)
+   - 0 duplicate function names
+   - 0 console.log/console.warn/debugger in production
+   - 0 eval/new Function in production
+   - 3 `var` declarations in foodcap.js (documented: test_env.js double-load workaround)
+
+3. **Task management: ✅ healthy**
+   - Queue empty, next_id=150
+   - No blocked tasks (tasks/done/blocked/ empty)
+   - All previous tasks completed or archived
+   - State sync committed (task 149 move + current_task.json reset)
+
+4. **No new actionable findings**
+   - No untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - No long functions, no dead code, no magic numbers
+   - No XSS vectors (logMsg content = internal strings only, no user input)
+   - No broken save/load contracts
+
+### Actions
+- Research log updated
+- State sync commit (task 149 completion)
+- No new tasks created (queue healthy, no actionable findings)
+
+### Next
+RESEARCH — queue empty, no findings to act on. Next run: fresh audit or wait for new tasks.
+## 2026-12-09 03:12 UTC - RESEARCH: Post-v12.564 audit
+
+**Phase:** RESEARCH (queue empty, next_id=151)
+
+### Context
+Task 150 completed (run-all.js inline comment fix, 6306 PASS). Queue empty, blocked directory empty.
+
+### Findings
+
+1. **cache-bust STALE после task 150 (P1, FIXED в этом прогоне)**
+   - config.js VERSION: v12.564, но index.html ?v=v12.563 (все 23 скрипта)
+   - cache_bust_sync_boundary.js: FAIL (1 fail), suite: 6305 PASS, 2 FAIL
+   - Причина: task 150 bumpнул config.js, но не синхронизировал index.html
+   - **Action:** sed v12.563→v12.564 в index.html, cache_bust_sync PASS, suite 6306/0
+   - Git commit 79872c9 + push, deploy copy synced
+
+2. **check_long_functions.py — 4 ложных срабатывания (P2, tooling)**
+   - Скрипт сообщает: ui.js:45-66 (22), ui.js:46-66 (21), main.js:29-71 (43), tickdelta-render.js:17-38 (22)
+   - Причина: regex-парсер не понимает вложенные скобки, строковые литералы с {} и комментарии
+   - Точный скрипт long_funcs_precise.py (создан в этом прогоне): 0 функций >20 строк
+   - **Action:** создан scripts/long_funcs_precise.py (commit 79872c9)
+   - Создана task 152: заменить check_long_functions.py на точный скрипт
+
+3. **test_block_task_marks_blocked FAIL (P1, python test)**
+   - tests/test_task_manager.py:90 ожидает state["current_task"]["status"]=="blocked"
+   - Но task_manager.block_task() (v12.539 deadlock fix) сбрасывает current_task=None
+   - Тест устарел — не обновлён после refactor block_task()
+   - Создана task 151: обновить тест под новое поведение
+
+4. **architecture.md footer STALE (P2, docs)**
+   - Footer (line 122): "v12.563", но VERSION=v12.564
+   - Changelog: нет записи v12.564 (task 150)
+   - Создана task 153: docs-architecture-footer-sync
+
+5. **Research docs не реализованы (P3, strategic)**
+   - research/village-visual-core.md: 5 концепций визуального ядра
+   - research/tick-cycle-ui-concepts.md: 5 концепций тик-цикла
+   - Создана task 154: research-visual-core (выбрать 1 концепцию, сделать mockup)
+
+6. **Code quality: ✅ чисто (кроме tooling bugs)**
+   - 0 функций >20 строк (long_funcs_precise.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 6306 PASS, 0 FAIL (node suite после cache-bust fix)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files)
+
+### Actions
+- Создана task 151: fix-block-task-test (P1)
+- Создана task 152: fix-long-funcs-script (P2)
+- Создана task 153: docs-architecture-footer-sync (P2)
+- Создана task 154: research-visual-core (P3)
+- Создан scripts/long_funcs_precise.py (точный аудит длинных функций)
+- FIXED: cache-bust sync v12.564 в index.html (commit 79872c9)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 151 (fix-block-task-test, P1) first
+## Прогон 2026-12-09 03:17 UTC (task 152, PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Фаза:** PICK_TASK (очередь была пуста после previous прогона? нет — была задача 152)
+**Задача:** 152 fix-long-funcs-script
+
+**Что сделано:**
+1. Прочитал task 152: check_long_functions.py даёт 4 ложных срабатывания
+2. Сравнение: старый скрипт → 4 functions, точный → 0 functions
+3. **Обнаружено:** в scripts/ были 3 дубля (audit_long_funcs.py, long_funcs_scan.py, long_funcs_precise.py) — нарушение CODING_RULES 3
+4. **Action:** переписал check_long_functions.py как единственную точку (авто-discovery, exit 1 при нарушениях), удалил 3 дубля
+5. Bump v12.565 → v12.566, sync index.html + architecture.md
+6. Suite: 6306 PASS, 0 FAIL
+7. Deploy: /tmp/far3t0n.github.io/society/ synced
+8. Git commit 4efbfea + push
+9. Task 152 → done/
+
+**Итог:** 1 задача закрыта за 1 прогон, удалён дубликат кода (3 файла → 0)
+
+**Следующая фаза:** RESEARCH (очередь пуста)
+
+### Прогон 2026-12-09 03:20 UTC (RESEARCH, после task 152/153)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=155)
+
+**Находки:**
+1. scripts/ — 29 .py файлов, 5+ одноразовых create_tasks_*.py скриптов (дубли паттерна)
+2. Task 154 (research-visual-core) — BLOCKED (геймдизайн, требует user approval)
+3. Task 152 закрыт: check_long_functions.py → единая точка, 3 дубля удалены
+4. Task 153 закрыт: architecture.md footer + changelog sync
+
+**Создано задач:** 0 (очередь пуста, task 154 blocked)
+
+**Следующая фаза:** RESEARCH (продолжить) или создать новую задачу для cleanup scripts/
+
+### Прогон 2026-12-09 03:21 UTC (RESEARCH → task 155 created)
+
+**Фаза:** RESEARCH → создали task 155
+
+**Находки:**
+1. scripts/ — 27 .py файлов, 10+ одноразовых create_tasks_*.py (дубли)
+2. Task 155 создана: cleanup-scripts-dir (P3) — перенести одноразовые скрипты в archive/
+
+**Создано задач:** 1 (task 155)
+
+**Следующая фаза:** PICK_TASK — взять task 155
+
+### Прогон 2026-12-09 03:22 UTC (task 155: cleanup-scripts-dir)
+
+**Фаза:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+
+**Задача:** 155 cleanup-scripts-dir (P3)
+
+**Что сделано:**
+1. 19 одноразовых скриптов перенесены: scripts/ → tasks/archive/scripts/
+2. Осталось 8 активных: check_long_functions.py, audit_coverage.py, audit_perf.py, audit_untested_funcs.py, check_orphans.py, test_browser_local.py, update_cron_prompt.py, vision_cycle_check.py
+3. VERSION v12.566 → v12.567, sync index.html + architecture.md
+4. Suite: 6306 PASS, 0 FAIL
+5. check_long_functions.py: OK (0 функций >20 строк)
+6. check_orphans.py: OK (0 orphans)
+7. Deploy: /tmp/far3t0n.github.io/society/ synced
+8. Git commit 46037fd + push
+
+**Итог:** scripts/ очищен (27 → 8 файлов), task 155 закрыт
+
+**Следующая фаза:** RESEARCH (очередь пуста)
+
+### Прогон 2026-12-09 03:23 UTC (RESEARCH → task 156 created)
+
+**Фаза:** RESEARCH (очередь была пуста после task 155)
+
+**Находки:**
+1. architecture.md line 7:声称326 test files, реально на диске 327 (js/tests/*.js)
+2. architecture.md line 68:声称324, run-all.js парсит 324 entries (но disk имеет 327)
+3. CODING_RULES.md line 71:声称317 (устарело на 10 файлов)
+4. check_orphans.py: OK (0 orphans), но disk/test-count mismatch остаётся
+
+**Actions:**
+- Создана task 156: docs-sync-test-counts (P3)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 156 (docs-sync-test-counts)
+
+## 2026-12-09 03:27 UTC - RESEARCH: Post-v12.568 audit
+
+**Phase:** RESEARCH (queue empty after task 156, next_id=157)
+
+### Findings
+
+1. **cache-bust STALE после task 156 (P1, ACTIVE BUG)**
+   - config.js VERSION: v12.568, но index.html все 23 скрипта ?v=v12.567
+   - Suite: 6305 PASS, 2 FAIL (cache_bust_sync_boundary.js)
+   - Deploy копия (/tmp/far3t0n.github.io/society/) тоже рассинхронизирована
+   - Третий случай этого класса бага (145, 150, 156) — task 156 bumpнул config.js, не синхронизировав index.html
+   - Создана task 157: fix-cache-bust-sync-v12569
+
+2. **check_orphans.py EXCLUDED список неверен (P2)**
+   - EXCLUDED = {run-all.js, test_env.js, dom_smoke.js, bug-detector.js, sim_env.js}
+   - Но bug-detector.js И dom_smoke.js РЕАЛЬНО в run-all.js (исполняются)
+   - Скрипт маскирует расхождение disk(326) vs runall(324) неверным exclusion-множеством
+   - Реальные helper-файлы (не в suite): только test_env.js и sim_env.js
+   - Создана task 158: fix-check-orphans-excluded
+
+3. **js/tests/ содержит stray-файлы (P3)**
+   - check_long_fns.py, find_long_fns.py — старые дубли scripts/check_long_functions.py (устарели после task 152)
+   - bug-report.json — артефакт (регенерируется bug-detector.js)
+   - Создана task 159: cleanup-tests-dir-stray-files
+
+4. **architecture.md footer STALE (P3)**
+   - Footer: v12.567, но VERSION=v12.568
+   - Changelog: нет записи v12.568 (task 156)
+   - Создана task 160: docs-architecture-footer-v12568
+
+5. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 TODO/FIXME/XXX markers
+   - 327 test files на диске (architecture.md обновлён в task 156)
+
+### Actions
+- Созданы tasks 157-160
+- Queue зарегистрирован через task_manager.py register
+- Git commit 40ef337 + push
+- State sync commit 1c942a0 (task 156 → done/)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 157 (fix-cache-bust-sync-v12569, P1) first
+
+## 2026-12-09 03:41 UTC - RESEARCH: Post-v12.571 audit
+
+**Phase:** RESEARCH (queue empty after task 160, next_id=161)
+
+### Findings
+
+1. **architecture.md changelog — пропущены версии + нарушен порядок (P2)**
+   - v12.560, v12.562, v12.565, v12.570 — НЕ задокументированы
+   - v12.569 стоит ПЕРЕД v12.568 и v12.567 (строки 116-118) — обратный порядок
+   - Footer Sync секция дублирует changelog (v12.571)
+   - Создана task 161: docs-changelog-reorder-sync
+
+2. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log в production
+   - 6306 PASS, 0 FAIL (node suite)
+   - VERSION sync: config.js=v12.571, index.html cache-bust=v12.571, architecture.md footer=v12.571
+   - 327 test files на диске, 324 в run-all.js (3 helpers: run-all.js, test_env.js, sim_env.js) — биекция OK
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files after EXCLUDED)
+
+3. **Python tests: ✅ все PASS**
+   - test_task_manager_phase.py: 12 pass, 0 fail
+   - test_task_manager_complete.py: 7 pass, 0 fail
+   - (unittest discover лжёт про loader errors — артефакт discovery, не реальный fail)
+
+4. **Task 154 (research-visual-core) — BLOCKED**
+   - геймдизайн, требует user approval (CODING_RULES 17: нет новых механик без запроса)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры, но требует решения пользователя
+
+5. **State files: ✅ healthy**
+   - current_task.json: phase=NO_TASKS, current_task=null
+   - task_queue.json: queue=[161], next_id=162
+   - audit_blocked_tasks_148.json: архив (task 148 completed)
+   - blocked/: task_154.md (геймдизайн, заблокирована)
+
+### Actions
+- Создана task 161: docs-changelog-reorder-sync (P2)
+- Queue зарегистрирован через task_manager.py register
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 161 (docs-changelog-reorder-sync, P2)
+
+## 2026-12-09 03:50 UTC - RESEARCH: Post-v12.571 audit (final)
+
+**Phase:** RESEARCH (queue empty after task 161, next_id=162)
+
+### Context
+Task 161 completed (docs-changelog-reorder-sync). Version v12.571. Queue empty, blocked directory has only task_154 (research-visual-core, blocked by CODING_RULES 17 — геймдизайн).
+
+### Findings
+
+1. **architecture.md changelog incomplete (P2)**
+   - Claims 24 version entries (v12.515-v12.571)
+   - Git log shows 545 unique v12.x versions
+   - Missing: all versions < v12.515, gaps between v12.517-v12.528, v12.532-v12.536, v12.559-v12.561
+   - Создана task 162: docs-changelog-missing-versions (P2)
+
+2. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 TODO/FIXME/XXX markers
+   - 6306 PASS, 0 FAIL (node suite)
+   - VERSION sync: config.js=v12.571, index.html cache-bust=v12.571, architecture.md footer=v12.571
+   - 327 test files на диске, 324 в run-all.js (3 helpers: run-all.js, test_env.js, sim_env.js) — OK
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files)
+
+3. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17: нет новых механик без запроса)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры, но требует решения пользователя
+
+4. **State files: ✅ healthy**
+   - current_task.json: phase=NO_TASKS, current_task=null
+   - task_queue.json: queue=[162], next_id=163
+   - blocked/: task_154.md (геймдизайн, заблокирована)
+
+### Actions
+- Создана task 162: docs-changelog-missing-versions (P2)
+- Queue зарегистрирован через task_manager.py register
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 162 (docs-changelog-missing-versions, P2)
+
+## 2026-12-09 03:56 UTC - RESEARCH: Changelog accuracy audit (post-task-162)
+
+**Phase:** RESEARCH (queue empty after task 162, next_id=163)
+
+### Context
+Task 162 (docs-changelog-missing-versions) completed: added v12.518-552 to architecture.md changelog. Now 46 version entries (v12.515-v12.571). Git log shows 545 unique v12.x versions, but most are < v12.515 (pre-changelog era). Focus: accuracy of the 46 entries that DO exist.
+
+### Findings
+
+1. **Phantom entry v12.551 in changelog (P2)**
+   - architecture.md line: `v12.551 — test_distributep_kill_boundary PASS/FAIL counter (task 129)`
+   - BUT: commit ac3be08 message says "v12.551" yet actually bumped config.js 549→550 (not 551!)
+   - config.js history confirms: v12.551 NEVER existed as a VERSION value
+   - The arch entry was added by task 162 based on the wrong commit message
+   - Fix: remove v12.551 entry OR correct it to reference the actual version (550)
+   - Note: v12.550 entry already exists ("проверка slider-input.js, task 128") — so v12.551 is purely phantom
+
+2. **4 real versions missing from changelog (P2)**
+   - v12.529: existed in config.js (commit 841102a, task 088: getCachedSliderRoot boundary tests). Was REMOVED from arch by commit b237468 claiming "no such version" — but it DID exist. Wrong removal.
+   - v12.542: existed in config.js (commit b916b90, task 111: research-log-rotation). Never added to arch.
+   - v12.560: existed in config.js (commit faa7b1d, task 147: fix-python-tests). Never added to arch.
+   - v12.565: existed in config.js (commit 4efbfea, task 152: check_long_functions). Never added to arch.
+
+3. **bump-deploy.sh is stale and dangerous (P3)**
+   - Does NOT update architecture.md version footer
+   - Does NOT run tests before commit
+   - sed pattern `v[0-9.]+` is greedy — could corrupt if config.js format changes
+   - No verification that sed actually changed anything
+   - NOT referenced in CODING_RULES or cron workflow — dead script
+   - Risk: if someone runs it, it bumps version without arch sync or tests
+
+4. **Version gap 521→528 is legitimate (not a bug)**
+   - Versions 522-527 never existed in config.js history (verified via git log -S)
+   - These were skipped during development, not lost
+   - No action needed
+
+5. **Code quality: ✅ still clean**
+   - 0 long functions, 0 TODO/FIXME, 0 console.log in production
+   - 6306 PASS, 0 FAIL
+   - VERSION sync: config.js=v12.571, index.html ?v==v12.571, arch footer=v12.571
+   - 327 test files, 324 in run-all (3 helpers) — OK
+
+6. **Task 154 (research-visual-core) still BLOCKED**
+   - Requires user approval (game design, CODING_RULES 17)
+   - No progress possible without user decision
+
+### Actions
+- Created task 163: docs-changelog-phantom-and-missing (P2) — remove phantom v12.551, add missing 529/542/560/565
+- Created task 164: cleanup-bump-deploy-script (P3) — remove or fix stale bump-deploy.sh
+- research_log.md updated
+
+### Next
+PICK_TASK — task 163 (docs-changelog-phantom-and-missing, P2)
+
+## 2026-12-09 04:08 UTC - RESEARCH: Post-v12.572 audit (cron run)
+
+**Phase:** RESEARCH (queue empty after task 164, next_id=165)
+
+### Context
+Task 164 completed (cleanup bump-deploy.sh). Version v12.572. Queue empty, blocked directory has task_154 (research-visual-core, заблокирована — геймдизайн, требует user approval).
+
+### Findings
+
+1. **cache-bust STALE после task 163 (P1, ACTIVE BUG — пятый случай класса)**
+   - config.js VERSION: v12.572, но index.html все 23 скрипта ?v=v12.571
+   - Suite: 6305 PASS, 2 FAIL (cache_bust_sync_boundary.js)
+   - Deploy копия (/tmp/far3t0n.github.io/society/) тоже рассинхронизирована
+   - Причина: task 163 bumpнул config.js v12.571→v12.572, не синхронизировав index.html
+   - История класса: tasks 145, 150, 156, 160, 165 — все одинаковый паттерн
+   - Создана task 165: fix-cache-bust-sync-v12573 (P1)
+
+2. **Корневая проблема cache-bust: нет automated guard (P2)**
+   - 5 случаев бага за один день — системная проблема, не случайная
+   - Cron workflow bump-ит VERSION, но не синхронизирует ?v= автоматически
+   - bump-deploy.sh существовал, но не использовался (удалён в task 164 как stale)
+   - Тест cache_bust_sync_boundary.js есть, но FAIL не блокирует commit
+   - Создана task 166: fix-cron-workflow-cache-bust-guard (P2)
+
+3. **architecture.md footer STALE (P3)**
+   - Footer (line 155): "v12.571", но VERSION=v12.572
+   - Changelog содержит v12.572, но footer не обновлён
+   - Создана task 167: docs-architecture-footer-sync-v12573 (P3)
+
+4. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 TODO/FIXME/XXX markers в production
+   - 0 console.log в production
+   - 327 test files на диске, 324 в run-all.js (3 helpers) — OK
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files)
+
+5. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры, но требует решения пользователя
+
+### Actions
+- Созданы tasks 165-167
+- Queue зарегистрирован через task_manager.py register
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 165 (fix-cache-bust-sync-v12573, P1) first
+
