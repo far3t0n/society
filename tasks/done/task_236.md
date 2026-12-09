@@ -20,6 +20,6 @@ Task 179 (blocked) требует computeFoodProduction() использоват
 - Git clean
 - Tests PASS
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 09:11
