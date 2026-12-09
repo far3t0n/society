@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 256,
-    "file": "/home/u/society/tasks/task_256.md",
-    "title": "docs-architecture-changelog-v610-v611",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T10:44:03.321919"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T10:44:58.027559"
 }
