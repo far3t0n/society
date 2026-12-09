@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 324,
-    "file": "/home/u/society/tasks/task_324.md",
-    "title": "docs-api-reference",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T14:40:00"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T14:53:05.056555"
 }
