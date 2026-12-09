@@ -20,7 +20,7 @@ task_manager.py: 2 функции >20 строк (_print_usage 27 строк, pi
 - Tests PASS (17 python tests)
 - check_long_functions.py PASS
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 08:04
 
