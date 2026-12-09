@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 191,
-      "file": "/home/u/society/tasks/task_191.md",
-      "title": "remove-ignored-oneoff-scripts",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 192
 }

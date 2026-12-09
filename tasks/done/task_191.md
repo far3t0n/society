@@ -8,15 +8,15 @@
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Удалить /home/u/society/create_urgent_fix_task.py
-2. [ ] Удалить /home/u/society/scripts/create_task_dead_foodworkers.py
-3. [ ] Убрать устаревшие записи из .gitignore (/*.py except list можно упростить)
-4. [ ] git status → clean
+1. [x] Удалить /home/u/society/create_urgent_fix_task.py
+2. [x] Удалить /home/u/society/scripts/create_task_dead_foodworkers.py
+3. [x] Убрать устаревшие записи из .gitignore (/*.py except list можно упростить)
+4. [x] git status → clean
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 05:53

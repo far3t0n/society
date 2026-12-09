@@ -17,7 +17,7 @@ research_log.md вырос до 72KB (1426 строк). Archive (research_log_ar
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 05:53
 
