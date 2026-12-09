@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 354,
-    "file": "/home/u/society/tasks/task_354.md",
-    "title": "magic-numbers-audit",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T16:33:06.039062"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T16:35:46.908446"
 }
