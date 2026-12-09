@@ -21,6 +21,6 @@ verify_deploy.sh проверяет diff файлов source↔deploy, но НЕ
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 05:42
