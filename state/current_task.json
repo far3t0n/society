@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T13:56:22.261053"
+  "current_task": {
+    "id": 315,
+    "file": "/home/u/society/tasks/task_315.md",
+    "title": "research-taskmanager-dead-code",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T14:00:02.461402"
 }

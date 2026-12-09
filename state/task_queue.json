@@ -31,20 +31,6 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
-    },
-    {
-      "id": 314,
-      "file": "/home/u/society/tasks/task_314.md",
-      "title": "docs-architecture-changelog-missing-entries",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 315,
-      "file": "/home/u/society/tasks/task_315.md",
-      "title": "research-taskmanager-dead-code",
-      "priority": "P3",
-      "status": "pending"
     }
   ],
   "next_id": 316

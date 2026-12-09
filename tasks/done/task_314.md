@@ -16,6 +16,6 @@ architecture.md changelog: добавить записи v12.625 (task 308), п�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 13:53
