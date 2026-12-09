@@ -112,6 +112,7 @@ gameTick():
 - **v12.559** — fix-cache-bust-sync (task 145): синхронизация ?v= в index.html с CONFIG.VERSION
 - **v12.561** — refactor-main-init (task 137): flashTickPanel decomposed → flashTickPanelRows + flashTickPanelDeltas (CODING_RULES 2: ≤20 строк/функцию)
 - **v12.563** — test-flashTickPanelHelpers (task 149): прямые unit-тесты flashTickPanelRows/flashTickPanelDeltas (R1-R3/D1-D4: pulse/cache/throw/idempotent, 7 tests)
+- **v12.564** — fix-runall-inline-comment (task 150): inline comment в run-all.js ломал 59 тестовых файлов
 - **v12.566** — scripts/check_long_functions: единая точка проверки длинных функций (task 152): удалены дубли long_funcs_precise.py, audit_long_funcs.py, long_funcs_scan.py; авто-discovery js/*.js; exit 1 при нарушениях
 
 ## Ограничения
@@ -120,4 +121,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.563)
+*Документация обновлена: 2026-12-09 (v12.566)*

@@ -571,3 +571,22 @@ Task 150 completed (run-all.js inline comment fix, 6306 PASS). Queue empty, bloc
 
 ### Next
 PICK_TASK — task 151 (fix-block-task-test, P1) first
+## Прогон 2026-12-09 03:17 UTC (task 152, PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Фаза:** PICK_TASK (очередь была пуста после previous прогона? нет — была задача 152)
+**Задача:** 152 fix-long-funcs-script
+
+**Что сделано:**
+1. Прочитал task 152: check_long_functions.py даёт 4 ложных срабатывания
+2. Сравнение: старый скрипт → 4 functions, точный → 0 functions
+3. **Обнаружено:** в scripts/ были 3 дубля (audit_long_funcs.py, long_funcs_scan.py, long_funcs_precise.py) — нарушение CODING_RULES 3
+4. **Action:** переписал check_long_functions.py как единственную точку (авто-discovery, exit 1 при нарушениях), удалил 3 дубля
+5. Bump v12.565 → v12.566, sync index.html + architecture.md
+6. Suite: 6306 PASS, 0 FAIL
+7. Deploy: /tmp/far3t0n.github.io/society/ synced
+8. Git commit 4efbfea + push
+9. Task 152 → done/
+
+**Итог:** 1 задача закрыта за 1 прогон, удалён дубликат кода (3 файла → 0)
+
+**Следующая фаза:** RESEARCH (очередь пуста)
