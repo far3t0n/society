@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 279,
-      "file": "/home/u/society/tasks/task_279.md",
-      "title": "code-metrics-report",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 280,
       "file": "/home/u/society/tasks/task_280.md",
       "title": "test-performance-profile",
