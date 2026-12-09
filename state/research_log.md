@@ -451,3 +451,28 @@ RESEARCH — исследовать js/ для новых задач (coverage g
 
 ### Next
 PICK_TASK — взять задачу 126 или 127 (fmtTick subfunctions testing)
+
+## 2026-12-09 01:26 UTC - PICK_TASK: Завершена task 127 (audit-formatters-js-tests)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+
+### Motivation
+Задача 127: аудит — нужны ли direct unit-тесты для подфункций fmtTick.
+Обнаружено, что task 126 (коммит v12.549) уже создал тесты.
+
+### Findings
+1. test_fmttick_subfuncs_boundary.js уже существует (29 assertions F1-F10)
+2. Тесты покрывают все три подфункции:
+   - fmtTickFractional (F8-F10)
+   - fmtTickInteger (F5-F7)
+   - fmtTickIsFractional (F1-F4)
+3. Все тесты PASS (29/29)
+4. Тест зарегистрирован в run-all.js (строка 328)
+5. Suite: 5034 PASS, 0 FAIL
+
+### Actions
+- Завершена task 127 через task_manager.py complete 127
+- Task перемещена из pending/ в done/
+
+### Next
+PICK_TASK — взять task 128 (check-slider-input-long-funcs, P4)

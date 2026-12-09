@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 127,
-      "file": "/home/u/society/tasks/task_127.md",
-      "title": "audit-formatters-js-tests",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 128,
       "file": "/home/u/society/tasks/task_128.md",
       "title": "check-slider-input-long-funcs",
