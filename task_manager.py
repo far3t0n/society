@@ -317,6 +317,10 @@ def main():
         task_id = int(sys.argv[2])
         if tm.complete_task(task_id):
             print(f"Task {task_id} completed")
+            # Task 169: git add state/ tasks/ architecture.md перед коммитом
+            import subprocess
+            repo_root = Path(__file__).parent
+            subprocess.run(["git", "add", "state/", "tasks/", "architecture.md"], cwd=repo_root)
         else:
             print(f"Task {task_id} not completed (no current task or id mismatch)")
     

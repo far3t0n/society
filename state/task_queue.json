@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 169,
-      "file": "/home/u/society/tasks/task_169.md",
-      "title": "task-manager-state-commit-gap",
-      "priority": "P2",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 170
 }
