@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 280,
-      "file": "/home/u/society/tasks/task_280.md",
-      "title": "test-performance-profile",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 281
 }
