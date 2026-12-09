@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 176
+  "queue": [
+    {
+      "id": 176,
+      "file": "/home/u/society/tasks/task_176.md",
+      "title": "deploy-repo-push-to-origin",
+      "priority": "P1",
+      "status": "pending"
+    },
+    {
+      "id": 177,
+      "file": "/home/u/society/tasks/task_177.md",
+      "title": "verify-deploy-check-git-sync",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 178,
+      "file": "/home/u/society/tasks/task_178.md",
+      "title": "cleanup-done-task-status-lines",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 174,
+      "file": "/home/u/society/tasks/task_174.md",
+      "title": "deploy-repo-gitignore-bug-report",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 179
 }

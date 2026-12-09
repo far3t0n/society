@@ -1136,3 +1136,44 @@ Task 173 завершён (deploy_commit.sh создан, deploy repo committed+
 ### Next
 PICK_TASK — task 174 (deploy-repo-gitignore-bug-report, P2): убрать bug-report.json
 из-под отслеживания deploy repo, чтобы verify_deploy.sh перестал ложно срабатывать.
+
+## 2026-12-09 04:49 UTC - RESEARCH: Deploy repo lag (P1 CRITICAL)
+
+**Phase:** RESEARCH (queue empty, next_id=176)
+
+### Context
+Task 175 завершён (complete_task() обновляет статус). Version v12.577. Queue пуст.
+
+### Findings
+
+1. **Deploy repo ОТСТАЛ от origin/main на 486 коммитов (P1, CRITICAL BUG)**
+   - /tmp/far3t0n.github.io/society/: HEAD = 94d8efe (v12.534), origin/main = тот же коммит
+   - Но GitHub Pages servит v12.577 (config.js VERSION)
+   - Source repo (/home/u/society): origin/main свежий (d6f52bb)
+   - **Проблема:** deploy repo — отдельный git repo, origin указывает на github.com:far3t0n/society.git
+   - deploy_commit.sh делает git push, но push либо не происходит, либо отклоняется
+   - **Итог:** GitHub Pages servит СТАРУЮ версию (v12.534), не v12.577
+   - Создана task 176: deploy-repo-push-to-origin (P1)
+
+2. **verify_deploy.sh не проверяет git sync (P2)**
+   - Скрипт проверяет diff файлов, но НЕ проверяет git log origin/main..HEAD
+   - Сейчас: файлы sync OK (после cp), но origin/main отстал → Pages servит старую версию
+   - Создана task 177: verify-deploy-check-git-sync (P2)
+
+3. **117 done/-файлов со статусом "pending" (P3, мусорный сигнал)**
+   - Task 175 исправил complete_task() — новые файлы получают "done (date)"
+   - Старые файлы (до task 175) остались с "pending"
+   - Создана task 178: cleanup-done-task-status-lines (P3)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - 164 production functions, 0 untested
+   - VERSION sync: config.js = architecture.md = index.html (v12.577)
+
+### Actions
+- Созданы tasks 176-178
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 176 (deploy-repo-push-to-origin, P1) first
