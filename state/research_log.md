@@ -520,3 +520,44 @@ PICK_TASK — task 241 (docs-architecture-changelog-sync, P2).
 ### Next
 PICK_TASK — task 245 (docs-architecture-changelog-v605-v606). 
 Шаги: добавить changelog v12.605/v12.606 → обновить footer → deploy sync → commit.
+
+## 2026-12-09 09:51 UTC — Task 245 complete: docs-architecture-changelog-v605-v606
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+**Duration:** ~120s
+**Task:** 245 (docs-architecture-changelog-v605-v606)
+
+### Motivation
+Очередь содержала task 245 (docs-architecture-changelog-v605-v606).
+Нужно было добавить changelog entries v12.605/v12.606 в architecture.md и обновить footer.
+
+### Findings
+1. **architecture.md changelog gaps (P2)**
+   - Header: v12.606, Footer: v12.604 — рассинхрон
+   - Changelog заканчивается на v12.604 (task 242)
+   - Отсутствовали записи: v12.605 (task 243), v12.606 (task 244)
+
+2. **Deploy repo unsynced (P3)**
+   - verify_deploy.sh: DIFF in state/current_task.json
+   - Deploy repo: modified files (architecture.md, config.js, run-all.js, state/*)
+   - untracked test_resetCycle_helpers.js
+   - Причина: tasks 243/244 COMMIT phase сделал cp, но НЕ сделал git commit в deploy repo
+
+3. **Code quality: ✅ чисто**
+   - 6320 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans (check_orphans.py PASS)
+   - audit_untested_funcs.py: 0 untested (все 166 функций покрыты)
+   - Test files: 329 (CODING_RULES.md == architecture.md == disk)
+
+### Actions
+- Добавлены changelog entries v12.605 (task 243) и v12.606 (task 244) в architecture.md
+- Footer обновлён: v12.604 → v12.606
+- Version sync verified: config.js v12.606 == architecture.md v12.606
+- Git commit: 80cd556 (source repo)
+- Deploy sync: cp + git commit de5528a (deploy repo)
+- verify_deploy.sh: exit 0 (synced)
+- Task 245 moved to tasks/done/
+
+### Next
+RESEARCH — очередь пуста (next_id=246), need to audit code and create new tasks.
