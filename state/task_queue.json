@@ -31,7 +31,35 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
+    },
+    {
+      "id": 321,
+      "file": "/home/u/society/tasks/task_321.md",
+      "title": "test-fuzzing-invariants",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 322,
+      "file": "/home/u/society/tasks/task_322.md",
+      "title": "test-negative-inputs",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 323,
+      "file": "/home/u/society/tasks/task_323.md",
+      "title": "test-infinity-inputs",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 324,
+      "file": "/home/u/society/tasks/task_324.md",
+      "title": "docs-api-reference",
+      "priority": "P3",
+      "status": "pending"
     }
   ],
-  "next_id": 321
+  "next_id": 325
 }

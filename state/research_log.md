@@ -951,3 +951,54 @@ Audit assessment: test depth 9/10, gaps identified (fuzzing, negative inputs).
 
 ### Next
 COMMIT если тесты PASS, или ROLLBACK если FAIL.
+
+## 2026-12-09 14:33 — RESEARCH: post-320 audit (queue пуста, next_id=321)
+
+**Phase:** RESEARCH (очередь пуста после task 320, version v12.626)
+
+### Context
+Tasks 318-320 завершены. Version v12.626. Source repo: committed + pushed. Tests: 6558 PASS. Deploy: synced.
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6558 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 338 entries parsed)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - audit_untested_funcs.py: 0 untested (168 production funcs)
+
+2. **Architecture.md: ✅ sync**
+   - Header: v12.626 ✅
+   - Footer: v12.626 ✅
+   - Changelog: v12.626 entries present (task 316, 317) ✅
+   - Test count: 6558 ✅ (header: "6558 PASS")
+   - tickdelta подмодули задокументированы (task 318) ✅
+
+3. **Deploy sync: ✅**
+   - verify_deploy.sh: PASS
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: synced
+
+4. **Code quality: ✅**
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - Все функции <20 строк
+   - 168 production funcs, все покрыты тестами
+
+5. **Queue: 4 blocked, 0 pending**
+   - 287: test-formatters-boundary (duplicate coverage)
+   - 288: test-clamproles-edge-cases (duplicate coverage)
+   - 297: test-slider-input-computeFoodDeficit (duplicate coverage)
+   - 299: docs-architecture-sync-v12.624 (duplicate of 301)
+   - Все blocked — нужны новые задачи
+
+### Actions
+- Аудит завершён: система стабильна, код чист, тесты зелёные, deploy synced
+- Создать 3-5 новых задач для PICK_TASK
+
+### Next
+RESEARCH — создать новые задачи. Направления:
+1. Test gaps из task 320: fuzzing, negative inputs, Infinity inputs
+2. Code optimization: profiling, performance tuning
+3. Documentation: API reference, developer guide
+4. Browser UI check: визуальная валидация
