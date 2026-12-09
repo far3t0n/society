@@ -113,13 +113,11 @@ gameTick():
 - **v12.561** — refactor-main-init (task 137): flashTickPanel decomposed → flashTickPanelRows + flashTickPanelDeltas (CODING_RULES 2: ≤20 строк/функцию)
 - **v12.563** — test-flashTickPanelHelpers (task 149): прямые unit-тесты flashTickPanelRows/flashTickPanelDeltas (R1-R3/D1-D4: pulse/cache/throw/idempotent, 7 tests)
 - **v12.564** — fix-runall-inline-comment (task 150): inline comment в run-all.js ломал 59 тестовых файлов
-- **v12.569** — fix-cache-bust-sync (task 157): ?v= в index.html рассинхронизирован с CONFIG.VERSION (третий случай класса: 145, 150, 156)
-- **v12.568** — bump cache-bust sync (task 156)
-- **v12.567** — cleanup-scripts-dir (task 155): 19 одноразовых скриптов → tasks/archive/scripts/, осталось 8 активных
 - **v12.566** — scripts/check_long_functions: единая точка проверки длинных функций (task 152): удалены дубли long_funcs_precise.py, audit_long_funcs.py, long_funcs_scan.py; авто-discovery js/*.js; exit 1 при нарушениях
-
-## Footer Sync
-
+- **v12.567** — cleanup-scripts-dir (task 155): 19 одноразовых скриптов → tasks/archive/scripts/, осталось 8 активных
+- **v12.568** — bump cache-bust sync (task 156)
+- **v12.569** — fix-cache-bust-sync (task 157): ?v= в index.html рассинхронизирован с CONFIG.VERSION (третий случай класса: 145, 150, 156)
+- **v12.570** — task-158: fix check_orphans EXCLUDED — bug-detector.js и dom_smoke.js реально в run-all.js, не helpers
 - **v12.571** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
 
 ## Ограничения
