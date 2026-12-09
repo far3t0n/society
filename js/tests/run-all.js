@@ -351,6 +351,8 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 'test_gamejs_purity.js',
 // v12.611 (task 265): test-slider-input-lifecycle — slider event listener lifecycle, destroy cleanup, handler recreation
 'test-slider-input-lifecycle.js',
+// v12.618 (task 266): tickdelta_core_coverage_boundary — прямые тесты tickMovement + tdRowCls edge cases
+'tickdelta_core_coverage_boundary.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 
