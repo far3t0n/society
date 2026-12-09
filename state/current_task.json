@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 165,
-    "file": "/home/u/society/tasks/task_165.md",
-    "title": "fix-cache-bust-sync-v12573",
+    "id": 167,
+    "file": "/home/u/society/tasks/task_167.md",
+    "title": "docs-architecture-footer-sync-v12573",
     "priority": "P2",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T04:12:07.549099"
+  "last_updated": "2026-12-09T04:17:04.735209"
 }

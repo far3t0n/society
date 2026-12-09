@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 166,
-      "file": "/home/u/society/tasks/task_166.md",
-      "title": "fix-cron-workflow-cache-bust-guard",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 167,
-      "file": "/home/u/society/tasks/task_167.md",
-      "title": "docs-architecture-footer-sync-v12573",
-      "priority": "P2",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 168
 }
