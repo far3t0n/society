@@ -8,15 +8,15 @@ architecture.md stale: footer v12.615 (header v12.621), changelog gap v12.619-62
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Fix footer version v12.615→v12.621
-2. [ ] Add changelog entries v12.619, v12.620, v12.621
-3. [ ] Update test count 6477→6533 in header
-4. [ ] Update test files count 329→336 in структура тестов
+1. [x] Fix footer version v12.615→v12.621
+2. [x] Add changelog entries v12.619, v12.620, v12.621
+3. [x] Update test count 6477→6533 in header
+4. [x] Update test files count 329→339 in структура тестов (реальное число, не 336 как в задаче)
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: implemented (awaiting test+commit)
 ## Приоритет: P2
 ## Создано: 2026-12-09 12:17

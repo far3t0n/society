@@ -4,8 +4,8 @@
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
 - **Версия:** v12.621 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
-- **JS-файлы:** 23 (production), 331 (tests)
-- **Тесты:** 6477 PASS (node js/tests/run-all.js)
+- **JS-файлы:** 23 (production), 339 (tests)
+- **Тесты:** 6533 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
@@ -72,7 +72,7 @@ gameTick():
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/bug-detector.js** — fuzzing + invariants (500 seeds × 20 ticks, < 0.1s, в suite с v12.536)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 329 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 339 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
@@ -198,6 +198,9 @@ gameTick():
 - **v12.611** — task 251: test-clamproles-integration — 13 PASS, интеграционные тесты clampRoles() (gameTick×100 + sliders: priests+ww ≤ people)
 - **v12.615** — task 261: docs-architecture-test-count-sync — header test count 6412 → 6431 PASS
 - **v12.618** — task 265: test-slider-input-lifecycle — 15 PASS, lifecycle event listeners (destroy cleanup, handler recreation, cache invalidation)
+- **v12.619** — task 266: test-tickdelta-core-coverage — 30 PASS, direct tests tickMovement + tdRowCls
+- **v12.620** — task 270: test-slidercache-direct-boundary — 31 PASS, SC1-SC15
+- **v12.621** — task 270: test-tickcycle-direct-boundary — 25 PASS, TC1-TC16
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -205,4 +208,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.615)*
+*Документация обновлена: 2026-12-09 (v12.621)*

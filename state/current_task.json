@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T12:08:16.993764"
+  "current_task": {
+    "id": 273,
+    "file": "/home/u/society/tasks/task_273.md",
+    "title": "docs-architecture-sync",
+    "priority": "P2",
+    "status": "ready_for_commit"
+  },
+  "phase": "COMMIT",
+  "last_updated": "2026-12-09T12:30:00"
 }

@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 273
+  "queue": [
+    {
+      "id": 274,
+      "file": "/home/u/society/tasks/task_274.md",
+      "title": "deploy-sync-state",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 275
 }
