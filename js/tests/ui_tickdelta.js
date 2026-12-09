@@ -11,14 +11,18 @@ function check(name, cond) {
     if (!cond) failures++;
 }
 
+// v12.680 (task 179 fix): priests отнимают foodLabor. p=100 pr=5 ww=0 → foodLabor=95,
+// rawLabor=95 < 100 → deficit=5 → priests убиты → sci=0.
 API.setState({ ...API.DEFAULT(), people: 100, priests: 5 });
 
 // tick → Δ sci = Δ за тик (gameTick сам рендерит; тест не дёргает updateUI — паттерн реального цикла)
-{
+// Чтобы жрецы выжили и science копился: ww=10, terr=1, lit=5 → foodLabor=89, stickCons=40,
+// rawLabor=89×1.05+40/3×1.05=112.7 > 100 → surplus, жрецы живут.
+{ API.setState({ ...API.DEFAULT(), people: 100, priests: 5, woodWorkers: 10, territoryLevel: 1, literacyLevel: 5 });
     const sciBefore = API.state().science;
     API.tick();
     const d = API.state().science - sciBefore;
-    check('tick: td-d-sci = Δ за тик (priests=5)', __els['td-d-sci'].textContent === '+' + d);
+    check('tick: td-d-sci = Δ за тик (priests=5, ww=10, terr=1, lit=5)', __els['td-d-sci'].textContent === '+' + d);
     check('tick: snapshot в sync (lastTick.tick === state.tick)', API.lastTick().tick === API.state().tick);
 }
 
@@ -38,6 +42,8 @@ API.setState({ ...API.DEFAULT(), people: 100, priests: 5 });
 }
 
 // нет роста → people-d — (v12.92: тире, не пустота). 2 тика: sci дельта ≠ 0, people дельта = 0.
+// v12.680 (task 179 fix): нужно состояние без surplus — p=cap (wall) или net=0.
+API.setState({ ...API.DEFAULT(), people: 120 }); // p=cap → net=0 → no growth
 API.tick();
 API.tick();
 check('no growth: people-d — (v12.92)', __els['people-d'].textContent === '—');
