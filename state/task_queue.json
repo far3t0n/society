@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 233,
-      "file": "/home/u/society/tasks/task_233.md",
-      "title": "deploy-commit-missing-v12601",
-      "priority": "P1",
-      "status": "pending"
-    },
-    {
       "id": 234,
       "file": "/home/u/society/tasks/task_234.md",
       "title": "docs-architecture-slider-modules",

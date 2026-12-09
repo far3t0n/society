@@ -19,6 +19,6 @@ Deploy repo /tmp/far3t0n.github.io содержит v12.601 файлы (cp сд�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P1
 ## Создано: 2026-12-09 09:10
