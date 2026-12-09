@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T11:38:25.321682"
+  "current_task": {
+    "id": 265,
+    "file": "/home/u/society/tasks/task_265.md",
+    "title": "test-slider-input-lifecycle",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T11:40:01.368697"
 }

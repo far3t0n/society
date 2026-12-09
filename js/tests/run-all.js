@@ -349,6 +349,8 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 'test_scale_roles_down.js',
 // v12.610 (task 254): test_gamejs_purity — gameTick() purity boundary (GT-P1..P6: state-only mutation, API keys, log format, lastTick shape)
 'test_gamejs_purity.js',
+// v12.611 (task 265): test-slider-input-lifecycle — slider event listener lifecycle, destroy cleanup, handler recreation
+'test-slider-input-lifecycle.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 
