@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T05:21:15.069810"
+  "current_task": {
+    "id": 184,
+    "file": "/home/u/society/tasks/task_184.md",
+    "title": "docs-scienceRate-formula-sync",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T05:24:09.252582"
 }

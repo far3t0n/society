@@ -1,20 +1,6 @@
 {
   "queue": [
     {
-      "id": 183,
-      "file": "/home/u/society/tasks/task_183.md",
-      "title": "docs-architecture-tick-contract-sync",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 184,
-      "file": "/home/u/society/tasks/task_184.md",
-      "title": "docs-scienceRate-formula-sync",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 185,
       "file": "/home/u/society/tasks/task_185.md",
       "title": "cleanup-untracked-scripts",

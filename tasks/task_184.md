@@ -8,9 +8,9 @@ architecture.md строка 45: "tickScience() — 1%×p + жрецы×1×M". �
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Найти в architecture.md строку с "1%×p"
-2. [ ] Заменить на актуальную формулу: priests × PRIEST_MULT × prestigeMult()
-3. [ ] Закоммитить
+1. [x] Найти в architecture.md строку с "1%×p"
+2. [x] Заменить на актуальную формулу: priests × PRIEST_MULT × prestigeMult()
+3. [x] Закоммитить
 
 ## Критерии
 - Тесты PASS
