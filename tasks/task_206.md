@@ -8,8 +8,8 @@ task_manager.py: 6 функций >20 строк (CODING_RULES 2): main(74), com
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Прочитать task_manager.py, найти 6 длинных функций
-2. [ ] Разбить main() на подфункции (CLI dispatcher)
+1. [x] Прочитать task_manager.py, найти 6 длинных функций
+2. [x] Разбить main() на подфункции (CLI dispatcher) — 78→38 строк, commit 800b3a6
 3. [ ] Разбить complete_task() на подфункции
 4. [ ] Разбить register_existing_tasks() на подфункции
 5. [ ] Разбить add_task() на подфункции
@@ -22,6 +22,6 @@ task_manager.py: 6 функций >20 строк (CODING_RULES 2): main(74), com
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: in_progress
 ## Приоритет: P2
 ## Создано: 2026-12-09 07:01
