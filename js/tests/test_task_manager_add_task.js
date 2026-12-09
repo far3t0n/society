@@ -131,6 +131,20 @@ if (!taskContent3.includes('1. [ ] stepA') || !taskContent3.includes('3. [ ] ste
 }
 console.log('    ✓ semicolon-separated steps parsed correctly');
 
+// Test 9: Verify no single-char steps in task file (task 315 corruption check)
+console.log('  Test 9: verify no single-char steps (task 315 corruption)...');
+const stepLines = taskContent3.split('\n').filter(line => /^\d+\. \[ \] /.test(line));
+if (stepLines.length === 0) {
+  throw new Error('FAIL: no step lines found in task file');
+}
+for (const line of stepLines) {
+  const stepContent = line.replace(/^\d+\. \[ \] /, '');
+  if (stepContent.length <= 1) {
+    throw new Error('FAIL: found single-char step: "' + line + '" (task 315 corruption)');
+  }
+}
+console.log('    ✓ no single-char steps (no corruption)');
+
 // Cleanup
 cleanup();
 
