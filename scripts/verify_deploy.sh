@@ -30,10 +30,10 @@ for item in $CHECK_DIRS; do
     fi
     
     if [ -d "$SRC_PATH" ]; then
-        # Директория — рекурсивный diff
-        if ! diff -rq --exclude='.git' --exclude='logs' --exclude='*.log' "$SRC_PATH" "$DEPLOY_PATH" > /dev/null 2>&1; then
+        # Директория — рекурсивный diff (bug-report.json исключён: генерируется тестами, не tracked в deploy)
+        if ! diff -rq --exclude='.git' --exclude='logs' --exclude='*.log' --exclude='bug-report.json' "$SRC_PATH" "$DEPLOY_PATH" > /dev/null 2>&1; then
             echo "DIFF in directory: $item"
-            diff -rq --exclude='.git' --exclude='logs' --exclude='*.log' "$SRC_PATH" "$DEPLOY_PATH" 2>&1 | head -10
+            diff -rq --exclude='.git' --exclude='logs' --exclude='*.log' --exclude='bug-report.json' "$SRC_PATH" "$DEPLOY_PATH" 2>&1 | head -10
             EXIT_CODE=1
         fi
     else
