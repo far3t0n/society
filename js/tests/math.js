@@ -60,25 +60,26 @@ function check(name, cond) {
     check('getLaborEff: lit=400 (max) → 5', Math.abs(API.getLaborEff() - 5) < EPS);
 }
 
-// --- computeFood: produced = min(cap, p×eff + bonus), cons = p×1, net = produced - cons ---
+// --- computeFood: produced = min(cap, foodLabor×eff + bonus), cons = p×1, net = produced - cons ---
+// v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests. laborTotal = people × eff.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
-    // cap=120, raw=100×1=100, produced=100, cons=100, net=0
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    // cap=120, foodLabor=100, raw=100×1=100, produced=100, cons=100, net=0
     const f1 = API.computeFood();
     check('computeFood: p=100 ww=0 → produced=100 net=0', f1.produced === 100 && f1.netSurplus === 0);
     check('computeFood: eff=1 cap=120', f1.eff === 1 && f1.cap === 120);
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
-    // stick: prod=min(40,100)=40, cons=min(40,100,120)=40, bonus=40×1/3×1=13.33; raw=113.33 → produced=113.33
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    // stick: foodLabor=90, prod=min(40,100)=40, cons=min(40,100,120)=40, bonus=40×1/3×1=13.33; raw=90+13.33=103.33 → produced=103.33
     const f2 = API.computeFood();
-    check('computeFood: ww=10 → produced=113.33 (sticks bonus)', Math.abs(f2.produced - (100 + 40 / 3)) < EPS && f2.netSurplus > 13);
-    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('computeFood: ww=10 → produced=103.33 (sticks bonus)', Math.abs(f2.produced - (90 + 40 / 3)) < EPS && f2.netSurplus > 3);
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
     // p > cap: produced = cap = 120, net = 120-200 = -80
     const f3 = API.computeFood();
     check('computeFood: p=200 > cap=120 → produced=120 net=-80 (wall)', f3.produced === 120 && f3.netSurplus === -80);
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, literacyLevel: 10, territoryLevel: 0, yieldLevel: 0 });
-    // eff=1.1, raw=110 < cap=120 → produced=110, net=10
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 10, territoryLevel: 0, yieldLevel: 0 });
+    // eff=1.1, foodLabor=110, raw=110×1.1=121 > cap=120 → produced=120, net=20
     const f4 = API.computeFood();
-    check('computeFood: lit=10 eff=1.1 → produced=110 net=10', Math.abs(f4.produced - 110) < EPS && Math.abs(f4.netSurplus - 10) < EPS);
+    check('computeFood: lit=10 eff=1.1 → produced=120 net=20 (wall)', Math.abs(f4.produced - 120) < EPS && Math.abs(f4.netSurplus - 20) < EPS);
 }
 
 // --- clampPrestige: min(n, CAP) ---
