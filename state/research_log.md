@@ -690,3 +690,36 @@ Tasks 192-194 завершены (deploy-commit-missing-v12585, docs-footer-arch
 
 ### Next
 Ожидание новых задач от user или разблокировка task 154. Система в стабильном состоянии: все тесты PASS, документация актуальна, deploy synced, cache-bust guard работает.
+
+## 2026-12-09 06:12
+### Findings (RESEARCH post-195 audit, 2026-12-09 06:09 UTC)
+
+**Context:** Queue empty after task 194. Version v12.586. Source clean, deploy synced (HEAD=2959f92, origin synced). 6306 PASS, 0 FAIL.
+
+1. **Deploy .gitignore drift (P2)**
+   - Deploy /tmp/far3t0n.github.io/.gitignore ignores society/tasks/ и society/scripts/
+   - Source tracks 287 task files + 13 scripts → deploy git has 0 tasks/, 0 scripts/
+   - verify_deploy.sh CHECK_DIRS="js index.html architecture.md CODING_RULES.md" — НЕ проверяет tasks/scripts
+   - Итог: deploy git может drift в tasks/scripts, verify не ловит
+
+2. **Duplicate archive (P3)**
+   - tasks/done_archive_2026-12-08.tar.gz (97 .md, 40K) == tasks/done_old_20261208/ (97 .md, 396K)
+   - diff exit=0, тот же список файлов, оба tracked в source git
+
+3. **research/*.png: source ignores, deploy tracks (P3)**
+   - Source .gitignore: *.png (research/*.png ignored)
+   - Deploy git tracks 10 research/*.png files
+   - Divergence: source не коммитит png, deploy имеет их в git
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL
+   - 0 dead functions, 0 untested (audit_untested_funcs.py: 0 untested)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - VERSION sync: config.js=v12.586, architecture.md=v12.586, index.html=v12.586 (23 скрипта)
+
+### Actions
+- Созданы tasks 195-197 (deploy-gitignore-sync P2, duplicate-archive P3, verify-deploy-drift P3)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 195 (unify-deploy-gitignore-sync, P2): highest priority (infra drift, может сбить будущие deploy commits)
