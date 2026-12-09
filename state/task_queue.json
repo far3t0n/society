@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 218,
-      "file": "/home/u/society/tasks/task_218.md",
-      "title": "docs-footer-changelog-sync-v12596",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 219,
-      "file": "/home/u/society/tasks/task_219.md",
-      "title": "refactor-taskmanager-print-usage",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 220
 }

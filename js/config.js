@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.596',       // v0.67: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v12.597',       // v0.67: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {

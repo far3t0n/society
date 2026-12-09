@@ -394,10 +394,8 @@ def _cmd_register(tm):
     print(f"Registered {n} task files from disk into queue")
 
 
-def _print_usage():
-    """Показать справку по командам"""
-    print("Usage: task_manager.py <command> [args]")
-    print("Commands:")
+def _print_commands():
+    """Вывести список команд"""
     print("  phase          - показать текущую фазу")
     print("  pick           - взять задачу из очереди")
     print("  complete <id>  - завершить задачу")
@@ -406,6 +404,12 @@ def _print_usage():
     print("  queue          - показать очередь")
     print("  register       - синхронизировать очередь с task_*.md на диске")
 
+
+def _print_usage():
+    """Показать справку по командам"""
+    print("Usage: task_manager.py <command> [args]")
+    print("Commands:")
+    _print_commands()
 
 _COMMANDS = {
     "phase":    lambda tm, argv: _cmd_phase(tm),
@@ -453,3 +457,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

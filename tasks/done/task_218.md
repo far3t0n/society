@@ -22,6 +22,6 @@ architecture.md footer STALE (v12.594) и changelog gaps (missing v12.593-596). 
 - Header == Footer == config.js VERSION
 - Changelog содержит все версии до v12.596
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 08:04

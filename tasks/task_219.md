@@ -9,7 +9,7 @@ task_manager.py: 2 функции >20 строк (_print_usage 27 строк, pi
 
 ## Шаги
 1. [ ] Прочитать task_manager.py (functions _print_usage, pick_task)
-2. [ ] Разбить _print_usage на подфункции (например, print_commands(), print_examples())
+2. [x] Разбить _print_usage на подфункции (print_commands(), print_usage()) (например, print_commands(), print_examples())
 3. [ ] Разбить pick_task если нужно (например, handle_pending_task(), handle_blocked_task())
 4. [ ] Tests: python3 -m unittest discover tests/
 5. [ ] Check long funcs: python3 scripts/check_long_functions.py
@@ -23,3 +23,4 @@ task_manager.py: 2 функции >20 строк (_print_usage 27 строк, pi
 ## Статус: pending
 ## Приоритет: P3
 ## Создано: 2026-12-09 08:04
+
