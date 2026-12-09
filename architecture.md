@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.608 (единая точка: js/config.js VERSION)
+- **Версия:** v12.609 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 330 (tests)
 - **Тесты:** 6369 PASS (node js/tests/run-all.js)
@@ -190,6 +190,9 @@ gameTick():
 - **v12.604** — task 242: research-log-rotation — scripts/rotate_research_log.py (автоматическая ротация при >1000 строк) + warning в verify_deploy.sh
 - **v12.605** — task 243: test-resetCycle-helpers — 14 PASS, прямые unit-тесты resetCycleAnim/resetCycleStyle (js/tests/test_resetCycle_helpers.js, commit d0a99d7)
 - **v12.606** — task 244: docs-coderrules-test-count-sync — CODING_RULES.md + architecture.md: 329 test files (commit 5058b12)
+- **v12.607** — task 245: test-clamproles-scaling — edge-case tests для clampRoles (overflow < ww, > ww, = ww)
+- **v12.608** — task 247: fix-deploy-sync — синхронизация deploy repo (state files + test files)
+- **v12.609** — task 250: refactor-clamproles-clarity — scaleRolesDown() вынесена из clampRoles(), комментарий упрощён
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -197,4 +200,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.606)*
+*Документация обновлена: 2026-12-09 (v12.609)*

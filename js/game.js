@@ -36,20 +36,24 @@ function tickScience() {
 // v2.2: clampRoles — ЕДИНАЯ точка clamp priests+ww (gameTick каждый тик +
 // setSlider/unpinFood из sliders.js напрямую — v9.3: обёртка clampLabor убрана,
 // было: 1:1 дубль в sliders.js, 2 места правки; v6.9: бой двух clamp при голоде).
-// v3.9 (B30/B29): фикс — было: priests -= (overflow - state.woodWorkers), где
-// state.woodWorkers уже МУТИРОВАН в строке выше -> (overflow - newWw) =
-// overflow + oldWw - newWw... при overflow < oldWw: priests += (oldWw - overflow)
-// (ww 60/pr 61.2/overflow 1.2 -> ww 58.8/pr 120, sum 178.8). При overflow > oldWw:
-// priests = 0, ww = 0 (double-subtract). Правильно: scale down proportionally
-// к people (при голоде) — sum = people, не 0, не people+overflow.
+// v3.9 (B30/B29): fix — было: priests -= (overflow - state.woodWorkers), где
+// state.woodWorkers уже МУТИРОВАН в строке выше → (overflow - newWw) = overflow + oldWw - newWw
+// → при overflow < oldWw: priests += (oldWw - overflow), при overflow > oldWw: priests=0, ww=0
+// (double-subtract). Правильно: scale down proportionally к people — sum = people.
+// v12.117 (bug-clamproles-fractional): round, не floor — p дробный (v12.92) → priests = p−floor(...) было дробным (50.5) → slider DOM ≠ state
 function clampRoles() {
     if (state.priests + state.woodWorkers > state.people) {
-        const total = state.priests + state.woodWorkers;
-        const scale = state.people / total;
-        // v12.117 (bug-clamproles-fractional): round, не floor — p дробный (v12.92) → priests = p−floor(...) было дробным (50.5) → slider DOM ≠ state
-        state.woodWorkers = Math.round(state.woodWorkers * scale);
-        state.priests = Math.max(0, state.people - state.woodWorkers);
+        scaleRolesDown();
     }
+}
+
+// v12.608 (task 250): scaleRolesDown — proportional scaling priests+ww к people.
+// Вынесено из clampRoles() для clarity (CODING_RULES: 10-20 строк на функцию).
+function scaleRolesDown() {
+    const total = state.priests + state.woodWorkers;
+    const scale = state.people / total;
+    state.woodWorkers = Math.round(state.woodWorkers * scale);
+    state.priests = Math.max(0, state.people - state.woodWorkers);
 }
 
 

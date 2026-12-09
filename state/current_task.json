@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 249,
-    "file": "/home/u/society/tasks/task_249.md",
-    "title": "test-save-load-integration",
-    "priority": "P2",
+    "id": 250,
+    "file": "/home/u/society/tasks/task_250.md",
+    "title": "refactor-clamproles-clarity",
+    "priority": "P3",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T10:11:19.737120"
+  "last_updated": "2026-12-09T10:16:02.939741"
 }
