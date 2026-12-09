@@ -14,6 +14,6 @@ TD_ROWS has 6 rows but tests only cover 4 directly (tick, produced, consumption,
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 11:12

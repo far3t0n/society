@@ -59,6 +59,15 @@ const peopleRow = { id: 'people', cls: 'td-people', v: c => c.state.people, d: c
     check('T5: people-строка без bar → нет throw', true);
 }
 
+// T6: noTick=true → v-cell показывает fmtTick, Δ-cell пустой (noTick-ветка tdDeltaCell)
+{
+    API.setState({ ...API.DEFAULT(), people: 15 });
+    API.tdDeltaRow(peopleRow, { state: API.state(), d: { people: 5 } }, 15, 5, true);
+    check('T6 noTick: v-cell = fmtTick(15) = "15"', els['td-v-people'].textContent === '15');
+    check('T6 noTick: Δ-cell = "" (noTick-ветка, пусто)', els['td-d-people'].textContent === '');
+    check('T6 noTick: Δ-cell className = "td-delta" (без state)', els['td-d-people'].className === 'td-delta');
+}
+
 console.log('---');
 console.log('tickdelta_people_row_boundary.js: ' + (failures === 0 ? 'ALL PASS' : failures + ' FAIL'));
 process.exit(failures ? 1 : 0);
