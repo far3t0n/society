@@ -3,7 +3,14 @@
     {
       "id": 1,
       "status": "pending"
+    },
+    {
+      "id": 148,
+      "file": "/home/u/society/tasks/task_148.md",
+      "title": "audit-blocked-tasks",
+      "priority": "P2",
+      "status": "pending"
     }
   ],
-  "next_id": 2
+  "next_id": 149
 }

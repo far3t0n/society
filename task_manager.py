@@ -184,9 +184,18 @@ class TaskManager:
     def complete_task(self, task_id):
         """Завершить задачу. Возвращает True если успех, False иначе"""
         state = self.load_current()
-        if state["current_task"] and state["current_task"]["id"] == task_id:
+        current = state.get("current_task")
+        # Ищем в current_task ИЛИ в очереди (fix task 147: task_manager.py pick
+        # не сохраняет current_task, если задача была выбрана напрямую)
+        task = None
+        if current and current["id"] == task_id:
+            task = current
+        else:
+            queue_data = self.load_queue()
+            task = next((t for t in queue_data["queue"] if t["id"] == task_id), None)
+        if task:
             # Перемещаем в done
-            task_file = Path(state["current_task"]["file"])
+            task_file = Path(task["file"])
             done_dir = self.tasks_dir / "done"
             done_dir.mkdir(parents=True, exist_ok=True)
             
