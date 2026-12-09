@@ -21,13 +21,13 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('S2: dробный pr=99.6 — wood.max = MIN_MAX (1, round(0.4)=0)', s.wood.max === 1);
   check('S2: dробный pr=99.6 — sci.max = round(100-0) = 100', s.sci.max === 100); }
 
-// --- S3: pinned cap-wall — p=200, lit=0: labor 200 > cap 120 → foodUsed 120 ---
-// v12.277 (bug-slider-sum-exceed-labor): food.max = labor (B27: cap не режет РАСПРЕДЕЛЕНИЕ)
+// --- S3: pinned cap-wall — p=200, lit=0: labor 200 > cap 120 → food.max = labor (v12.514) ---
+// v12.514 (bug-slider-max-should-be-labor): food.max = labor (B27: cap ограничивает ДОБЫЧУ, не РАСПРЕДЕЛЕНИЕ)
 // v12.205: pinned → wood/sci max = labor (drag wood освобождает еду: food = остаток)
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0 });
   const s = API.sliderSpecs();
-  check('S3: cap-wall pinned — food.val = min(labor-0-0, cap) = 120', s.food.val === 120);
-  check('S3: cap-wall pinned — food.max = min(labor,cap) = 120', s.food.max === 120);
+  check('S3: cap-wall pinned — food.val = min(labor-0-0, foodMax=200) = 200', s.food.val === 200);
+  check('S3: cap-wall pinned — food.max = labor = 200 (v12.514: B27)', s.food.max === 200);
   check('S3: cap-wall pinned — wood.max = labor (v12.205: 200)', s.wood.max === 200);
   check('S3: cap-wall pinned — sci.max = labor (v12.205: 200)', s.sci.max === 200); }
 
@@ -54,11 +54,11 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 1 });
   check('S7: ww=0,pr=1 — no-pin 📍', API.sliderSpecs().food.pinnedMark === '📍'); }
 
-// --- S8: cap-wall no-pin — v12.277: food.max = labor (B27), val = min(foodUsed, max) ---
+// --- S8: cap-wall no-pin — v12.514: food.max = labor (B27), val = min(labor-ww-pr, max) ---
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0, woodWorkers: 50, priests: 30 });
   const s = API.sliderSpecs();
-  check('S8: cap-wall no-pin — food.max = min(labor,cap) = 120', s.food.max === 120);
-  check('S8: cap-wall no-pin — food.val = min(foodUsed=120, foodMax=200) = 120', s.food.val === 120);
+  check('S8: cap-wall no-pin — food.max = labor = 200 (v12.514: B27)', s.food.max === 200);
+  check('S8: cap-wall no-pin — food.val = min(labor-ww-pr=120, foodMax=200) = 120', s.food.val === 120);
   check('S8: cap-wall no-pin — wood.max = round(200-30) = 170', s.wood.max === 170); }
 
 // --- S9: eff-буст — lit=3, p=100: labor = 103, cap 120 → foodUsed 103 (round 103) ---

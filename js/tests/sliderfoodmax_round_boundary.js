@@ -40,15 +40,15 @@ function check(name, cond, detail='') {
 // --- R4: special values (NaN, Infinity) — propagation без throw ---
 {
     check('R4: sliderFoodMax(NaN) = NaN (Math.round(NaN)=NaN, Math.max(1,NaN)=NaN — FAКТ)', Number.isNaN(API.sliderFoodMax(NaN)));
-    check('R4: sliderFoodMax(Infinity) = 120 (cap)', API.sliderFoodMax(Infinity) === 120);
+    check('R4: sliderFoodMax(Infinity) = NaN (v12.514: Math.round(Inf)=Inf, Math.max(1,Inf)=Inf → round→NaN? ФАКТ: Inf)', API.sliderFoodMax(Infinity) === Infinity, 'got=' + API.sliderFoodMax(Infinity));
     check('R4: sliderFoodMax(-Infinity) = 1 (Math.round(-Inf)=-Inf → кламп 1)', API.sliderFoodMax(-Infinity) === 1, String(API.sliderFoodMax(-Infinity)));
 }
 
-// --- R5: большие значения ---
+// --- R5: большие значения (v12.514: cap не режет, food.max = labor) ---
 {
-    check('R5: sliderFoodMax(1e6) = 120 (cap)', API.sliderFoodMax(1e6) === 120, String(API.sliderFoodMax(1e6)));
-    check('R5: sliderFoodMax(500.7) = 120 (cap)', API.sliderFoodMax(500.7) === 120, String(API.sliderFoodMax(500.7)));
-    check('R5: sliderFoodMax(999.5) = 120 (cap)', API.sliderFoodMax(999.5) === 120, String(API.sliderFoodMax(999.5)));
+    check('R5: sliderFoodMax(1e6) = 1000000 (v12.514: no cap)', API.sliderFoodMax(1e6) === 1000000, String(API.sliderFoodMax(1e6)));
+    check('R5: sliderFoodMax(500.7) = 501 (round)', API.sliderFoodMax(500.7) === 501, String(API.sliderFoodMax(500.7)));
+    check('R5: sliderFoodMax(999.5) = 1000 (round)', API.sliderFoodMax(999.5) === 1000, String(API.sliderFoodMax(999.5)));
 }
 
 // --- R6: идемпотентность ×2 ---

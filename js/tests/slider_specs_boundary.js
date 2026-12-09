@@ -30,12 +30,12 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   check('T3: дробный labor — food.val = round(102.01) = 102', s.food.val === 102);
   check('T3: дробный labor — food.max = round(102.01) = 102', s.food.max === 102); }
 
-// --- T4: cap < labor — v12.277 (B27): food.max = labor (cap не режет РАСПРЕДЕЛЕНИЕ) ---
+// --- T4: cap < labor — v12.514 (bug-slider-max-should-be-labor): food.max = labor (B27) ---
 // v12.205: pinned → wood/sci max = labor (drag wood освобождает еду)
 { API.setState({ ...API.DEFAULT(), people: 200, literacyLevel: 0 }); // labor 200, cap 120
   const s = API.sliderSpecs();
-  check('T4: cap<labor — food.max = min(labor,cap) = 120', s.food.max === 120);
-  check('T4: cap<labor — food.val = min(labor-0-0, cap) = 120', s.food.val === 120);
+  check('T4: cap<labor — food.max = labor = 200 (v12.514: B27)', s.food.max === 200);
+  check('T4: cap<labor — food.val = min(labor-0-0, foodMax) = 200', s.food.val === 200);
   check('T4: cap<labor — wood.max = labor (v12.205: 200)', s.wood.max === 200); }
 
 // --- T5: wood.max floor — pr ≥ maxOther → MIN_MAX ---

@@ -103,11 +103,11 @@ function check(name, cond) {
   check('sliderSpecs eff>1 pinned: food.val = 101 (labor)', s.food.val === 101);
   check('sliderSpecs eff>1 pinned: food.max = 101 (foodUsed)', s.food.max === 101); }
 
-// --- sliderSpecs: T5 cap < labor (no-pin) — v12.286: food.val = остаток (labor−ww−pr) ---
+// --- sliderSpecs: T5 cap < labor (no-pin) — v12.514: food.max = labor (B27), val = остаток ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 40, priests: 0, literacyLevel: 100, territoryLevel: 0, yieldLevel: 0 });
   const s = API.sliderSpecs();
-  check('sliderSpecs cap<labor no-pin: food.val = 120 (cap)', s.food.val === 120);
-  check('sliderSpecs cap<labor no-pin: food.max = min(labor,cap) = 120', s.food.max === 120);
+  check('sliderSpecs cap<labor no-pin: food.val = 160 (остаток labor-ww-pr, v12.514)', s.food.val === 160);
+  check('sliderSpecs cap<labor no-pin: food.max = labor = 200 (v12.514: B27)', s.food.max === 200);
   check('sliderSpecs cap<labor no-pin: wood.max = 200 (labor)', s.wood.max === 200); }
 
 console.log('---');
