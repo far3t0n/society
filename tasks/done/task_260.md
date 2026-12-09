@@ -14,6 +14,6 @@ index.html has 4 occurrences of '565' (CSS keyframes, SVG attributes) that shoul
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 11:12

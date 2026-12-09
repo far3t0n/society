@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 260,
-    "file": "/home/u/society/tasks/task_260.md",
-    "title": "docs-index-html-565-sync",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T11:19:01.734603"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T11:19:24.137164"
 }
