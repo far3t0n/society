@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 164,
-      "file": "/home/u/society/tasks/task_164.md",
-      "title": "cleanup-bump-deploy-script",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 165
 }
