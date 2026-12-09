@@ -223,6 +223,8 @@ const files = ['bug-detector.js','foodcap_cache_invalidation.js', 'smoke.js','hi
 'expandterritory_side_effects_boundary.js',
 // v12.377 (test-expandterritory-buyyield-edge-boundary): expandTerritory/buyYield edge-кейсы E1-E20 (sci<cost, level=MAX-1, level=MAX, log-контракт, idempotent, NaN-контракт)
 'expandterritory_buyyield_edge_boundary.js',
+// v12.627 (task 323): test_infinity_inputs — buy-функции с science=Infinity/NaN (buyYield/expandTerritory/buyLiteracy, NaN propagation)
+'test_infinity_inputs.js',
 'hint_ready_contract_boundary.js',
 // v12.415 (test-hint-display-contract-boundary): renderHint() display-контракт D1-D8 (ветка display='none' не покрыта: все hint-тесты проверяют только 'block'; D4 — FACT: '' недостижим, все 3 ветки возвращают непустые строки)
 'hint_display_contract_boundary.js',
