@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 102
+  "queue": [
+    {
+      "id": 105,
+      "file": "/home/u/society/tasks/task_105.md",
+      "title": "review-single-call-functions",
+      "priority": "P4",
+      "status": "pending"
+    },
+    {
+      "id": 81,
+      "file": "/home/u/society/tasks/task_081.md",
+      "title": "sliders-js-empty-reexport",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 82,
+      "file": "/home/u/society/tasks/task_082.md",
+      "title": "tickdelta-panel-getElementById",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 99,
+      "file": "/home/u/society/tasks/task_099.md",
+      "title": "fix-foodcap-var-to-const",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 106
 }

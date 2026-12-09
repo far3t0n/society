@@ -182,3 +182,52 @@ PICK_TASK — take task 96 (fix-bug-detector-filelist, P1, unblocks fuzz testing
 - Пропусков нет
 
 **Действий не требуется.**
+
+## 2026-12-09 00:15 UTC - RESEARCH: Post-refactor audit
+
+**Phase:** RESEARCH (queue empty after task-101 completion)
+
+### Context
+Task 101 (tickdelta.js → 3 подмодуля) completed in commit cb1584e (v12.537). Queue emptied. Research phase to identify next work.
+
+### Findings
+
+1. **architecture.md stale test counts**
+   - Claims: "317 (tests)" — актуально ✅
+   - Claims: "4835 PASS" — актуально ✅ (подтверждено запуском)
+   - Но строка 6 "Последнее обновление: 2026-12-08" — устарела
+   - Priority: **P2**
+
+2. **9 orphan task files in tasks/**
+   - Files: 075, 078-082, 085, 086, 099
+   - 075, 078-080, 085, 086 — дубли (identical в done/)
+   - 081, 082 — orphan (нет в done/)
+   - 099 — orphan (нет в done/, но task создан)
+   - Priority: **P3**
+
+3. **Magic numbers audit needed**
+   - CODING_RULES 10: "Нет магических чисел"
+   - Нужно проверить js/*.js на наличие hardcoded literals вне config.js
+   - Priority: **P3**
+
+4. **Single-call functions review**
+   - Task-094 нашёл: tdRowEl(), tickPanelEl()
+   - Task-101 refactor tickdelta.js → core/cache/render
+   - Нужно проверить: остались ли single-call функции после refactor
+   - Priority: **P4**
+
+5. **VERSION sync**
+   - config.js: v12.537 ✅
+   - architecture.md: v12.537 ✅
+   - Sync OK
+
+### Actions
+
+- Created task 102 (P2): docs-sync-architecture-v12.537
+- Created task 103 (P3): cleanup-orphan-task-files
+- Created task 104 (P3): audit-magic-numbers
+- Created task 105 (P4): review-single-call-functions
+
+### Next
+
+PICK_TASK — take task 102 (docs sync, low risk, improves documentation accuracy)

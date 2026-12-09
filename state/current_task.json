@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 101,
-    "file": "/home/u/society/tasks/task_101.md",
-    "title": "refactor-game-tickdelta-extract",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T00:09:01.576790"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T00:19:46.097594"
 }
