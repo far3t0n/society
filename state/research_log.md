@@ -379,3 +379,34 @@ Actions:
 - Составил consolidation plan
 
 Next: TEST — запустить node js/tests/run-all.js чтобы убедиться, что текущее состояние тестов PASS перед рефакторингом
+
+---
+
+## 2026-12-09 00:40 UTC - RESEARCH: queue empty, created 5 new tasks
+
+**Phase:** RESEARCH  
+**Status:** ✅ Queue populated
+
+### Motivation
+Очередь пуста (task 107 done, 108-109 completed). Нужно исследовать код и создать новые задачи для улучшений.
+
+### Findings
+
+1. **task_107.md осиротел** — файл остался в tasks/ после complete (commit 02b7b57)
+2. **research_log.md разросся** — 381 строка, 9 записей; старые записи (task 094, 108-109) можно архивировать
+3. **architecture.md** — v12.540, 317 test-файлов, 4835 PASS — нужно сверить с run-all.js
+4. **tickdelta.js single-call functions** — tdRowEl() и tickPanelEl() вызываются по 1 разу (dead-code audit, task 094)
+5. **CONFIG validation** — нет boundary-тестов для валидации CONFIG констант (VERSION, TICK_MS, DASH_LEN)
+
+### Actions
+
+- Созданы 5 задач (IDs 110-114):
+  - **110** (P3): cleanup-orphan-task-files — убрать task_107.md из tasks/
+  - **111** (P3): research-log-rotation — архивировать старые записи research_log.md
+  - **112** (P2): docs-architecture-sync-v12.540 — сверить architecture.md с run-all.js
+  - **113** (P4): refactor-single-call-functions-tickdelta — review tdRowEl/tickPanelEl
+  - **114** (P3): test-config-validation-boundaries — boundary-тесты для CONFIG
+
+### Next
+
+PICK_TASK — очередь содержит 5 задач. Взять task 110 (cleanup-orphan-task-files, P3, quick win).

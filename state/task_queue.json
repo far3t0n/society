@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 110
+  "queue": [
+    {
+      "id": 111,
+      "file": "/home/u/society/tasks/task_111.md",
+      "title": "research-log-rotation",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 112,
+      "file": "/home/u/society/tasks/task_112.md",
+      "title": "docs-architecture-sync-v12.540",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 113,
+      "file": "/home/u/society/tasks/task_113.md",
+      "title": "refactor-single-call-functions-tickdelta",
+      "priority": "P4",
+      "status": "pending"
+    },
+    {
+      "id": 114,
+      "file": "/home/u/society/tasks/task_114.md",
+      "title": "test-config-validation-boundaries",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 115
 }
