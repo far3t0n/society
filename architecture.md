@@ -2,10 +2,10 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.614 (единая точка: js/config.js VERSION)
+- **Версия:** v12.615 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 330 (tests)
-- **Тесты:** 6412 PASS (node js/tests/run-all.js)
+- **Тесты:** 6431 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
@@ -196,6 +196,7 @@ gameTick():
 - **v12.609** — task 250: refactor-clamproles-clarity — scaleRolesDown() вынесена из clampRoles(), комментарий упрощён
 - **v12.610** — task 254: test-gamejs-purity — 6 PASS, unit-тесты purity gameTick() (нет мутаций globals вне state; mock side effects)
 - **v12.611** — task 251: test-clamproles-integration — 13 PASS, интеграционные тесты clampRoles() (gameTick×100 + sliders: priests+ww ≤ people)
+- **v12.615** — task 261: docs-architecture-test-count-sync — header test count 6412 → 6431 PASS
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -203,4 +204,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.612)*
+*Документация обновлена: 2026-12-09 (v12.615)*
