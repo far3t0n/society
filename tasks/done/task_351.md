@@ -16,6 +16,6 @@ architecture.md: test count 6707->6710, добавить tick-cycle.js в спи
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 16:24

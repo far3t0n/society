@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.640',       // v12.640 (task-351): docs-arch-sync — test count 6710, tick-cycle/slider-cache API
+    VERSION: 'v12.641',       // v12.641 (task-352): cleanup-queue-blocked-entries — removed 5 stale blocked entries from queue.json
 
     // Еда + рост
     FOOD: {
