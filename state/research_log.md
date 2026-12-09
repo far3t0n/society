@@ -355,3 +355,40 @@ PICK_TASK — очередь содержит 3 задачи. Взять task 12
 
 ---
 *Research completed: 2026-12-09 01:15 UTC*
+
+## 2026-12-09 01:20 UTC - AUDIT: task 124 (audit-taskmanager-complete-race)
+
+**Phase:** IMPLEMENT (task 124)
+**Status:** ✅ Audit complete — баг НЕ подтверждён
+
+### Motivation
+Task 124 (P2): проверить гипотезу из research_log (00:52) — complete(114) удалил весь queue.
+
+### Findings
+
+1. **Код complete_task() корректен** (task_manager.py:158-175)
+   ```python
+   queue_data["queue"] = [t for t in queue_data["queue"] if t["id"] != task_id]
+   ```
+   Filter по `id != task_id` — удаляет ТОЛЬКО текущую задачу.
+
+2. **Воспроизведение не сработало**
+   - Тест: 2 задачи, pick(1), complete(1) → queue = [2] ✅
+   - Старый код (commit 4f5fe61) тоже имеет корректный filter
+
+3. **Root cause 4f5fe61: НЕ баг в task_manager**
+   - current_task.json в 4f5fe61^: `current_task: null` (уже сброшен)
+   - complete_task() требует `state["current_task"]["id"] == task_id`
+   - Если current_task был null → complete() вернул False, queue не тронут
+   - Очистка queue [112,113,114] → [] — ручная правка или другой механизм
+
+4. **Гипотеза research_log неверна**
+   - "complete(114) удалил ВСЕ задачи" — не подтверждается кодом
+   - Вероятно: очередь была очищена manualmente или другим script
+
+### Actions
+- Task 124: audit complete, баг не воспроизведён
+- Создать task 125: добавить unit-тесты complete_task() (защита от регрессии)
+
+### Next
+COMMIT — audit завершён, создать preventive task для complete_task() tests

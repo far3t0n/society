@@ -20,15 +20,16 @@ def check(name, cond):
 
 def make_manager(tmp_dir=None):
     tmp = tempfile.mkdtemp() if tmp_dir is None else tmp_dir
-    tm_module.STATE_DIR = Path(tmp) / "state"
-    tm_module.TASKS_DIR = Path(tmp) / "tasks"
-    tm_module.STATE_DIR.mkdir(parents=True, exist_ok=True)
-    tm_module.TASKS_DIR.mkdir(parents=True, exist_ok=True)
-    return TaskManager()
+    state_dir = Path(tmp) / "state"
+    tasks_dir = Path(tmp) / "tasks"
+    state_dir.mkdir(parents=True, exist_ok=True)
+    tasks_dir.mkdir(parents=True, exist_ok=True)
+    # v12.548: TaskManager читает state_dir/tasks_dir из __init__ (не module globals)
+    return TaskManager(state_dir=str(state_dir), tasks_dir=str(tasks_dir))
 
 # T1: complete с current_task id -> True + файл в done/
 mgr = make_manager()
-task_file = tm_module.TASKS_DIR / "task_001.md"
+task_file = mgr.tasks_dir / "task_001.md"
 task_file.write_text("# test task")
 state = {
     "current_task": {
@@ -43,7 +44,7 @@ state = {
 mgr.save_current(state)
 result = mgr.complete_task(1)
 check("T1: complete_task(1) returns True", result == True)
-done_file = tm_module.TASKS_DIR / "done" / "task_001.md"
+done_file = mgr.tasks_dir / "done" / "task_001.md"
 check("T1: task file moved to done/", done_file.exists())
 
 # T2: complete с несуществующим id -> False
@@ -76,7 +77,7 @@ check("T4: complete_task(10) with current_task.id=5 returns False", result == Fa
 
 # T5: complete обновляет queue (удаляет задачу)
 mgr = make_manager()
-task_file = tm_module.TASKS_DIR / "task_002.md"
+task_file = mgr.tasks_dir / "task_002.md"
 task_file.write_text("# test task 2")
 queue_data = {
     "queue": [
