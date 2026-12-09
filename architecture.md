@@ -171,6 +171,8 @@ gameTick():
 - **v12.596** — task 215: task_manager refactor add_task/register_existing_tasks
 - **v12.597** — task 219: refactor-taskmanager-print-usage (_print_usage → _print_commands + _print_usage)
 - **v12.598** — task 220: fix deploy-sync v12.597
+- **v12.599** — task 221: block_task() fix for queue items (commit a96b861)
+- **v12.600** — task 222: docs-changelog-v12596-gap — changelog entries v12.596/v12.597/v12.598
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -178,4 +180,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.598)*
+*Документация обновлена: 2026-12-09 (v12.600)*

@@ -8,12 +8,19 @@
       "status": "blocked"
     },
     {
-      "id": 223,
-      "file": "/home/u/society/tasks/task_223.md",
-      "title": "fix-taskmanager-block-queue-items",
-      "priority": "P2",
+      "id": 225,
+      "file": "/home/u/society/tasks/task_225.md",
+      "title": "task-file-blocked-movement",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 226,
+      "file": "/home/u/society/tasks/task_226.md",
+      "title": "deploy-state-sync-after-223",
+      "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 224
+  "next_id": 227
 }

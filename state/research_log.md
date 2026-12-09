@@ -698,3 +698,62 @@ All 23 script tags in index.html use v12.598.
 
 ### Next
 PICK_TASK — task 222 (docs-changelog-v12596-gap, P3): добавить запись v12.596 в changelog.
+
+## 2026-12-09 08:30 — task 222 complete
+
+**Task:** docs-changelog-v12596-gap
+**Phase:** IMPLEMENT → COMMIT
+**Duration:** ~120s
+
+**Findings:**
+- v12.596 changelog entry был потерян при commit cd7622f (sync VERSION to v12.597) — вместо добавления новой записи, старая v12.596 запись была переименована в v12.597 с неправильной ссылкой на task 215
+- Реальная хронология: task 215 bump v12.596, task 219 bump v12.597, task 220 bump v12.598
+- Changelog теперь содержит все три записи с правильными task references
+
+**Actions:**
+- Добавлены записи v12.596 (task 215), v12.597 (task 219), v12.598 (task 220) в architecture.md
+- Task 222 marked complete
+- Deploy synced + verify_deploy.sh exit 0
+
+**Next:** PICK_TASK (очередь: task 223)
+
+## 2026-12-09 08:35 UTC — RESEARCH: post-223 audit (queue пуст после 221-blocked, созданы tasks 224-226)
+
+**Phase:** RESEARCH (queue: только 221 blocked, next_id=227)
+
+### Context
+Task 223 (block_task queue fix) завершён в 08:31 (commit a96b861). Version v12.600. Code quality OK.
+
+### Findings
+
+1. **architecture.md footer drift (P2) — повторный класс бага**
+   - Header: v12.600, Footer: v12.598 (line 181)
+   - Precedents: tasks 153, 161, 167, 170, 186, 193 — 6-й случай класса
+   - Changelog: последняя запись v12.598, missing v12.599/v12.600
+   - Fix: task 224 (docs-footer-drift-v12600)
+
+2. **Blocked task file не перемещается (P3)**
+   - task_221.md (blocked) остаётся в tasks/, не в tasks/done/blocked/
+   - Precedent: 154, 179 корректно в done/blocked/
+   - Cause: block_task() для queue items обновляет status но не mv файл
+   - Fix: task 225 (task-file-blocked-movement)
+
+3. **Deploy+git drift после task 223 (P3)**
+   - verify_deploy.sh exit 1: state/current_task.json differs
+   - Git dirty: M state/current_task.json, M state/research_log.md, M state/task_queue.json, R task_223→done/
+   - COMMIT-фаза task 223 не сделала git add state/ tasks/
+   - Fix: task 226 (deploy-state-sync-after-223)
+
+4. **Code quality: ✅**
+   - check_long_functions: 0 функций >20 строк (23 файла)
+   - 0 TODO/FIXME/console.log в production JS
+   - 0 orphan tests (все 327 в run-all.js)
+   - sim_adequacy.js/test_env.js без assertions — легитимны (run-all helpers)
+   - index.html ?v= синхронизирован (23x v12.600)
+
+### Actions
+- Созданы tasks 224 (P2), 225 (P3), 226 (P3)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 224 (docs-footer-drift-v12600, P2): footer sync + changelog v12.599/v12.600
