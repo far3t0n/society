@@ -95,6 +95,13 @@ gameTick():
 - void el.offsetWidth (reflow)
 - el.classList.add(cls)
 
+### 4. Deploy Verification
+- **scripts/verify_deploy.sh** — проверка синхронизации deploy vs source
+- Usage: `bash scripts/verify_deploy.sh`
+- Exit 0: синхронизировано, Exit 1: расхождения
+- Проверяет: js, tasks/, scripts/, state/, research/, index.html, architecture.md, CODING_RULES.md
+- Git sync: fetch + behind check (HEAD vs origin/main)
+
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
 - **v11.x** — рефакторинг (formatters, guard-throw, единая точка)

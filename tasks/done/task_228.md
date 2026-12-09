@@ -16,6 +16,6 @@ verify_deploy.sh путь не уточнён в architecture.md/CODING_RULES �
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 08:40

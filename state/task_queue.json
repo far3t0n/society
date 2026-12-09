@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 227,
-      "file": "/home/u/society/tasks/task_227.md",
-      "title": "refactor-resetTickCycle-length",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 228,
-      "file": "/home/u/society/tasks/task_228.md",
-      "title": "docs-verify-deploy-path",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 229
 }
