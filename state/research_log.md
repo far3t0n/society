@@ -431,3 +431,16 @@ Task 294 completed (fix-phase-blocked-queue). Queue содержит тольк�
 ### Next
 PICK_TASK — очередь: 295, 296, 298 (pending). Взять 295 (P2, deploy sync) или 296 (audit).
 
+
+## 2026-12-09 13:17 — Task 296: audit-research-log-size (PICK_TASK, закрыта как no-op)
+
+### Итог аудита
+- rotate_research_log.py существует и валиден (THRESHOLD=1000, KEEP_LATEST=10)
+- research_log.md: 433 строки / 11 записей — НИЖЕ порога, ротация не нужна
+- research_log_archive.md: 3168 строк — архивный файл уже большой, но это нормально
+- Вывод: задача создана на устаревшем беспокойстве («400+ строк»), фактически порог 1000
+
+### Действия
+- Task 296 заблокирована с причиной (audit done, no-op)
+
+Next: PICK_TASK — следующая задача из очереди (297)

@@ -14,6 +14,6 @@ research_log.md dirty в source (task 294 findings не закоммичены),
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 13:13
