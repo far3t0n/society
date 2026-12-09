@@ -31,7 +31,14 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
+    },
+    {
+      "id": 307,
+      "file": "/home/u/society/tasks/task_307.md",
+      "title": "state-archive-cleanup",
+      "priority": "P3",
+      "status": "pending"
     }
   ],
-  "next_id": 305
+  "next_id": 308
 }

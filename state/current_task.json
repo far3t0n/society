@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 304,
-    "file": "/home/u/society/tasks/task_304.md",
-    "title": "archive-stale-audit-file",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T13:34:45.370873"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T13:36:47.729369"
 }

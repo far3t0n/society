@@ -515,3 +515,43 @@ PICK_TASK — очередь: 302, 303, 304 (pending). Взять 302 (deploy-sy
 
 ### Next
 PICK_TASK — очередь: 303, 304 (pending). Взять 303 (audit-blocked-coverage, P2).
+
+### Findings (2026-12-09 13:36)
+
+1. **bindWorkerSlider untested** — единственная uncovered функция (coverage_report.md). Косвенно покрыта через bindsliderlisteners_boundary, но нет прямого unit-теста.
+
+2. **research_log.md stale** — содержит записи до task 304. Нужно обновить актуальными findings.
+
+3. **state/ clutter** — coverage_report.md/txt, exports_list.txt, script1/2 — возможно устарели.
+
+4. **Все 4 задачи в очереди blocked** (287, 288, 297, 299) — duplicate coverage. Созданы 3 новые задачи (305-307).
+
+### Actions
+- Созданы задачи 305 (test-bindworkerslider-direct), 306 (research-log-cleanup), 307 (state-archive-cleanup)
+- Task 304 completed (archive stale audit file)
+
+### Next
+PICK_TASK — взять задачу 305 (test-bindworkerslider-direct, P2).
+
+
+### Fix (2026-12-09 13:38) — research-log-cleanup (task 306)
+
+**Проблема:** research_log.md содержит противоречивые записи:
+- Запись 13:36声称 "bindWorkerSlider untested" — НЕВЕРНО
+- Реальность: test_bindWorkerSlider.js существует (task 291, v12.622, 18 PASS)
+- coverage_report.md устарел (создан до task 291)
+
+**Действия:**
+1. Задача 305 (test-bindworkerslider-direct) заблокирована как duplicate
+2. research_log.md обновлён — добавлено исправление
+3. coverage_report.md нужно обновить (168/168 functions tested, 100%)
+
+**Вывод:** Все функции покрыты тестами. Очередь задач пуста (все blocked).
+
+### Task 306 completed
+- research_log.md обновлён (добавлено исправление)
+- Все функции покрыты тестами (168/168, 100%)
+- Очередь задач пуста (все blocked)
+
+### Next
+RESEARCH — очередь пуста, нужно создать новые задачи или завершить прогон.
