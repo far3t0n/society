@@ -1177,3 +1177,40 @@ Task 175 завершён (complete_task() обновляет статус). Ver
 
 ### Next
 PICK_TASK — task 176 (deploy-repo-push-to-origin, P1) first
+
+## 2026-12-09 05:08 UTC - PICK_TASK → BLOCK: task 179 (fix-computefoodproduction)
+
+**Phase:** PICK_TASK → block (задача нереализуема как поставлена)
+
+### Motivation
+Взял task 179 (P0, "срочный фикс"): computeFoodProduction() использует state.people
+вместо state.foodWorkers. Прочитал task-файл, js/state.js, js/slider-input.js, js/stick.js,
+js/game.js, js/config.js, историю git. Обнаружил, что задача опирается на unreverted работу.
+
+### Findings
+
+1. **state.foodWorkers НЕ присваивается нигде в runtime (P0, критично)**
+   - v12.491 (task 001 step 2/6) добавил `foodWorkers: 0` в DEFAULT_STATE
+   - Но step 3/6 ("прямое управление каждой ролью", commit f9a53f0) БЫЛ REVERTED
+     (efdc653) — 8 тестов FAIL, требовали обновления
+   - Сейчас `state.foodWorkers` читается ТОЛЬКО в DEFAULT_STATE + 2 тестах.
+     Ни один runtime-путь (slider, gameTick, killDeficit) его не пишет.
+
+2. **Слайдер 'еда' пишет НЕ foodWorkers, а woodWorkers/priests**
+   - setFoodSlider → unpinAndSetFood(value, labor): food=value, остаток → wood/sci
+   - food = labor - woodWorkers - priests (остаток, foodLabor())
+   - Текущая people-based модель ЕДИНСТВЕННАЯ рабочая; замена на foodWorkers=0
+     обнулит производство и уронит ~9 CPP-тестов + всю food-экономику.
+
+3. **Task 179 создан скриптом create_urgent_fix_task.py (commit 06bd71e)**
+   - Автор задачи не проверил, что step 3/6 reverted → задача нереализуема в текущем виде.
+
+### Actions
+- Заблокировал task 179 (block_task → tasks/done/blocked/task_179.md)
+- Git commit bb66f22 + push
+- research_log.md обновлён
+
+### Next
+RESEARCH (очередь пуста) — исследовать код, создать задачи. Приоритет: восстановить
+task 001 step 3/6 (прямое управление слайдером еды) ИЛИ признать people-based модель
+и удалить мёртвый foodWorkers из DEFAULT_STATE (CODING_RULES 11).
