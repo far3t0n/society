@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.535 (единая точка: js/config.js VERSION)
+- **Версия:** v12.536 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-08
 - **JS-файлы:** 21 (production), 317 (tests)
 - **Тесты:** 4835 PASS (node js/tests/run-all.js)
@@ -63,6 +63,7 @@ gameTick():
 ### Структура тестов
 - **js/tests/run-all.js** — запуск всех тестов (files array)
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
+- **js/tests/bug-detector.js** — fuzzing + invariants (500 seeds × 20 ticks, < 0.1s, в suite с v12.536)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
 - **js/tests/*.js** — 317 тестовых файлов (unit, boundary, integration)
 
@@ -101,6 +102,7 @@ gameTick():
 - **v12.530** — tickPanelEl() DOM-кэш для #tick-panel (task 089)
 - **v12.531** — tdRowListCache() кэш NodeList (task 090)
 - **v12.532** — remove dead tddeltaCellCacheTest() (task 092)
+- **v12.536** — bug-detector.js integration (task 100): fuzzing smoke в suite
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -108,4 +110,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-08 (v12.532)*
+*Документация обновлена: 2026-12-09 (v12.536)*

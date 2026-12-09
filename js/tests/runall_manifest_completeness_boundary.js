@@ -1,8 +1,9 @@
 // v12.458 (test-runall-manifest-completeness-boundary): полнота manifest-а run-all.js — точное соответствие files[] ↔ disk.
 // Gap: runall_manifest_boundary.js (v12.372) проверяет M0-M5 (orphans/broken paths/dupes/EXCLUDED stability/.js-only),
 // но НЕ проверяет: точное соответствие files[] (both directions), стабильность ×2, completeness.
-// NOTE: EXCLUDED-контракт v12.372: run-all.js/test_env.js/bug-detector.js/sim_env.js НЕ в suite;
-//       dom_smoke.js — В suite (integration smoke). Здесь используем фактический EXCLUDED из v12.372.
+// NOTE: EXCLUDED-контракт v12.372: run-all.js/test_env.js/sim_env.js НЕ в suite;
+//       dom_smoke.js — В suite (integration smoke);
+//       v12.536 (task-100): bug-detector.js добавлен в suite (fast smoke < 0.1s).
 const fs = require('fs'), path = require('path');
 const testsDir = __dirname;
 const runAllPath = path.join(testsDir, 'run-all.js');
@@ -31,16 +32,18 @@ function parseManifest() {
     return { entries, raw: runAll };
 }
 
-// Фактический EXCLUDED из runall_manifest_boundary.js v12.372 (M1): 5 файлов не в suite.
-// dom_smoke.js там числится EXCLUDED, но фактически В files[] — фиксируем контракт как есть (C11).
-const EXCLUDED = new Set(['run-all.js', 'test_env.js', 'bug-detector.js', 'sim_env.js']);
+// Фактический EXCLUDED v12.536 (task-100): 3 файла не в suite (bug-detector.js добавлен).
+const EXCLUDED = new Set(['run-all.js', 'test_env.js', 'sim_env.js']);
 const onDisk = fs.readdirSync(testsDir).filter(f => f.endsWith('.js'));
 const onDiskSet = new Set(onDisk);
 
-// C1-C4: EXCLUDED-файлы существуют на диске
+// C1-C3: EXCLUDED-файлы существуют на диске
 for (const excl of EXCLUDED) {
     check(`C${[...EXCLUDED].indexOf(excl) + 1}: EXCLUDED '${excl}' exists on disk`, onDiskSet.has(excl));
 }
+
+// C4: bug-detector.js (v12.536, task-100) существует на диске и в suite
+check('C4: bug-detector.js exists on disk', onDiskSet.has('bug-detector.js'));
 
 // C5: dom_smoke.js (formal EXCLUDED v12.372, фактический in-suite) существует на диске
 check('C5: dom_smoke.js exists on disk', onDiskSet.has('dom_smoke.js'));

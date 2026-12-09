@@ -1,22 +1,11 @@
 {
   "queue": [
     {
-      "id": 99,
-      "file": "/home/u/society/tasks/task_099.md",
-      "title": "fix-foodcap-var-to-const",
-      "priority": "P3"
-    },
-    {
-      "id": 100,
-      "file": "/home/u/society/tasks/task_100.md",
-      "title": "test-bug-detector-integration",
-      "priority": "P3"
-    },
-    {
       "id": 101,
       "file": "/home/u/society/tasks/task_101.md",
       "title": "refactor-game-tickdelta-extract",
-      "priority": "P2"
+      "priority": "P2",
+      "status": "pending"
     }
   ],
   "next_id": 102
