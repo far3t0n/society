@@ -803,3 +803,61 @@ RESEARCH — queue empty, need to audit code and create new tasks. Focus areas:
 - check_long_functions.py: 0 violations currently, but regression risk if new code added
 - Deploy sync: verify_deploy.sh passing, but state/current_task.json + task_queue.json change frequently (watch for drift)
 - Test coverage: 6306 PASS, 0 FAIL — healthy, but check_orphans shows 324 parsed vs 326 disk (2 files unregistered?)
+
+## 2026-12-09 08:55 UTC — RESEARCH (cron)
+
+**Phase:** RESEARCH (queue empty after task 229 completed)
+**Duration:** ~180s
+**Tasks:** none created
+
+### Motivation
+Queue empty (task 229 done, 225/227/228 resolved in previous run). Need fresh audit to find improvement targets.
+
+### Findings
+
+1. **Test file count drift (P3, RESOLVED in task 229)**
+   - architecture.md claimed 327 test files, reality: 324 in run-all.js, 326 on disk (327 incl. bug-report.json artifact)
+   - Task 229 fixed: architecture.md now says 324 (matches run-all.js)
+   - Disk shows 326 because: test_env.js + sim_env.js are helpers (not in suite), plus run-all.js itself = 327 total
+   - check_orphans.py correctly reports: parsed=324, disk=326 (excludes helpers via EXCLUDED set)
+   - Status: RESOLVED — docs synced, check_orphans PASS
+
+2. **No long functions (healthy)**
+   - check_long_functions.py: 0 violations (23 files scanned, all ≤20 lines)
+   - Largest files: state.js (163), ui.js (159), slider-input.js (138), main.js (132)
+   - These are multi-function files, not single-function violations
+
+3. **No untested functions (healthy)**
+   - audit_untested_funcs.py: 164 prod functions, 0 untested (all have ≥1 mention in tests)
+
+4. **Version sync (healthy)**
+   - config.js: v12.600
+   - architecture.md header: v12.600
+   - index.html cache-bust: ?v=v12.600
+   - All in sync
+
+5. **Tests PASS (healthy)**
+   - 6306 PASS, 0 FAIL (run-all.js)
+   - bug-detector.json: 0 violations
+
+6. **Deploy sync (healthy)**
+   - verify_deploy.sh: exit 0 (checked in previous run)
+
+### Actions
+- Audited code health: no new issues found
+- Queue empty, ready for next feature/refactor task
+
+### Next
+RESEARCH continues — need to find new improvement targets (tech debt, refactoring opportunities, test gaps). Current state is healthy, but opportunities may exist in:
+- state.js (163 lines): could be split into sub-modules (CODING_RULES 8)
+- ui.js (159 lines): orchestrator, could delegate more to render* functions
+- slider-input.js / slider-render.js: check if split is complete
+- Test coverage: 6306 PASS is good, but check for missing edge cases
+
+### Tasks Created (2026-12-09 08:56 UTC)
+- **task_230**: audit-state-js-split (P3) — state.js 163 lines, check split possibility
+- **task_231**: audit-ui-js-delegation (P3) — ui.js 159 lines, check delegation pattern
+- **task_232**: audit-slider-split-completeness (P3) — slider-input.js + slider-render.js, check split completeness
+
+### Next
+PICK_TASK — взять task 230 (audit-state-js-split). Это архитектурный аудит: проверить стоит ли делить state.js на подмодули.
