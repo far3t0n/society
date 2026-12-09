@@ -842,3 +842,54 @@ Task 162 (docs-changelog-missing-versions) completed: added v12.518-552 to archi
 
 ### Next
 PICK_TASK — task 163 (docs-changelog-phantom-and-missing, P2)
+
+## 2026-12-09 04:08 UTC - RESEARCH: Post-v12.572 audit (cron run)
+
+**Phase:** RESEARCH (queue empty after task 164, next_id=165)
+
+### Context
+Task 164 completed (cleanup bump-deploy.sh). Version v12.572. Queue empty, blocked directory has task_154 (research-visual-core, заблокирована — геймдизайн, требует user approval).
+
+### Findings
+
+1. **cache-bust STALE после task 163 (P1, ACTIVE BUG — пятый случай класса)**
+   - config.js VERSION: v12.572, но index.html все 23 скрипта ?v=v12.571
+   - Suite: 6305 PASS, 2 FAIL (cache_bust_sync_boundary.js)
+   - Deploy копия (/tmp/far3t0n.github.io/society/) тоже рассинхронизирована
+   - Причина: task 163 bumpнул config.js v12.571→v12.572, не синхронизировав index.html
+   - История класса: tasks 145, 150, 156, 160, 165 — все одинаковый паттерн
+   - Создана task 165: fix-cache-bust-sync-v12573 (P1)
+
+2. **Корневая проблема cache-bust: нет automated guard (P2)**
+   - 5 случаев бага за один день — системная проблема, не случайная
+   - Cron workflow bump-ит VERSION, но не синхронизирует ?v= автоматически
+   - bump-deploy.sh существовал, но не использовался (удалён в task 164 как stale)
+   - Тест cache_bust_sync_boundary.js есть, но FAIL не блокирует commit
+   - Создана task 166: fix-cron-workflow-cache-bust-guard (P2)
+
+3. **architecture.md footer STALE (P3)**
+   - Footer (line 155): "v12.571", но VERSION=v12.572
+   - Changelog содержит v12.572, но footer не обновлён
+   - Создана task 167: docs-architecture-footer-sync-v12573 (P3)
+
+4. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 TODO/FIXME/XXX markers в production
+   - 0 console.log в production
+   - 327 test files на диске, 324 в run-all.js (3 helpers) — OK
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files)
+
+5. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры, но требует решения пользователя
+
+### Actions
+- Созданы tasks 165-167
+- Queue зарегистрирован через task_manager.py register
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 165 (fix-cache-bust-sync-v12573, P1) first
