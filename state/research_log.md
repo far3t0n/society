@@ -638,3 +638,63 @@ Deploy drift: architecture.md footer v12.596 vs source v12.597, state/ files dif
 
 ### Next
 PICK_TASK — task 220 (fix-deploy-sync-v12597, P2): быстрый фикс, cp + git commit в deploy, verify exit 0. Разблокирует clean deploy state.
+
+## 2026-12-09 08:27 UTC — RESEARCH: post-220 audit
+
+**Phase:** RESEARCH (queue пуста после task 220 complete, next_id=221)
+
+**Context:**
+Tasks 217-220 завершены. Version v12.598. Source repo clean (HEAD=6b8179f).
+Deploy sync: OK (deploy git has v12.598 commit bfd47df).
+All 23 script tags in index.html use v12.598.
+
+### Findings
+
+1. **FALSE POSITIVE: cache-bust "mismatch" (P1 → blocked)**
+   - grep нашёл v12.303 в index.html → думал это cache-bust
+   - Реальность: v12.303 — это code comments (overflow: hidden/auto fix)
+   - Все 23 script tags: ?v=v12.598 ✅
+   - Action: task 221 blocked (false positive)
+
+2. **JSON.parse error handling: OK (не баг)**
+   - state.js:38-45 уже wrapped в try/catch
+   - logMsg('Save corrupted, using defaults') при ошибке
+   - sanitizeState() после parse
+   - Action: не Creating task
+
+3. **tools/ directory: не существует (не баг)**
+   - check_long_functions.py и audit_untested_funcs.py в scripts/
+   - Research log ссылся на tools/ но они в scripts/
+   - Action: не Creating task (tools never existed as tools/)
+
+4. **Changelog v12.596 gap: подтверждён (P3)**
+   - grep 'v12.596' architecture.md → MISSING
+   - v12.595 → v12.597 (пропущен 596)
+   - v12.596 = task 215 (commit 9041a13, refactor task_manager)
+   - Precedent: task 194 закрыл gaps 189-191
+   - Action: task 222 created (docs-changelog-v12596-gap, P3)
+
+5. **VERSION consistency: ✅**
+   - config.js: v12.598
+   - architecture.md header: v12.598
+   - index.html: 23x v12.598
+   - deploy: v12.598 (git bfd47df)
+
+6. **Code quality: ✅**
+   - 6306 JS tests PASS, 0 FAIL
+   - Git clean
+   - No TODO/FIXME/console.log in production
+
+7. **Task 221 block_task bug: обнаружен (P2)**
+   - tm.block_task(221, reason) → queue status остался pending
+   - Cause: block_task работает только с current_task, не queue
+   - Workaround: manual update queue + task file
+   - Action: создать task для fix block_task to handle queue items
+
+### Actions
+- Создан task 222 (docs-changelog-v12596-gap, P3)
+- Task 221 blocked (false positive, manual queue update)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 222 (docs-changelog-v12596-gap, P3): добавить запись v12.596 в changelog.

@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 221
+  "queue": [
+    {
+      "id": 221,
+      "file": "/home/u/society/tasks/task_221.md",
+      "title": "fix-cache-bust-sync-v12598",
+      "priority": "P1",
+      "status": "blocked"
+    },
+    {
+      "id": 222,
+      "file": "/home/u/society/tasks/task_222.md",
+      "title": "docs-changelog-v12596-gap",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 223,
+      "file": "/home/u/society/tasks/task_223.md",
+      "title": "fix-taskmanager-block-queue-items",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 224
 }
