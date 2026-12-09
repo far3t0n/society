@@ -116,5 +116,5 @@ console.log('    ✓ queue has 2 tasks');
 // Cleanup
 cleanup();
 
-console.log('✓ All tests passed');
+console.log('PASS  7/7 tests passed (help/created/file/queue/priority/steps/2-tasks)');
 process.exit(0);

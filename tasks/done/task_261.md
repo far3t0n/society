@@ -15,6 +15,6 @@ architecture.md header test count stale: 6412 PASS → real 6431 PASS (after tas
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 11:22
