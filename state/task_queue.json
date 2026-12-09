@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 237
+  "queue": [
+    {
+      "id": 237,
+      "file": "/home/u/society/tasks/task_237.md",
+      "title": "deploy-cleanup-duplicate-js",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 238,
+      "file": "/home/u/society/tasks/task_238.md",
+      "title": "task-manager-add-task-cli",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 239
 }

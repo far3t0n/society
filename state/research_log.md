@@ -1011,3 +1011,44 @@ Version v12.602. Source repo: clean (HEAD=5035000, pushed). Deploy: synced (4070
 
 ### Next
 PICK_TASK — task 236 (unblock-task-179-stale-foodworkers, P3): unblock obsolete task 179, cleanup blocked queue
+
+## 2026-12-09 09:17 UTC — RESEARCH: post-236 audit (queue пуста)
+
+**Phase:** RESEARCH (очередь пуста после task 236 complete, version v12.602)
+
+### Context
+Task 236 (unblock-task-179-stale-foodworkers) завершён в предыдущем прогоне (commit 8a20133 + 82407df). Queue пуста, next_id=237.
+
+### Findings
+
+1. **Deploy repo содержит мусор: дубликаты js+tests на верхнем уровне**
+   - /tmp/far3t0n.github.io/society/*.js — 23 production файла на верхнем уровне (actions.js, config.js...)
+   - /tmp/far3t0n.github.io/society/tests/ — 327 test файлов (git-ignored, но на диске)
+   - index.html грузит js/ подпапку — верхний уровень НЕ используется
+   - Причина: commit f0bd3ad (12-09 07:27) добавил дубликаты, e753198 (07:49) удалил из git, но файлы остались на диске
+   - verify_deploy.sh: EXIT=1 (state/current_task.json + task_queue.json differ) — после cp state/ синхронизировалось
+
+2. **Task manager: нет CLI для создания задач**
+   - add_task() есть в Python API, но CLI-команды `add_task` нет
+   - Cron-прогон может создавать задачи только через Python-код (tm.add_task())
+   - Это неудобно для автономной работы
+
+3. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans (check_orphans.py PASS)
+   - VERSION sync: v12.602 (config.js, architecture.md)
+   - Deploy: synced (после cp state/)
+
+4. **Blocked tasks: 3 (P3, низкий приоритет)**
+   - task_154 (research-visual-core): геймдизайн, ждёт user approval
+   - task_221 (false positive cache-bust): уже blocked
+   - task_227 (false positive resetTickCycle): уже blocked
+
+### Actions
+- Создана task 237 (deploy-cleanup-duplicate-js, P2): удалить дубликаты js+tests из deploy repo
+- Создана task 238 (task-manager-add-task-cli, P3): добавить CLI-команду add_task в task_manager.py
+- research_log.md обновлён (этот блок)
+
+### Next
+PICK_TASK — task 237 (deploy-cleanup-duplicate-js, P2): убрать мусор из deploy repo
