@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T06:19:55.762298"
+  "current_task": {
+    "id": 198,
+    "file": "/home/u/society/tasks/task_198.md",
+    "title": "cleanup-oneoff-research-findings",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T06:25:04.682057"
 }

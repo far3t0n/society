@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 198,
-      "file": "/home/u/society/tasks/task_198.md",
-      "title": "cleanup-oneoff-research-findings",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 199,
       "file": "/home/u/society/tasks/task_199.md",
       "title": "archive-done-old-tasks",
