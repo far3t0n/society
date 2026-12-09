@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 278,
-      "file": "/home/u/society/tasks/task_278.md",
-      "title": "browser-ui-validation",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 279,
       "file": "/home/u/society/tasks/task_279.md",
       "title": "code-metrics-report",
