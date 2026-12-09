@@ -1,5 +1,11 @@
 {
-  "current_task": null,
+  "current_task": {
+    "id": 126,
+    "file": "/home/u/society/tasks/task_126.md",
+    "title": "test-fmttick-subfunctions-direct",
+    "priority": "P3",
+    "status": "pending"
+  },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T01:20:41.498804"
+  "last_updated": "2026-12-09T01:23:11.646367"
 }
