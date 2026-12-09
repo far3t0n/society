@@ -990,3 +990,95 @@ Recent work: task 206 refactored task_manager.py (6 long functions → subfuncti
 ### Next
 PICK_TASK — task 208 (docs-footer-architecture-sync-v12592, P2): highest priority (footer drift классический баг, docs-only, низкий риск).
 
+
+## 2026-12-09 07:26 UTC - RESEARCH: post-209 audit (queue empty, next_id=210)
+
+**Phase:** RESEARCH (queue пуста после task 209, next_id=210)
+
+### Context
+Task 209 завершён (cleanup debug script). Version v12.592. Source repo clean (git status пустой после commit b42c296). Deploy synced (verify_deploy.sh exit 0). 6306 JS PASS.
+
+### Findings
+
+1. **Deploy repo drift RESOLVED (был P1)**
+   - verify_deploy.sh показывал DIFF: 4 archived scripts в deploy (audit_coverage.py и др.)
+   - Cause: task 207 архивировал scripts в source, но deploy не синхронизирован
+   - Fix: rm 4 scripts из deploy + git commit 235fce7 + push
+   - verify_deploy.sh: ✓ in sync
+
+2. **Live site: CDN lag (P3, не баг)**
+   - GitHub Pages servит v12.590 (CDN cache), origin/main = v12.592
+   - gameTick OK, нет ошибок в консоли
+   - CDN обновится сам (время TTL)
+
+3. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS: "0 функций >20 строк")
+   - 6306 JS PASS, 0 FAIL
+   - 0 orphans, 0 TODO/FIXME, 0 console.log в production
+   - VERSION sync: config.js=v12.592, architecture.md=v12.592, index.html=v12.592 (23 скрипта)
+   - task_manager.py: 6 функций >20 строк (post-206 refactor не полный, но CODING_RULES 2: "30 — ок с комментарием")
+
+4. **Git hygiene: ✅ чисто**
+   - Source repo: clean (HEAD=b42c296, pushed)
+   - Deploy repo: clean (HEAD=235fce7, pushed)
+   - Untracked scripts: 0 (task 209 cleanup)
+
+5. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Статус: заблокирована до решения user
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Deploy repo: commit 235fce7 (scripts sync) + push
+- Source repo: commit b42c296 (state post-209) + push
+- Задач не создано (код чистый, очередь пуста, blockers ясны)
+
+### Next
+Ожидание новых задач от user или разблокировка task 154. Система в стабильном состоянии: все тесты PASS, документация актуальна, deploy synced, cache-bust guard работает.
+
+
+## 2026-12-09 07:35 UTC - RESEARCH: post-212 audit (queue created)
+
+**Phase:** RESEARCH (queue пуста → созданы 3 задачи, next_id=213)
+
+### Context
+Task 209 завершён. Version v12.592. Source repo clean (b42c296). Deploy synced. 6306 JS PASS. Код чист, тесты зелёные.
+
+### Findings
+
+1. **task_manager.py: 5 функций всё ещё >20 строк (task 206 incomplete)**
+   - main(34), register_existing_tasks(34), _generate_task_content(29), add_task(24), _update_status_line(22)
+   - Task 206 закрыт, но refactor не полный — 5 функций остались
+   - CODING_RULES 2: 10-20 строк на функцию
+   - **Создана task 210 (P2)**
+
+2. **research_log.md: 57KB (рост с 33KB после task 190)**
+   - Архив был 59KB, лог вырос до 57KB за день
+   - Rotation нужен каждые 2-3 дня
+   - **Создана task 211 (P3)**
+
+3. **10 scripts без unit-тестов**
+   - sync_cache_bust.py, check_long_functions.py, verify_deploy.sh — критичные
+   - audit_untested_funcs.py показывает 0 untested funcs (но это prod funcs, не scripts)
+   - **Создана task 212 (P3)**
+
+4. **Code quality: ✅ чисто**
+   - 0 функций >20 строк в js/ (check_long_functions.py PASS)
+   - 6306 JS PASS, 0 FAIL
+   - 0 TODO/FIXME в production JS
+   - 0 console.log в production
+   - VERSION sync: config.js=v12.592, architecture.md=v12.592, index.html=v12.592
+
+5. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - Mockups exist в research/
+   - Статус: заблокирована до решения user
+
+### Actions
+- Созданы tasks 210-212
+- research_log.md обновлён (этот блок)
+
+### Next
+PICK_TASK — task 210 (refactor-taskmanager-remaining-funcs, P2): highest priority (CODING_RULES violation, docs-only risk low).
+

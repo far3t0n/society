@@ -55,24 +55,20 @@ class TaskManager:
     
     def _generate_task_content(self, task_id, title, description, steps=None):
         """Сгенерировать content для task файла"""
-        content = f"""# Task {task_id:03d}: {title}
+        header = f"# Task {task_id:03d}: {title}\n\n## Цель\n{description}\n\n## Контекст\n- Файлы: TBD\n- Баг/фича: TBD\n\n## Шаги\n"
+        steps_block = self._format_steps(steps)
+        footer = self._generate_task_footer()
+        return header + steps_block + footer
 
-## Цель
-{description}
+    def _format_steps(self, steps):
+        """Форматировать блок шагов для task файла"""
+        if not steps:
+            return "1. [ ] TBD\n"
+        return "".join(f"{i}. [ ] {step}\n" for i, step in enumerate(steps, 1))
 
-## Контекст
-- Файлы: TBD
-- Баг/фича: TBD
-
-## Шаги
-"""
-        if steps:
-            for i, step in enumerate(steps, 1):
-                content += f"{i}. [ ] {step}\n"
-        else:
-            content += "1. [ ] TBD\n"
-
-        content += f"""
+    def _generate_task_footer(self):
+        """Сгенерировать footer (критерии, статус, приоритет, дата)"""
+        return f"""
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
@@ -81,13 +77,12 @@ class TaskManager:
 ## Приоритет: {self._current_priority}
 ## Создано: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 """
-        return content
 
     def add_task(self, title, description, priority="P2", steps=None):
         """Добавить задачу в очередь"""
         queue_data = self.load_queue()
         task_id = queue_data["next_id"]
-        self._current_priority = priority  # сохраняем для _generate_task_content
+        self._current_priority = priority
 
         task_file = self.tasks_dir / f"task_{task_id:03d}.md"
         content = self._generate_task_content(task_id, title, description, steps)
@@ -135,17 +130,11 @@ class TaskManager:
         task_files = sorted(self.tasks_dir.glob("task_*.md"))
 
         for task_file in task_files:
-            # Извлечь ID из имени файла (task_116.md → 116)
-            try:
-                task_id = int(task_file.stem.split('_')[1])
-            except (IndexError, ValueError):
-                continue
-
-            if task_id in existing_ids:
+            task_id = self._parse_task_id(task_file)
+            if task_id is None or task_id in existing_ids:
                 continue
 
             title, priority = self._parse_task_file(task_file)
-
             queue_data["queue"].append({
                 "id": task_id,
                 "file": str(task_file),
@@ -154,12 +143,22 @@ class TaskManager:
                 "status": "pending"
             })
 
-        # Обновить next_id если нужно
-        max_id = max([t["id"] for t in queue_data["queue"]] + [queue_data["next_id"] - 1])
-        queue_data["next_id"] = max_id + 1
-
+        self._update_next_id(queue_data)
         self.save_queue(queue_data)
         return len(task_files)
+
+    def _parse_task_id(self, task_file):
+        """Извлечь ID из имени файла (task_116.md → 116). Возвращает None если не парсится."""
+        try:
+            return int(task_file.stem.split('_')[1])
+        except (IndexError, ValueError):
+            return None
+
+    def _update_next_id(self, queue_data):
+        """Обновить next_id если нужно (максимальный ID + 1)"""
+        if queue_data["queue"]:
+            max_id = max(t["id"] for t in queue_data["queue"])
+            queue_data["next_id"] = max(queue_data["next_id"], max_id + 1)
     
     def pick_task(self):
         """Взять первую задачу из очереди"""
@@ -206,22 +205,20 @@ class TaskManager:
         status_line = f"## Статус: done ({datetime.now().strftime('%Y-%m-%d')})"
         try:
             with open(task_file, 'r') as f:
-                task_content = f.read()
-
-            # Ищем и заменяем строку статуса (если есть)
-            if "## Статус: pending" in task_content:
-                task_content = task_content.replace("## Статус: pending", status_line)
-            else:
-                # Если строки нет — добавляем в конец перед последним пустым
-                lines = task_content.rstrip().split('\n')
-                lines.insert(-1, status_line)
-                task_content = '\n'.join(lines)
-
+                content = f.read()
+            content = self._replace_or_append_status(content, status_line)
             with open(task_file, 'w') as f:
-                f.write(task_content)
+                f.write(content)
         except Exception as e:
-            # Не блокировать complete при ошибке записи
             print(f"Warning: failed to update task status: {e}")
+
+    def _replace_or_append_status(self, content, status_line):
+        """Заменить или добавить строку статуса в content"""
+        if "## Статус: pending" in content:
+            return content.replace("## Статус: pending", status_line)
+        lines = content.rstrip().split('\n')
+        lines.insert(-1, status_line)
+        return '\n'.join(lines)
 
     def _move_to_done(self, task_file):
         """Task 175: обновить статус-строку и переместить task файл в done/."""
@@ -408,40 +405,48 @@ def _print_usage():
     print("  register       - синхронизировать очередь с task_*.md на диске")
 
 
+_COMMANDS = {
+    "phase":    lambda tm, argv: _cmd_phase(tm),
+    "pick":     lambda tm, argv: _cmd_pick(tm),
+    "status":   lambda tm, argv: _cmd_status(tm),
+    "queue":    lambda tm, argv: _cmd_queue(tm),
+    "register": lambda tm, argv: _cmd_register(tm),
+}
+
+_ARG_COMMANDS = {
+    "complete": (_cmd_complete, 3, "complete <task_id>"),
+    "block":    (_cmd_block, 4, "block <task_id> <reason>"),
+}
+
+
+def _dispatch(tm, cmd, argv):
+    """Диспетчер команд: таблица простых команд + аргументные."""
+    if cmd in _COMMANDS:
+        _COMMANDS[cmd](tm, argv)
+        return
+    if cmd in _ARG_COMMANDS:
+        fn, min_len, usage = _ARG_COMMANDS[cmd]
+        if len(argv) < min_len:
+            print(f"Usage: task_manager.py {usage}")
+            return
+        if cmd == "complete":
+            fn(tm, int(argv[2]))
+        else:
+            fn(tm, int(argv[2]), " ".join(argv[3:]))
+        return
+    print(f"Unknown command: {cmd}")
+
+
 def main():
     """CLI interface — dispatcher"""
     import sys
-
-    tm = TaskManager()
 
     if len(sys.argv) < 2:
         _print_usage()
         return
 
-    cmd = sys.argv[1]
-
-    if cmd == "phase":
-        _cmd_phase(tm)
-    elif cmd == "pick":
-        _cmd_pick(tm)
-    elif cmd == "complete":
-        if len(sys.argv) < 3:
-            print("Usage: task_manager.py complete <task_id>")
-            return
-        _cmd_complete(tm, int(sys.argv[2]))
-    elif cmd == "block":
-        if len(sys.argv) < 4:
-            print("Usage: task_manager.py block <task_id> <reason>")
-            return
-        _cmd_block(tm, int(sys.argv[2]), " ".join(sys.argv[3:]))
-    elif cmd == "status":
-        _cmd_status(tm)
-    elif cmd == "queue":
-        _cmd_queue(tm)
-    elif cmd == "register":
-        _cmd_register(tm)
-    else:
-        print(f"Unknown command: {cmd}")
+    tm = TaskManager()
+    _dispatch(tm, sys.argv[1], sys.argv)
 
 
 if __name__ == "__main__":
