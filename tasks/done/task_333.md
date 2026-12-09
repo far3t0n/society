@@ -16,6 +16,6 @@ API_REFERENCE.md содержит 22 модуля, но production JS файло
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 15:16
