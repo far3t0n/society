@@ -301,78 +301,108 @@ class TaskManager:
             f.write("\n")
 
 
+def _cmd_phase(tm):
+    """Команда phase: показать текущую фазу"""
+    print(tm.get_next_phase())
+
+
+def _cmd_pick(tm):
+    """Команда pick: взять задачу из очереди"""
+    task = tm.pick_task()
+    if task:
+        print(f"Picked task {task['id']}: {task['title']}")
+    else:
+        print("No tasks in queue")
+
+
+def _cmd_complete(tm, task_id):
+    """Команда complete <id>: завершить задачу"""
+    if tm.complete_task(task_id):
+        print(f"Task {task_id} completed")
+        # Task 169: git add state/ tasks/ architecture.md перед коммитом
+        import subprocess
+        repo_root = Path(__file__).parent
+        subprocess.run(["git", "add", "state/", "tasks/", "architecture.md"], cwd=repo_root)
+    else:
+        print(f"Task {task_id} not completed (no current task or id mismatch)")
+
+
+def _cmd_block(tm, task_id, reason):
+    """Команда block <id> <reason>: заблокировать задачу"""
+    tm.block_task(task_id, reason)
+    print(f"Task {task_id} blocked: {reason}")
+
+
+def _cmd_status(tm):
+    """Команда status: показать статус"""
+    state = tm.load_current()
+    print(f"Phase: {state['phase']}")
+    if state['current_task']:
+        print(f"Current task: {state['current_task']['id']} - {state['current_task']['title']}")
+        print(f"Status: {state['current_task'].get('status', 'pending')}")
+    else:
+        print("Current task: None")
+
+
+def _cmd_queue(tm):
+    """Команда queue: показать очередь задач"""
+    queue_data = tm.load_queue()
+    print(f"Queue ({len(queue_data['queue'])} tasks):")
+    for task in queue_data['queue']:
+        print(f"  {task['id']}: {task['title']} [{task['priority']}] ({task['status']})")
+
+
+def _cmd_register(tm):
+    """Команда register: синхронизировать очередь с task_*.md на диске"""
+    n = tm.register_existing_tasks()
+    print(f"Registered {n} task files from disk into queue")
+
+
+def _print_usage():
+    """Показать справку по командам"""
+    print("Usage: task_manager.py <command> [args]")
+    print("Commands:")
+    print("  phase          - показать текущую фазу")
+    print("  pick           - взять задачу из очереди")
+    print("  complete <id>  - завершить задачу")
+    print("  block <id> <reason> - заблокировать задачу")
+    print("  status         - показать статус")
+    print("  queue          - показать очередь")
+    print("  register       - синхронизировать очередь с task_*.md на диске")
+
+
 def main():
-    """CLI interface"""
+    """CLI interface — dispatcher"""
     import sys
-    
+
     tm = TaskManager()
-    
+
     if len(sys.argv) < 2:
-        print("Usage: task_manager.py <command> [args]")
-        print("Commands:")
-        print("  phase          - показать текущую фазу")
-        print("  pick           - взять задачу из очереди")
-        print("  complete <id>  - завершить задачу")
-        print("  block <id> <reason> - заблокировать задачу")
-        print("  status         - показать статус")
-        print("  queue          - показать очередь")
-        print("  register       - синхронизировать очередь с task_*.md на диске")
+        _print_usage()
         return
-    
+
     cmd = sys.argv[1]
-    
+
     if cmd == "phase":
-        print(tm.get_next_phase())
-    
+        _cmd_phase(tm)
     elif cmd == "pick":
-        task = tm.pick_task()
-        if task:
-            print(f"Picked task {task['id']}: {task['title']}")
-        else:
-            print("No tasks in queue")
-    
+        _cmd_pick(tm)
     elif cmd == "complete":
         if len(sys.argv) < 3:
             print("Usage: task_manager.py complete <task_id>")
             return
-        task_id = int(sys.argv[2])
-        if tm.complete_task(task_id):
-            print(f"Task {task_id} completed")
-            # Task 169: git add state/ tasks/ architecture.md перед коммитом
-            import subprocess
-            repo_root = Path(__file__).parent
-            subprocess.run(["git", "add", "state/", "tasks/", "architecture.md"], cwd=repo_root)
-        else:
-            print(f"Task {task_id} not completed (no current task or id mismatch)")
-    
+        _cmd_complete(tm, int(sys.argv[2]))
     elif cmd == "block":
         if len(sys.argv) < 4:
             print("Usage: task_manager.py block <task_id> <reason>")
             return
-        task_id = int(sys.argv[2])
-        reason = " ".join(sys.argv[3:])
-        tm.block_task(task_id, reason)
-        print(f"Task {task_id} blocked: {reason}")
-    
+        _cmd_block(tm, int(sys.argv[2]), " ".join(sys.argv[3:]))
     elif cmd == "status":
-        state = tm.load_current()
-        print(f"Phase: {state['phase']}")
-        if state['current_task']:
-            print(f"Current task: {state['current_task']['id']} - {state['current_task']['title']}")
-            print(f"Status: {state['current_task'].get('status', 'pending')}")
-        else:
-            print("Current task: None")
-    
+        _cmd_status(tm)
     elif cmd == "queue":
-        queue_data = tm.load_queue()
-        print(f"Queue ({len(queue_data['queue'])} tasks):")
-        for task in queue_data['queue']:
-            print(f"  {task['id']}: {task['title']} [{task['priority']}] ({task['status']})")
-    
+        _cmd_queue(tm)
     elif cmd == "register":
-        n = tm.register_existing_tasks()
-        print(f"Registered {n} task files from disk into queue")
-    
+        _cmd_register(tm)
     else:
         print(f"Unknown command: {cmd}")
 
