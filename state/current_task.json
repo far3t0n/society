@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 327,
-    "file": "/home/u/society/tasks/task_327.md",
-    "title": "docs-arch-test-count-sync",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T15:03:08.001555"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T15:03:50.619154"
 }

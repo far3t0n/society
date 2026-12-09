@@ -17,6 +17,6 @@ architecture.md header: '340 (tests)' и 'js/tests/*.js — 340 тестовых
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 14:58
