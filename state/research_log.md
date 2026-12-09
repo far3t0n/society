@@ -1089,3 +1089,50 @@ All previous tasks completed (172 done). Queue empty. Fresh audit after recent f
 
 ### Next
 PICK_TASK — task 173 (deploy-repo-commit-workflow-fix, P1)
+## 2026-12-09 04:45 UTC - RESEARCH: post-173 audit (queue empty, next_id=174)
+
+**Phase:** RESEARCH
+
+### Context
+Task 173 завершён (deploy_commit.sh создан, deploy repo committed+pushed). Очередь пуста.
+Этот прогон: верификация состояния +fresh audit.
+
+### Findings
+
+1. **bug-report.json — хронический diff source↔deploy (P2, ПОВТОРЯЕТСЯ)**
+   - bug-detector.js пишет bug-report.json в js/tests/ при КАЖДОМ прогоне suite
+   - Файл в .gitignore source, но ОТСЛЕЖИВАЕТСЯ deploy repo (закоммичен в b4e23dd/a012765)
+   - verify_deploy.sh (директорный diff js/) ловит его КАЖДЫЙ прогон → ложный alert
+   - Task 173 "починил" только один раз; через 5 минут новый прогон suite → снова diff
+   - Fix: untrack в deploy repo (git rm --cached) + добавить в deploy .gitignore
+     ИЛИ exclude в verify_deploy.sh
+   - Сейчас: manual cp + commit d071d7b → verify exit 0 (временно)
+
+2. **Task 171/172: moved to done/ без complete_task (P3, lifecycle)**
+   - commit cc9fe2e сделал `tasks/{ => done}/task_171.md, task_172.md` (rename)
+     но НЕ через task_manager complete → internal status остался "pending"
+   - Фактически 172 выполнен (stray .py удалены из deploy, проверено), 171 superseded task 173
+   - 173 зафиксировал это в research_log, но файлы не приведены в порядок
+   - Записать результат в 171/172 (статус + ссылка на 173) — docs fix
+
+3. **119 done/-файлов со статусом "pending" (P3, systemic)**
+   - add_task() пишет "## Статус: pending" в файл; complete_task() НЕ обновляет его
+   - Мусорный сигнал внутри done/ (119 из 145 файлов)
+   - Реальный lifecycle живёт в state/*.json, не в .md — но файлы вводят в заблуждение
+   - Fix (мал): complete_task() дописывает "## Статус: done" в файл перед rename
+     (тест T1 в test_task_manager_complete.py проверит)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк, 0 orphans, cache-bust sync OK (23 × v12.576)
+   - Source git clean, deploy repo clean+pushed (d071d7b)
+   - VERSION sync: config.js == architecture.md == index.html (v12.576)
+
+### Actions
+- Research log обновлён
+- Созданы задачи 174-176 (deploy .gitignore fix, docs status sync)
+- verify_deploy.sh → exit 0 (временно, manual cp+commit)
+
+### Next
+PICK_TASK — task 174 (deploy-repo-gitignore-bug-report, P2): убрать bug-report.json
+из-под отслеживания deploy repo, чтобы verify_deploy.sh перестал ложно срабатывать.
