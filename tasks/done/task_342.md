@@ -17,6 +17,6 @@ Performance profiling tickdelta-render.js. Measure render time (performance.now(
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 15:46
