@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 282
+  "queue": [
+    {
+      "id": 283,
+      "file": "/home/u/society/tasks/task_283.md",
+      "title": "test-gamejs-save-load-integration",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 284,
+      "file": "/home/u/society/tasks/task_284.md",
+      "title": "research-browser-vision-ui",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 285,
+      "file": "/home/u/society/tasks/task_285.md",
+      "title": "audit-orphans-check",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 286
 }
