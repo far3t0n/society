@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 144,
-      "file": "/home/u/society/tasks/task_144.md",
-      "title": "audit-css-inline-styles",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 145
 }
