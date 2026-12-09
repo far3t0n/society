@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 142,
-      "file": "/home/u/society/tasks/task_142.md",
-      "title": "audit-performance-tick",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 143,
       "file": "/home/u/society/tasks/task_143.md",
       "title": "test-edge-cases-computefood",
