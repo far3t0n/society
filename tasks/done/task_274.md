@@ -17,6 +17,6 @@ Deploy repo out of sync: state/ differs (current_task.json, research_log.md, tas
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 12:17

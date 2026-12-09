@@ -19,4 +19,5 @@ architecture.md stale: footer v12.615 (header v12.621), changelog gap v12.619-62
 
 ## Статус: implemented (awaiting test+commit)
 ## Приоритет: P2
+## Статус: done (2026-12-09)
 ## Создано: 2026-12-09 12:17
