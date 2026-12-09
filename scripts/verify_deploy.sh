@@ -46,6 +46,21 @@ for item in $CHECK_DIRS; do
     fi
 done
 
+# Проверка git sync: unpushed commits vs origin/main
+# ВАЖНО: git repo в родителе DEPLOY_DIR (/tmp/far3t0n.github.io), не в society/
+GIT_REPO_DIR="$(dirname "$DEPLOY_DIR")"
+echo ""
+echo "=== Git Sync Check ==="
+UNPUSHED=$(git -C "$GIT_REPO_DIR" log origin/main..HEAD --oneline 2>/dev/null | grep -c .)
+if [ "$UNPUSHED" -gt 0 ]; then
+    echo "✗ Deploy repo has $UNPUSHED unpushed commit(s) vs origin/main:"
+    git -C "$GIT_REPO_DIR" log origin/main..HEAD --oneline | head -5
+    echo "  → Pages servит СТАРУЮ версию. Запушь: git -C $GIT_REPO_DIR push origin main"
+    EXIT_CODE=1
+else
+    echo "✓ Deploy repo in sync with origin/main"
+fi
+
 echo ""
 if [ $EXIT_CODE -eq 0 ]; then
     echo "✓ Deploy is in sync with source"

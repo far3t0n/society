@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 177,
-      "file": "/home/u/society/tasks/task_177.md",
-      "title": "verify-deploy-check-git-sync",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 178,
       "file": "/home/u/society/tasks/task_178.md",
       "title": "cleanup-done-task-status-lines",
@@ -20,7 +13,14 @@
       "title": "deploy-repo-gitignore-bug-report",
       "priority": "P2",
       "status": "pending"
+    },
+    {
+      "id": 179,
+      "file": "/home/u/society/tasks/task_179.md",
+      "title": "fix-computefoodproduction-uses-foodworkers",
+      "priority": "P0",
+      "status": "pending"
     }
   ],
-  "next_id": 179
+  "next_id": 180
 }
