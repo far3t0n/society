@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 116,
-      "file": "/home/u/society/tasks/task_116.md",
-      "title": "test-buildupgradebtnhtml-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 117,
       "file": "/home/u/society/tasks/task_117.md",
       "title": "test-applyupgradebtnstate-boundary",
