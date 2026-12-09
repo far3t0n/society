@@ -99,3 +99,58 @@ Task 094 (chore: commit task-095 done-state + next_id fix) completed successfull
 PICK_TASK — take task 95 (docs sync, low risk, high value for documentation accuracy)
 
 ---
+
+---
+
+## 2026-12-09 00:01 UTC - RESEARCH: Found critical bug + orphan files + stale docs
+
+**Phase:** RESEARCH (queue empty after task-095 completion)
+
+### Context
+Task 095 (integration-test-tickdelta-cache) completed in commit 0e64689 (v12.533). Queue emptied. Research phase to identify next work.
+
+### Findings
+
+1. **CRITICAL: bug-detector.js broken (ReferenceError)**
+   - File: `js/tests/bug-detector.js` (standalone fuzzing tool, NOT in run-all.js manifest)
+   - Error: `ReferenceError: computeFoodDeficit is not defined` at line 445
+   - Root cause: bug-detector.js line 48 builds its own `files` list: `['config.js','state.js','actions.js',...,'sliders.js',...]` — MISSING slider-cache.js, slider-render.js, slider-input.js (extracted in v12.516 task 070)
+   - test_env.js FILES (line 11) is correct and includes all modules
+   - Impact: bug-detector cannot run (500 seeds × 20 ticks → crash on first gameTick)
+   - Priority: **P1** (tool is broken, blocks fuzz testing)
+
+2. **8 orphan task files in tasks/ (untracked in git)**
+   - Files: task_075.md, task_078.md, task_079.md, task_080.md, task_081.md, task_082.md, task_085.md, task_086.md
+   - All exist in tasks/done/ (verified: `diff` shows identical content)
+   - Cause: files moved to done/ via `git mv` but originals not removed from working tree
+   - Impact: `git status` shows untracked files (noise), risk of confusion
+   - Priority: **P2** (housekeeping, low risk)
+
+3. **architecture.md test counts stale again**
+   - Claims: "317 (tests)", "4835 PASS"
+   - Reality: 317 files on disk, but run-all.js manifest = 309 unique files
+   - 6 files outside manifest: bug-detector.js (standalone), doPrestige_reset_contract.js, initSliders_boundary.js, isPinned_boundary.js, sim_env.js (factory), tickcycle-dashlen-config-boundary.js
+   - Question: which of the 6 should be in run-all.js manifest?
+   - Priority: **P2** (docs accuracy)
+
+4. **No long functions** (verified via scripts/long_funcs_scan.py)
+   - All functions <25 lines
+   - CODING_RULES (10-20 lines) respected
+
+5. **Next ID collision fixed**
+   - state/task_queue.json had next_id=95, but task_095.md already existed in done/
+   - Fixed: next_id → 97 (after creating tasks 96-98)
+
+### Actions
+
+- Created task 96 (P1): fix-bug-detector-filelist — replace stale files list with test_env.js FILES
+- Created task 97 (P2): architecture-md-test-counts-sync — verify 6 files outside manifest, update docs
+- Created task 98 (P3): research-ui-cache-invalidation-audit — find caches without invalidate (stale-DOM risk)
+- Fixed next_id collision (95 → 97)
+- Removed duplicate task 96 (cleanup-orphan-task-files) — orphan files cleanup folded into task 97 scope if needed
+
+### Next
+
+PICK_TASK — take task 96 (fix-bug-detector-filelist, P1, unblocks fuzz testing)
+
+---

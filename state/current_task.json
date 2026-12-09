@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-08T23:58:12.909200"
+  "current_task": {
+    "id": 96,
+    "file": "/home/u/society/tasks/task_096.md",
+    "title": "fix-bug-detector-filelist",
+    "priority": "P1",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T00:03:06.889723"
 }

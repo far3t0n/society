@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 95
+  "queue": [
+    {
+      "id": 97,
+      "file": "/home/u/society/tasks/task_097.md",
+      "title": "architecture-md-test-counts-sync",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 98,
+      "file": "/home/u/society/tasks/task_098.md",
+      "title": "research-ui-cache-invalidation-audit",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 97
 }
