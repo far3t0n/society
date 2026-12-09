@@ -47,6 +47,7 @@ gameTick():
   - applyGrowth(food) — рост при net>0 (integer people)
 - tickScience() — наука: scienceRate() + runSci (формула: priests × PRIEST_MULT × prestigeMult())
 - clampRoles() — ограничение ролей по people (priests+ww scale)
+  - v12.609 (task 250): scaleRolesDown() — proportional scaling priests+ww к people (вынесено из clampRoles для clarity)
 - saveState() — сохранение в localStorage
 - updateUI() — рендеринг DOM
 - tickFlash() — визуальный feedback (пульс UI)
