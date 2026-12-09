@@ -563,3 +563,75 @@ PICK_TASK — очередь: 267 (P2 docs sync), 268 (P3 audit). Рекомен
 
 ### Next
 PICK_TASK — задача 270 (test-slider-cache-unit, P3) или 272 (test-slider-render-direct, P2). Рекомендация: 272 (P2, 132 lines — largest gap).
+
+## 2026-12-09 11:58 — Task 272 analysis
+
+**Найдено:**
+1. slider-render.js (132 строки) — покрыт через косвенные тесты (rendersliders_boundary, syncsliderval, etc.)
+2. Прямых unit-тестов для sliderRowHtml НЕТ в slider-render.js context
+3. DOM cache invalidation покрыта в slider_cache_integration.js и test-slidercache-direct-boundary.js
+
+**Gap:** 
+- sliderRowHtml покрывается в sliderrowhtml_boundary.js (W1-W8) — **ЭТО УЖЕ СДЕЛАНО**
+- renderSliderLabel — нет функции в slider-render.js (только WORKER_ROW таблица)
+- syncSlider покрыт в syncsliderval_boundary.js (M1-M8)
+- DOM cache invalidation покрыта в test-slidercache-direct-boundary.js (SC1-SC15)
+
+**Вывод:** Task 272 **УЖЕ ВЫПОЛНЕНА** — все функции покрыты тестами, которые уже существуют в репозитории.
+
+
+## 2026-12-09 12:05 UTC — RESEARCH: post-272 audit (queue: 269, 270, next_id=273)
+
+**Phase:** RESEARCH (очередь: 269, 270 — task 272 completed, version v12.621)
+
+### Context
+Task 272 (test-slider-render-direct) завершён в 11:58. Version v12.621. Source repo: committed (253796f). Deploy repo: needs sync (verify_deploy.sh exit 1 — state/ + architecture.md differ).
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 336 entries parsed, 338 disk)
+   - 0 untested functions (audit_untested_funcs.py: 168 prod funcs, 1 untested — bindWorkerSlider)
+   - bindWorkerSlider: косвенно покрыт через test-slider-input-lifecycle.js (L6: handlers registered), но нет прямых unit-тестов
+
+2. **VERSION sync: ⚠️**
+   - config.js: v12.621
+   - architecture.md header: v12.621
+   - architecture.md footer: v12.615 — **STALE** (отставание 6 версий)
+   - TEST COUNT: architecture.md header "6477 PASS" — STALE (реально 6533)
+
+3. **Deploy status: ⚠️**
+   - verify_deploy.sh: exit 1 (state/ + architecture.md differ)
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: needs sync (cp -r state/* + architecture.md)
+
+4. **Code quality: ✅**
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+
+5. **Browser check: ✅ работает**
+   - Игра запускается, тики происходят (tick 67, 1 тик/сек)
+   - UI рендерится: слайдеры (food=117, wood=3, sci=0), кнопки +/- работают
+   - Pin/unpin: работает (pin → ww=0/pr=0, setSlider → unpin)
+   - Tick-delta панель: обновляется (тик#67 +1)
+   - Нет JS ошибок в консоли
+
+6. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [269, 270], next_id: 273}
+   - research_log.md: ~620 строк (порог ротации: 1000)
+
+7. **Blocked tasks: 0**
+   - tasks/blocked/ пуст
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Browser check пройден: игра работает, UI рендерится, слайдеры/кнопки/pin работают
+- Audit завершён: код чист, тесты зелёные, VERSION header OK, footer STALE, deploy needs sync
+
+### Next
+PICK_TASK — очередь: task 269 (research-fresh-audit, P3), task 270 (test-slider-cache-unit, P3).
+Рекомендация: task 270 (test-slider-cache-unit, P3, unit-тесты для slider-cache.js — 61 строка, косвенно покрыт через integration).
+

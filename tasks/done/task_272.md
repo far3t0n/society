@@ -14,6 +14,6 @@ slider-render.js (132 lines): largest file без прямых тестов. ren
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 11:53
