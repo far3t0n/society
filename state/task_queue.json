@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 128,
-      "file": "/home/u/society/tasks/task_128.md",
-      "title": "check-slider-input-long-funcs",
-      "priority": "P4",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 129
 }
