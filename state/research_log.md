@@ -957,3 +957,57 @@ Deploy repo: DIRTY (5 modified files: index.html, config.js, current_task.json, 
 
 ### Next
 PICK_TASK — взять task 233 (deploy sync, P1, блокирует live site)
+
+## 2026-12-09 09:11 UTC — RESEARCH: post-235 audit (queue empty, next_id=236)
+
+**Phase:** RESEARCH (queue пуста после task 235, version v12.602)
+
+### Context
+Tasks 233-235 завершены (deploy-commit-missing-v12601, docs-architecture-slider-modules, docs-changelog-task-232).
+Version v12.602. Source repo: clean (HEAD=5035000, pushed). Deploy: synced (407010a, verify exit 0).
+
+### Findings
+
+1. **Task 179 (blocked, P0): устарел — foodWorkers удалён (P2 cleanup)**
+   - Task 179 требует computeFoodProduction() использовать state.foodWorkers
+   - Reality: foodWorkers УДАЛЁН из DEFAULT_STATE в task 180 (v12.579, 11→10 ключей)
+   - Текущая формула: state.people × eff — это геймдизайн (все люди работают)
+   - Task 179 основан на предположении foodWorkers = активная сущность, но оно dead
+   - Decision: unblock task 179 с reason "foodWorkers removed in task 180, formula is correct (state.people = геймдизайн)"
+
+2. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - 164 prod funcs, 0 untested (audit_untested_funcs.py: 0)
+
+3. **VERSION sync: ✅**
+   - config.js: v12.602
+   - architecture.md header: v12.602
+   - architecture.md footer: v12.602
+   - index.html cache-bust: ?v=v12.602 (23 скрипта)
+
+4. **Deploy: ✅ synced**
+   - verify_deploy.sh: exit 0
+   - Git sync: no unpushed, not behind origin/main
+   - Live site: v12.602 (GitHub Pages обновится автоматически)
+
+5. **Research log: 959 строк (OK, требует ротации при >1000)**
+   - Archive: 1854 строк (research_log_archive.md)
+   - Log manageable, ротация не требуется (порог 1000)
+
+6. **Blocked tasks: 4 (P3, низкий приоритет)**
+   - task_154 (research-visual-core): геймдизайн, ждёт user approval
+   - task_179 (fix-computefoodproduction-uses-foodworkers): устарел, foodWorkers удалён → unblock
+   - task_221 (false positive cache-bust): уже blocked в research log
+   - task_227 (false positive resetTickCycle): уже blocked в research log
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Создана task 236 (unblock-task-179-stale-foodworkers, P3): unblock task 179 с объяснением foodWorkers removed
+- Audit завершён: код чист, тесты зелёные, deploy synced
+
+### Next
+PICK_TASK — task 236 (unblock-task-179-stale-foodworkers, P3): unblock obsolete task 179, cleanup blocked queue

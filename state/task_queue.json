@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 236
+  "queue": [
+    {
+      "id": 236,
+      "file": "/home/u/society/tasks/task_236.md",
+      "title": "unblock-task-179-stale-foodworkers",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 237
 }
