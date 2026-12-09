@@ -157,12 +157,34 @@ class TaskManager:
         return False
     
     def block_task(self, task_id, reason):
-        """Заблокировать задачу"""
+        """Заблокировать задачу. Возвращает True если успех, False иначе.
+        v12.539 (fix-taskmanager-block-deadlock): block должен очищать current_task,
+        иначе get_next_phase() вечно возвращает ROLLBACK (deadlock). Блокировка =
+        отказ от задачи: файл остаётся на месте (со статусом blocked), current сбрасывается."""
         state = self.load_current()
         if state["current_task"] and state["current_task"]["id"] == task_id:
-            state["current_task"]["status"] = "blocked"
-            state["current_task"]["block_reason"] = reason
+            task = state["current_task"]
+            task["status"] = "blocked"
+            task["block_reason"] = reason
+            # Сохранить blocked-задачу в tasks/done/blocked/ (для трассировки)
+            task_file = Path(task["file"])
+            blocked_dir = self.tasks_dir / "done" / "blocked"
+            blocked_dir.mkdir(parents=True, exist_ok=True)
+            if task_file.exists():
+                task_file.rename(blocked_dir / task_file.name)
+            # Обновить очередь (пометить blocked, не удалять — для истории)
+            queue_data = self.load_queue()
+            for t in queue_data["queue"]:
+                if t["id"] == task_id:
+                    t["status"] = "blocked"
+                    t["block_reason"] = reason
+            self.save_queue(queue_data)
+            # Сбросить current → фаза пойдёт дальше (PICK_TASK или RESEARCH)
+            state["current_task"] = None
+            state["phase"] = "PICK_TASK"
             self.save_current(state)
+            return True
+        return False
     
     def get_next_phase(self):
         """Определить следующую фазу"""

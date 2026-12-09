@@ -1,19 +1,12 @@
 {
   "queue": [
     {
-      "id": 82,
-      "file": "/home/u/society/tasks/task_082.md",
-      "title": "tickdelta-panel-getElementById",
+      "id": 106,
+      "file": "/home/u/society/tasks/task_106.md",
+      "title": "fix-testenv-double-load-foodcap",
       "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 99,
-      "file": "/home/u/society/tasks/task_099.md",
-      "title": "fix-foodcap-var-to-const",
-      "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 106
+  "next_id": 107
 }

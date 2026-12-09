@@ -231,3 +231,19 @@ Task 101 (tickdelta.js → 3 подмодуля) completed in commit cb1584e (v1
 ### Next
 
 PICK_TASK — take task 102 (docs sync, low risk, improves documentation accuracy)
+
+## 2026-12-09 00:26 (cron PICK_TASK/ROLLBACK)
+### Task 099 (fix-foodcap-var-to-const) — ЗАБЛОКИРОВАНА (невалидна)
+- var _foodCapCache в foodcap.js:22 использован НАМЕРЕННО (комментарий v12.480).
+- Root-cause: test_env.js грузит foodcap.js + territory.js ДВАЖДЫ — они уже в FILES (base, строка 11), но 15 тестов передают их снова в extraFiles.
+- Подтверждено эмпирически: `new Function('let _y=1; let _y=2;')` → SyntaxError "already declared". var hoisting пропускает, let — нет.
+- Вывод: var→let невозможен пока не устранена двойная загрузка. Создана task_106 (fix-testenv-double-load-foodcap, P2).
+
+### Баг infrastructure: task_manager.py block() deadlock
+- Старый block() только ставил status=blocked, НЕ очищал current_task.
+- get_next_phase() при current_task!=null + status=blocked → всегда ROLLBACK. Deadlock.
+- Исправлено: block() теперь переносит файл в done/blocked/, очищает current_task, фаза → PICK_TASK.
+
+### Состояние
+- Очередь: 1 задача (106).
+- Git dirty: task_081 complete не закоммичен (пред. прогон) + правки task_manager.py.
