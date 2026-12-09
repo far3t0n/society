@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 179,
-      "file": "/home/u/society/tasks/task_179.md",
-      "title": "fix-computefoodproduction-uses-foodworkers",
-      "priority": "P0",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 180
 }
