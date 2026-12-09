@@ -33,13 +33,6 @@
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
     },
     {
-      "id": 313,
-      "file": "/home/u/society/tasks/task_313.md",
-      "title": "cleanup-deploy-stale-files",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 314,
       "file": "/home/u/society/tasks/task_314.md",
       "title": "docs-architecture-changelog-missing-entries",

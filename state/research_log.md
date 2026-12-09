@@ -636,3 +636,31 @@ research_log.md: 580 строк. Проверить нужны ли действ
 
 ### Next
 PICK_TASK — очередь: 312, 313, 314, 315. Взять 312 (P2, cleanup blocked files — быстро).
+
+## 2026-12-09 13:58 — Task 312: cleanup-blocked-task-files (PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT (полный цикл)
+
+### Motivation
+Задача 312: переместить 4 blocked task-файла (287, 288, 297, 299) из tasks/ в tasks/done/blocked/.
+Быстрая задача — cleanup orphan-файлов.
+
+### Actions
+1. **IMPLEMENT:** mv tasks/task_{287,288,297,299}.md → tasks/done/blocked/
+2. **TEST:** node js/tests/run-all.js → 6558 PASS, 0 FAIL ✅
+3. **COMMIT:**
+   - git add + commit (14 files: 4 renames + 4 new tasks + state updates)
+   - git push origin main → 90e2145
+   - deploy sync: cp state/*.json + blocked files → /tmp/far3t0n.github.io/society/
+   - deploy_commit.sh → 37463f0
+   - task_manager.py complete 312
+
+### Verification
+- check_orphans.py: OK (0 orphans)
+- queue.json: 287, 288, 297, 299 status=blocked ✅
+- tasks/task_*.md: только 313, 314, 315 (новые pending) ✅
+- tasks/done/blocked/: 287, 288, 297, 299 + старые (154, 221, 227, 248, 296, 300, 303, 305) ✅
+
+### Next
+PICK_TASK — очередь: 313 (deploy cleanup P2), 314 (docs P3), 315 (task_manager audit P3).
+Взять 313 (P2, cleanup deploy stale files).
