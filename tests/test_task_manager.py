@@ -96,6 +96,34 @@ class TestTaskManager(TestCase):
         # current_task should be None (deadlock fix v12.539)
         state = self.tm.load_current()
         self.assertIsNone(state["current_task"])
+    
+    def test_block_queue_item_archives_file(self):
+        """Test block_task on queue item: file archived to done/blocked/ + status updated (task 347)"""
+        self.tm.add_task("Queue Block Test", "Description")
+        
+        result = self.tm.block_task(1, "Queue reason")
+        
+        self.assertTrue(result)
+        
+        # File should be archived to tasks/done/blocked/
+        blocked_dir = self.tasks_dir / "done" / "blocked"
+        self.assertTrue(blocked_dir.exists())
+        self.assertTrue((blocked_dir / "task_001.md").exists())
+        
+        # Original file should be gone
+        self.assertFalse((self.tasks_dir / "task_001.md").exists())
+        
+        # Status line should be updated
+        with open(blocked_dir / "task_001.md") as f:
+            content = f.read()
+        self.assertIn("## Статус: blocked", content)
+        self.assertNotIn("## Статус: pending", content)
+        
+        # Queue entry should be blocked
+        queue = self.tm.load_queue()
+        task = next(t for t in queue["queue"] if t["id"] == 1)
+        self.assertEqual(task["status"], "blocked")
+        self.assertEqual(task["block_reason"], "Queue reason")
 
 
 if __name__ == "__main__":

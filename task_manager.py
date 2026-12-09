@@ -194,10 +194,12 @@ class TaskManager:
         queue_data = self.load_queue()
         return next((t for t in queue_data["queue"] if t["id"] == task_id), None)
 
-    def _update_status_line(self, task_file):
+    def _update_status_line(self, task_file, status_line=None):
         """Task 175: обновить '## Статус: pending' → '## Статус: done' перед rename.
+        Task 347: status_line параметр для block (blocked).
         Если строки нет — добавить в конец. Ошибки записи не блокируют complete."""
-        status_line = f"## Статус: done ({datetime.now().strftime('%Y-%m-%d')})"
+        if status_line is None:
+            status_line = f"## Статус: done ({datetime.now().strftime('%Y-%m-%d')})"
         try:
             with open(task_file, 'r') as f:
                 content = f.read()
@@ -248,11 +250,14 @@ class TaskManager:
         return True
     
     def _archive_blocked_task_file(self, task):
-        """Task 206: переместить task файл в done/blocked/ для трассировки."""
+        """Task 206: переместить task файл в done/blocked/ для трассировки.
+        Task 347: обновить '## Статус: pending' → '## Статус: blocked (date)' перед rename."""
         task_file = Path(task["file"])
         blocked_dir = self.tasks_dir / "done" / "blocked"
         blocked_dir.mkdir(parents=True, exist_ok=True)
         if task_file.exists():
+            status_line = f"## Статус: blocked ({datetime.now().strftime('%Y-%m-%d')})"
+            self._update_status_line(task_file, status_line)
             task_file.rename(blocked_dir / task_file.name)
 
     def _mark_blocked_in_queue(self, task_id, reason):
@@ -287,17 +292,17 @@ class TaskManager:
         v12.539 (fix-taskmanager-block-deadlock): block должен очищать current_task,
         иначе get_next_phase() вечно возвращает ROLLBACK (deadlock). Блокировка =
         отказ от задачи: файл остаётся на месте (со статусом blocked), current сбрасывается.
-        v12.600 (fix-taskmanager-block-queue-items): block работает и для queue items."""
+        v12.600 (fix-taskmanager-block-queue-items): block работает и для queue items.
+        v12.601 (task 347): block queue items также архивирует файл в done/blocked/."""
         if self._is_blocked_current(task_id):
             self._block_current_task(task_id, reason)
             return True
-        # Task 223: block queue item (не current)
+        # Task 347: block queue item (не current) — архивировать файл
         queue_data = self.load_queue()
         for t in queue_data["queue"]:
             if t["id"] == task_id:
-                t["status"] = "blocked"
-                t["block_reason"] = reason
-                self.save_queue(queue_data)
+                self._archive_blocked_task_file(t)
+                self._mark_blocked_in_queue(task_id, reason)
                 return True
         return False
     

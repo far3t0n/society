@@ -18,6 +18,6 @@ run-all.js files[] содержит 339 записей, но check_orphans.py п
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: blocked (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 14:58

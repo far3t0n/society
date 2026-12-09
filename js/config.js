@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.636',       // v12.635 (task-339): test-manager-dispatch-refactor — split _dispatch into sub-functions
+    VERSION: 'v12.637',       // v12.637 (task-347): block queue items now archive file + update status line
 
     // Еда + рост
     FOOD: {

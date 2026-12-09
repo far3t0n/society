@@ -38,14 +38,7 @@
       "title": "test-runall-manifest-drift",
       "priority": "P2",
       "status": "blocked",
-      "block_reason": "Already resolved: run-all.js manifest has 0 orphans, 0 broken (check_orphans.py confirms). Task purpose achieved \u2014 no action needed."
-    },
-    {
-      "id": 347,
-      "file": "/home/u/society/tasks/task_347.md",
-      "title": "fix-block-task-queue-files",
-      "priority": "P1",
-      "status": "pending"
+      "block_reason": "Already resolved: run-all.js manifest has been fixed"
     },
     {
       "id": 348,
