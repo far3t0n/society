@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 276,
-    "file": "/home/u/society/tasks/task_276.md",
-    "title": "commit-staged-changes",
-    "priority": "P1",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T12:34:07.487458"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T12:34:18.578668"
 }
