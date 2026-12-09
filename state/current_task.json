@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 316,
-    "file": "/home/u/society/tasks/task_316.md",
-    "title": "fix-task315-corrupted-steps",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T14:13:02.604046"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T14:13:58.566584"
 }

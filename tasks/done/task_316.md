@@ -17,6 +17,6 @@ Task 315 file (tasks/done/task_315.md) has corrupted steps: 170 one-char lines i
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 14:10
