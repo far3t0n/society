@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 157,
-      "file": "/home/u/society/tasks/task_157.md",
-      "title": "fix-cache-bust-sync-v12569",
-      "priority": "P1",
-      "status": "pending"
-    },
-    {
       "id": 158,
       "file": "/home/u/society/tasks/task_158.md",
       "title": "fix-check-orphans-excluded",
