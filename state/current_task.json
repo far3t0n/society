@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 242,
-    "file": "/home/u/society/tasks/task_242.md",
-    "title": "research-log-rotation",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T09:41:04.945026"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T09:42:42.923421"
 }
