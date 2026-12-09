@@ -38,7 +38,9 @@ const _E = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); // v12.131: EPS и
   check('A4b: wall p=120 стабилен +50t (net=0, got ' + S().people + ')', S().people === 120); }
 
 // --- A5: наука не экспоненциальна: p=100, pr=5, 10 тиков → sci = 50 (5/тик, не 17/тик) ---
-{ fresh({ people: 100, woodWorkers: 0, priests: 5 });
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили (не было deficit),
+// нужен surplus: ww=10, terr=1, lit=10 → foodLabor=85×1.1=93.5, stickCons=40, raw=93.5×1.1+40/3×1.1=117.35 > 100.
+{ fresh({ people: 100, woodWorkers: 10, priests: 5, territoryLevel: 1, literacyLevel: 10 });
   for (let i = 0; i < 10; i++) API.tick();
   check('A5: sci после 10 тиков (pr=5) = 50 (5/тик, не экспоненциально, got ' + S().science + ')',
       Math.abs(S().science - 50) < _E.EPS()); }
