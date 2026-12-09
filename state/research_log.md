@@ -412,3 +412,42 @@ COMMIT — audit завершён, создать preventive task для complet
 
 ### Next
 RESEARCH — исследовать js/ для новых задач (coverage gaps, refactoring opportunities)
+
+## 2026-12-09 01:28 UTC - RESEARCH: Found 3 untested functions + long files
+
+**Phase:** RESEARCH (очередь была пуста)
+
+### Motivation
+Исследовать код для новых задач после завершения аудитов (tasks 123-125).
+
+### Findings
+
+1. **3 untested production functions** (scripts/audit_untested_funcs.py)
+   - `fmtTickFractional` (js/formatters.js:5)
+   - `fmtTickInteger` (js/formatters.js:6)
+   - `fmtTickIsFractional` (js/formatters.js:7)
+   - Это подфункции fmtTick (v12.548 refactor), тестируются косвенно через fmtTick()
+   - Вопрос: нужно ли direct testing для приватных подфункций?
+
+2. **Long files** (js/, >100 lines)
+   - js/state.js: 164 lines
+   - js/ui.js: 159 lines
+   - js/slider-input.js: 138 lines
+   - js/slider-render.js: 132 lines
+   - js/main.js: 122 lines
+   - js/game.js: 121 lines
+   - js/core.js: 115 lines
+   - Проверить: нет ли функций >20 строк внутри (CODING_RULES 2)
+
+3. **All tests passing**
+   - JS: 5005 PASS (node js/tests/run-all.js)
+   - Python: 7 PASS (tests/test_task_manager_complete.py)
+
+### Actions
+- Созданы задачи 126-128:
+  - task 126 (P3): test-fmttick-subfunctions-direct
+  - task 127 (P3): audit-formatters-js-tests
+  - task 128 (P4): check-slider-input-long-funcs
+
+### Next
+PICK_TASK — взять задачу 126 или 127 (fmtTick subfunctions testing)

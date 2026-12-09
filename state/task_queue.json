@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 126
+  "queue": [
+    {
+      "id": 126,
+      "file": "/home/u/society/tasks/task_126.md",
+      "title": "test-fmttick-subfunctions-direct",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 127,
+      "file": "/home/u/society/tasks/task_127.md",
+      "title": "audit-formatters-js-tests",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 128,
+      "file": "/home/u/society/tasks/task_128.md",
+      "title": "check-slider-input-long-funcs",
+      "priority": "P4",
+      "status": "pending"
+    }
+  ],
+  "next_id": 129
 }
