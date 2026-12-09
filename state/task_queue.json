@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 109,
-      "file": "/home/u/society/tasks/task_109.md",
-      "title": "refactor-tickcycle-dasharray-config",
-      "priority": "P1",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 110
 }

@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 108,
-    "file": "/home/u/society/tasks/task_108.md",
-    "title": "test-gameflow-duplicate-coverage",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T00:34:04.662634"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T00:36:17.590464"
 }
