@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 199,
-      "file": "/home/u/society/tasks/task_199.md",
-      "title": "archive-done-old-tasks",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 200,
-      "file": "/home/u/society/tasks/task_200.md",
-      "title": "fix-png-git-divergence",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 201
 }
