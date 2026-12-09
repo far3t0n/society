@@ -51,3 +51,43 @@ All previous tasks completed (106 done). Queue empty. Time to identify new impro
 
 ### Next
 PICK_TASK — but queue empty, so RESEARCH continues or task creation phase
+
+---
+
+## RESEARCH — 2026-12-09 02:00 UTC (cron run)
+
+**Phase:** RESEARCH (queue empty, next_id=140)
+
+### Context
+Queue empty after tasks 137-139 blocked. Previous research found no long functions, no magic numbers, no dead code. This run: deeper audit for drift/sync issues.
+
+### Findings
+
+1. **index.html ?v= cache-bust STALE** (P1)
+   - config.js VERSION: v12.554
+   - index.html script tags: 19× v=v12.516, 4× v=v12.536
+   - bump-deploy.sh exists (syncs ?v= on bump) but NEVER used by cron workflow
+   - No test verifies ?v= ↔ CONFIG.VERSION sync
+   - Risk: browser serves stale JS after deploy (cache not busted)
+   - Deployed copy (/tmp/far3t0n.github.io/society/) also stale
+
+2. **Tasks 137-139 blocked without commit** (P2)
+   - Created 01:55, then moved to tasks/done/blocked/ — uncommitted
+   - Queue emptied (task_queue.json: queue=[], next_id=140)
+   - Git status: D tasks/task_137-139.md, ?? tasks/done/blocked/task_137-139.md
+   - These tasks were "refactor long functions" but audit found 0 functions >20 lines
+   - They should be closed as "not needed" not "blocked"
+
+3. **Code quality: clean** ✅
+   - 0 functions >20 lines (brace-count scan)
+   - 0 magic numbers outside config.js
+   - 0 dead code (no commented blocks, no unused exports)
+   - 5151 PASS, 0 FAIL (run-all.js)
+   - Manifest: 320 entries = 320 disk files (bijection OK)
+
+### Actions
+- Research log updated
+- Creating task 140: fix-cache-bust-sync (sync index.html ?v= with CONFIG.VERSION)
+
+### Next
+PICK_TASK — task 140 (cache-bust sync) is the only actionable finding
