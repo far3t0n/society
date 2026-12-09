@@ -745,3 +745,46 @@ PICK_TASK — task 157 (fix-cache-bust-sync-v12569, P1) first
 
 ### Next
 PICK_TASK — task 161 (docs-changelog-reorder-sync, P2)
+
+## 2026-12-09 03:50 UTC - RESEARCH: Post-v12.571 audit (final)
+
+**Phase:** RESEARCH (queue empty after task 161, next_id=162)
+
+### Context
+Task 161 completed (docs-changelog-reorder-sync). Version v12.571. Queue empty, blocked directory has only task_154 (research-visual-core, blocked by CODING_RULES 17 — геймдизайн).
+
+### Findings
+
+1. **architecture.md changelog incomplete (P2)**
+   - Claims 24 version entries (v12.515-v12.571)
+   - Git log shows 545 unique v12.x versions
+   - Missing: all versions < v12.515, gaps between v12.517-v12.528, v12.532-v12.536, v12.559-v12.561
+   - Создана task 162: docs-changelog-missing-versions (P2)
+
+2. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 TODO/FIXME/XXX markers
+   - 6306 PASS, 0 FAIL (node suite)
+   - VERSION sync: config.js=v12.571, index.html cache-bust=v12.571, architecture.md footer=v12.571
+   - 327 test files на диске, 324 в run-all.js (3 helpers: run-all.js, test_env.js, sim_env.js) — OK
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files)
+
+3. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17: нет новых механик без запроса)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры, но требует решения пользователя
+
+4. **State files: ✅ healthy**
+   - current_task.json: phase=NO_TASKS, current_task=null
+   - task_queue.json: queue=[162], next_id=163
+   - blocked/: task_154.md (геймдизайн, заблокирована)
+
+### Actions
+- Создана task 162: docs-changelog-missing-versions (P2)
+- Queue зарегистрирован через task_manager.py register
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 162 (docs-changelog-missing-versions, P2)

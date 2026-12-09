@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 162
+  "queue": [
+    {
+      "id": 162,
+      "file": "/home/u/society/tasks/task_162.md",
+      "title": "docs-changelog-missing-versions",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 163
 }
