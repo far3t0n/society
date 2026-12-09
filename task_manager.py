@@ -194,13 +194,34 @@ class TaskManager:
             queue_data = self.load_queue()
             task = next((t for t in queue_data["queue"] if t["id"] == task_id), None)
         if task:
-            # Перемещаем в done
+            # Task 175: обновить статус-строку перед rename в done/
             task_file = Path(task["file"])
             done_dir = self.tasks_dir / "done"
             done_dir.mkdir(parents=True, exist_ok=True)
             
             done_file = done_dir / task_file.name
             if task_file.exists():
+                # Task 175: до rename — обновить "## Статус: pending" → "## Статус: done"
+                status_line = f"## Статус: done ({datetime.now().strftime('%Y-%m-%d')})"
+                try:
+                    with open(task_file, 'r') as f:
+                        task_content = f.read()
+                    
+                    # Ищем и заменяем строку статуса (если есть)
+                    if "## Статус: pending" in task_content:
+                        task_content = task_content.replace("## Статус: pending", status_line)
+                    else:
+                        # Если строки нет — добавляем в конец перед последним пустым
+                        lines = task_content.rstrip().split('\n')
+                        lines.insert(-1, status_line)
+                        task_content = '\n'.join(lines)
+                    
+                    with open(task_file, 'w') as f:
+                        f.write(task_content)
+                except Exception as e:
+                    # Не блокировать complete при ошибке записи
+                    print(f"Warning: failed to update task status: {e}")
+                
                 task_file.rename(done_file)
             
             # Обновляем очередь

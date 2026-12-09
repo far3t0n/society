@@ -102,6 +102,49 @@ check("T5: complete_task(2) returns True", result == True)
 new_queue = mgr.load_queue()
 check("T5: task removed from queue", len(new_queue["queue"]) == 0)
 
+# T6: complete обновляет статус-строку в done/-файле (task 175)
+mgr = make_manager()
+task_file = mgr.tasks_dir / "task_003.md"
+task_file.write_text("# test task 3\n\n## Цель\nтест\n\n## Статус: pending\n")
+state = {
+    "current_task": {
+        "id": 3,
+        "file": str(task_file),
+        "title": "test",
+        "priority": "P2",
+        "status": "pending"
+    },
+    "phase": "IMPLEMENT"
+}
+mgr.save_current(state)
+result = mgr.complete_task(3)
+done_file = mgr.tasks_dir / "done" / "task_003.md"
+done_content = done_file.read_text() if done_file.exists() else ""
+check("T6a: complete_task(3) returns True", result == True)
+check("T6b: done-файл содержит 'Статус: done'", "## Статус: done" in done_content)
+check("T6c: done-файл НЕ содержит 'Статус: pending'", "## Статус: pending" not in done_content)
+
+# T7: complete для файла без строки статуса — добавляет её (task 175)
+mgr = make_manager()
+task_file = mgr.tasks_dir / "task_004.md"
+task_file.write_text("# test task 4\n\n## Цель\nтест\n")
+state = {
+    "current_task": {
+        "id": 4,
+        "file": str(task_file),
+        "title": "test",
+        "priority": "P2",
+        "status": "pending"
+    },
+    "phase": "IMPLEMENT"
+}
+mgr.save_current(state)
+result = mgr.complete_task(4)
+done_file = mgr.tasks_dir / "done" / "task_004.md"
+done_content = done_file.read_text() if done_file.exists() else ""
+check("T7a: complete_task(4) returns True", result == True)
+check("T7b: done-файл без статуса получил 'Статус: done'", "## Статус: done" in done_content)
+
 print('---')
 print(('PASS' if failures == 0 else 'FAIL') + '  test_task_manager_complete.py  (' + str(checks - failures) + ' pass, ' + str(failures) + ' fail)')
 sys.exit(1 if failures else 0)

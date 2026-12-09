@@ -16,6 +16,11 @@ Deploy repo (/tmp/far3t0n.github.io/society/) имеет 6 dirty files посл�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09) — superseded by task 173
 ## Приоритет: P2
 ## Создано: 2026-12-09 04:28
+
+### Результат (заполнено task 175, docs-fix)
+Задача фактически закрыта через task 173 (deploy-repo-commit-workflow-fix):
+создан scripts/deploy_commit.sh, deploy repo закоммичен (0 dirty),
+verify_deploy.sh exit 0. Дублирующая задача — superseded.

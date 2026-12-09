@@ -8,9 +8,9 @@ complete_task() не обновляет "## Статус: pending" внутри 
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] complete_task(): обновить статус-строку в task-файле перед rename
-2. [ ] Unit-тест в tests/test_task_manager_complete.py: после complete файл в done/ содержит "Статус: done"
-3. [ ] Docs-fix: task_171.md/172.md — записать фактический результат + ссылку на task 173
+1. [x] complete_task(): обновить статус-строку в task-файле перед rename
+2. [x] Unit-тест в tests/test_task_manager_complete.py: после complete файл в done/ содержит "Статус: done"
+3. [x] Docs-fix: task_171.md/172.md — записать фактический результат + ссылку на task 173
 4. [ ] node js/tests/run-all.js PASS + python3 tests/test_task_manager_complete.py PASS
 
 ## Критерии

@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 174,
-      "file": "/home/u/society/tasks/task_174.md",
-      "title": "deploy-repo-gitignore-bug-report",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 175,
-      "file": "/home/u/society/tasks/task_175.md",
-      "title": "task-file-status-sync",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 176
 }

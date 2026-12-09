@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.576 (единая точка: js/config.js VERSION)
+- **Версия:** v12.577 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 327 (tests)
 - **Тесты:** 6306 PASS (node js/tests/run-all.js)
@@ -146,6 +146,7 @@ gameTick():
 - **v12.573** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
 - **v12.573** — docs-changelog-phantom-and-missing (task 163): removed phantom v12.551, added v12.529/v12.542/v12.560/v12.565
 - **v12.576** — fix task-manager-state-commit-gap (task 169): COMMIT-фаза теперь делает git add state/ tasks/ перед commit — state/ и done/ больше не остаются dirty
+- **v12.577** — task-file-status-sync (task 175): complete_task() обновляет "## Статус: pending" → "## Статус: done (date)" перед rename в done/; unit-тесты T6/T7; docs-fix task_171/172 (фактический результат + ссылка на task 173)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
