@@ -1,4 +1,29 @@
 {
-  "queue": [],
-  "next_id": 151
+  "queue": [
+    {
+      "id": 151,
+      "file": "tasks/task_151.md",
+      "title": "fix-block-task-test",
+      "status": "pending"
+    },
+    {
+      "id": 152,
+      "file": "tasks/task_152.md",
+      "title": "fix-long-funcs-script",
+      "status": "pending"
+    },
+    {
+      "id": 153,
+      "file": "tasks/task_153.md",
+      "title": "docs-architecture-footer-sync",
+      "status": "pending"
+    },
+    {
+      "id": 154,
+      "file": "tasks/task_154.md",
+      "title": "research-visual-core",
+      "status": "pending"
+    }
+  ],
+  "next_id": 155
 }

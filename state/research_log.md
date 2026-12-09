@@ -514,3 +514,60 @@ Task 149 completed (test-flashTickPanelHelpers), version v12.563. Queue empty, b
 
 ### Next
 RESEARCH — queue empty, no findings to act on. Next run: fresh audit or wait for new tasks.
+## 2026-12-09 03:12 UTC - RESEARCH: Post-v12.564 audit
+
+**Phase:** RESEARCH (queue empty, next_id=151)
+
+### Context
+Task 150 completed (run-all.js inline comment fix, 6306 PASS). Queue empty, blocked directory empty.
+
+### Findings
+
+1. **cache-bust STALE после task 150 (P1, FIXED в этом прогоне)**
+   - config.js VERSION: v12.564, но index.html ?v=v12.563 (все 23 скрипта)
+   - cache_bust_sync_boundary.js: FAIL (1 fail), suite: 6305 PASS, 2 FAIL
+   - Причина: task 150 bumpнул config.js, но не синхронизировал index.html
+   - **Action:** sed v12.563→v12.564 в index.html, cache_bust_sync PASS, suite 6306/0
+   - Git commit 79872c9 + push, deploy copy synced
+
+2. **check_long_functions.py — 4 ложных срабатывания (P2, tooling)**
+   - Скрипт сообщает: ui.js:45-66 (22), ui.js:46-66 (21), main.js:29-71 (43), tickdelta-render.js:17-38 (22)
+   - Причина: regex-парсер не понимает вложенные скобки, строковые литералы с {} и комментарии
+   - Точный скрипт long_funcs_precise.py (создан в этом прогоне): 0 функций >20 строк
+   - **Action:** создан scripts/long_funcs_precise.py (commit 79872c9)
+   - Создана task 152: заменить check_long_functions.py на точный скрипт
+
+3. **test_block_task_marks_blocked FAIL (P1, python test)**
+   - tests/test_task_manager.py:90 ожидает state["current_task"]["status"]=="blocked"
+   - Но task_manager.block_task() (v12.539 deadlock fix) сбрасывает current_task=None
+   - Тест устарел — не обновлён после refactor block_task()
+   - Создана task 151: обновить тест под новое поведение
+
+4. **architecture.md footer STALE (P2, docs)**
+   - Footer (line 122): "v12.563", но VERSION=v12.564
+   - Changelog: нет записи v12.564 (task 150)
+   - Создана task 153: docs-architecture-footer-sync
+
+5. **Research docs не реализованы (P3, strategic)**
+   - research/village-visual-core.md: 5 концепций визуального ядра
+   - research/tick-cycle-ui-concepts.md: 5 концепций тик-цикла
+   - Создана task 154: research-visual-core (выбрать 1 концепцию, сделать mockup)
+
+6. **Code quality: ✅ чисто (кроме tooling bugs)**
+   - 0 функций >20 строк (long_funcs_precise.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 6306 PASS, 0 FAIL (node suite после cache-bust fix)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files)
+
+### Actions
+- Создана task 151: fix-block-task-test (P1)
+- Создана task 152: fix-long-funcs-script (P2)
+- Создана task 153: docs-architecture-footer-sync (P2)
+- Создана task 154: research-visual-core (P3)
+- Создан scripts/long_funcs_precise.py (точный аудит длинных функций)
+- FIXED: cache-bust sync v12.564 в index.html (commit 79872c9)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 151 (fix-block-task-test, P1) first
