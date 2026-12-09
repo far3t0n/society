@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 137
+  "queue": [
+    {
+      "id": 137,
+      "file": "/home/u/society/tasks/task_137.md",
+      "title": "refactor-main-init",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 138,
+      "file": "/home/u/society/tasks/task_138.md",
+      "title": "refactor-ui-updateui",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 139,
+      "file": "/home/u/society/tasks/task_139.md",
+      "title": "refactor-tickdelta-render",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 140
 }
