@@ -1,7 +1,7 @@
 # Task 175: task-file-status-sync
 
 ## Цель
-complete_task() не обновляет "## Статус: pending" внутри task-файла перед rename в done/ — 119 из 145 done/-файлов имеют устаревший статус pending (мусорный сигнал, вводит в заблуждение; случай 171/172 уже зафиксирован). Fix: в complete_task() до rename дописать в файл строку "## Статус: done (date)". Плюс docs-fix: записать результат в tasks/done/task_171.md и task_172.md (172 фактически выполнен, 171 superseded task 173).
+complete_task() не обновляет "## Статус: done (2026-12-09)" внутри task-файла перед rename в done/ — 119 из 145 done/-файлов имеют устаревший статус pending (мусорный сигнал, вводит в заблуждение; случай 171/172 уже зафиксирован). Fix: в complete_task() до rename дописать в файл строку "## Статус: done (date)". Плюс docs-fix: записать результат в tasks/done/task_171.md и task_172.md (172 фактически выполнен, 171 superseded task 173).
 
 ## Контекст
 - Файлы: TBD
@@ -17,6 +17,6 @@ complete_task() не обновляет "## Статус: pending" внутри 
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 04:41
