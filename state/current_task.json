@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 269,
-    "file": "/home/u/society/tasks/task_269.md",
-    "title": "research-fresh-audit",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T11:53:47.643194"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T11:57:09.914519"
 }

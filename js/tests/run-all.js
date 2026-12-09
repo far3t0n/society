@@ -353,6 +353,10 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 'test-slider-input-lifecycle.js',
 // v12.618 (task 266): tickdelta_core_coverage_boundary — прямые тесты tickMovement + tdRowCls edge cases
 'tickdelta_core_coverage_boundary.js',
+// v12.620 (task 270): test-slidercache-direct-boundary — прямые unit-тесты slider-cache.js SC1-SC15
+'test-slidercache-direct-boundary.js',
+// v12.621 (task 271): test-tickcycle-direct-boundary — прямые unit-тесты tick-cycle.js TC1-TC16
+'test-tickcycle-direct-boundary.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 
