@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T15:13:35.276136"
+  "current_task": {
+    "id": 332,
+    "file": "/home/u/society/tasks/task_332.md",
+    "title": "fix-check-orphans-excluded-sync",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T15:19:05.923666"
 }

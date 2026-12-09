@@ -31,7 +31,9 @@ for (const line of lines) {
 }
 
 // M1: каждый файл js/tests/*.js (кроме EXCLUDED) есть в files[]
-const EXCLUDED = new Set(['run-all.js', 'test_env.js', 'dom_smoke.js', 'bug-detector.js', 'sim_env.js']);
+// v12.629 (task-332): EXCLUDED unified to canonical 3-file set (run-all.js, test_env.js, sim_env.js)
+// bug-detector.js и dom_smoke.js — В suite (files[]), НЕ excluded.
+const EXCLUDED = new Set(['run-all.js', 'test_env.js', 'sim_env.js']);
 const onDisk = fs.readdirSync(testsDir).filter(f => f.endsWith('.js'));
 const inFiles = new Set(entries);
 const orphans = onDisk.filter(f => !EXCLUDED.has(f) && !inFiles.has(f));

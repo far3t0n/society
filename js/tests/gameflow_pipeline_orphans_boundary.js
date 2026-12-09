@@ -18,9 +18,10 @@ function check(name, cond, detail) {
 check('O1: test files exist', allTests.length > 0, 'count=' + allTests.length);
 
 // O2: каждый файл подключён к run-all.js (или в явном EXCLUDED)
-// EXCLUDED: dom_smoke.js — отдельный JSDOM smoke (шаг 5 cron), bug-detector.js — фаззинг-скрипт
-// (run-all.js header стр.3: «НЕ в suite»), sim_env.js — вспомогательная фабрика (не тест).
-const EXCLUDED = new Set(['dom_smoke.js', 'bug-detector.js', 'sim_env.js']);
+// v12.629 (task-332): EXCLUDED unified to canonical 3-file set (run-all.js, test_env.js, sim_env.js)
+// bug-detector.js и dom_smoke.js — В suite (files[]), НЕ excluded.
+// (run-all.js/test_env.js уже отфильтрованы в allTests на строке 8)
+const EXCLUDED = new Set(['run-all.js', 'test_env.js', 'sim_env.js']);
 const orphans = [];
 for (const f of allTests) {
     if (EXCLUDED.has(f)) continue;
