@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 164,
-    "file": "/home/u/society/tasks/task_164.md",
-    "title": "cleanup-bump-deploy-script",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T04:06:01.357760"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T04:07:09.923542"
 }
