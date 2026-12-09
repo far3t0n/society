@@ -79,16 +79,23 @@ class TestTaskManager(TestCase):
         state = self.tm.load_current()
         self.assertIsNone(state["current_task"])
     
-    def test_block_task_marks_blocked(self):
-        """Test block_task: marks task as blocked"""
+    def test_block_task_moves_to_blocked_dir(self):
+        """Test block_task: moves file to done/blocked/ and clears current_task (v12.539 fix)"""
         self.tm.add_task("Block Test", "Description")
         self.tm.pick_task()
         
-        self.tm.block_task(1, "Test reason")
+        result = self.tm.block_task(1, "Test reason")
         
+        self.assertTrue(result)
+        
+        # File should be moved to tasks/done/blocked/
+        blocked_dir = self.tasks_dir / "done" / "blocked"
+        self.assertTrue(blocked_dir.exists())
+        self.assertTrue((blocked_dir / "task_001.md").exists())
+        
+        # current_task should be None (deadlock fix v12.539)
         state = self.tm.load_current()
-        self.assertEqual(state["current_task"]["status"], "blocked")
-        self.assertEqual(state["current_task"]["block_reason"], "Test reason")
+        self.assertIsNone(state["current_task"])
 
 
 if __name__ == "__main__":

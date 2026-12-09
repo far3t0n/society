@@ -1,12 +1,6 @@
 {
   "queue": [
     {
-      "id": 151,
-      "file": "tasks/task_151.md",
-      "title": "fix-block-task-test",
-      "status": "pending"
-    },
-    {
       "id": 152,
       "file": "tasks/task_152.md",
       "title": "fix-long-funcs-script",
