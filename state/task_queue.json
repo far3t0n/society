@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 266,
-      "file": "/home/u/society/tasks/task_266.md",
-      "title": "test-tickdelta-core-coverage",
-      "priority": "P2",
+      "id": 268,
+      "file": "/home/u/society/tasks/task_268.md",
+      "title": "verify-test-count-consistency",
+      "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 267
+  "next_id": 269
 }
