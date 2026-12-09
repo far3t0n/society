@@ -670,7 +670,7 @@
         #balance .bl-nums { color: #a89878; }
         #tick-progress { background: #241d14; }
         .version { color: #7a6a4a; }
-        .hint { color: #ffb34a; }
+        .hint { color: #ffb34a; font-size: 12px; text-align: center; margin-top: 8px; min-height: 16px; display: none; }
         /* ══ v12.276 (ui-improve-aesthetics P1): полировка aesthetics — шрифт, spacing, анимации ══
            CSS-only (append-паттерн: специфичность выше), DOM/JS не тронуты. */
         /* 1. Шрифт: системный стек вместо 'Segoe UI' (Segoe нет на Linux/macOS → fallback) */
@@ -808,7 +808,7 @@
         <!-- v2.9 (B22): pravaya kolonka (desktop): log + hint + progress + krovki -->
         <div class="col-r">
         <div class="event-log" id="event-log"></div>
-        <div class="hint" id="hint" style="display:none;font-size:12px;color:#ffaa4a;text-align:center;margin-top:8px;min-height:16px;"></div>
+        <div class="hint" id="hint"></div>
         
         <div class="progress-section">
             <div class="progress-label" id="progress-label">До следующего апгрейда</div>
