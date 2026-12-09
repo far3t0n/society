@@ -375,3 +375,59 @@ PICK_TASK — очередь пуста (next_id=291), нужна новая з�
 
 ### Next
 PICK_TASK — взять задачу 293 (P1, самый приоритетный) или 291 (тест для покрытия)
+
+
+## 2026-12-09 13:09 — Task 294: fix-phase-blocked-queue (PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Duration:** ~180s
+**Version:** v12.623
+
+### Motivation
+phase вернул PICK_TASK, но очередь состоял из 2 blocked задач (287, 288) — pick_task их пропускает, фаза зацикливалась. Нашёл баг в _phase_for_queue: проверял только len(queue), а не наличие pickable задач.
+
+### Findings
+1. **Баг _phase_for_queue:** очередь [blocked, blocked] → фаза PICK_TASK (неправильно, должна быть RESEARCH)
+2. **Deploy stale:** config.js v12.621 vs v12.622 в source — cp не был выполнен после task 292
+3. **cache-bust stale:** index.html ?v=v12.622 после bump до v12.623
+
+### Actions
+1. **RESEARCH:** аудит — все проверки зелёные (6551 PASS, 0 orphans, 0 long funcs), но нашёл баг фазы
+2. **PICK_TASK:** task 293 (устаревший, research_log уже закоммичен) → completed с пояснением; очередь пуста → создана task 294
+3. **IMPLEMENT:**
+   - Тесты T13-T15 в test_task_manager_phase.py: all-blocked→RESEARCH, blocked+pending→PICK_TASK, pick skips blocked
+   - Фикс _phase_for_queue: any(pending) вместо len(queue)
+4. **TEST:** 6551 PASS + 15/15 phase tests PASS
+5. **COMMIT:**
+   - Bump v12.623, sync cache-bust (23 ?v= values)
+   - git commit 6660512 + 1c8b5df, push origin/main
+   - Deploy synced (verify_deploy.sh exit 0)
+   - task 294 completed
+
+### Next
+RESEARCH — очередь пуста, нужна новая задача. Система стабильна, фаза теперь корректна.
+
+
+## 2026-12-09 13:10 — RESEARCH phase
+
+**Duration:** ~180s
+**Phase:** RESEARCH (очередь: 2 blocked задач, next_id=295)
+
+### Motivation
+Task 294 completed (fix-phase-blocked-queue). Queue содержит только 2 blocked задачи (287, 288). needed новые задачи для PICK_TASK.
+
+### Findings
+1. **research_log.md dirty:** git status M state/research_log.md (task 294 findings не закоммичены)
+2. **Deploy рассинхронизирован:** verify_deploy.sh → DIFF in state/ (research_log.md отличается)
+3. **research_log.md вырос:** ~400 строк — проверить нужен ли rotate_research_log.py
+4. **computeFoodDeficit покрыт:** уже есть foodlabor_compute_boundary.js (CD1-CD5) — task 297 created → blocked (duplicate)
+5. **foodCapSlots() кэш:** _foodCapCache в foodcap.js — нет прямых тестов инвалидации (resetState, buyYield)
+
+### Actions
+- Task 295 [P2]: docs-sync-research-log-deploy — commit + deploy sync для research_log.md
+- Task 296 [P2]: audit-research-log-size — проверить rotate_research_log.py
+- Task 297 [P2]: test-slider-input-computeFoodDeficit → BLOCKED (duplicate coverage)
+- Task 298 [P2]: test-foodcap-cache-invalidation — тесты _foodCapCache invalidation
+
+### Next
+PICK_TASK — очередь: 295, 296, 298 (pending). Взять 295 (P2, deploy sync) или 296 (audit).
+
