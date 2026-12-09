@@ -12,7 +12,7 @@ function check(name, cond) {
 
 // S1-S3: экспорты — все функции определены (typeof function), DEFAULT_STATE объект
 {
-  check('S1: DEFAULT_STATE — объект с 11 ключами', typeof API.DEFAULT() === 'object' && Object.keys(API.DEFAULT()).length === 11);
+  check('S1: DEFAULT_STATE — объект с 10 ключами', typeof API.DEFAULT() === 'object' && Object.keys(API.DEFAULT()).length === 10);
   check('S2: функции определены (14)', typeof API.sanitizeState === 'function' && typeof API.loadState === 'function' && typeof API.saveState === 'function' && typeof API.confirmReset === 'function');
   check('S3: функции resetState/applyReset/resetGame определены', typeof API.resetState === 'function' && typeof API.applyReset === 'function' && typeof API.resetGame === 'function');
 }

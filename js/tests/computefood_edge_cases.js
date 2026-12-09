@@ -63,9 +63,9 @@ function near(a, b) { return Math.abs(a - b) < EPS; }
     check('E5: p=1e308 → consumption=1e308 (finite)', isFinite(f.consumption));
 }
 
-// E6: foodWorkers=0, priests=0, ww=0 — чистое производство без ролей
+// E6: priests=0, ww=0 — чистое производство без ролей
 {
-    setState({ people: 80, woodWorkers: 0, priests: 0, foodWorkers: 0 });
+    setState({ people: 80, woodWorkers: 0, priests: 0 });
     const f = API.computeFood();
     check('E6: p=80 ww=0 pr=0 → produced=80 (base only)', near(f.produced, 80));
     check('E6: E6: consumption=80', near(f.consumption, 80));

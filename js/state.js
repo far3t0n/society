@@ -7,7 +7,6 @@ const DEFAULT_STATE = {
     literacyLevel: 0,
     priests: 0,
     woodWorkers: 0,
-    foodWorkers: 0,    // v12.491 (task 001 step 2/6): прямое управление долей труда на еду (0..labor), task 001
     // v4.0 (B33): sticks (сток) УБРАН — ненакапливающийся ресурс (derived: production/consumption каждый тик)
     tick: 0,
     runSci: 0,         // v0.72: science since last reset (prestige-валюта, gross)

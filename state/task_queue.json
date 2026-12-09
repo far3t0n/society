@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 180,
-      "file": "/home/u/society/tasks/task_180.md",
-      "title": "dead-code-foodworkers-state-key",
-      "priority": "P2",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 181
 }

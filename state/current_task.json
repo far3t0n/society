@@ -1,5 +1,11 @@
 {
-  "current_task": null,
+  "current_task": {
+    "id": 180,
+    "file": "/home/u/society/tasks/task_180.md",
+    "title": "dead-code-foodworkers-state-key",
+    "priority": "P2",
+    "status": "pending"
+  },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T05:07:22.939692"
+  "last_updated": "2026-12-09T05:13:01.858533"
 }
