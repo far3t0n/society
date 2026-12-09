@@ -115,22 +115,25 @@ const EPS = API.EPS(); // v12.131: EPS из CONFIG (единая точка)
 }
 
 // T6: computeFood — stick-bonus не убивает net (bonus > 0 при surplus)
-// p=100, ww=10: prod=min(100×1+40/3×1, 120)=min(113.33,120)=113.33, cons=100, net=13.33 > 0
-// Без стиков: prod=min(100,120)=100, cons=100, net=0. Bonus даёт surplus.
+// v12.680 (task 179 fix): produced = min(cap, foodLabor × eff + stickCons × 1/3 × eff).
+// p=100, ww=10: foodLabor = laborTotal - ww - priests = 100 - 10 - 0 = 90.
+// stickCons = min(40, 100, 120) = 40, bonus = 40/3 ≈ 13.33.
+// rawLabor = 90 + 13.33 = 103.33 < 120 → produced = 103.33, cons = 100, net = 3.33 > 0.
+// Без стиков: foodLabor = 100, rawLabor = 100, net = 0. Bonus даёт surplus.
 {
     // Без стиков: ww=0 → bonus=0
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0, literacyLevel: 0, science: 0 });
     const f0 = API.computeFood();
     check('T6a: computeFood ww=0 → produced=100 net=0', Math.abs(f0.produced - 100) < EPS && Math.abs(f0.netSurplus) < EPS);
 
-    // С палками: ww=10 → bonus=40/3≈13.33
+    // С палками: ww=10 → foodLabor=90, bonus=40/3≈13.33, rawLabor=103.33
     API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0, literacyLevel: 0, science: 0 });
     const f10 = API.computeFood();
-    check('T6b: computeFood ww=10 → produced=113.33', Math.abs(f10.produced - (100 + 40/3)) < EPS);
-    check('T6c: computeFood ww=10 → netSurplus=13.33 > 0', f10.netSurplus > 13);
+    check('T6b: computeFood ww=10 → produced=103.33', Math.abs(f10.produced - (90 + 40/3)) < EPS);
+    check('T6c: computeFood ww=10 → netSurplus=3.33 > 0', f10.netSurplus > 3);
     check('T6d: bonus не убивает: net(ww=10) > net(ww=0)', f10.netSurplus > f0.netSurplus);
 
-    // Cap-wall: p=120, ww=10 → rawLabor=120+13.33=133.33 > cap=120 → produced=120, net=0
+    // Cap-wall: p=120, ww=10 → foodLabor=110, rawLabor=110+13.33=123.33 > cap=120 → produced=120, net=0
     API.setState({ ...API.DEFAULT(), people: 120, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0, literacyLevel: 0, science: 0 });
     const fcap = API.computeFood();
     check('T6e: computeFood p=cap=120 ww=10 → produced=120 (cap-wall)', Math.abs(fcap.produced - 120) < EPS);
