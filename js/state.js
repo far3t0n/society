@@ -25,6 +25,7 @@ function logMsg(msg) {
 
 // v11.89 (bug-loadstate-unknown-keys): whitelist — только ключи DEFAULT_STATE (extra keys из
 // чужого/старого save не уезжают в state). Sanitize: не-число/non-finite → 0 (JSON не хранит Infinity/NaN).
+// v12.636 (task 344): negative preserved (finite), non-finite → 0. setState() вызывает sanitizeState.
 function sanitizeState(parsed) {
     const s = {};
     for (const k of Object.keys(DEFAULT_STATE)) {
@@ -32,6 +33,12 @@ function sanitizeState(parsed) {
         s[k] = (typeof v === 'number' && isFinite(v)) ? v : 0;
     }
     return s;
+}
+
+// v12.636 (task 344): setState — единая точка присвоения state с sanitize.
+// Защита от corrupted localStorage: negative/fractional/Infinity → sanitize.
+function setState(newState) {
+    state = sanitizeState(newState);
 }
 
 function loadState() {
