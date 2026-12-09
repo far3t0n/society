@@ -18,7 +18,10 @@
 
 ### UI (рендеринг)
 - **js/core.js** — renderCore(): люди, ресурсы, наука, оборудование, метаданные (coreEls() кэш DOM)
-- **js/tickdelta.js** — renderTickDelta(): таблица Δ за тик (TD_ROWS: tick, produced, consumption, net, sci, people)
+- **js/tickdelta.js** — фасад для tickdelta-рендеринга
+- **js/tickdelta-core.js** — вычисления: classifyValue, deltaCls, tickMovement, tdRowCls, ROW_VAL_DEFAULTS, rowVal (task 101)
+- **js/tickdelta-cache.js** — DOM-кэши: TD_DELTA_ELS, TD_PANEL_ELS, barDomCache, TD_ROW_ELS + invalidate функции (task 101)
+- **js/tickdelta-render.js** — рендер: tdDeltaCell, renderTickDelta, TD_ROWS, tdDeltaIds, tdDeltaRow, tdDeltaRows, renderTickDeltaBars, renderTickDeltaPanel (task 101)
 - **js/ui.js** — updateUI() оркестратор (UI_SECTIONS), renderDonut(), renderBalance(), renderLog()
 - **js/slider-input.js** — laborTotal(), setSlider(), pinFood(), clampSliderValue()
 - **js/slider-render.js** — sliderSpecs(), renderSliders(), syncSlider()
