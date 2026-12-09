@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 118,
-      "file": "/home/u/society/tasks/task_118.md",
-      "title": "test-tickdelta-cache-selectors",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 119
 }
