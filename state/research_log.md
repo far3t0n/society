@@ -201,3 +201,98 @@ PICK_TASK — task 141 (docs sync) is the only actionable finding. P2 priority, 
 
 ### Next
 PICK_TASK — ready to pick task 143 (test-edge-cases-computefood, P2)
+
+## 2026-12-09 02:26 UTC - RESEARCH: Cache-bust desync after v12.558
+
+**Phase:** RESEARCH (queue empty, next_id=145)
+
+### Findings
+
+1. **index.html cache-bust STALE (P1, ACTIVE BUG)**
+   - config.js VERSION: v12.558
+   - index.html: все 23 скрипта ?v=v12.557 (СТАРАЯ)
+   - Тест cache_bust_sync_boundary.js: **FAIL (2 fail)**
+   - Suite: 5176 PASS, 2 FAIL
+   - Deploy копия (/tmp/far3t0n.github.io/society/) тоже рассинхронизирован
+   - Причина: task 144 bumpнул config.js, но не синхронизировал index.html
+   - bump-deploy.sh существует, но не используется в workflow
+
+2. **architecture.md statistics STALE (P2)**
+   - Заявляет: 324 test files, 5177 PASS
+   - Реально: 326 test files на диске
+   - После task 145 будет: 5178 PASS
+   - Footer: v12.555 (устарел на 4 версии)
+
+3. **check_orphans.py: ЛЖЕПОЛОЖИТЕЛЬНЫЕ срабатывания**
+   - Скрипт показывает 58 "orphans", но все они ЕСТЬ в run-all.js
+   - Причина: regex парсит multiline array неверно (comments contain quotes)
+   - Реальных orphan tests: 0
+   - Priority: P3 (tooling bug, не blocking)
+
+4. **Code quality: ✅ чисто**
+   - 0 functions >20 lines
+   - 0 magic numbers
+   - 0 TODO/FIXME
+   - 23 production files, all <165 lines
+
+### Actions
+
+- Создана task 145: fix-cache-bust-sync-v12558 (P1)
+- Создана task 146: docs-architecture-sync-v12559 (P2)
+- Queue зарегистрирован через `task_manager.py register`
+
+### Next
+
+PICK_TASK — task 145 (cache-bust sync) first, then task 146 (docs sync)
+
+## 2026-12-09 02:34 UTC - RESEARCH: Python test failures + task hygiene
+
+**Phase:** RESEARCH (queue empty, next_id=147)
+
+### Findings
+
+1. **Python tests FAILING (P1, ACTIVE BUG)**
+   - `tests/test_task_manager_phase.py`: 2 FAIL (T11, T12)
+   - Причина: тесты monkeypatch `tm_module.STATE_DIR`, но task 073 refactor убрал module-level STATE_DIR
+   - Текущий API: `TaskManager(state_dir=..., tasks_dir=...)` или env `SOCIETY_STATE_DIR`
+   - Тесты сломаны с момента refactor (v12.517), но не замечены — не в CI
+   - Impact: нет confidence в task_manager logic при изменениях
+
+2. **Blocked tasks накопились (P2, hygiene)**
+   - 7 задач в `tasks/done/blocked/`: 099, 120, 123, 125, 137, 138, 139
+   - Причём 137-139 — refactor tasks (long functions), созданы 01:55 сегодня
+   - Вопрос: почему заблокированы? Нет истории причин в block_reason
+   - Риск: задачи теряются,没人 их триггерит
+
+3. **Research docs есть, но не реализованы (P3, strategic)**
+   - `research/village-visual-core.md`: 5 концепций визуального ядра (изометрия, башня, donut→village-wheel, canvas, SVG)
+   - `research/tick-cycle-ui-concepts.md`: 5 концепций тик-цикла (часы, солнце/луна, костёр, дерево, компас)
+   - `research/` содержит mockups (PNG/HTML) — дизайн-исследования сделаны
+   - Но: ни одна концепция не выбрана, не начата реализация
+   - Это самый большой потенциал для "emergent behavior" игры
+
+4. **Code quality: ✅ чисто**
+   - 5177 PASS, 0 FAIL (node suite)
+   - VERSION синхронизирован: config.js=v12.559, index.html cache-bust=v12.559, architecture.md=v12.559
+   - Deploy копия синхронизирована
+   - 8 функций 21-28 строк (buttons.js:renderUpgradeBtn, main.js:flashTickPanel, ui.js:updateUI и др.) — но это borderline, не критично
+   - 0 TODO/FIXME
+
+5. **check_orphans.py: всё ещё лжёт (P3, tooling)**
+   - Показывает ~58 "orphans", но все они ЕСТЬ в run-all.js
+   - Причина: regex парсит multiline array неверно
+   - Реальных orphan tests: 0
+   - Не blocking, но misleading
+
+6. **Queue corruption detected and fixed**
+   - После создания задач через Python API, queue содержал corrupted entry (id=1, без file/title)
+   - Исправлено: renumbered to 147/148, renamed task files, fixed next_id=149
+
+### Actions
+- Создана task 147: fix-python-tests-task-manager (P1) — починить T11/T12
+- Создана task 148: audit-blocked-tasks (P2) — разобрать 7 blocked задач
+- research_log.md обновлён
+- Queue corruption fixed
+
+### Next
+PICK_TASK — task 147 (fix-python-tests) first, затем 148 (audit-blocked)
