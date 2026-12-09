@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 117,
-      "file": "/home/u/society/tasks/task_117.md",
-      "title": "test-applyupgradebtnstate-boundary",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 118,
       "file": "/home/u/society/tasks/task_118.md",
       "title": "test-tickdelta-cache-selectors",
