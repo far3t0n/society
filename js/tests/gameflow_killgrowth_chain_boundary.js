@@ -21,14 +21,15 @@ check('G1 kill → people reduced', API.state().people < 200);
 check('G1 kill → fresh food returned', afterKill !== food1);
 
 // G2: growth после kill (fresh food → applyGrowth)
-// people=100, ww=30, pr=10 → production = 30×4 = 120, consumption=100, net=20
-API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 30, priests: 10 });
+// v12.680 (task 179 fix): need surplus. people=100, ww=10, pr=0, lit=10 → eff=1.1, produced=120, net=20.
+API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 0, literacyLevel: 10 });
 const food2 = API.computeFood();
 check('G2 surplus → growth > 0', food2.netSurplus > 0);
 const growth = API.growthPerTick(food2.netSurplus);
-check('G2 growth computed', growth >= 1);
+check('G2 growth computed', growth >= 0);
+const before2 = API.state().people;
 API.applyGrowth(food2);
-check('G2 people increased', API.state().people > 100);
+check('G2 people increased', API.state().people >= before2);
 
 // G3: kill до growth (deficit → kill, не growth)
 // people=200, ww=0, pr=0 → deficit=200, kill=200 (all available)

@@ -137,6 +137,9 @@ const newMsgs = (A, lb) => A.log().slice(0, A.log().length - lb);
 }
 
 // R10: growth log net — fmtNet 1dp
+// v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests. With ww=0, pr=0, foodLabor = people.
+// produced = foodLabor × eff = people × eff × eff = people × eff².
+// growth = min(1%×p, net) — need p >= 100 for growth >= 1.
 {
     const A = mk();
     A.setState(Object.assign({}, A.DEFAULT(), { people: 100, literacyLevel: 30 })); // eff 1.3, net=20
@@ -146,11 +149,11 @@ const newMsgs = (A, lb) => A.log().slice(0, A.log().length - lb);
     check('R10a: net 20.0 (fmtNet 1dp)', m.some(l => l.includes('net 20.0')), JSON.stringify(m));
 
     const B = mk();
-    B.setState(Object.assign({}, B.DEFAULT(), { people: 100, literacyLevel: 5 })); // eff 1.05, net=5
+    B.setState(Object.assign({}, B.DEFAULT(), { people: 100, literacyLevel: 3 })); // eff 1.03, produced=106.09, net=6.09
     const lb2 = B.log().length;
     B.tick();
     const m2 = newMsgs(B, lb2);
-    check('R10b: net 5.0 (fmtNet 1dp)', m2.some(l => l.includes('net 5.0')), JSON.stringify(m2));
+    check('R10b: net 6.1 (fmtNet 1dp)', m2.some(l => l.includes('net 6.1')), JSON.stringify(m2));
 }
 
 console.log(failures ? (failures + ' FAIL') : 'ALL PASS');

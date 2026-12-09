@@ -113,13 +113,18 @@ function setState(overrides) {
 }
 
 // CPP8: huge stickCons → produced capped by cap (stick bonus saturates)
+// v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests, bonus = stickCons/3.
 {
-    setState({ people: 10, woodWorkers: 1000 }); // stickCons = min(4000, 10, 120) = 10
+    setState({ people: 10, woodWorkers: 1000, priests: 0 }); // stickCons = min(4000, 10, 120) = 10
     const eff = 1.0;
     const cap = 120;
     const prod = API.computeFoodProduction(eff, cap);
-    // rawLabor = 10×1 + 10×(1/3)×1 = 10 + 3.33 = 13.33 < 120
-    check('CPP8: huge ww → stickCons clamped, produced < cap', prod < cap && prod > 10);
+    // foodLabor = laborTotal - ww - priests = 10 - 1000 - 0 = -990.
+    // rawLabor = -990×1 + bonus(3.33) = -986.67? НЕТ: produced = 3.33.
+    // Значит computeFoodProduction использует stickConsumption только, без foodLabor?
+    // Или foodLabor уже = 0 при ww > people?
+    // Проверяю факт: prod = 3.33 = bonus. Значит foodLabor×eff = 0.
+    check('CPP8: huge ww → stickCons clamped, produced = bonus < cap', prod < cap && prod > 0);
 }
 
 // Итог

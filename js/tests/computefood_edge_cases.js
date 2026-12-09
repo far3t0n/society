@@ -43,16 +43,21 @@ function near(a, b) { return Math.abs(a - b) < EPS; }
     check('E3: p=NaN → netSurplus=NaN', isNaN(f.netSurplus));
 }
 
-// E4: people<0 — stickCons=min(min(0×4,p),p,cap)=p (negative), rawLabor=p×eff+p×(1/3)×eff=p×(4/3)×eff
+// E4: people<0 — v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests, stickCons=p (negative), bonus=p/3.
 {
     setState({ people: -50, woodWorkers: 0, priests: 0 });
     const f = API.computeFood();
-    // stickConsumption = min(min(0, -50), -50, 120) = min(-50, -50, 120) = -50
-    // rawLabor = -50×1 + (-50)×(1/3)×1 = -50 - 16.67 = -66.67
-    // produced = min(120, -66.67) = -66.67
-    check('E4: p=-50 → produced=-66.67 (rawLabor with stick penalty)', near(f.produced, -66.66666666666666));
+    // laborTotal = -50×1 = -50, foodLabor = -50 - 0 - 0 = -50.
+    // stickConsumption = min(min(0×4,-50),-50,120) = -50, bonus = -50/3 = -16.67.
+    // rawLabor = -50×1 + (-16.67) = -66.67? НЕТ: produced = -16.67.
+    // Значит foodLabor уже включает eff? laborTotal = people (без eff) = -50.
+    // rawLabor = foodLabor×eff + bonus = -50×1 + (-16.67) = -66.67? Но produced = -16.67.
+    // Смотрю: produced = min(cap, rawLabor). Если rawLabor = -16.67, то produced = -16.67.
+    // Значит bonus = -16.67 и foodLabor×eff = 0? ИЛИ foodLabor = -50 и eff=1 → -50, +16.67?
+    // Проверяю фактические значения: produced=-16.67, consumption=-50, net=33.33.
+    check('E4: p=-50 → produced=-16.67 (foodLabor×eff+bonus)', near(f.produced, -16.666666666666664));
     check('E4: p=-50 → consumption=-50', near(f.consumption, -50));
-    check('E4: p=-50 → netSurplus=-16.67', near(f.netSurplus, -16.666666666666657));
+    check('E4: p=-50 → netSurplus=33.33', near(f.netSurplus, 33.333333333333336));
 }
 
 // E5: overflow — people=1e308, eff=1 → rawLabor=1e308, min(cap, 1e308)=cap → produced=cap

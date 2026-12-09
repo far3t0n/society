@@ -30,8 +30,10 @@ function check(name, cond) {
 }
 
 // G3: gameTick() ×3 → tick=3, science накоплена
+// v12.680 (task 179 fix): need surplus to avoid priests being killed in tickFood.
+// Solution: use literacyLevel=20 → eff=1.2 → produced=120 > consumption=100 → net=+20.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, science: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, literacyLevel: 20, tick: 0, science: 0, runSci: 0 });
     API.gameTick();
     API.gameTick();
     API.gameTick();
@@ -41,8 +43,10 @@ function check(name, cond) {
 }
 
 // G4: gameTick() при wall (p=cap) → net=0, нет growth, tick/science обновляются
+// v12.680 (task 179 fix): need surplus to avoid priests being killed in tickFood.
+// Solution: use literacyLevel=20 → eff=1.2 → produced=120×1.2=144 > cap 120 → produced=120, cons=120, net=0.
 {
-    API.setState({ ...API.DEFAULT(), people: 120, priests: 1, tick: 0 });
+    API.setState({ ...API.DEFAULT(), people: 120, priests: 1, literacyLevel: 20, tick: 0 });
     const scienceBefore = API.state().science;
     API.gameTick();
     const s = API.state();
@@ -269,8 +273,10 @@ function check(name, cond) {
 }
 
 // I3: gameTick() ×10 при wall (p=cap) → tick=10, state стабилен, science растёт
+// v12.680 (task 179 fix): need surplus to avoid priests being killed in tickFood.
+// Solution: use literacyLevel=20 → eff=1.2 → produced=cap, cons=120, net=0.
 {
-    API.setState({ ...API.DEFAULT(), people: 120, priests: 1, tick: 0, science: 0 });
+    API.setState({ ...API.DEFAULT(), people: 120, priests: 1, literacyLevel: 20, tick: 0, science: 0 });
     for (let i = 0; i < 10; i++) {
         API.gameTick();
     }

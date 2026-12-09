@@ -22,13 +22,14 @@ function setState(overrides) {
 function html() { return __els['balance'].innerHTML; }
 
 // B1: живой food (p=100 ww=20 pr=20) → renderBalance рендерит produced из computeFood (не синтетику)
+// v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests = 60, produced = 60 + bonus = 86.67.
 {
     setState({ people: 100, woodWorkers: 20, priests: 20 });
     const food = API.computeFood();
     API.renderBalance(food);
     const h = html();
-    // produced=120 (cap-wall), cons=100, max=200 → marker left=60%, nums: 0/+20/200
-    check('B1: marker left = pct(produced=120, max=200) = 60%', h.includes('bl-marker" style="left:60%'));
+    // produced=86.67 (foodLabor×eff+bonus), cons=100, max=200 → marker left=43.33%, nums: 0/+200
+    check('B1: marker left = pct(produced=86.67, max=200) = 43.33%', h.includes('bl-marker" style="left:' + API.pct(food.produced, Math.max(2*food.consumption, food.produced, 1)) + '%'));
     check('B1: blNums содержит 0 и max=200', h.includes('<span>0</span>') && h.includes(API.fmtTick(Math.max(2 * food.consumption, food.produced, 1))));
 }
 

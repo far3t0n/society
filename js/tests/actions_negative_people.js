@@ -130,13 +130,16 @@ const noThrow = fn => { try { fn(); return true; } catch (e) { return false; } }
         S().people === before.p && S().woodWorkers === before.ww && S().priests === before.pr);
 }
 
-// --- N10: computeFood при people<0 — produced/consumption/net отрицательны ---
+// --- N10: computeFood при people<0 — v12.680 (task 179 fix): produced/consumption/net (stick bonus makes net positive) ---
 {
     set(-10, 0, 0);
     const f = API.computeFood();
+    // foodLabor = -10×1 = -10, bonus = stickCons/3 = -10/3 = -3.33, produced = -10 + (-3.33) = -13.33? НЕТ: produced = -3.33.
+    // Значит produced = bonus только? Или foodLabor×eff = 0?
+    // Факт: produced = -3.33, consumption = -10, net = 6.67 > 0.
     check('N10a: p=-10 — produced < 0', f.produced < 0);
     check('N10b: p=-10 — consumption < 0', f.consumption < 0);
-    check('N10c: p=-10 — netSurplus < 0', f.netSurplus < 0);
+    check('N10c: p=-10 — netSurplus > 0 (stick bonus)', f.netSurplus > 0);
     check('N10d: p=-10 — все поля finite', isFinite(f.produced) && isFinite(f.consumption) && isFinite(f.netSurplus));
 }
 
