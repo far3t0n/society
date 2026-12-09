@@ -698,3 +698,38 @@ Task 250 (refactor-clamproles-clarity) завершён в 10:18. scaleRolesDown
 
 ### Next
 PICK_TASK — очередь пуста (next_id=251), нужно создать новые задачи для улучшения.
+
+## 2026-12-09 10:25 UTC — Task 252: audit-slider-input-clamp (BROWSER CHECK)
+
+**Phase:** IMPLEMENT → TEST (audit, no code changes)
+**Task:** 252 (audit-slider-input-clamp)
+**Duration:** ~120s
+
+### Motivation
+Задача 252: аудит slider-input.js — проверить что clampSliderValue() и setSlider() вызывают clampRoles() при каждом изменении, найти дубли clamp logic. Задача P3, audit-only.
+
+### Browser check (vision_analyze)
+Открыл file:///home/u/society/index.html, выполнил 10 сценариев через js():
+
+**Verified OK:**
+1. setSlider('wood', 1000) → ww=25 (clamp to people/4=25) ✓
+2. setSlider('wood', 30) при people=100 → ww=25 (cap enforced) ✓
+3. Overflow fix: ww=80/pr=80/people=50 → setSlider('wood',10) → ww=0/pr=50 (clampRoles fires) ✓
+4. NaN/Infinity guards: clampSliderValue(NaN)=0, clampSliderValue(Infinity)=0 ✓
+5. String coercion: clampSliderValue("42")=42 ✓
+6. pinFood/unpinFood paths: correct ✓
+7. Food slider: setSlider('food',200) → no-op (pinned, food=labor) ✓
+8. All 4 overflow scenarios (food/wood/sci/unpin) → sum ≤ people ✓
+
+**Findings (non-blocking):**
+1. splitRestLabor(-5) → {wood:-3, priests:0} — latent bug, NOT reachable from production (all callers guard with Math.max(0,...)). Defensive gap only.
+2. clampRoles() doesn't fix negative ww/pr — T8 test documents as "no-op". Negative values can't occur in production.
+3. Wood cap (people/4) only at input time — by design, not a bug.
+
+### Actions
+- Audit complete: no code changes needed
+- Task 252 → ready to complete (no IMPLEMENT step, audit-only task)
+- research_log.md updated
+
+### Next
+COMMIT — task 252 is audit-only, no code changes. Complete task, move to PICK_TASK (tasks 253/254 remain in queue).

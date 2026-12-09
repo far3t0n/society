@@ -1,20 +1,6 @@
 {
   "queue": [
     {
-      "id": 251,
-      "file": "/home/u/society/tasks/task_251.md",
-      "title": "test-clamproles-integration",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 252,
-      "file": "/home/u/society/tasks/task_252.md",
-      "title": "audit-slider-input-clamp",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 253,
       "file": "/home/u/society/tasks/task_253.md",
       "title": "docs-architecture-clamproles",
