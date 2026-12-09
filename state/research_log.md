@@ -885,3 +885,55 @@ Task 204 completed (add-pyc-to-gitignore). Version v12.589. Queue was empty, the
 
 ### Next
 PICK_TASK: взять задачу 205 (docs-changelog-sync-v12.586-589)
+
+## 2026-12-09 06:58 UTC - RESEARCH: post-205 audit (queue empty, next_id=206)
+
+**Phase:** RESEARCH (queue пуста после task 205, next_id=206)
+
+### Context
+Task 205 завершён (docs-changelog-sync-v12.586-589). Version v12.590. Source repo clean (git status пустой, HEAD=ec52079). Deploy repo: sync (verify_deploy.sh exit 0, HEAD=828b4d9, origin synced).
+
+### Findings
+
+1. **task_manager.py: 6 функций >20 строк (P2, CODING_RULES 2)**
+   - main (74 строки, L304-377) — CLI dispatcher, можно разбить на подфункции
+   - complete_task (54 строки, L184-237) — task-175 добавил status-line update, можно вынести
+   - register_existing_tasks (49 строк, L106-154) — disk↔queue sync, можно декомпозировать
+   - add_task (49 строк, L56-104) — task-file generator, можно разбить
+   - block_task (29 строк, L239-267) — блок + move to done/blocked/, можно упростить
+   - get_next_phase (25 строк, L269-293) — state machine, можно вынести status-branch
+   - **CODING_RULES 2:** "30 — ок с комментарием почему, 50 — разбивать"
+   - **Action:** создана task 206 (refactor-taskmanager-long-funcs, P2)
+
+2. **scripts/: 4 скрипта не референсятся (P3, CODING_RULES 11 cleanup)**
+   - audit_coverage.py — 0 упоминаний в docs/scripts (task 155 "оставил активными", но не используется)
+   - audit_perf.py — 0 упоминаний (task 155 "оставил активными", но не используется)
+   - backfill_done_status.py — 0 упоминаний (создан task 178, но не вызывается нигде)
+   - update_cron_prompt.py — 0 упоминаний (одноразовый скрипт task 030, cron prompts уже обновлены)
+   - **CODING_RULES 11:** "Нет закомментированных блоков, неиспользуемых функций. Удалять."
+   - **Action:** создана task 207 (cleanup-unused-scripts, P3)
+
+3. **Code quality: ✅ чисто (js/)**
+   - 0 функций >20 строк в js/*.js (check_long_functions.py PASS)
+   - 6306 JS tests PASS, 0 FAIL
+   - Python tests: 4 PASS (unittest discover), 12+12 PASS (прямой запуск complete/phase)
+   - 0 TODO/FIXME/XXX, 0 console.log в prod
+   - VERSION sync: config.js=v12.590, architecture.md=v12.590, index.html=v12.590 (23 скрипта)
+
+4. **Deploy: ✅ synced**
+   - verify_deploy.sh: exit 0 ("Deploy is in sync with source")
+   - Git sync: no unpushed, not behind origin/main
+   - Live site: v12.590 (browser check: game работает, tick=3, people=100, нет ошибок)
+
+5. **Done/-tasks: ✅ чисто**
+   - 176 .md файлов в tasks/done/
+   - 0 файлов со статусом "pending" (task 175/178 backfill сработал)
+   - 2 blocked tasks (154: research-visual-core, 179: fix-computefoodproduction) — оба в done/blocked/
+
+### Actions
+- Созданы tasks 206-207 (refactor-taskmanager-long-funcs P2, cleanup-unused-scripts P3)
+- research_log.md обновлён (этот блок)
+- Deploy repo: commit 828b4d9 (state sync post-205), pushed
+
+### Next
+PICK_TASK — task 206 (refactor-taskmanager-long-funcs, P2): highest priority (CODING_RULES violation, 6 функций >20 строк).

@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 206
+  "queue": [
+    {
+      "id": 206,
+      "file": "/home/u/society/tasks/task_206.md",
+      "title": "refactor-taskmanager-long-funcs",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 207,
+      "file": "/home/u/society/tasks/task_207.md",
+      "title": "cleanup-unused-scripts",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 208
 }
