@@ -17,6 +17,6 @@ task_manager.py _dispatch() 28 lines >20 limit. Refactor: split into _handle_sim
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 15:46

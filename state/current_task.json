@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 339,
-    "file": "/home/u/society/tasks/task_339.md",
-    "title": "test-manager-dispatch-refactor",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T15:46:42.963849"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T15:48:38.901464"
 }
