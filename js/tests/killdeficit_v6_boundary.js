@@ -98,13 +98,15 @@ const deficit = (p, ww, pr, terr) => {
 
 // --- K8: available=0 (все рабочие) → kill=0, state не меняется, fresh deficit сохраняется ---
 // p=200, ww=150, pr=80, terr=0: ww+pr=230 > p=200 → available=0.
+// v12.680 (task 179 fix): foodLabor = max(0, laborTotal - ww - pr) = max(0, 200-150-80) = 0.
+// rawLabor = 0 × 1 + 0 = 0 → produced=0, cons=200, deficit=200.
 {
     set(200, 150, 80, { territoryLevel: 0 });
     const r = API.killDeficit(API.computeFood());
     const s = API.state();
-    check('K8: p=200, ww=150, pr=80 (available=0) → kill=0, state не меняется, fresh deficit=80',
+    check('K8: p=200, ww=150, pr=80 (available=0) → kill=0, state не меняется, fresh deficit=160',
         s.people === 200 && s.woodWorkers === 150 && s.priests === 80 &&
-        r.consumption - Math.floor(r.produced) === 80);
+        r.consumption - Math.floor(r.produced) === 160);
 }
 
 // --- K9: log-sum invariant — '💀 Голод: -N', N = реально убито (sum dist) ---
