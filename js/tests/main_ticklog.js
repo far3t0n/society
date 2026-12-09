@@ -43,8 +43,11 @@ function check(name, cond, detail='') { console.log((cond ? 'PASS' : 'FAIL') + '
   check('T3: neutral (p=cap) → people не меняется (120)', A.state().people === 120, String(A.state().people)); }
 
 // T4: runSci — science копится (tick=1, priests=1, sciRate=1)
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили (не было deficit),
+// нужен surplus: ww=20, terr=1 → cap=170, foodLabor = 120-20-1 = 99, stickCons=min(80,120,170)=80,
+// rawLabor = 99 + 80/3 = 125.67, net = 5.67 > 0 → жрецы выживают, science +1.
 { const A = mk();
-  A.setState({ ...A.DEFAULT(), priests: 1 });
+  A.setState({ ...A.DEFAULT(), people: 120, woodWorkers: 20, priests: 1, territoryLevel: 1 });
   A.tick();
   check('T4: runSci = science (1.0 после 1 тика)', Math.abs(A.state().runSci - 1.0) < A.EPS(), String(A.state().runSci));
   check('T4: science = 1.0', Math.abs(A.state().science - 1.0) < A.EPS(), String(A.state().science)); }
