@@ -385,3 +385,38 @@ Need to decompose into smaller functions.
 ### Next
 IMPLEMENT — start decomposing flashTickPanel
 
+
+## 2026-12-09 02:55 UTC - TASK 137: refactor-main-init (COMPLETED)
+
+**Task:** 137 (refactor-main-init, P3)
+**Phase:** IMPLEMENT → TEST → COMMIT
+**Duration:** ~8 minutes
+
+### Motivation
+Фаза = IMPLEMENT (task 137 picked, status=pending). Цель: decompose flashTickPanel (27 lines, exceeds CODING_RULES 20-line limit).
+
+### Actions
+1. **IMPLEMENT**: Извлёк два хелпера из flashTickPanel:
+   - `flashTickPanelRows()` (5 строк): pulse на .td-row элементы
+   - `flashTickPanelDeltas()` (9 строк): pulse на tdDeltaIds()
+   - `flashTickPanel()` теперь 9 строк (оркестратор: guard + flash + 2 вызова)
+2. **TEST**: Все targeted tests PASS (main_tickflash, tickflash_orchestration_boundary, main_dom_cache_structure_boundary, test_pulse_guard, tickflash.js, layout.js, main_init.js, tickflashbar_boundary, tickflash_guard_boundary, tickflash_rapid_restart_boundary, tickflash_cycle_integration)
+3. **FIX cache_bust_sync**: Обнаружил pre-existing FAIL — index.html ?v=v12.559, CONFIG.VERSION=v12.560 (из task 147). Sync: sed 's/?v=v12.559/?v=v12.560/g'
+4. **BUMP VERSION**: v12.560 → v12.561 (version bump + cache-bust sync для новой версии)
+5. **COMMIT**: 
+   - git commit 971a729 "task 137: refactor-main-init — flashTickPanel decomposed"
+   - git push origin/main
+   - Deploy: cp index.html + js/*.js в /tmp/far3t0n.github.io/society/
+   - architecture.md updated: v12.561 changelog entry
+   - task_manager.py complete 137 → phase=RESEARCH
+
+### Findings
+1. **flashTickPanel** был 27 строк (17 code + 10 comments) → decomposed до 9 строк (оркестратор)
+2. **tickFlash** (22 строки) не трогал — уже ≤20 after v12.404 refactor (8 code + 14 comments)
+3. **check_long_fns.py** PASS: все функции в js/ ≤20 строк
+4. **cache_bust_sync_boundary.js** FAIL был pre-existing (из task 147, config bump без index.html sync) — fixed в этом прогоне
+5. **5177 JS tests PASS** (полный прогон после всех изменений)
+
+### Next
+RESEARCH — очередь пуста (task 137 completed, нет других pending). Следующий прогон: исследовать код, создать новые задачи.
+

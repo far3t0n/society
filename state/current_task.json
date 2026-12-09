@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 137,
-    "file": "/home/u/society/tasks/task_137.md",
-    "title": "refactor-main-init",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T02:41:33.869508"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T02:44:45.961930"
 }
