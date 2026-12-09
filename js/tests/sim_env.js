@@ -76,10 +76,14 @@ const click = (t) => {
 
 // v0.64: real player — click + 10% жрецов (кнопка жреца есть в игре).
 // Mid-game sci-rate ×2-3 vs click-only → late maxGap падает.
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили, нужен surplus.
+// Strategy: assign priests AND wood workers (stick bonus helps food production).
 const realPlayer = (t) => {
-    // v12.493 (task 004): наука = труд жрецов (priests-only) — жрецы назначаются ЕЖЕТАКТно,
-    // click() без science не срабатывает, science копит именно priests
-    { const target = Math.floor(S().people * 0.1); while (S().priests < target && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
+    // v12.680: assign ww first (stick bonus), then priests (science)
+    // ww target: 10% of people (provides stick bonus)
+    { const wwTarget = Math.floor(S().people * 0.1); while (S().woodWorkers < wwTarget && S().people - S().priests - S().woodWorkers > 0) API.assignWood(); }
+    // priests target: 5% of people (reduced from 10% to ensure survival)
+    { const prTarget = Math.floor(S().people * 0.05); while (S().priests < prTarget && S().people - S().priests - S().woodWorkers > 0) API.assignPriest(); }
     return click(t);
 };
 
