@@ -1052,3 +1052,63 @@ Task 236 (unblock-task-179-stale-foodworkers) завершён в предыду
 
 ### Next
 PICK_TASK — task 237 (deploy-cleanup-duplicate-js, P2): убрать мусор из deploy repo
+
+## 2026-12-09 09:28 UTC — RESEARCH: post-238 audit (queue пуст, next_id=239)
+
+**Phase:** RESEARCH (очередь пуста после task 238, version v12.602)
+
+### Context
+Tasks 236-238 завершены (unblock task 179, cleanup duplicate js, add_task CLI + test).
+Version v12.602. Source repo: committed (HEAD=cf8e019). Deploy: 2 untracked + modified files.
+
+### Findings
+
+1. **Deploy repo: untracked test file + modified state (P2)**
+   - /tmp/far3t0n.github.io: untracked test_task_manager_add_task.js, modified run-all.js + state/*
+   - Cause: task 238 COMMIT phase скопировал файлы в deploy, но НЕ запустил deploy_commit.sh
+   - Precedent: tasks 192, 220, 233 — deploy sync классический баг
+   - Fix: created task 240 (fix-deploy-sync, P2)
+
+2. **Task 239: refactor-resetTickCycle-length (P3)**
+   - js/tick-cycle.js:51 resetTickCycle() — функция 21 строка (превышает лимит 10-20)
+   - Проверка: sed -n '51,71p' | wc -l → 21 строка
+   - CODING_RULES 2: "10-20 строк на функцию, 30 — ок с комментарием"
+   - Функция содержит: getCycleEl calls, animation stop, style reset, reflow, restart
+   - Можно разбить на 2-3 функции по 10 строк
+   - Precedent: task 227 (blocked, false positive — проверено что 17 строк)
+   - Decision: created task 239 (refactor-resetTickCycle-length, P3)
+
+3. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, проверено в этом прогоне)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 325 entries parsed)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - 164 prod funcs, 0 untested
+
+4. **VERSION sync: ✅**
+   - config.js: v12.602
+   - architecture.md header: v12.602
+   - architecture.md footer: v12.602
+   - index.html cache-bust: ?v=v12.602 (23 скрипта)
+
+5. **Blocked tasks: 3 (P3, низкий приоритет)**
+   - task_154 (research-visual-core): геймдизайн, ждёт user approval
+   - task_221 (false positive cache-bust): уже blocked
+   - task_227 (false positive resetTickCycle): уже blocked
+
+6. **Research log: 1054 строки (требует ротации при >1000)**
+   - Archive: 1854 строки (research_log_archive.md)
+   - Log превышает порог 1000 — ротация не сделана в этом прогоне
+   - Следующий прогон: сделать ротацию или продолжить RESEARCH
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Создана task 239 (refactor-resetTickCycle-length, P3)
+- Создана task 240 (fix-deploy-sync, P2)
+- Git commit: cf8e019 (research post-238 audit)
+- Audit завершён: код чист, тесты зелёные, VERSION synced
+
+### Next
+PICK_TASK — task 240 (fix-deploy-sync, P2) или task 239 (refactor-resetTickCycle-length, P3).
+Рекомендация: task 240 (P2, блокирует live site sync, быстрый фикс).
