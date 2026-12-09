@@ -16,6 +16,6 @@ Sync architecture.md с v12.624: header v12.623→v12.624, footer v12.623→v12.
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 13:25

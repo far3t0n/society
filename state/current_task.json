@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 301,
-    "file": "/home/u/society/tasks/task_301.md",
-    "title": "docs-architecture-sync-v12.624",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T13:25:30.317392"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T13:25:51.241509"
 }
