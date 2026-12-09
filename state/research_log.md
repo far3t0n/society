@@ -90,4 +90,48 @@ Queue empty after tasks 137-139 blocked. Previous research found no long functio
 - Creating task 140: fix-cache-bust-sync (sync index.html ?v= with CONFIG.VERSION)
 
 ### Next
-PICK_TASK — task 140 (cache-bust sync) is the only actionable finding
+PICK_TASK — task 140 (cache-bust sync) was completed in this run.
+
+---
+
+## RESEARCH — 2026-12-09 02:05 UTC (cron run)
+
+**Phase:** RESEARCH (queue empty, next_id=141)
+
+### Context
+Task 140 (fix-cache-bust-sync) completed and committed. All 5155 tests PASS. Code quality clean (0 functions >20 lines, 0 magic numbers, 0 TODO/FIXME, 0 console.log in production).
+
+### Findings
+
+1. **architecture.md stats STALE** (P2)
+   - States: "323 (tests)" and "5151 PASS"
+   - Reality: 324 test files, 5155 PASS (cache_bust_sync_boundary added in task 140)
+   - Risk: documentation drift, not functional
+   - Priority: **P2** (docs sync)
+
+2. **Test coverage: 7 modules have ZERO dedicated test files** (P3, false alarm)
+   - slider-cache.js, slider-input.js, slider-render.js: 0 dedicated tests
+   - tick-cycle.js: 0 dedicated tests  
+   - tickdelta-cache.js, tickdelta-core.js, tickdelta-render.js: 0 dedicated tests
+   - **However:** generic tests exist (slider_*.js, tickdelta_*.js, tickcycle_*.js) that indirectly cover these modules
+   - Not a real gap — module split happened after tests written, tests still valid
+   - Priority: **P3** (no action needed)
+
+3. **Code quality: excellent** ✅
+   - 0 functions >20 lines (audit_long_funcs.py confirms)
+   - 0 magic numbers outside config.js
+   - 0 TODO/FIXME/HACK markers
+   - 0 console.log/console.warn in production
+   - 23 production JS files, all <165 lines
+   - 5155 PASS, 0 FAIL (run-all.js)
+
+4. **CONFIG: 50 top-level keys** ✅
+   - Well-organized into FOOD/SCI/EFF/LIT/TERR/YLD/UI/PRESTIGE namespaces
+   - No obvious missing constants
+
+### Actions
+- Research log updated
+- Created task 141: docs-architecture-sync-v12555 (update stats to 324 tests / 5155 PASS)
+
+### Next
+PICK_TASK — task 141 (docs sync) is the only actionable finding. P2 priority, low risk.
