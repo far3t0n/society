@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 263,
-      "file": "/home/u/society/tasks/task_263.md",
-      "title": "research-log-rotation",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 264
 }

@@ -16,6 +16,6 @@ research_log.md ~900 lines, threshold 1000 → archival when exceeded
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 11:22
