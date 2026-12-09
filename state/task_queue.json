@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 116
+  "queue": [
+    {
+      "id": 116,
+      "file": "/home/u/society/tasks/task_116.md",
+      "title": "test-buildupgradebtnhtml-boundary",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 117,
+      "file": "/home/u/society/tasks/task_117.md",
+      "title": "test-applyupgradebtnstate-boundary",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 118,
+      "file": "/home/u/society/tasks/task_118.md",
+      "title": "test-tickdelta-cache-selectors",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 119
 }

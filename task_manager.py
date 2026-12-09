@@ -103,6 +103,56 @@ class TaskManager:
         self.save_queue(queue_data)
         return task_id
     
+    def register_existing_tasks(self):
+        """Зарегистрировать существующие task_*.md файлы в очереди (для sync disk↔queue)"""
+        queue_data = self.load_queue()
+        existing_ids = {t["id"] for t in queue_data["queue"]}
+        
+        # Найти все task_*.md в tasks/ (не в done/)
+        task_files = sorted(self.tasks_dir.glob("task_*.md"))
+        
+        for task_file in task_files:
+            # Извлечь ID из имени файла (task_116.md → 116)
+            try:
+                task_id = int(task_file.stem.split('_')[1])
+            except (IndexError, ValueError):
+                continue
+            
+            if task_id in existing_ids:
+                continue
+            
+            # Прочитать title из первой строки файла
+            with open(task_file) as f:
+                first_line = f.readline().strip()
+                # Ожидается: "# Task 116: test-buildupgradebtnhtml-boundary"
+                if ':' in first_line:
+                    title = first_line.split(':', 1)[1].strip()
+                else:
+                    title = task_file.stem
+            
+            # Прочитать priority из файла (ищем "## Приоритет: P3")
+            priority = "P2"  # default
+            with open(task_file) as f:
+                for line in f:
+                    if 'Приоритет:' in line:
+                        priority = line.split(':')[1].strip()
+                        break
+            
+            queue_data["queue"].append({
+                "id": task_id,
+                "file": str(task_file),
+                "title": title,
+                "priority": priority,
+                "status": "pending"
+            })
+        
+        # Обновить next_id если нужно
+        max_id = max([t["id"] for t in queue_data["queue"]] + [queue_data["next_id"] - 1])
+        queue_data["next_id"] = max_id + 1
+        
+        self.save_queue(queue_data)
+        return len(task_files)
+    
     def pick_task(self):
         """Взять первую задачу из очереди"""
         queue_data = self.load_queue()
