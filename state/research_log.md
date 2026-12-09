@@ -420,3 +420,42 @@ RESEARCH — создать новые задачи. Направления:
 ### Next
 PICK_TASK — очередь: 325 (pending), 327 (pending). Взять 325 (docs-api-reference-full).
 RESEARCH phase завершена.
+
+## 2026-12-09 15:07 — RESEARCH: post-327 audit (queue: 5 blocked + 3 pending, next_id=331)
+
+**Phase:** RESEARCH (очередь: 5 blocked + 3 pending)
+
+**Duration:** ~180s
+
+### Motivation
+Очередь: 5 blocked (287, 288, 297, 299, 326 — duplicates/no-action) + 3 pending (328-330).
+Task 327 завершён (docs-arch-test-count-sync), но completion не закоммичен (staged: current_task.json + task_327.md rename).
+Нужно: закоммитить хвосты task 327, создать новые задачи для PICK_TASK.
+
+### Findings
+
+1. **Task 327 completion не закоммичен:** git status показывает staged changes (current_task.json + task_327.md rename в done/).
+2. **Deploy рассинхронизирован:** verify_deploy.sh показывает differences (current_task.json, research_log.md, task_queue.json, exports_full.txt, 2 scripts).
+3. **API_REFERENCE.md актуален:** 21 модуль, 168 функций, v12.627 ✅
+4. **Architecture.md changelog gaps:** v12.626 (task 316, 317) есть, v12.627 (task 324) есть. Но tasks 325-327 не упомянуты в changelog.
+5. **Test count sync:** architecture.md header "341 (tests)" ✅ (task 327 completed this), disk 342 .js files (341 без run-all.js).
+6. **Code quality: ✅**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans (check_orphans.py PASS)
+   - 0 untested funcs (audit_untested_funcs.py: 168 prod funcs, 0 untested)
+   - Tests: 6590 PASS, 0 FAIL
+
+### Actions
+1. **Commit task 327 completion:** git commit 30521e3 (current_task.json + task_327.md rename), git push origin main.
+2. **Deploy sync:** cp state/*.json + tasks/done/task_{325,327}.md + research_log.md + scripts/extract_all_exports.sh + scripts/generate_api_reference.py + state/exports_full.txt → deploy. verify_deploy.sh PASS.
+3. **Deploy commit:** 1a44104, git push.
+4. **Create tasks:**
+   - 328: docs-architecture-api-ref-sync [P3] — сверить API_REFERENCE.md с architecture.md
+   - 329: test-api-reference-completeness [P3] — проверить все ли production files имеют экспорты
+   - 330: research-coderrules-coverage-audit [P3] — аудит coverage правил CODING_RULES
+   - 331: docs-changelog-v12627-sync [P2] — добавить записи tasks 325-327 в changelog
+5. **Research log:** обновлён (этот блок).
+
+### Next
+PICK_TASK — очередь: 328, 329, 330, 331 (pending). Взять 331 (P2, docs-changelog-v12627-sync — быстро).
+RESEARCH phase завершена.
