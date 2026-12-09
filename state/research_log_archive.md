@@ -1222,3 +1222,633 @@ Task 164 completed (cleanup bump-deploy.sh). Version v12.572. Queue empty, block
 ### Next
 PICK_TASK — task 165 (fix-cache-bust-sync-v12573, P1) first
 
+
+
+## Архивировано: 2026-12-09 07:40 UTC (task 211)
+Причина: rotation — перенесены записи до 06:00 UTC
+
+## 2026-12-09 04:18 UTC - RESEARCH: Post-v12.575 audit
+
+**Phase:** RESEARCH (queue empty after task 167, next_id=168)
+
+### Context
+Task 167 completed (docs-architecture-footer-sync). Version v12.575. Queue empty. 
+Recent work: cache-bust guard (task 166), changelog fixes (tasks 162-163), cleanup (task 164).
+
+### Findings
+
+1. **Code quality: ✅ чистый код**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX в production
+   - 0 console.log в production
+   - 6306 тестов PASS, 0 FAIL
+   - 164 production functions, все покрыты тестами
+   - 26 test files в js/tests/
+
+2. **VERSION sync: ✅ согласовано**
+   - config.js: v12.575
+   - architecture.md footer: v12.575
+   - index.html cache-bust: v12.575 (все 23 скрипта)
+   - cache-bust guard: активен (task 166, sync_cache_bust.py + pre-commit hook)
+
+3. **Cache-bust guard: ✅ работает**
+   - Task 166 создал automated sync (sync_cache_bust.py)
+   - Pre-commit hook проверяет синхронизацию
+   - Test cache_bust_sync_boundary.js PASS
+   - Класс бага закрыт (5 случаев за день → 0 после guard)
+
+4. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры
+   - Статус: заблокирована до решения user
+
+5. **Documentation: ✅ полная**
+   - architecture.md: актуален, v12.575
+   - CODING_RULES.md: 16 правил, включая rule 16 (cache-bust guard)
+   - research_log.md: 43KB истории
+   - Все изменения задокументированы в changelog
+
+6. **Potentially missing: automated deploy verification**
+   - Deploy копирование в /tmp/far3t0n.github.io/society/ не верифицируется
+   - Можно создать скрипт для проверки консистентности deploy
+   - Приоритет: P3 (nice-to-have, не критично)
+
+### Actions
+- research_log.md обновлён
+- Задач не создано (код чистый, очередь пуста, blockers ясны)
+
+### Next
+Ожидание новых задач от user или разблокировка task 154. 
+Система в стабильном состоянии: все тесты PASS, документация актуальна, cache-bust guard работает.
+
+## 2026-12-09 04:21 UTC - RESEARCH: deploy/state commit gap
+
+**Phase:** RESEARCH (queue empty after task 167)
+
+### Context
+Queue пуст (0 задач). Previous run completed task 167 but left dirty state в обоих репо.
+
+### Findings
+
+1. **Deploy repo uncommitted после task 167**
+   - /tmp/far3t0n.github.io/society/: 5 dirty files (index.html, config.js, bug-report.json, 2 deleted .py)
+   - architecture.md footer: v12.573 (stale, должен быть v12.575)
+   - Deploy копирует файлы, но НЕ коммитит deploy repo
+   - Task 167 COMMIT phase: cp done, git commit/push в deploy repo NOT done
+
+2. **Main repo dirty после каждого run**
+   - state/current_task.json, research_log.md, tasks/task_167.md→done/ — все uncommitted
+   - COMMIT phase коммитит только code files, не state/ или tasks/ moves
+   - Результат: каждый cron run оставляет repo dirty, git status бесполезен как signal
+
+3. **No deploy verification**
+   - Нет скрипта для проверки консистентности source ↔ deploy
+   - cp deploy = fire-and-forget
+
+4. **Code health: ✅ clean**
+   - 6306 tests PASS, 0 orphans, 0 long functions
+   - cache-bust sync OK (23 files == v12.575)
+   - VERSION consistent: config.js, architecture.md, index.html
+
+### Actions
+- Создана task 168 (P3): docs-deploy-commit-sync — verify_deploy.sh + deploy repo commit workflow
+- Создана task 169 (P2): task-manager-state-commit-gap — COMMIT phase должен git add state/ tasks/
+- Закоммичен research state + tasks в main repo (345302b), pushed
+- Fixed deploy repo: architecture.md sync committed (7ffabeb), pushed
+
+### Next
+PICK_TASK — task 169 (P2) выше приоритета чем 168 (P3).
+
+## 2026-12-09 04:29 UTC - RESEARCH: Post-v12.576 audit
+
+**Phase:** RESEARCH (queue empty after task 169, next_id=173)
+
+### Context
+Task 169 completed (task-manager-state-commit-gap). Version v12.576. Queue empty.
+Recent work: deploy verification (task 168), state commit fix (task 169), cache-bust guard (task 166).
+
+### Findings
+
+1. **architecture.md footer STALE (P2)**
+   - Footer (line 155): "v12.575", но VERSION=v12.576
+   - Changelog: нет записи v12.576 (task 169)
+   - Создана task 170: docs-architecture-footer-sync-v12576
+
+2. **Deploy repo uncommitted после task 169 (P2, ACTIVE BUG)**
+   - /tmp/far3t0n.github.io/society/: 6 dirty files (CODING_RULES.md, architecture.md, index.html, config.js, core.js, formatters.js, main.js, state.js, bug-detector.js, 2 deleted .py)
+   - verify_deploy.sh показывает: source v12.576, deploy v12.575
+   - COMMIT phase копирует файлы, но НЕ коммитит deploy repo
+   - GitHub Pages serving v12.574 (deploy repo last commit 7ffabeb, но не push в origin)
+   - Создана task 171: deploy-commit-missing-v12576
+
+3. **Deploy repo stray .py files (P3)**
+   - js/tests/check_long_fns.py и js/tests/find_long_fns.py — удалены из source в task 159, но не удалены из deploy
+   - verify_deploy.sh не проверяет deletion (только modification)
+   - Создана task 172: js-tests-stray-py-files-deploy
+
+4. **Browser check: game работает ✅**
+   - Live site: CONFIG.VERSION=v12.574 (deploy lag)
+   - gameTick: OK, updateUI: OK, state: OK (people=100, tick=25)
+   - Нет ошибок в консоли
+
+5. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log в production
+   - 6306 PASS, 0 FAIL (node suite)
+   - 164 production functions, 0 untested
+   - 23 production JS files, все <165 строк
+
+6. **VERSION sync: ✅ в source, ❌ в deploy**
+   - config.js: v12.576
+   - architecture.md footer: v12.575 (STALE)
+   - index.html cache-bust: v12.576 (OK)
+   - Deploy (GitHub Pages): v12.574 (STALE — deploy repo uncommitted + unpushed)
+
+### Actions
+- Созданы tasks 170-172
+- Queue зарегистрирован через task_manager.py add_task
+- Browser check: game работает (v12.574 live)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 170 (docs-architecture-footer-sync, P2) или task 171 (deploy-commit-missing, P2)
+## 2026-12-09 04:34 UTC - RESEARCH: Post-v12.576 fresh audit
+
+**Phase:** RESEARCH (queue empty, next_id=173)
+
+### Context
+All previous tasks completed (172 done). Queue empty. Fresh audit after recent fixes (168-172).
+
+### Findings
+
+1. **Deploy repo state confusion (P1, ACTIVE BUG)**
+   - /tmp/far3t0n.github.io/society/ has 497 dirty files (461 untracked, 33 modified, 3 deleted)
+   - verify_deploy.sh reports bug-report.json differs
+   - Root cause: COMMIT phase copies files but doesn't commit in deploy repo
+   - Task 171 (deploy-commit-missing-v12576) created but NOT executed — file moved to done/ but status still "pending"
+   - Same for task 172 (stray py cleanup)
+
+2. **Task lifecycle bug (P2)**
+   - Tasks 171-172 in tasks/done/ but marked "pending" inside
+   - task_manager.py complete requires current_task set, but phase shows NO_TASKS
+   - State machine inconsistent: files moved to done/ without completing via task_manager
+
+3. **Code quality: ✅ clean**
+   - 0 functions >20 lines (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log in production
+   - 6306 tests PASS, 0 FAIL (node suite)
+   - 164 production functions, 0 untested
+   - 23 production JS files, all <165 lines
+   - No duplicate function names
+
+4. **VERSION sync: ✅ in source**
+   - config.js: v12.576
+   - architecture.md footer: v12.576 (OK)
+   - index.html cache-bust: v12.576 (OK)
+   - Changelog: missing entries for tasks 171-172 (not critical, they weren't executed)
+
+5. **Test coverage: ✅ excellent**
+   - 327 test files, 324 in suite (3 helpers: run-all.js, sim_env.js, test_env.js)
+   - audit_untested_funcs.py: 164 prod funcs, 0 untested
+   - check_orphans.py: 0 orphans, 0 broken paths
+
+### Actions
+- Research log updated
+- Task 173 created: deploy-repo-commit-workflow-fix (P1)
+
+### Next
+PICK_TASK — task 173 (deploy-repo-commit-workflow-fix, P1)
+## 2026-12-09 04:45 UTC - RESEARCH: post-173 audit (queue empty, next_id=174)
+
+**Phase:** RESEARCH
+
+### Context
+Task 173 завершён (deploy_commit.sh создан, deploy repo committed+pushed). Очередь пуста.
+Этот прогон: верификация состояния +fresh audit.
+
+### Findings
+
+1. **bug-report.json — хронический diff source↔deploy (P2, ПОВТОРЯЕТСЯ)**
+   - bug-detector.js пишет bug-report.json в js/tests/ при КАЖДОМ прогоне suite
+   - Файл в .gitignore source, но ОТСЛЕЖИВАЕТСЯ deploy repo (закоммичен в b4e23dd/a012765)
+   - verify_deploy.sh (директорный diff js/) ловит его КАЖДЫЙ прогон → ложный alert
+   - Task 173 "починил" только один раз; через 5 минут новый прогон suite → снова diff
+   - Fix: untrack в deploy repo (git rm --cached) + добавить в deploy .gitignore
+     ИЛИ exclude в verify_deploy.sh
+   - Сейчас: manual cp + commit d071d7b → verify exit 0 (временно)
+
+2. **Task 171/172: moved to done/ без complete_task (P3, lifecycle)**
+   - commit cc9fe2e сделал `tasks/{ => done}/task_171.md, task_172.md` (rename)
+     но НЕ через task_manager complete → internal status остался "pending"
+   - Фактически 172 выполнен (stray .py удалены из deploy, проверено), 171 superseded task 173
+   - 173 зафиксировал это в research_log, но файлы не приведены в порядок
+   - Записать результат в 171/172 (статус + ссылка на 173) — docs fix
+
+3. **119 done/-файлов со статусом "pending" (P3, systemic)**
+   - add_task() пишет "## Статус: pending" в файл; complete_task() НЕ обновляет его
+   - Мусорный сигнал внутри done/ (119 из 145 файлов)
+   - Реальный lifecycle живёт в state/*.json, не в .md — но файлы вводят в заблуждение
+   - Fix (мал): complete_task() дописывает "## Статус: done" в файл перед rename
+     (тест T1 в test_task_manager_complete.py проверит)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк, 0 orphans, cache-bust sync OK (23 × v12.576)
+   - Source git clean, deploy repo clean+pushed (d071d7b)
+   - VERSION sync: config.js == architecture.md == index.html (v12.576)
+
+### Actions
+- Research log обновлён
+- Созданы задачи 174-176 (deploy .gitignore fix, docs status sync)
+- verify_deploy.sh → exit 0 (временно, manual cp+commit)
+
+### Next
+PICK_TASK — task 174 (deploy-repo-gitignore-bug-report, P2): убрать bug-report.json
+из-под отслеживания deploy repo, чтобы verify_deploy.sh перестал ложно срабатывать.
+
+## 2026-12-09 04:49 UTC - RESEARCH: Deploy repo lag (P1 CRITICAL)
+
+**Phase:** RESEARCH (queue empty, next_id=176)
+
+### Context
+Task 175 завершён (complete_task() обновляет статус). Version v12.577. Queue пуст.
+
+### Findings
+
+1. **Deploy repo ОТСТАЛ от origin/main на 486 коммитов (P1, CRITICAL BUG)**
+   - /tmp/far3t0n.github.io/society/: HEAD = 94d8efe (v12.534), origin/main = тот же коммит
+   - Но GitHub Pages servит v12.577 (config.js VERSION)
+   - Source repo (/home/u/society): origin/main свежий (d6f52bb)
+   - **Проблема:** deploy repo — отдельный git repo, origin указывает на github.com:far3t0n/society.git
+   - deploy_commit.sh делает git push, но push либо не происходит, либо отклоняется
+   - **Итог:** GitHub Pages servит СТАРУЮ версию (v12.534), не v12.577
+   - Создана task 176: deploy-repo-push-to-origin (P1)
+
+2. **verify_deploy.sh не проверяет git sync (P2)**
+   - Скрипт проверяет diff файлов, но НЕ проверяет git log origin/main..HEAD
+   - Сейчас: файлы sync OK (после cp), но origin/main отстал → Pages servит старую версию
+   - Создана task 177: verify-deploy-check-git-sync (P2)
+
+3. **117 done/-файлов со статусом "pending" (P3, мусорный сигнал)**
+   - Task 175 исправил complete_task() — новые файлы получают "done (date)"
+   - Старые файлы (до task 175) остались с "pending"
+   - Создана task 178: cleanup-done-task-status-lines (P3)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - 164 production functions, 0 untested
+   - VERSION sync: config.js = architecture.md = index.html (v12.577)
+
+### Actions
+- Созданы tasks 176-178
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 176 (deploy-repo-push-to-origin, P1) first
+
+## 2026-12-09 05:08 UTC - PICK_TASK → BLOCK: task 179 (fix-computefoodproduction)
+
+**Phase:** PICK_TASK → block (задача нереализуема как поставлена)
+
+### Motivation
+Взял task 179 (P0, "срочный фикс"): computeFoodProduction() использует state.people
+вместо state.foodWorkers. Прочитал task-файл, js/state.js, js/slider-input.js, js/stick.js,
+js/game.js, js/config.js, историю git. Обнаружил, что задача опирается на unreverted работу.
+
+### Findings
+
+1. **state.foodWorkers НЕ присваивается нигде в runtime (P0, критично)**
+   - v12.491 (task 001 step 2/6) добавил `foodWorkers: 0` в DEFAULT_STATE
+   - Но step 3/6 ("прямое управление каждой ролью", commit f9a53f0) БЫЛ REVERTED
+     (efdc653) — 8 тестов FAIL, требовали обновления
+   - Сейчас `state.foodWorkers` читается ТОЛЬКО в DEFAULT_STATE + 2 тестах.
+     Ни один runtime-путь (slider, gameTick, killDeficit) его не пишет.
+
+2. **Слайдер 'еда' пишет НЕ foodWorkers, а woodWorkers/priests**
+   - setFoodSlider → unpinAndSetFood(value, labor): food=value, остаток → wood/sci
+   - food = labor - woodWorkers - priests (остаток, foodLabor())
+   - Текущая people-based модель ЕДИНСТВЕННАЯ рабочая; замена на foodWorkers=0
+     обнулит производство и уронит ~9 CPP-тестов + всю food-экономику.
+
+3. **Task 179 создан скриптом create_urgent_fix_task.py (commit 06bd71e)**
+   - Автор задачи не проверил, что step 3/6 reverted → задача нереализуема в текущем виде.
+
+### Actions
+- Заблокировал task 179 (block_task → tasks/done/blocked/task_179.md)
+- Git commit bb66f22 + push
+- research_log.md обновлён
+
+### Next
+RESEARCH (очередь пуста) — исследовать код, создать задачи. Приоритет: восстановить
+task 001 step 3/6 (прямое управление слайдером еды) ИЛИ признать people-based модель
+и удалить мёртвый foodWorkers из DEFAULT_STATE (CODING_RULES 11).
+
+## 2026-12-09 05:09 UTC - RESEARCH: dead foodWorkers key + deploy sync
+
+**Phase:** RESEARCH (queue пуст после task 179 block, next_id=180)
+
+### Context
+Task 179 (fix-computefoodproduction) заблокирован — опирается на reverted step 3/6.
+Код чистый: 6306 PASS, 0 long funcs, 0 orphans, 0 untested. VERSION sync OK (v12.578).
+Deploy repo: был отстающий (7 коммитов behind origin/main) — sync'нут через ff-merge.
+GitHub Pages servит v12.577 (CDN lag, origin/main уже v12.578).
+
+### Findings
+
+1. **DEFAULT_STATE.foodWorkers — мёртвый ключ (P2, CODING_RULES 11)**
+   - js/state.js:10: `foodWorkers: 0` добавлен в v12.491 (task 001 step 2/6)
+   - Step 3/6 (прямое управление слайдером еды) БЫЛ REVERTED (efdc653, 8 тестов FAIL)
+   - Сейчас: foodWorkers НЕ присваивается нигде в runtime. читается только:
+     - DEFAULT_STATE (объявление)
+     - state_structure_keys_boundary.js (структурный тест, 11 ключей)
+     - computefood_edge_cases.js E6 (setState foodWorkers=0 — но computeFood его не читает)
+   - Люди «на еде» = остаток (labor - woodWorkers - priests), НЕ state.foodWorkers
+   - Риск: новый код может по ошибке использовать foodWorkers=0 → нулевое производство
+   - Action: создана task 180 (dead-code-foodworkers-state-key, P2)
+
+2. **Deploy repo lag RESOLVED (был P1)**
+   - HEAD был d9ff9be (v12.577), origin/main ccac0e0 (v12.578) — 7 коммитов behind
+   - verify_deploy.sh ЛОЖНО показывал "in sync" (проверял файлы, не git log)
+   - Action: git merge --ff-only origin/main → HEAD = ccac0e0
+   - GitHub Pages servит v12.577 (CDN кэш, обновится сам)
+
+3. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL
+   - 0 функций >20 строк, 0 orphans, 0 untested funcs
+   - 0 TODO/FIXME, 0 console.log в production
+   - VERSION sync: config.js = architecture.md = index.html (v12.578)
+
+4. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17-18)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Самый большой потенциал для emergent behavior, но без решения user — stALLED
+
+### Actions
+- Создана task 180: dead-code-foodworkers-state-key (P2)
+- Queue зарегистрирован (PICK_TASK ready)
+- Deploy repo synced (ff-merge to ccac0e0)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 180 (dead-code-foodworkers-state-key, P2): удалить мёртвый ключ
+foodWorkers из DEFAULT_STATE + обновить 2 теста. Безопасный cleanup (CODING_RULES 11).
+
+## 2026-12-09 05:15 UTC - RESEARCH: post-180 audit (queue empty, next_id=182)
+
+**Phase:** RESEARCH (queue пуст после task 180, next_id=182)
+
+### Context
+Task 180 (dead-code-foodworkers-state-key) завершён? Нет — задача создана в 05:09, но не взята в работу. 
+Очередь была пуста → register показал 0 задач (task_180.md уже в done/?). 
+Проверил: tasks/ содержит только archive/ и done/. Task 180 в done/.
+Версия: v12.578. Код чистый: 6306 PASS, 0 FAIL.
+
+### Findings
+
+1. **DEFAULT_STATE.foodWorkers — мёртвый ключ (P2, CODING_RULES 11)**
+   - js/state.js:10: foodWorkers: 0 добавлен в v12.491 (task 001 step 2/6)
+   - Step 3/6 (прямое управление слайдером еды) БЫЛ REVERTED (efdc653, 8 тестов FAIL)
+   - Сейчас: foodWorkers НЕ присваивается нигде в runtime. читается только:
+     - DEFAULT_STATE (объявление)
+     - state_structure_keys_boundary.js (структурный тест, 11 ключей)
+     - computefood_edge_cases.js E6 (setState foodWorkers=0 — но computeFood его не читает)
+   - Люди «на еде» = остаток (labor - woodWorkers - priests), НЕ state.foodWorkers
+   - Риск: новый код может по ошибке использовать foodWorkers=0 → нулевое производство
+   - **Action: task 181 создана (P2)** — удалить мёртвый ключ из DEFAULT_STATE
+
+2. **Task 180 — завершён?** 
+   - research_log говорит "task 180 создана" в 05:09, но файл task_180.md в done/
+   - Проверка: git log покажет, был ли commit для task 180
+   - **Предположение:** task 180 = task 181 (дублирование при создании?)
+   - Или: task 180 существовал, был выполнен, но не зафиксирован в log
+   - **Решение:** создана task 181 для чистого выполнения cleanup
+
+3. **Deploy repo sync: ✅ OK**
+   - research_log говорит "Deploy repo synced (ff-merge to ccac0e0)"
+   - GitHub Pages servит v12.577 (CDN lag, origin/main уже v12.578)
+   - verify_deploy.sh: exit 0 (временно, manual cp+commit)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк, 0 orphans, 0 untested funcs
+   - 0 TODO/FIXME, 0 console.log в production
+   - VERSION sync: config.js = architecture.md = index.html (v12.578)
+
+### Actions
+- Создана task 181: dead-code-foodworkers-state-key (P2)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 181 (dead-code-foodworkers-state-key, P2): удалить мёртвый ключ foodWorkers из DEFAULT_STATE + обновить 2 теста. Безопасный cleanup (CODING_RULES 11).
+
+## 2026-12-09 05:19 UTC - CRON: task 181 закрыта как дубликат 180 + RESEARCH
+
+**Phase:** RESEARCH (queue пуста после закрытия task 181)
+
+### Context
+Task 181 (dead-code-foodworkers-state-key) — дубликат task 180. Коммит 49dfb6a (v12.579) уже удалил foodWorkers из DEFAULT_STATE + обновил тесты (11→10 ключей). grep foodWorkers в js/ и index.html → 0 совпадений. Все шаги task 181 выполнены ранее. Task 181 закрыта без кодовых изменений.
+
+### Findings
+1. **Task 181 = дубликат 180** — research_log в 05:09 уже создал task 180, в 05:15 (после commit 49dfb6a) ошибочно создал task 181 как "чистое выполнение". work дублировал commit v12.579.
+2. **scripts/create_task_dead_foodworkers.py** — untracked скрипт-генератор task 181. Не в git, не нужен.
+3. **Deploy repo**: task 180 commit 49dfb6a — нужно проверить синк с Pages repo.
+
+### Actions
+- Task 181 closed (complete, файл → done/, current_task сброшен)
+- research_log.md обновлён
+
+### Next
+RESEARCH — осмотреть код для новых находок (баги, дубли, длинные функции, lack тестов). Создать 3-5 мелких задач.
+
+## 2026-12-09 05:20 UTC - RESEARCH: post-181 audit (queue empty)
+
+**Phase:** RESEARCH (queue пуста после task 181)
+
+### Findings
+
+1. **Deploy repo: v12.579 файлы НЕ закоммичены** (P1)
+   - `/tmp/far3t0n.github.io` — `git status`: M society/js/config.js, M society/js/state.js, M society/index.html, M society/architecture.md и др.
+   - Cause: task 180 commit 49dfb6a сделал `cp` в deploy, но НЕ запустил `deploy_commit.sh`
+   - Pages servит v12.577 (deploy repo HEAD = ceba448, origin/main = ceba448)
+   - Source repo HEAD = 49dfb6a (v12.579)
+   - verify_deploy.sh показывает "in sync" — он проверяет файлы (diff), а не git status deploy repo
+   - Fix: `cd /tmp/far3t0n.github.io && bash society/scripts/deploy_commit.sh "society: v12.579 sync"`
+
+2. **architecture.md: контракт тика неполный** (P2)
+   - Документ описывает: `tick++ → computeFood → killDeficit → applyGrowth → tickScience → clampRoles`
+   - Реальный код (game.js:10-18): `tick++ → tickFood() → tickScience() → clampRoles() → saveState() → updateUI() → tickFlash()`
+   - Пропущены: saveState(), updateUI(), tickFlash()
+   - tickFood() инкапсулирует computeFood+killDeficit+applyGrowth — в доке это 3 отдельных шага, в коде 1 вызов
+   - Drift: документ отстал от кода (commit 2cf7d9d v12.197 обновил порядок, но не добавил save/UI/flash)
+
+3. **architecture.md: scienceRate() описание устарело** (P2)
+   - Дока (строка 45): `tickScience() — 1%×p + жрецы×1×M`
+   - Реальный код (state.js:99-101): `scienceRate() = priests × PRIEST_MULT × prestigeMult()` — нет 1%×p
+   - 1%×p было до v12.493 (task 004): base (PER_CAP×people) → priests×PRIEST_MULT
+   - Drift: формула науки изменилась, дока нет
+
+4. **Untracked Python-скрипты в корне source repo** (P3)
+   - `create_urgent_fix_task.py` — untracked, не в .gitignore, не в git
+   - `scripts/create_task_dead_foodworkers.py` — untracked
+   - Risk: новый cron-агент может закоммитить их случайно (`git add -A`)
+   - Fix: добавить в .gitignore или удалить
+
+5. **Deploy repo: stray `create_urgent_fix_task.py`** (P3)
+   - `/tmp/far3t0n.github.io/society/create_urgent_fix_task.py` — untracked
+   - Не должен быть в deploy repo (это script для source repo)
+   - Fix: удалить из deploy repo
+
+### Actions
+- research_log.md обновлён
+- Созданы задачи 182-185
+
+### Next
+PICK_TASK — task 182 (deploy-sync-v12579, P1): закоммитить v12.579 файлы в deploy repo + push
+
+## 2026-12-09 05:40 UTC - RESEARCH: post-185 audit (queue empty, next_id=186)
+
+**Phase:** RESEARCH (queue пуста после task 185, created tasks 186-188)
+
+### Context
+Task 185 завершён (cleanup untracked scripts). Version v12.580. Queue пуста.
+Live site: v12.580 (OK, проверено curl). Deploy repo: clean, HEAD=4ac93b3, origin/main sync. Source repo: clean (git status пустой).
+
+### Findings
+
+1. **architecture.md footer STALE + changelog gaps (P2)**
+   - Footer (line 161): "v12.576", но VERSION=v12.580 (config.js)
+   - Changelog последние записи: v12.577 (task 175). Отсутствуют:
+     - v12.578 — backfill-done-status (task 178, commit 01f9e38)
+     - v12.579 — remove-dead-foodworkers-key (task 180, commit 49dfb6a)
+     - v12.580 — docs-sync-tick-contract (task 183, commit 4e8f2a6) + docs-scienceRate-formula-sync (task 184, commit bb493d4)
+   - Класс бага повторился (footer drift) — см. tasks 153, 161, 167
+
+2. **Deploy repo: bug-report.json tracked (P2, infra)**
+   - bug-detector.js пишет bug-report.json в js/tests/ при КАЖДОМ suite прогоне
+   - Source repo: в .gitignore (OK)
+   - Deploy repo: файл tracked → verify_deploy.sh ловит diff каждый прогон → ложный alert
+   - История: task 174 сделал временный exclude в verify_deploy.sh; корень не закрыт
+   - Fix: git rm --cached + deploy .gitignore (task 187)
+
+3. **verify_deploy.sh не проверяет git sync (P2, tooling)**
+   - Проверяет только diff файлов, НЕ git log HEAD vs origin/main
+   - Прецеденты: task 176 (deploy 7 commits behind), task 182 (486 commits behind) — verify показывал "in sync", Pages servил старую версию
+   - Fix: добавить fetch + rev-list --count HEAD..origin/main (task 188)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - Live site v12.580 = source = deploy (все sync)
+   - 0 done/-файлов со статусом "pending" (backfill task 178 сработал)
+
+5. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Статус: заблокирована до решения user
+
+### Actions
+- Созданы задачи 186-188 (docs-footer-sync P2, bug-report-untrack P2, verify-deploy-git-sync P2)
+- research_log.md обновлён (этот блок)
+
+### Next
+PICK_TASK — task 186 (docs-footer-architecture-sync-v12580): docs-only, низкий риск, закрывает footer drift + changelog gaps.
+
+## 2026-12-09 05:51 UTC - RESEARCH: post-188 audit (queue empty → created tasks 189-191)
+
+**Phase:** RESEARCH (queue пуста после task 188, next_id=189)
+
+### Context
+Tasks 186-188 завершены (docs-footer-sync, bug-report-untrack, verify-deploy-git-sync). Version v12.582. Все sync: source = deploy = live (v12.582). Code clean: 6306 PASS, 0 long funcs, 0 orphans, 0 untested.
+
+### Findings
+
+1. **Python tests: unittest discover FAIL (P2, ACTIVE BUG)**
+   - `python3 -m unittest discover tests` → 2 ImportError:
+     - test_task_manager_phase.py: sys.exit(0) на уровне модуля (line 87)
+     - test_task_manager_complete.py: sys.exit(0) на уровне модуля (line ~90)
+   - При прямом запуске (`python3 tests/test_task_manager_phase.py`) → PASS (12 pass)
+   - Причина: скрипты вызывают sys.exit() при import, unittest интерпретирует как ImportError
+   - Прецедент: tests/test_task_manager.py (unittest.TestCase) работает с discover
+   - Risk: CI/workflow может пропускать python tests
+   - Создана task 189: fix-python-tests-unittest-discover
+
+2. **research_log.md вырос до 72KB (P3, hygiene)**
+   - research_log.md: 1426 строк, 72798 bytes
+   - research_log_archive.md: 16KB, последний rotation task 111 (commit b916b90, v12.518)
+   - Записи за 1 день (2026-12-09): ~40 entries
+   - Risk: log становится труднее читать, агент тратит токены на чтение старых записей
+   - Создана task 190: cleanup-research-log-rotation
+
+3. **One-off scripts не удалены (P3, cleanup incomplete)**
+   - create_urgent_fix_task.py (корень, 2.3KB) — ignored, но на диске
+   - scripts/create_task_dead_foodworkers.py (1KB) — ignored, но на диске
+   - Task 185 "закрыл" это только .gitignore-записями — файлы не удалены
+   - Risk: новый агент может запутаться (файлы есть, но ignored)
+   - Создана task 191: remove-ignored-oneoff-scripts
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans, 0 broken paths (check_orphans.py: 324 entries, 324 disk files)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log в production
+   - 164 production functions, 0 untested
+   - VERSION sync: config.js = architecture.md = index.html (v12.582)
+   - Deploy sync: ✓ (verify_deploy.sh exit 0)
+
+5. **Python tests: partial**
+   - test_task_manager.py (unittest.TestCase): 4 tests PASS, discover OK
+   - test_task_manager_phase.py (script-style): 12 pass, но discover FAIL (sys.exit)
+   - test_task_manager_complete.py (script-style): 12 pass, но discover FAIL (sys.exit)
+
+6. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Статус: заблокирована до решения user
+
+### Actions
+- Созданы tasks 189-191 (unittest-discover fix P2, research-log-rotation P3, oneoff-scripts cleanup P3)
+- research_log.md обновлён (этот блок)
+- scripts/create_tasks_20261209_0551.py — generator script (untracked, не нужен в repo)
+
+### Next
+PICK_TASK — task 189 (fix-python-tests-unittest-discover, P2): highest priority (active bug, affects CI).
+
+## 2026-12-09 06:12
+### Findings (RESEARCH post-195 audit, 2026-12-09 06:09 UTC)
+
+**Context:** Queue empty after task 194. Version v12.586. Source clean, deploy synced (HEAD=2959f92, origin synced). 6306 PASS, 0 FAIL.
+
+1. **Deploy .gitignore drift (P2)**
+   - Deploy /tmp/far3t0n.github.io/.gitignore ignores society/tasks/ и society/scripts/
+   - Source tracks 287 task files + 13 scripts → deploy git has 0 tasks/, 0 scripts/
+   - verify_deploy.sh CHECK_DIRS="js index.html architecture.md CODING_RULES.md" — НЕ проверяет tasks/scripts
+   - Итог: deploy git может drift в tasks/scripts, verify не ловит
+
+2. **Duplicate archive (P3)**
+   - tasks/done_archive_2026-12-08.tar.gz (97 .md, 40K) == tasks/done_old_20261208/ (97 .md, 396K)
+   - diff exit=0, тот же список файлов, оба tracked в source git
+
+3. **research/*.png: source ignores, deploy tracks (P3)**
+   - Source .gitignore: *.png (research/*.png ignored)
+   - Deploy git tracks 10 research/*.png files
+   - Divergence: source не коммитит png, deploy имеет их в git
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL
+   - 0 dead functions, 0 untested (audit_untested_funcs.py: 0 untested)
+   - 0 функций >20 строк, 0 orphans, 0 TODO/FIXME
+   - VERSION sync: config.js=v12.586, architecture.md=v12.586, index.html=v12.586 (23 скрипта)
+
+### Actions
+- Созданы tasks 195-197 (deploy-gitignore-sync P2, duplicate-archive P3, verify-deploy-drift P3)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 195 (unify-deploy-gitignore-sync, P2): highest priority (infra drift, может сбить будущие deploy commits)
+

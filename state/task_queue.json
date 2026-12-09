@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 211,
-      "file": "/home/u/society/tasks/task_211.md",
-      "title": "research-log-rotation-2",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 212,
       "file": "/home/u/society/tasks/task_212.md",
       "title": "add-tests-for-scripts",
