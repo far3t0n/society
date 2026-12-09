@@ -73,14 +73,20 @@ function setState(overrides) {
 }
 
 // C4: produced === min(cap, rawLabor) ТОЧНО (cap-limited ⇔ people-limited, B15)
+// v12.680 (task 179 fix): rawLabor = foodLabor() × eff + stickBonus.
+// laborTotal = people × eff, foodLabor = laborTotal - ww - priests.
 {
-    setState({ people: 30, woodWorkers: 5 });
+    setState({ people: 30, woodWorkers: 5, priests: 0 });
     const f = API.computeFood();
-    const rawLabor = 30 * f.eff + API.stickBonusLabor();
+    const laborTotal = 30 * f.eff; // 30 × 1 = 30
+    const foodLabor = laborTotal - 5 - 0; // 25
+    const rawLabor = foodLabor * f.eff + API.stickBonusLabor(); // 25 + bonus
     check('C4: produced = min(cap, rawLabor) — people-limited (raw < cap)', near(f.produced, Math.min(f.cap, rawLabor)));
-    setState({ people: 500, woodWorkers: 100 });
+    setState({ people: 500, woodWorkers: 100, priests: 0 });
     const f2 = API.computeFood();
-    const rawLabor2 = 500 * f2.eff + API.stickBonusLabor();
+    const laborTotal2 = 500 * f2.eff;
+    const foodLabor2 = laborTotal2 - 100 - 0;
+    const rawLabor2 = foodLabor2 * f2.eff + API.stickBonusLabor();
     check('C4: produced = min(cap, rawLabor) — cap-limited (raw > cap)', near(f2.produced, f2.cap) && rawLabor2 > f2.cap);
 }
 
@@ -131,12 +137,15 @@ function setState(overrides) {
 }
 
 // C9: monotonicity lit: produced↑ при lit↑ (eff↑ → rawLabor↑ → produced↑ пока cap не wall)
+// v12.680 (task 179 fix): laborTotal = people × eff, foodLabor = laborTotal - ww - priests.
 {
-    setState({ people: 50, woodWorkers: 0, literacyLevel: 0 });
+    setState({ people: 50, woodWorkers: 0, priests: 0, literacyLevel: 0 });
     const l0 = API.computeFood().produced;
-    setState({ people: 50, woodWorkers: 0, literacyLevel: 10 });
+    setState({ people: 50, woodWorkers: 0, priests: 0, literacyLevel: 10 });
     const l10 = API.computeFood().produced;
-    check('C9: lit 0→10 → produced↑ (50→55, eff-буст)', near(l0, 50) && near(l10, 55));
+    // lit=0: foodLabor = 50×1 = 50, produced = 50.
+    // lit=10: laborTotal = 50×1.1 = 55, foodLabor = 55, produced = 55×1.1 = 60.5.
+    check('C9: lit 0→10 → produced↑ (50→60.5, eff-буст)', near(l0, 50) && near(l10, 60.5));
 }
 
 // C10: monotonicity p: produced↑ при p↑ (cap не активен)
@@ -149,12 +158,15 @@ function setState(overrides) {
 }
 
 // C11: monotonicity ww: bonus↑ при ww↑ (p<cap: produced↑)
+// v12.680 (task 179 fix): laborTotal = people × eff, foodLabor = laborTotal - ww - priests.
 {
-    setState({ people: 100, woodWorkers: 0 });
+    setState({ people: 100, woodWorkers: 0, priests: 0 });
     const w0 = API.computeFood().produced;
-    setState({ people: 100, woodWorkers: 5 });
+    setState({ people: 100, woodWorkers: 5, priests: 0 });
     const w5 = API.computeFood().produced;
-    check('C11: ww 0→5 → produced↑ (bonus пробивает)', near(w0, 100) && near(w5, 100 + 20 / 3));
+    // ww=0: foodLabor = 100×1 = 100, produced = 100.
+    // ww=5: laborTotal = 100×1 = 100, foodLabor = 100-5 = 95, produced = 95 + bonus(6.67) = 101.67.
+    check('C11: ww 0→5 → produced↑ (bonus пробивает)', near(w0, 100) && near(w5, 95 + 20 / 3));
 }
 
 // C12: produced >= consumption ⇔ netSurplus >= 0 (тождество, growth-возможен)
@@ -189,20 +201,23 @@ function setState(overrides) {
     check('C13: p>=cap → netSurplus<=0 (wall: нет роста) во всех 3 состояниях', allOk);
 }
 
-// C14: people-limited: ww=0 → produced = p×eff ТОЧНО (нет hidden bonus при ww=0)
+// C14: people-limited: ww=0 → produced = foodLabor×eff ТОЧНО (нет hidden bonus при ww=0)
+// v12.680 (task 179 fix): laborTotal = people × eff, foodLabor = laborTotal - ww - priests.
 {
     const cases = [
-        { people: 50, woodWorkers: 0, literacyLevel: 0 },
-        { people: 100, woodWorkers: 0, literacyLevel: 5 },
-        { people: 10.5, woodWorkers: 0, literacyLevel: 0 }
+        { people: 50, woodWorkers: 0, priests: 0, literacyLevel: 0 },
+        { people: 100, woodWorkers: 0, priests: 0, literacyLevel: 5 },
+        { people: 10.5, woodWorkers: 0, priests: 0, literacyLevel: 0 }
     ];
     let allOk = true;
     for (const c of cases) {
         setState(c);
         const f = API.computeFood();
-        if (!near(f.produced, c.people * f.eff)) allOk = false;
+        // laborTotal = people × eff, foodLabor = laborTotal - 0 - 0 = laborTotal.
+        // produced = foodLabor × eff = (people × eff) × eff = people × eff².
+        if (!near(f.produced, c.people * f.eff * f.eff)) allOk = false;
     }
-    check('C14: ww=0 → produced = p×eff ТОЧНО во всех 3 состояниях', allOk);
+    check('C14: ww=0 → produced = people×eff² ТОЧНО во всех 3 состояниях', allOk);
 }
 
 // C15: purity+idempotent на смешанных состояниях: ×2 идентичны, state не мутирован

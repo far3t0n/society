@@ -28,12 +28,15 @@ function setState(overrides) {
         'produced' in f && 'consumption' in f && 'netSurplus' in f && 'cap' in f && 'eff' in f);
 }
 
-// F2: базовый кейс p=100, ww=25, pr=25, eff=1.0 (lit=0): produced=min(cap, 100×1+bonus)
+// F2: базовый кейс p=100, ww=25, pr=25, eff=1.0 (lit=0)
+// v12.680 (task 179 fix): rawLabor = foodLabor() × eff + stickBonus.
+// laborTotal = people × eff = 100 × 1 = 100, foodLabor = 100 - 25 - 25 = 50.
 {
     setState({ people: 100, woodWorkers: 25, priests: 25 });
     const f = API.computeFood();
+    // rawLabor = 50 × 1 + bonus = 50 + 33.33 = 83.33 < cap 120
     const bonus = API.stickBonusLabor(); // min(25×4,100)/3×1 = 100/3 ≈ 33.33
-    check('F2: produced = min(cap, p×eff+bonus) = 120 (cap-wall: 100+33.33>120)', near(f.produced, 120));
+    check('F2: produced = min(cap, foodLabor×eff+bonus) = 83.33', near(f.produced, 50 + 100/3));
     check('F2: consumption = p×CONSUMPTION_PER = 100', near(f.consumption, 100));
     check('F2: cap = 120 (terr0)', near(f.cap, 120));
     check('F2: eff = 1.0 (lit=0)', near(f.eff, 1.0));
@@ -55,11 +58,14 @@ function setState(overrides) {
 }
 
 // F5: stick-bonus: ww=10 → bonus = min(40,p)/3×eff пробивает базовое производство
+// v12.680 (task 179 fix): rawLabor = foodLabor() × eff + stickBonus.
 {
     setState({ people: 100, woodWorkers: 10, priests: 0 });
     const f = API.computeFood();
+    // foodLabor = laborTotal - ww - priests = 100×1 - 10 - 0 = 90
+    // rawLabor = 90×1 + bonus = 90 + 13.33 = 103.33 < cap 120
     const bonus = API.stickBonusLabor(); // min(10×4,100)/3×1 = 40/3 ≈ 13.33
-    check('F5: produced = 100+13.33 = 113.33 (bonus пробивает base, < cap 120)', near(f.produced, 100 + 40 / 3));
+    check('F5: produced = foodLabor×eff+bonus = 103.33 (bonus пробивает base, < cap 120)', near(f.produced, 90 + 40 / 3));
     check('F5: bonus = consumed×1/3×eff = 13.33', near(bonus, 40 / 3));
 }
 
@@ -88,11 +94,15 @@ function setState(overrides) {
 }
 
 // F9: eff из literacy: lit=10 → eff=1.1 (CFG-driven, getLaborEff)
+// v12.680 (task 179 fix): rawLabor = foodLabor() × eff + stickBonus.
+// laborTotal = people × eff, foodLabor = laborTotal - ww - priests.
 {
-    setState({ people: 100, literacyLevel: 10 });
+    setState({ people: 100, woodWorkers: 0, priests: 0, literacyLevel: 10 });
     const f = API.computeFood();
+    // laborTotal = 100 × 1.1 = 110, foodLabor = 110 - 0 - 0 = 110.
+    // rawLabor = 110 × 1.1 + 0 = 121 > cap 120 → produced = 120 (wall).
     check('F9: lit=10 → eff=1.1 (1+10×0.01)', near(f.eff, 1 + 10 * C.LIT.STEP));
-    check('F9: produced = 100×1.1+bonus = 110 (ww=0 → bonus=0)', near(f.produced, 110));
+    check('F9: produced = min(cap, foodLabor×eff) = 120 (wall)', near(f.produced, 120));
 }
 
 // F10: netSurplus = produced − consumption (инвариант)
