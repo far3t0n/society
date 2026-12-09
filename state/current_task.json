@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 289,
-    "file": "/home/u/society/tasks/task_289.md",
-    "title": "audit-task-manager-state-sync",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T12:53:03.873604"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T12:53:22.264662"
 }
