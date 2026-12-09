@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.589 (единая точка: js/config.js VERSION)
+- **Версия:** v12.590 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 327 (tests)
 - **Тесты:** 6306 PASS (node js/tests/run-all.js)
@@ -158,6 +158,11 @@ gameTick():
 - **v12.583** — fix-python-tests-unittest-discover (task 189): sys.exit → if __name__=='__main__' guard
 - **v12.584** — cleanup-research-log-rotation (task 190): 76KB→33KB, archive synced
 - **v12.585** — remove-ignored-oneoff-scripts (task 191): удалён create_urgent_fix_task.py + create_task_dead_foodworkers.py
+- **v12.586** — fix architecture.md header version (task 193): header рассинхронизирован с footer/config
+- **v12.587** — cleanup oneoff research findings (task 198 followup): git rm state/research_findings_20261209_0540.md + fix-deploy-state-sync (task 201)
+- **v12.588** — scripts/run_all_tests.sh (task 203): unified JS+Python runner, bump version
+- **v12.589** — add *.pyc to .gitignore (task 204): bytecode артефакты исключены из репозитория
+- **v12.590** — task 205: changelog sync v12.586-589 + footer v12.589, header/footer == config.js VERSION
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -165,4 +170,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.586)
+*Документация обновлена: 2026-12-09 (v12.590)
