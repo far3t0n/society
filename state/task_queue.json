@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 230
+  "queue": [
+    {
+      "id": 231,
+      "file": "/home/u/society/tasks/task_231.md",
+      "title": "audit-ui-js-delegation",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 232,
+      "file": "/home/u/society/tasks/task_232.md",
+      "title": "audit-slider-split-completeness",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 233
 }
