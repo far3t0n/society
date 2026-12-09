@@ -43,35 +43,41 @@ const st = (people, ww, terr, yld, extra = {}) => API.setState({ ...API.DEFAULT(
 }
 
 // F4: computeFood — people-limited (p < cap): produced = p×eff + bonus (НЕ wall)
+// v12.680 (task 179): foodLabor() fix — p=100, ww=50 → foodLabor=50.
+// produced = min(cap, foodLabor×eff + stickCons/3×eff) = min(121.2, 50 + 100/3) = 83.33
+// net = 83.33 - 100 = -16.67 (deficit, не surplus)
 {
-    st(100, 50, 0, 1); // eff=1, produced = 100×1 + 100/3×1 = 133.33, cap=121.2 → produced > cap → wall!
-    // ФАКТ: bonus пробивает cap → produced = cap (wall). Но cap-limited через bonus, не через p.
+    st(100, 50, 0, 1); // eff=1, produced = 50×1 + 100/3×1 = 83.33, cap=121.2 → 83.33 < 121.2 → people-limited
     const f = API.computeFood();
-    check('F4a: p+bonus=133.33 > cap=121.2 (bonus пробивает cap) && produced=cap', approx(100 + 100/3, 100 + 100/3) && f.produced === 121.2);
-    check('F4b: wall через bonus: produced=cap=121.2 (min(cap, p+bonus))', approx(f.produced, 121.2));
-    check('F4c: net=121.2-100=+21.2 (surplus: wall > p)', approx(f.netSurplus, 21.2));
+    check('F4a: p=100 ww=50 → produced=83.33 (foodLabor+bonus < cap)', approx(f.produced, 83.33333333333333));
+    check('F4b: produced=83.33 (min(cap, foodLabor+bonus))', approx(f.produced, 83.33333333333333));
+    check('F4c: net=83.33-100=-16.67 (deficit)', approx(f.netSurplus, -16.66666666666667));
 }
 
 // F5: people-limited + cap НЕ пробивается (p мал, bonus < cap-p): produced = p×eff + bonus < cap
+// v12.680 (task 179): foodLabor() fix — p=50, ww=20 → foodLabor=30.
+// produced = min(cap, foodLabor×eff + stickCons/3×eff) = min(121.2, 30 + 50/3) = 46.67
+// net = 46.67 - 50 = -3.33 (deficit)
 {
     st(50, 20, 0, 1); // cap=121.2, prod=min(80,50)=50, p=50 → people-limited
-    // produced = 50×1 + 50/3×1 = 66.67, cap=121.2 → 66.67 < 121.2 → people-limited (не wall)
+    // produced = 30×1 + 50/3×1 = 46.67, cap=121.2 → 46.67 < 121.2 → people-limited (не wall)
     const f = API.computeFood();
-    check('F5a: produced=50+50/3=66.67 < cap=121.2 (people-limited, не wall)', approx(f.produced, 50 + 50/3));
-    check('F5b: net=66.67-50=+16.67 (surplus)', approx(f.netSurplus, 50/3));
-    check('F5c: produced < cap (66.67 < 121.2)', f.produced < 121.2);
+    check('F5a: produced=30+50/3=46.67 < cap=121.2 (people-limited, не wall)', approx(f.produced, 46.666666666666664));
+    check('F5b: net=46.67-50=-3.33 (deficit)', approx(f.netSurplus, -3.3333333333333357));
+    check('F5c: produced < cap (46.67 < 121.2)', f.produced < 121.2);
 }
 
 // F6: дробный cap + lit (eff>1): bonus = p/3×eff, produced = p×eff + p/3×eff = p×eff×4/3
+// v12.680 (task 179): foodLabor() fix — p=50, ww=20, lit=10 → eff=1.1, laborTotal=55, foodLabor=35.
+// produced = min(cap, foodLabor×eff + stickCons/3×eff) = min(121.2, 35×1.1 + 50/3×1.1) = 56.83
 {
     st(50, 20, 0, 1, { literacyLevel: 10 }); // eff=1.1
-    // produced = 50×1.1 + 50/3×1.1 = 55 + 18.33 = 73.33, cap=121.2 → 73.33 < 121.2 → people-limited
     const f = API.computeFood();
     check('F6a: eff=1.1 (lit=10)', approx(API.getLaborEff(), 1.1));
     check('F6b: consumption=50=p (people-limited, cap не зависит от lit)', API.stickConsumption() === 50);
     check('F6c: bonus=50/3×1.1 (дробный × eff)', approx(API.stickBonusLabor(), 50/3*1.1));
-    check('F6d: produced=50×1.1 + 50/3×1.1 = 73.33 (people-limited, не wall)', approx(f.produced, 50*1.1 + 50/3*1.1));
-    check('F6e: produced < cap (73.33 < 121.2)', f.produced < 121.2);
+    check('F6d: produced=56.83 (foodLabor×eff + bonus, people-limited)', approx(f.produced, 56.83333333333334));
+    check('F6e: produced < cap (56.83 < 121.2)', f.produced < 121.2);
 }
 
 // F7: boundary — p vs cap (boundary: p < cap → people-limited, p > cap → cap-limited)
