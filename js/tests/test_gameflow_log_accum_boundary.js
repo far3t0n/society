@@ -15,18 +15,20 @@ function check(name, cond, detail = '') {
 }
 const fresh = () => makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, gameTick, log: () => log, CONFIG: () => CONFIG }');
 
-// G1: 15 тиков growth (ww=100, sustained surplus) → log.length = LOG_LIMIT (10), не 15
+// G1: 15 тиков growth (ww=20, sustained surplus) → log.length = LOG_LIMIT (10), не 15
+// v12.680 (task 179): foodLabor() fix — ww=20 → foodLabor=80, produced=106.67, net=6.67 → growth.
 {
     const A = fresh();
-    A.setState({ ...A.DEFAULT(), people: 100, woodWorkers: 100, tick: 0 });
+    A.setState({ ...A.DEFAULT(), people: 100, woodWorkers: 20, tick: 0 });
     for (let i = 0; i < 15; i++) A.gameTick();
     check('G1: 15 ticks growth → log.length = ' + LOG_LIMIT, A.log().length === LOG_LIMIT, 'len=' + A.log().length);
 }
 
 // G2: tick-префиксы — строго убывающие (newest-first), log[0] tick = state.tick
+// v12.680 (task 179): ww=20 for sustained growth.
 {
     const A = fresh();
-    A.setState({ ...A.DEFAULT(), people: 100, woodWorkers: 100, tick: 0 });
+    A.setState({ ...A.DEFAULT(), people: 100, woodWorkers: 20, tick: 0 });
     for (let i = 0; i < 15; i++) A.gameTick();
     const ticks = A.log().map(l => parseInt(l.match(/^\[(\d+)\]/)[1]));
     const sorted = [...ticks].sort((a, b) => b - a);
@@ -68,9 +70,10 @@ const fresh = () => makeAPI(null, '{ state: () => state, setState: s => { state 
 }
 
 // G6: growth-тик → 👶 с [tick]-префиксом и net-форматом (fmtNet 1dp)
+// v12.680 (task 179): foodLabor() fix — ww=0, lit=20 → eff=1.2, foodLabor=120, produced=120, net=20.
 {
     const A = fresh();
-    A.setState({ ...A.DEFAULT(), people: 100, woodWorkers: 100, tick: 0 });
+    A.setState({ ...A.DEFAULT(), people: 100, woodWorkers: 0, literacyLevel: 20, tick: 0 });
     const lb = A.log().length;
     A.gameTick();
     const m = A.log().slice(lb);
