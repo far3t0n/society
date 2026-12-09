@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 130,
-      "file": "/home/u/society/tasks/task_130.md",
-      "title": "audit-zero-pass-files",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 131,
       "file": "/home/u/society/tasks/task_131.md",
       "title": "test-fmttick-boundary-complete",

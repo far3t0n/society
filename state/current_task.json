@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T01:35:57.787299"
+  "current_task": {
+    "id": 130,
+    "file": "/home/u/society/tasks/task_130.md",
+    "title": "audit-zero-pass-files",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T01:38:05.366661"
 }

@@ -7,8 +7,8 @@ const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, 
 
 let pass = 0, fail = 0;
 function check(name, cond) {
-    if (cond) { pass++; console.log(`✓ ${name}`); }
-    else { fail++; console.log(`✗ ${name}`); }
+    if (cond) { pass++; console.log(`PASS ${name}`); }
+    else { fail++; console.log(`FAIL ${name}`); }
 }
 
 // D1: kill=0 → no mutations, return {wood:0,priests:0,people:0}

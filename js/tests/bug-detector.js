@@ -231,9 +231,11 @@ fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
 console.log(`Report: ${reportPath}`);
 
 if (violations.length === 0) {
+    console.log('PASS bug-detector: ALL INVARIANTS HOLD — no bugs found');
     console.log('✅ ALL INVARIANTS HOLD — no bugs found');
     process.exit(0);
 } else {
+    console.log(`FAIL bug-detector: ${violations.length} INVARIANT VIOLATIONS:`);
     console.log(`❌ ${violations.length} INVARIANT VIOLATIONS:`);
     console.log('');
     for (const [inv, list] of Object.entries(byInvariant)) {

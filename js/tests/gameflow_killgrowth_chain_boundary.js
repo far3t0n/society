@@ -7,8 +7,8 @@ const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, 
 
 let pass = 0, fail = 0;
 function check(name, cond) {
-    if (cond) { pass++; console.log(`✓ ${name}`); }
-    else { fail++; console.log(`✗ ${name}`); }
+    if (cond) { pass++; console.log(`PASS ${name}`); }
+    else { fail++; console.log(`FAIL ${name}`); }
 }
 
 // G1: deficit → kill → fresh food → growth (kill на старом p, growth на fresh)

@@ -14,6 +14,7 @@ function test(name, fn) {
   tests++;
   try {
     fn();
+    console.log(`PASS: ${name}`);
   } catch (e) {
     fails++;
     console.log(`FAIL: ${name}`);

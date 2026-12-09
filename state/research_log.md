@@ -524,3 +524,40 @@ Take task 129 (test-distributep-kill-count):
 - Add pass/fail counter + summary line matching runner's `^PASS` regex
 - Run test, verify output
 
+
+## Task 129 Complete
+
+**Phase:** COMMIT
+**Duration:** ~90s
+
+### Что сделано:
+- Добавлен счётчик pass/fail в test_distributep_kill_boundary.js
+- Вывод: "10 PASS, 0 FAIL" в конце файла
+- Все 5044 тестов проходят
+- Version bump: v12.550 → v12.551
+- Deploy в /tmp/far3t0n.github.io/society/
+- Git push done
+
+### Findings:
+- Тест был зарегистрирован в run-all.js (v12.222), но не выводил PASS/FAIL в стандартном формате
+- Runner требует формат "N PASS, M FAIL" для подсчёта
+
+### Next: PICK_TASK
+Очередь: 130 (audit-zero-pass-files), 131 (test-fmttick-boundary-complete), 132 (docs-architecture-sync-v12.551)
+
+### 2026-12-09 01:38 — Task 130: audit-zero-pass-files (IMPLEMENT)
+
+**Найдено:**
+- 6 файлов в suite выводят 0 PASS строк для runner (run-all.js считает только ^PASS multiline)
+- bug-detector.js: писал ✅ вместо PASS
+- stick_direct_boundary.js: писал ✓ вместо PASS  
+- hint_structure_boundary.js: писал PASS: (с двоеточием, не ^PASS)
+- distributekill_boundary.js: писал ✓ вместо PASS
+- gameflow_killgrowth_chain_boundary.js: писал ✓ вместо PASS (не был в списке таски)
+- dom_smoke.js: падал с ENOENT (ссылался на удалённый sliders.js) + FILES не синхронизирован с index.html
+
+**Исправлено:**
+- 5 файлов: формат лога изменён на PASS/FAIL (runner теперь считает)
+- dom_smoke.js: убран sliders.js, добавлены tickdelta-core/cache/render (синхрон с index.html)
+
+**Результат:** все 6 файлов теперь выводят PASS строки, runner их видит.
