@@ -125,6 +125,29 @@ class TestTaskManager(TestCase):
         self.assertEqual(task["status"], "blocked")
         self.assertEqual(task["block_reason"], "Queue reason")
 
+    def test_add_task_logs_to_research_log(self):
+        """Test add_task: logs task creation to research_log.md (task 349)"""
+        # Create research_log.md
+        research_log = self.state_dir / "research_log.md"
+        research_log.write_text("# Research Log\n\n")
+        
+        task_id = self.tm.add_task("Test Logging", "Description")
+        
+        # Check that log entry was appended
+        with open(research_log) as f:
+            content = f.read()
+        
+        self.assertIn("Task 1: Test Logging (CREATED)", content)
+    
+    def test_add_task_no_research_log(self):
+        """Test add_task: doesn't fail if research_log.md doesn't exist (task 349)"""
+        # Don't create research_log.md
+        task_id = self.tm.add_task("No Log Test", "Description")
+        
+        # Task should still be created
+        self.assertEqual(task_id, 1)
+        self.assertTrue((self.tasks_dir / "task_001.md").exists())
+
 
 if __name__ == "__main__":
     import unittest

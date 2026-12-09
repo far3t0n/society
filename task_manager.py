@@ -92,6 +92,21 @@ class TaskManager:
         """Добавить task entry в очередь"""
         queue_data["queue"].append(self._make_task_entry(task_id, file_path, title, priority))
 
+    def _log_task_reference(self, task_id, title):
+        """Task 349: залогировать создание задачи в research_log.md.
+        Это позволяет отследить drift (задачи, упомянутые в логе, но не созданные)."""
+        if not self.research_log.exists():
+            return
+        
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M')
+        log_entry = f"\n## {timestamp} — Task {task_id}: {title} (CREATED)\n\n"
+        
+        try:
+            with open(self.research_log, 'a') as f:
+                f.write(log_entry)
+        except Exception as e:
+            print(f"Warning: failed to log task creation: {e}")
+
     def add_task(self, title, description, priority="P2", steps=None):
         """Добавить задачу в очередь"""
         queue_data = self.load_queue()
@@ -109,6 +124,10 @@ class TaskManager:
         queue_data["next_id"] += 1
 
         self.save_queue(queue_data)
+        
+        # Task 349: логировать создание задачи
+        self._log_task_reference(task_id, title)
+        
         return task_id
     
     def _parse_task_file(self, task_file):
