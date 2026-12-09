@@ -1214,3 +1214,53 @@ js/game.js, js/config.js, историю git. Обнаружил, что зад�
 RESEARCH (очередь пуста) — исследовать код, создать задачи. Приоритет: восстановить
 task 001 step 3/6 (прямое управление слайдером еды) ИЛИ признать people-based модель
 и удалить мёртвый foodWorkers из DEFAULT_STATE (CODING_RULES 11).
+
+## 2026-12-09 05:09 UTC - RESEARCH: dead foodWorkers key + deploy sync
+
+**Phase:** RESEARCH (queue пуст после task 179 block, next_id=180)
+
+### Context
+Task 179 (fix-computefoodproduction) заблокирован — опирается на reverted step 3/6.
+Код чистый: 6306 PASS, 0 long funcs, 0 orphans, 0 untested. VERSION sync OK (v12.578).
+Deploy repo: был отстающий (7 коммитов behind origin/main) — sync'нут через ff-merge.
+GitHub Pages servит v12.577 (CDN lag, origin/main уже v12.578).
+
+### Findings
+
+1. **DEFAULT_STATE.foodWorkers — мёртвый ключ (P2, CODING_RULES 11)**
+   - js/state.js:10: `foodWorkers: 0` добавлен в v12.491 (task 001 step 2/6)
+   - Step 3/6 (прямое управление слайдером еды) БЫЛ REVERTED (efdc653, 8 тестов FAIL)
+   - Сейчас: foodWorkers НЕ присваивается нигде в runtime. читается только:
+     - DEFAULT_STATE (объявление)
+     - state_structure_keys_boundary.js (структурный тест, 11 ключей)
+     - computefood_edge_cases.js E6 (setState foodWorkers=0 — но computeFood его не читает)
+   - Люди «на еде» = остаток (labor - woodWorkers - priests), НЕ state.foodWorkers
+   - Риск: новый код может по ошибке использовать foodWorkers=0 → нулевое производство
+   - Action: создана task 180 (dead-code-foodworkers-state-key, P2)
+
+2. **Deploy repo lag RESOLVED (был P1)**
+   - HEAD был d9ff9be (v12.577), origin/main ccac0e0 (v12.578) — 7 коммитов behind
+   - verify_deploy.sh ЛОЖНО показывал "in sync" (проверял файлы, не git log)
+   - Action: git merge --ff-only origin/main → HEAD = ccac0e0
+   - GitHub Pages servит v12.577 (CDN кэш, обновится сам)
+
+3. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL
+   - 0 функций >20 строк, 0 orphans, 0 untested funcs
+   - 0 TODO/FIXME, 0 console.log в production
+   - VERSION sync: config.js = architecture.md = index.html (v12.578)
+
+4. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17-18)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Самый большой потенциал для emergent behavior, но без решения user — stALLED
+
+### Actions
+- Создана task 180: dead-code-foodworkers-state-key (P2)
+- Queue зарегистрирован (PICK_TASK ready)
+- Deploy repo synced (ff-merge to ccac0e0)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 180 (dead-code-foodworkers-state-key, P2): удалить мёртвый ключ
+foodWorkers из DEFAULT_STATE + обновить 2 теста. Безопасный cleanup (CODING_RULES 11).
