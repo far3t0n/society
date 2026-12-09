@@ -154,3 +154,31 @@ Task 095 (integration-test-tickdelta-cache) completed in commit 0e64689 (v12.533
 PICK_TASK — take task 96 (fix-bug-detector-filelist, P1, unblocks fuzz testing)
 
 ---
+
+## Task 098: research-ui-cache-invalidation-audit (2026-12-09)
+
+**Метод:** grep Cache/Els в js/*.js, grep invalidate, таблица соответствий.
+
+**Результат — таблица кэшей и invalidate:**
+
+| Файл | Кэш | invalidate | Статус |
+|------|-----|------------|--------|
+| buttons.js | buttonsDomCache | invalidateButtonsDomCache | ✅ OK |
+| core.js | CORE_ELS | invalidateCoreEls | ✅ OK |
+| formatters.js | domCache | invalidateDomCache | ✅ OK |
+| hint.js | HINT_ELS | invalidateHintEls | ✅ OK |
+| main.js | mainDomCache | invalidateMainDomCache | ✅ OK |
+| progress.js | PROGRESS_ELS | invalidateProgressEls | ✅ OK |
+| slider-cache.js | SLIDER_ELS, SLIDER_ROOT_CACHE | invalidateSliderEls, invalidateSliderRootCache | ✅ OK |
+| tick-cycle.js | cycleDomCache | invalidateTickCycleCache | ✅ OK |
+| tickdelta.js | TD_DELTA_ELS + 3 других | invalidate×4 | ✅ OK |
+| ui.js | UI_CACHE | invalidateUiCache | ✅ OK |
+| foodcap.js | _foodCapCache (var) | ❌ нет invalidate (сброс через state.js:78) | ⚠️ не DOM-кэш |
+| slider-render.js | sliderEls() | использует invalidate из slider-cache.js | ✅ OK (внешний) |
+
+**Вывод:**
+- Все DOM-кэши имеют invalidate-функции
+- foodcap.js: _foodCapCache — не DOM-кэш (value cache), сбрасывается через state.js при reset
+- Пропусков нет
+
+**Действий не требуется.**
