@@ -10,9 +10,9 @@ task_manager.py: 6 функций >20 строк (CODING_RULES 2): main(74), com
 ## Шаги
 1. [x] Прочитать task_manager.py, найти 6 длинных функций
 2. [x] Разбить main() на подфункции (CLI dispatcher) — 78→38 строк, commit 800b3a6
-3. [ ] Разбить complete_task() на подфункции
-4. [ ] Разбить register_existing_tasks() на подфункции
-5. [ ] Разбить add_task() на подфункции
+3. [x] Разбить complete_task() на подфункции
+4. [x] Разбить register_existing_tasks() на подфункции
+5. [x] Разбить add_task() на подфункции
 6. [ ] Разбить block_task() на подфункции
 7. [ ] Разбить get_next_phase() на подфункции
 8. [ ] Запустить тесты: python3 tests/test_task_manager.py + complete/phase (все PASS)
