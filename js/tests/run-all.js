@@ -367,6 +367,8 @@ const files = ['bug-detector.js','foodcap_cache_invalidation.js', 'smoke.js','hi
 'fractional_inputs.js',
 // v12.632 (task 337): extreme_values_fuzz — extreme boundaries (people=1, science=1e308, tick=1e9)
 'extreme_values_fuzz.js',
+// v12.633 (task 338): sanitize_all_fields_negative — comprehensive sanitizeState (все 10 полей)
+'sanitize_all_fields_negative.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 

@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 337,
-    "file": "/home/u/society/tasks/task_337.md",
-    "title": "research-fuzzing-state-boundaries",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T15:36:32.480250"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T15:41:33.802640"
 }
