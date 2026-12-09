@@ -22,6 +22,6 @@ architecture.md footer устарел: v12.576 (строка 161), но VERSION=
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 05:42
