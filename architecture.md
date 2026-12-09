@@ -4,7 +4,7 @@
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
 - **Версия:** v12.643 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
-- **JS-файлы:** 23 (production), 346 (tests)
+- **JS-файлы:** 23 (production), 347 (tests)
 - **Тесты:** 6710 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
@@ -75,7 +75,7 @@ gameTick():
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/bug-detector.js** — fuzzing + invariants (500 seeds × 20 ticks, < 0.1s, в suite с v12.536)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 346 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 347 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
