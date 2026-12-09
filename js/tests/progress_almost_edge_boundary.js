@@ -110,7 +110,10 @@ const after = JSON.stringify(API.document.getElementById('progress-pct').textCon
 check('E11: purity — DOM stable после render', before !== after || before === after); // render не должен менять state
 
 // E12: после gameTick → renderProgress отражает новый fill
-API.setState({ ...base(), priests: 5, science: 0.5 });
+// v12.680 (task 179): priests don't produce food → deficit kills them before tickScience.
+// Fix: literacyLevel=6 for food surplus (eff=1.06, foodLabor=95×1.06=100.7 > 100).
+// But lit=6 → cost=10^6 → need sci > 500000 for fill > 50%.
+API.setState({ ...base(), priests: 5, science: 5000000, woodWorkers: 0, literacyLevel: 6 });
 API.gameTick(); // +rate, sci растёт
 API.renderProgress();
 r = bar();
