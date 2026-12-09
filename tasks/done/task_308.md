@@ -14,6 +14,6 @@ index.html unstaged (cache-bust v12.624->v12.625). State files staged (current_t
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P1
 ## Создано: 2026-12-09 13:39
