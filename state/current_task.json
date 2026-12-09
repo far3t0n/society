@@ -1,1 +1,11 @@
-{"current_task": null, "phase": "RESEARCH"}
+{
+  "current_task": {
+    "id": 143,
+    "file": "/home/u/society/tasks/task_143.md",
+    "title": "test-edge-cases-computefood",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T02:22:03.225886"
+}

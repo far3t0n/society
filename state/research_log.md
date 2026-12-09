@@ -169,3 +169,35 @@ PICK_TASK — task 141 (docs sync) is the only actionable finding. P2 priority, 
 - research_log.md обновлён
 
 ### Next: PICK_TASK — взять задачу 142 (audit-performance-tick, P2)
+
+## 2026-12-09 02:20 UTC - RESEARCH: queue desync fix
+
+**Phase:** RESEARCH → PICK_TASK (queue was desynced from disk)
+
+### Findings
+
+1. **Queue desync (P1, FIXED)**
+   - tasks/task_143.md + task_144.md существовали на диске, но queue=[] (пусто)
+   - Причина: предыдущий прогон (02:10) создал файлы задач, но не добавил их в queue
+   - Следствие: task_manager phase возвращал RESEARCH вместо PICK_TASK, cron зацикливался
+   - Метод register_existing_tasks() существовал, но НЕ был доступен через CLI
+   - **Action:** зарегистрировал задачи через Python API + добавил CLI-команду `register`
+
+2. **CLI fix: register command (P2, DONE)**
+   - task_manager.py: добавлена команда `register` для синхронизации disk↔queue
+   - Теперь: `python3 task_manager.py register` → сканирует tasks/*.md и добавляет в queue
+   - Usage: `register       - синхронизировать очередь с task_*.md на диске`
+
+3. **Code quality: ✅ clean**
+   - Все функции <25 строк
+   - 0 magic numbers
+   - 0 TODO/FIXME
+   - 5155 PASS (tests run 02:10, code unchanged since)
+
+### Actions
+- Queue синхронизирован: tasks 143-144 → queue
+- CLI: добавлена команда `register` в task_manager.py
+- research_log.md обновлён
+
+### Next
+PICK_TASK — ready to pick task 143 (test-edge-cases-computefood, P2)

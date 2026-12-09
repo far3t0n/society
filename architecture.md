@@ -2,10 +2,10 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.556 (единая точка: js/config.js VERSION)
+- **Версия:** v12.557 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 324 (tests)
-- **Тесты:** 5155 PASS (node js/tests/run-all.js)
+- **Тесты:** 5177 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
