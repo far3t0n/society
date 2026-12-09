@@ -16,6 +16,6 @@ Deploy drift: state/ differs после task 223. Git dirty: state/ + rename tas
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 08:33
