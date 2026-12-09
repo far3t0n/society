@@ -31,13 +31,6 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
-    },
-    {
-      "id": 316,
-      "file": "/home/u/society/tasks/task_316.md",
-      "title": "fix-task315-corrupted-steps",
-      "priority": "P2",
-      "status": "pending"
     }
   ],
   "next_id": 317

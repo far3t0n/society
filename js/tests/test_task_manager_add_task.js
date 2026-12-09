@@ -113,8 +113,26 @@ if (queue2.queue.length !== 2) {
 }
 console.log('    ✓ queue has 2 tasks');
 
+// Test 8: Verify multi-step with semicolon separator (task 316)
+console.log('  Test 8: verify multi-step with semicolon separator...');
+const createOutput3 = run('add_task "test-task-3" "desc3" P2 "stepA;stepB;stepC"');
+if (!createOutput3.includes('Created task')) {
+  throw new Error('FAIL: task with semicolon steps not created: ' + createOutput3);
+}
+const taskFiles3 = fs.readdirSync(TEST_TASKS_DIR).filter(f => f.startsWith('task_') && f.endsWith('.md'));
+if (taskFiles3.length < 3) {
+  throw new Error('FAIL: third task file not created');
+}
+const taskFile3 = path.join(TEST_TASKS_DIR, taskFiles3[2]);
+const taskContent3 = fs.readFileSync(taskFile3, 'utf8');
+// Verify steps are parsed correctly (not as individual chars)
+if (!taskContent3.includes('1. [ ] stepA') || !taskContent3.includes('3. [ ] stepC')) {
+  throw new Error('FAIL: semicolon-separated steps not parsed correctly');
+}
+console.log('    ✓ semicolon-separated steps parsed correctly');
+
 // Cleanup
 cleanup();
 
-console.log('PASS  7/7 tests passed (help/created/file/queue/priority/steps/2-tasks)');
+console.log('PASS  8/8 tests passed (help/created/file/queue/priority/steps/2-tasks/semicolon-steps)');
 process.exit(0);

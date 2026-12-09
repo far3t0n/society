@@ -447,7 +447,13 @@ def _dispatch(tm, cmd, argv):
             title = argv[2]
             desc = argv[3]
             priority = argv[4] if len(argv) > 4 else "P2"
-            steps = argv[5:] if len(argv) > 5 else None
+            # Task 316: steps как один аргумент, разделённый точкой с запятой
+            # CLI: add_task <title> <desc> <priority> "step1;step2;step3"
+            if len(argv) > 5:
+                steps_str = " ".join(argv[5:])
+                steps = [s.strip() for s in steps_str.split(";") if s.strip()]
+            else:
+                steps = None
             fn(tm, title, desc, priority, steps)
         else:
             fn(tm, int(argv[2]), " ".join(argv[3:]))
