@@ -420,3 +420,46 @@ IMPLEMENT — start decomposing flashTickPanel
 ### Next
 RESEARCH — очередь пуста (task 137 completed, нет других pending). Следующий прогон: исследовать код, создать новые задачи.
 
+
+## 2026-12-09 02:46 UTC - RESEARCH: Post-v12.561 audit
+
+**Phase:** RESEARCH (queue empty, next_id=149)
+
+### Context
+Task 137 completed (flashTickPanel decomposed), version v12.561. Queue empty, blocked directory empty. Time for fresh audit.
+
+### Findings
+
+1. **Untested production functions (P2)**
+   - audit_untested_funcs.py: 2 functions with 0 test mentions
+     - `flashTickPanelRows` (js/main.js) — new function from task 137
+     - `flashTickPanelDeltas` (js/main.js) — new function from task 137
+   - Both are new helpers extracted in task 137, no dedicated tests yet
+   - Impact: no regression guard for these specific code paths
+   - Priority: **P2** (test coverage gap)
+
+2. **check_orphans.py false positives (P3, tooling)**
+   - Script reports ~29 "orphans" (tests in disk not in run-all.js)
+   - Previous research (02:34) confirmed: regex parsing multiline array fails
+   - Real orphans: 0 (all tests are in run-all.js)
+   - Not blocking, but misleading output
+   - Priority: **P3** (tooling bug, not production code)
+
+3. **Code quality: ✅ clean**
+   - 0 functions >20 lines (audit_long_funcs.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 5177 PASS, 0 FAIL (run-all.js)
+   - VERSION sync: config.js=v12.561, architecture.md=v12.561
+   - 326 test files (matches architecture.md claim)
+
+4. **Task management: ✅ healthy**
+   - Queue empty, next_id=149
+   - No blocked tasks (tasks/done/blocked/ empty)
+   - All previous tasks completed or archived
+
+### Actions
+- Research log updated
+- Creating task 149: test-flashTickPanelHelpers (P2) — add unit tests for new helpers from task 137
+
+### Next
+PICK_TASK — task 149 (test-flashTickPanelHelpers) is the only actionable finding.

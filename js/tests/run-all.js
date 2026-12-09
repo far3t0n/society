@@ -331,7 +331,9 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 // v12.556 (task 142 fix): benchmark gameTick() — perf-мониторинг (0.026ms/tick), не correctness-тест
 'benchmark_gametick.js',
 // v12.557 (task 143): computeFood() edge-кейсы — p=0/Infinity/NaN/отрицательные/overflow
-'computefood_edge_cases.js'];
+'computefood_edge_cases.js',
+// v12.563 (task 149): test-flashTickPanelHelpers — прямые unit-тесты flashTickPanelRows/flashTickPanelDeltas (R1-R3/D1-D4: pulse/cache/throw/idempotent)
+'test_flash_tickpanel_helpers.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
