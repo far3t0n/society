@@ -978,3 +978,81 @@ RESEARCH — очередь пуста, нужно создать новые з�
 
 ### Next
 PICK_TASK — очередь: 258, 259, 260. Рекомендация: task 258 ( comprehensive coverage).
+
+
+## 2026-12-09 11:20 UTC — RESEARCH: audit v12.614 (queue empty → 3 tasks created)
+
+**Phase:** RESEARCH (очередь пуста после task 260 → audit → новые задачи)
+
+### Context
+После completions tasks 258-260 (v12.614), проведён полный audit кода и тестов.
+
+### Findings
+
+1. **VERSION sync: ✅**
+   - config.js: v12.614
+   - architecture.md header: v12.614
+   - index.html cache-bust (?v=): v12.614 (все 23 occurrences)
+   - TEST COUNT: 6431 PASS (architecture.md header: 6412 — STALE, diff +19 tests от tasks 258-260)
+
+2. **Code quality: ✅**
+   - 0 функций >20 строк (awk scan js/*.js)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 untested functions (previous audit v12.612: 167 prod funcs, all covered)
+
+3. **Test coverage: ✅**
+   - 333 test files (332 в suite + 3 helpers: run-all.js, test_env.js, sim_env.js)
+   - 6431 PASS, 0 FAIL (run-all.js execution)
+   - task 258-260 добавили +19 tests (tickdelta sci/people rows, index.html 565 verification)
+
+4. **Orphan tests: ✅ 0**
+   - Все test files referenced в run-all.js files array
+   - 3 helpers исключены (run-all.js, test_env.js, sim_env.js)
+
+5. **State files: ✅ synced**
+   - current_task.json: {current_task: null, phase: NO_TASKS}
+   - task_queue.json: {queue: [], next_id: 261}
+   - research_log.md: ~900 строк (порог ротации 1000 — скоро)
+   - tasks/done/: 260 completed tasks
+   - tasks/archive/: 99 archived tasks (legacy)
+
+6. **test_task_manager_add_task.js (0 pass, 0 fail): ⚠️ anomaly**
+   - Test file показывает "0 pass, 0 fail" в run-all.js output
+   - Проверено: файл содержит 7 assertions через throw new Error, не использует console.log('PASS')
+   - run-all.js парсит `^PASS` regex — этот файл не emitting PASS markers
+   - **Вывод:** test работает, но невидим в count; не критично, но misleading
+
+7. **Deploy status: ✅**
+   - Git: a9e5927 pushed to origin/main
+   - Deploy: /tmp/far3t0n.github.io/society/state synced (cp -r)
+   - Browser check: игра работает (previous run verified tick 18+, UI render OK)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Queue reset: next_id 262 → 261 (probe task 261 удалён)
+- Architecture.md header test count: STALE (6412 vs real 6431) — **новая задача создана**
+
+### New tasks created
+
+**Task 261: docs-architecture-test-count-sync (P2)**
+- Problem: architecture.md header says 6412 PASS, реальный count после tasks 258-260 = 6431 PASS
+- Fix: update architecture.md line 8: "6412 PASS" → "6431 PASS"
+- Steps: 1 (docs-only, single line change)
+- Priority: P2 (docs sync, low risk, но visible inconsistency)
+
+**Task 262: fix-task-manager-test-visibility (P3)**
+- Problem: test_task_manager_add_task.js не emitting 'PASS' lines → 0 pass в run-all output
+- Root cause: uses throw new Error instead of console.log('PASS ...') pattern
+- Fix options: (a) refactor to console.log pattern, (b) add PASS summary at end
+- Impact: cosmetic (tests work), но misleading в suite output
+- Steps: 2-3 (inspect, refactor, verify)
+- Priority: P3 (cosmetic, non-blocking)
+
+**Task 263: research-log-rotation (P3)**
+- Problem: research_log.md ~900 строк, порог ротации 1000 (script check)
+- Action: когда превысит — archival old entries (move to state/research_log_archive_YYYYMMDD.md)
+- Steps: monitor + rotate when needed
+- Priority: P3 (infrastructure, triggered by size threshold)
+
+### Next
+PICK_TASK — очередь: 261, 262, 263. Рекомендация: task 261 (docs-architecture-test-count-sync, P2, single-line fix, quick win).

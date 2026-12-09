@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 261
+  "queue": [
+    {
+      "id": 261,
+      "file": "/home/u/society/tasks/task_261.md",
+      "title": "docs-architecture-test-count-sync",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 262,
+      "file": "/home/u/society/tasks/task_262.md",
+      "title": "fix-task-manager-test-visibility",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 263,
+      "file": "/home/u/society/tasks/task_263.md",
+      "title": "research-log-rotation",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 264
 }
