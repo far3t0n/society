@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T07:46:44.033441"
+  "current_task": {
+    "id": 213,
+    "file": "/home/u/society/tasks/task_213.md",
+    "title": "fix-verify-deploy-pycache",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T07:52:02.393574"
 }
