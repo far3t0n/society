@@ -19,6 +19,6 @@ architecture.md: 3 бага. (1) Footer stale: строка 195 'Докумен�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 09:36
