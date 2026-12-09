@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 350,
-    "file": "/home/u/society/tasks/task_350.md",
-    "title": "cleanup-research-log-task-refs",
-    "priority": "P2",
-    "status": "testing"
-  },
-  "phase": "TEST",
-  "last_updated": "2026-12-09T16:20:09.355165"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T16:20:38.873928"
 }
