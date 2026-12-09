@@ -861,3 +861,37 @@ RESEARCH continues — need to find new improvement targets (tech debt, refactor
 
 ### Next
 PICK_TASK — взять task 230 (audit-state-js-split). Это архитектурный аудит: проверить стоит ли делить state.js на подмодули.
+
+## 2026-12-09 09:05 — Task 230 Complete: state.js split audit
+
+### Decision
+**Task 230 (audit-state-js-split): CLOSED as "keep as-is" (Option C)**
+
+state.js (163 lines, 20 functions) остаётся без изменений. Split не оправдан.
+
+### Analysis Summary
+- **5 logical groups:** core state, save/load, reset, food math, science
+- **External deps:** CONFIG, prestigeMult, foodCapSlots, stickConsumption, confirmAction, updateUI
+- **Food math coupled to state:** computeFood reads state.people, state.literacyLevel, etc.
+
+### Rationale (Option C: keep as-is)
+1. 163 lines не excessively (20 functions, avg 8 lines/function — CODING_RULES 2 compliant)
+2. Clear single responsibility: game state management (definition + persistence + reset + derived math)
+3. Food math naturally coupled to state (derived calculations)
+4. Split cost > benefit:
+   - Update test_env.js FILES array
+   - Update 20+ test files that reference state.js
+   - Update index.html script tags
+   - Risk of breaking tests
+5. CODING_RULES 8: "one file = one module" ≠ "max 100 lines per file"
+
+### Alternative Options (not taken)
+- **Option A (3 modules):** state-core.js + state-save.js + state-food.js — overkill
+- **Option B (2 modules):** state.js + food-math.js — lower risk but still not justified
+
+### Tests
+- 6306 PASS, 0 FAIL (run-all.js)
+- No code changes → no regression risk
+
+### Next
+PICK_TASK — очередь: task 231 (audit-ui-js-delegation), task 232 (audit-slider-split-completeness)
