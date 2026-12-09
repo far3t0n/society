@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 243,
-      "file": "/home/u/society/tasks/task_243.md",
-      "title": "test-resetCycle-helpers",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 244,
       "file": "/home/u/society/tasks/task_244.md",
       "title": "docs-coderrules-test-count-sync",

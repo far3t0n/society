@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T09:42:42.923421"
+  "current_task": {
+    "id": 243,
+    "file": "/home/u/society/tasks/task_243.md",
+    "title": "test-resetCycle-helpers",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T09:45:01.400986"
 }

@@ -337,6 +337,8 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 // v12.563 (task 149): test-flashTickPanelHelpers — прямые unit-тесты flashTickPanelRows/flashTickPanelDeltas (R1-R3/D1-D4: pulse/cache/throw/idempotent)
 'test_flash_tickpanel_helpers.js',
   'test_task_manager_add_task.js',
+// v12.565 (task 243): test-resetCycle-helpers — прямые unit-тесты resetCycleAnim/resetCycleStyle (A1-A6/S1-S6/I1-I2)
+'test_resetCycle_helpers.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 
