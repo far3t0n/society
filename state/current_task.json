@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 197,
-    "file": "/home/u/society/tasks/task_197.md",
-    "title": "verify-deploy-catch-tasks-scripts-drift",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T06:19:01.397882"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T06:19:55.762298"
 }
