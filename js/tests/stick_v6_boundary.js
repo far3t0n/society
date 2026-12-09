@@ -50,18 +50,20 @@ const approx = (a, b) => Math.abs(a - b) < EPS;
 }
 
 // T4: computeFood — stick-bonus (consumed=ww×4) vs cap (terr0=120 vs terr1=170)
+// v12.680 (task 179 fix): produced = min(cap, foodLabor × eff + stickCons × 1/3 × eff).
+// foodLabor = laborTotal - ww - priests. laborTotal = people × eff (eff=1 при lit=0).
 {
-    // p=120 ww=10 terr0: consumed=min(40,120,120)=40, bonus=13.33 → rawLabor=133.33 > cap=120 → produced=120, net=0
+    // p=120 ww=10 terr0: foodLabor=110, stickCons=min(40,120,120)=40, bonus=13.33 → rawLabor=123.33 > cap=120 → produced=120, net=0
     API.setState({ ...API.DEFAULT(), people: 120, woodWorkers: 10, priests: 0, territoryLevel: 0, yieldLevel: 0 });
     let f = API.computeFood();
     check('T4a: terr0 p=120 ww=10 → produced=120 (cap-wall)', approx(f.produced, 120));
     check('T4b: terr0 → net=0 (bonus сгорает)', approx(f.netSurplus, 0));
-    // terr1: cap=170. p=120 ww=10: consumed=40, bonus=13.33 → rawLabor=133.33 < 170 → produced=133.33, net=+13.33
+    // terr1: cap=170. p=120 ww=10: foodLabor=110, stickCons=40, bonus=13.33 → rawLabor=123.33 < 170 → produced=123.33, net=+3.33
     API.setState({ ...API.state(), territoryLevel: 1 });
     f = API.computeFood();
-    check('T4c: terr1 p=120 ww=10 → produced=133.33 (bonus под cap 170)', approx(f.produced, 120 + 40/3));
-    check('T4d: terr1 → net=+13.33', approx(f.netSurplus, 40/3));
-    // p=170 terr1 ww=10: consumed=min(40,170,170)=40, bonus=13.33 → rawLabor=183.33 > 170 → produced=170, net=0
+    check('T4c: terr1 p=120 ww=10 → produced=123.33 (bonus под cap 170)', approx(f.produced, 110 + 40/3));
+    check('T4d: terr1 → net=+3.33', approx(f.netSurplus, 110 + 40/3 - 120));
+    // p=170 terr1 ww=10: foodLabor=160, stickCons=min(40,170,170)=40, bonus=13.33 → rawLabor=173.33 > 170 → produced=170, net=0
     API.setState({ ...API.state(), people: 170 });
     f = API.computeFood();
     check('T4e: terr1 p=170 ww=10 → produced=170 (cap-wall)', approx(f.produced, 170));
