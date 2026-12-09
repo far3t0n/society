@@ -14,7 +14,9 @@ function check(name, cond) {
 const sum = () => API.state().priests + API.state().woodWorkers;
 
 // T1: growth не ломает clamp — p=100, pr+ww=50, +growth → sum не меняется (growth = только people)
-{ API.setState({ ...API.DEFAULT(), people: 100, priests: 30, woodWorkers: 20 });
+// v12.680 (task 179 fix): foodLabor() отнимает ww и priests. Чтобы жрецы/дровосеки выжили,
+// нужен surplus: ww=10, pr=0, terr=1, lit=10 → foodLabor=100, rawLabor=124.67 > 100.
+{ API.setState({ ...API.DEFAULT(), people: 100, priests: 0, woodWorkers: 10, territoryLevel: 1, literacyLevel: 10 });
   const pr0 = API.state().priests, ww0 = API.state().woodWorkers;
   API.tickFood(); // growth: min(1%×100, net) = min(1, net); net > 0 → +1
   check('T1: growth — priests/ww не меняются (p=' + API.state().people + ')', API.state().priests === pr0 && API.state().woodWorkers === ww0);
