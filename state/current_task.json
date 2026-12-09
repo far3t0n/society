@@ -1,5 +1,11 @@
 {
-  "current_task": null,
+  "current_task": {
+    "id": 140,
+    "file": "/home/u/society/tasks/task_140.md",
+    "title": "fix-cache-bust-sync",
+    "priority": "P1",
+    "status": "pending"
+  },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T01:58:03.347794"
+  "last_updated": "2026-12-09T02:04:01.565314"
 }

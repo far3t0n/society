@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 140,
-      "file": "/home/u/society/tasks/task_140.md",
-      "title": "fix-cache-bust-sync",
-      "priority": "P1",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 141
 }

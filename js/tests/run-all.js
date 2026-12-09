@@ -325,7 +325,9 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 // v12.547 (task 119): test-hintel-boundary — unit-тесты hintEl (H1-H6: cache hit/miss/throw/invalidation/multi-key)
 'test_hintel_boundary.js',
 // v12.549 (task 126): test-fmttick-subfuncs-direct — direct unit-тесты подфункций fmtTick (F1-F10: 29 assertions)
-'test_fmttick_subfuncs_boundary.js'];
+'test_fmttick_subfuncs_boundary.js',
+// v12.554 (task 140): cache-bust sync — все ?v= в index.html == CONFIG.VERSION
+'cache_bust_sync_boundary.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
