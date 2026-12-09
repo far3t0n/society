@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 262,
-    "file": "/home/u/society/tasks/task_262.md",
-    "title": "fix-task-manager-test-visibility",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T11:27:03.025761"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T11:27:33.409895"
 }
