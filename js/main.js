@@ -52,9 +52,19 @@ function flashTickPanel() {
     // v11.9: if(!el) return → throw (CODING_RULES 12) — узел статичен в index.html
     if (!el) throw new Error('flashTickPanel: нет #tick-delta');
     pulse(el, 'tick-flash');
+    flashTickPanelRows();
+    flashTickPanelDeltas();
+}
+
+// v12.561 (task-137): extract row pulses (td-row elements)
+function flashTickPanelRows() {
     // v0.97: pulse на каждую строку (td-row) — строки мигают в момент тика
     // v12.531 (task-090): NodeList кэшируется (tdRowListCache, статичный скелет)
     for (const r of tdRowListCache()) pulse(r, 'tick-pulse');
+}
+
+// v12.561 (task-137): extract delta value pulses (td-d-* elements)
+function flashTickPanelDeltas() {
     // v6.2/v6.6 (global-UI): pulse на Δ-значения (что произошло за тик)
     // v12.200 (refactor-tickflash-delta-ids): Δ-id из TD_ROWS (tickdelta.js, единая точка) —
     // hardcoded список убран; теперь 6 узлов (включая td-d-tick, был пропущен).

@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 137,
-      "file": "/home/u/society/tasks/task_137.md",
-      "title": "refactor-main-init",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 149
 }

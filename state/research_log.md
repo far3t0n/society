@@ -357,3 +357,31 @@ COMMIT — task 148 done, но нужно:
 2. Deploy? (нет, это только task management)
 3. Перейти в PICK_TASK (task 137 в очереди)
 
+
+## 2026-12-09 02:42 UTC - TASK 137: refactor-main-init (PICKED)
+
+**Task:** 137 (refactor-main-init, P2)
+**Phase:** PICK_TASK → IMPLEMENT
+**Status:** picked, ready to implement
+
+### Context
+main.js:29-61 (33 lines) — flashTickPanel function exceeds CODING_RULES 20-line limit.
+Need to decompose into smaller functions.
+
+### Current State
+- flashTickPanel: 27 lines total (17 code lines + 10 comment lines)
+- tickFlash: 22 lines total (8 code lines + 14 comment lines)
+- Both functions handle tick-related UI flashes
+
+### Plan
+1. Extract logical blocks from flashTickPanel:
+   - Panel flash (tick-delta element)
+   - Row pulses (td-row elements)
+   - Delta value pulses (td-d-* elements)
+2. Create helper functions for each block
+3. Verify tests still pass
+4. Browser check (visual: tick flashes still work)
+
+### Next
+IMPLEMENT — start decomposing flashTickPanel
+
