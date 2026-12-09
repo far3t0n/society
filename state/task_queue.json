@@ -25,5 +25,5 @@
       "block_reason": "Duplicate coverage: computeFoodDeficit \u0443\u0436\u0435 \u043f\u043e\u043a\u0440\u044b\u0442 \u0432 js/tests/foodlabor_compute_boundary.js (CD1-CD5: cons/prod \u043a\u043e\u043c\u0431\u0438\u043d\u0430\u0446\u0438\u0438, deficit=0/positive)"
     }
   ],
-  "next_id": 299
+  "next_id": 302
 }

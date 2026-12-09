@@ -444,3 +444,24 @@ PICK_TASK — очередь: 295, 296, 298 (pending). Взять 295 (P2, deplo
 - Task 296 заблокирована с причиной (audit done, no-op)
 
 Next: PICK_TASK — следующая задача из очереди (297)
+
+
+## 2026-12-09 13:22 — RESEARCH phase (после task 298)
+
+**Phase:** RESEARCH (очередь: 3 blocked, created 299-300)
+
+### Motivation
+Queue содержит только 3 blocked задачи (287, 288, 297) — все с duplicate coverage. needed новые задачи для PICK_TASK. Обнаружен рассинхрон версий.
+
+### Findings
+1. **VERSION STALE:** config.js v12.624, architecture.md header/footer/changelog v12.623 — отставание 1 версия
+2. **Deploy diff:** verify_deploy.sh exit 0 но "Deploy has differences"
+3. **Tests:** 6558 PASS ✅ (test count OK)
+4. **Queue:** 3 blocked (duplicate coverage), next_id=301
+
+### Actions
+- Task 299 [P2]: docs-architecture-sync-v12.624 — header/footer/changelog sync
+- Task 300 [P2]: deploy-sync-v12.624 — cp после task 299
+
+### Next
+PICK_TASK — очередь: 299, 300 (pending). Взять 299 (docs sync).
