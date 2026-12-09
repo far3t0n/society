@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 144,
-    "file": "/home/u/society/tasks/task_144.md",
-    "title": "audit-css-inline-styles",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T02:25:01.986310"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T02:25:26.584737"
 }
