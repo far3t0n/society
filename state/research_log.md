@@ -283,3 +283,19 @@ Queue empty after task 115 completion. Research phase to identify next work.
 ### Next
 
 PICK_TASK — очередь содержит 3 задачи. Взять task 116 (test-buildupgradebtnhtml-boundary, P3, quick win, small scope).
+
+## 2026-12-09 01:15 — RESEARCH (после task 118)
+
+### Находки:
+1. **Coverage audit**: 159 production функций, 158 упомянуты в тестах, 1 не покрыта: `hintEl` (js/hint.js:6)
+2. **Magic numbers audit**: только 1 реальное магическое число вне config.js: `state.js:110` → `1.0` (базовый множитель эффективности)
+3. **Long functions audit**: 1 функция >20 строк: `formatters.js:4` → `fmtTick` (24 строки)
+
+### Потенциальные задачи:
+1. **test-hintel-boundary** (P3): добавить unit-тесты для `hintEl` (DOM-кэш, аналогично tdRowEl/tickPanelEl)
+2. **refactor-fmttick-split** (P2): разбить `fmtTick` (24 строки) на ≤20-строчные подфункции
+3. **config-magic-1.0** (P3): вынести `1.0` из state.js:110 в CONFIG (базовый множитель?)
+
+### Следующие шаги:
+- Создать задачи 119-121 через task_manager.py
+- Перейти в PICK_TASK

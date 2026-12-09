@@ -321,7 +321,9 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 // v12.545 (task 117): test-applyupgradebtnstate-boundary — unit-тесты applyUpgradeBtnState (A1-A7: maxed/non-maxed/disabled/cost-edge/throw)
 'test_applyupgradebtnstate_boundary.js',
 // v12.546 (task 118): test-tickdelta-cache-selectors-boundary — unit-тесты tdRowEl + tickPanelEl (T1-T6, P1-P5: cache hit/miss/null/invalidation/multi-key)
-'test_tickdelta_cache_selectors_boundary.js'];
+'test_tickdelta_cache_selectors_boundary.js',
+// v12.547 (task 119): test-hintel-boundary — unit-тесты hintEl (H1-H6: cache hit/miss/throw/invalidation/multi-key)
+'test_hintel_boundary.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {

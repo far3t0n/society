@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 118,
-    "file": "/home/u/society/tasks/task_118.md",
-    "title": "test-tickdelta-cache-selectors",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T01:09:32.184329"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T01:12:32.799080"
 }

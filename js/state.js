@@ -107,7 +107,8 @@ function getLaborEff() {
     // v0.76 (B10): M НЕ на literacy-eff — food-математика не меняется от prestige.
     // v4.0 (B33): hasSticks/+0.5 eff УБРАН (сток мёртв) — бонус палок = bonus_labor,
     // не множитель eff (sticks-v4.md: bonus_labor = consumed × 1/3 × eff).
-    return 1.0 + state.literacyLevel * CONFIG.LIT.STEP;
+    // v12.547 (task 121): 1.0 → CONFIG.EFF.BASE (единая точка, магическое число убрано).
+    return CONFIG.EFF.BASE + state.literacyLevel * CONFIG.LIT.STEP;
 }
 
 // v0.22: единая точка расчёта еды (было дублирование в game.js + ui.js —

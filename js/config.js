@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.546',       // v0.67: VERSION — единая точка (было: <title> + .version в index.html)
+    VERSION: 'v12.547',       // v0.67: VERSION — единая точка (было: <title> + .version в index.html)
 
     // Еда + рост
     FOOD: {
@@ -14,6 +14,11 @@ const CONFIG = {
     // BASE/PER_CAP УДАЛЕНЫ (dead code, CODING_RULES 11): base-схема (p×1%) убрана task 004.
     SCI: {
         PRIEST_MULT: 1,      // v3.16: 1 — жрецы: +1 наука/тик каждый
+    },
+
+    // Efficiency (v12.547, task 121: магическое число 1.0 — базовый множитель эффективности)
+    EFF: {
+        BASE: 1.0,             // базовый множитель эффективности (до грамотности)
     },
 
     // Литерность
