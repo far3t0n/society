@@ -2,13 +2,17 @@
 // Gap: дробный kill, kill=ww+pr точно, ww=0, kill<priests, NaN/negative, kill=1, overflow.
 const { makeAPI } = require('./test_env.js');
 
+let pass = 0, fail = 0;
+
 const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, distributeKill }');
 
 function check(name, cond, details = '') {
     if (cond) {
-        console.log(`✓ ${name}`);
+        pass++;
+        console.log('PASS  ' + name);
     } else {
-        console.log(`✗ ${name} — ${details}`);
+        fail++;
+        console.log('FAIL  ' + name + (details ? ' [' + details + ']' : ''));
         process.exitCode = 1;
     }
 }
@@ -117,3 +121,4 @@ function check(name, cond, details = '') {
 }
 
 console.log('\n=== test-distributep-kill-boundary complete ===');
+console.log('\n' + pass + ' PASS, ' + fail + ' FAIL');
