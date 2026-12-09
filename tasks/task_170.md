@@ -16,6 +16,6 @@ architecture.md footer: v12.575 → v12.576. Changelog: добавить зап�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done
 ## Приоритет: P2
 ## Создано: 2026-12-09 04:28

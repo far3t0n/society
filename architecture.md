@@ -145,6 +145,7 @@ gameTick():
 - **v12.570** — task-158: fix check_orphans EXCLUDED — bug-detector.js и dom_smoke.js реально в run-all.js, не helpers
 - **v12.573** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
 - **v12.573** — docs-changelog-phantom-and-missing (task 163): removed phantom v12.551, added v12.529/v12.542/v12.560/v12.565
+- **v12.576** — fix task-manager-state-commit-gap (task 169): COMMIT-фаза теперь делает git add state/ tasks/ перед commit — state/ и done/ больше не остаются dirty
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -152,4 +153,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.575)*
+*Документация обновлена: 2026-12-09 (v12.576)*
