@@ -578,3 +578,61 @@ Queue содержит только 4 blocked задачи (287, 288, 297, 299 �
 
 ### Next
 PICK_TASK — очередь: 308, 309, 310, 311. Взять 308 (P1).
+
+## 2026-12-09 13:47 — Task 311: research-log-rotation (IMPLEMENT phase)
+
+### Цель
+research_log.md: 580 строк. Проверить нужны ли действия для ротации.
+
+### Findings
+
+**Текущее состояние:**
+- research_log.md: 580 строк (порог: 1000, запас: 420 строк)
+- research_log_archive.md: существует, 163KB
+- rotate_research_log.py: работает (checked через --check, OK)
+- verify_deploy.sh: предупреждает при >1000 строк
+
+**Анализ:**
+- Ротация НЕ требуется (580 < 1000)
+- Скрипт ротации уже существует (task 242, v12.604)
+- Архив существует и активен
+- Механизм работает автоматически через verify_deploy.sh
+
+**Вывод:**
+Задача закрыта без изменений — механизм ротации уже реализован и работает. Лог в пределах порога.
+
+### Действия
+- Проверен размер research_log.md: 580 строк
+- Проверен статус rotate_research_log.py: работает
+- Проверен verify_deploy.sh: предупреждение настроено
+- Документация найдена в architecture.md (task 242, v12.604)
+
+
+## 2026-12-09 13:55 — RESEARCH phase (после task 311)
+
+**Phase:** RESEARCH (очередь: 4 blocked + 4 новых pending 312-315)
+
+### Motivation
+Очередь: 4 blocked (287, 288, 297, 299 — duplicate coverage) + 0 pending. Нужны новые задачи.
+Проведён аудит: code quality, deploy sync, task-файлы, changelog.
+
+### Findings
+1. **Blocked task-файлы-сироты:** 287, 288, 297, 299 — status=blocked в queue, но файлы всё ещё в tasks/ (не перемещены в done/blocked/). check_orphans.py не ловит (ищет только .js).
+2. **Deploy stale files:** /tmp/far3t0n.github.io/society/ содержит:
+   - 10 root-level JS дублей (identical to js/*.js) — мусор после переезда в js/
+   - 5 stale scripts (переехали в scripts/): audit_untested_funcs.py, check_long_functions.py, check_orphans.py, deploy_commit.sh, idle_logger.sh
+   - audit_blocked_tasks_148.json (архивирован в task 304, но не удалён из deploy)
+   - config.js на root — differs from js/config.js (требует проверки)
+3. **Architecture.md changelog:** записи до v12.624, но config уже v12.625. Footer v12.625 (task 309), но changelog может быть неполон.
+4. **Code quality:** ✅ 0 long functions (>50), 0 orphans (check_orphans OK), 6558 PASS, 0 TODO/FIXME, 0 console.log.
+5. **Git:** 6 staged changes (state files + task renames 309-311) — не закоммичены.
+6. **Deploy git:** 10 modified + 1 untracked (state/archive/) — не закоммичены.
+
+### Actions
+- Task 312 [P2]: cleanup-blocked-task-files — mv 287,288,297,299 → done/blocked/
+- Task 313 [P2]: cleanup-deploy-stale-files — rm 10 JS dups + 5 scripts + audit json из deploy
+- Task 314 [P3]: docs-architecture-changelog-missing-entries — sync changelog с v12.625
+- Task 315 [P3]: research-taskmanager-dead-code — аудит мёртвого кода в task_manager.py
+
+### Next
+PICK_TASK — очередь: 312, 313, 314, 315. Взять 312 (P2, cleanup blocked files — быстро).

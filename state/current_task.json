@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T13:42:10.102648"
+  "current_task": {
+    "id": 312,
+    "file": "/home/u/society/tasks/task_312.md",
+    "title": "cleanup-blocked-task-files",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T13:53:54.496934"
 }

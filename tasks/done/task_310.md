@@ -14,6 +14,6 @@ verify_deploy.sh: state/audit_blocked_tasks_148.json exists in deploy, not in so
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 13:39

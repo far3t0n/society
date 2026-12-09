@@ -33,26 +33,26 @@
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
     },
     {
-      "id": 309,
-      "file": "/home/u/society/tasks/task_309.md",
-      "title": "docs-sync-v12.625",
+      "id": 313,
+      "file": "/home/u/society/tasks/task_313.md",
+      "title": "cleanup-deploy-stale-files",
       "priority": "P2",
       "status": "pending"
     },
     {
-      "id": 310,
-      "file": "/home/u/society/tasks/task_310.md",
-      "title": "deploy-sync-state",
-      "priority": "P2",
+      "id": 314,
+      "file": "/home/u/society/tasks/task_314.md",
+      "title": "docs-architecture-changelog-missing-entries",
+      "priority": "P3",
       "status": "pending"
     },
     {
-      "id": 311,
-      "file": "/home/u/society/tasks/task_311.md",
-      "title": "research-log-rotation",
+      "id": 315,
+      "file": "/home/u/society/tasks/task_315.md",
+      "title": "research-taskmanager-dead-code",
       "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 312
+  "next_id": 316
 }
