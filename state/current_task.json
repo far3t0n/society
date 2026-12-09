@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T10:44:58.027559"
+  "current_task": {
+    "id": 257,
+    "file": "/home/u/society/tasks/task_257.md",
+    "title": "docs-architecture-test-count-sync",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T10:49:07.474502"
 }

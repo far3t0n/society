@@ -834,3 +834,55 @@ Source repo: committed. Deploy repo: needs sync (research_log.md DIFF).
 PICK_TASK — очередь: task 255 (test-scalerole-down), task 256 (docs-sync).
 Рекомендация: task 256 (P3, docs-sync, быстрый фикс 5 минут).
 
+
+## 2026-12-09 10:46 UTC — RESEARCH: post-256 audit (queue пуста, version v12.612, next_id=258)
+
+**Phase:** RESEARCH (очередь пуста после task 256, version v12.612)
+
+### Context
+Task 256 (docs-architecture-changelog-v610-v611) завершён в 10:44 (commit 389d77d). 
+Source repo: committed + pushed (0254707). Deploy repo: synced (verify_deploy.sh exit 0).
+Version v12.612.
+
+### Findings
+
+1. **Code quality: ✅ чисто**
+   - 6412 PASS, 0 FAIL (node js/tests/run-all.js, 333 test files)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 330 entries parsed, 332 disk)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - 0 untested functions (audit_untested_funcs.py: 167 prod funcs, 0 untested)
+
+2. **VERSION sync: ✅**
+   - config.js: v12.612
+   - architecture.md header (line 5): v12.612
+   - architecture.md footer (line 206): v12.612 — **SYNC** (task 256 fixed)
+   - index.html cache-bust: synced
+
+3. **Deploy status: ✅**
+   - verify_deploy.sh: exit 0 (synced)
+   - No unpushed commits
+   - Deploy repo not behind origin/main
+
+4. **Test count drift (P3) — RESOLVED**
+   - architecture.md header: "Тесты: 6369 PASS"
+   - Реально: 6412 PASS (было 6369 в v12.609, добавлено +43 теста в tasks 251/255)
+   - Precedent: tasks 193/222/241/244 — docs-test-count-sync класс
+   - Fix: created task 257 (docs-architecture-test-count-sync, P3)
+
+5. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [257], next_id: 258}
+   - research_log.md: ~870 строк (порог ротации: 1000)
+
+6. **Blocked tasks: 0**
+   - tasks/done/blocked/ пуст
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Создана task 257 (docs-architecture-test-count-sync, P3): обновить "Тесты: 6369 PASS" → "Тесты: 6412 PASS" в architecture.md header
+- Audit завершён: код чист, тесты зелёные, VERSION sync OK, deploy sync OK
+
+### Next
+PICK_TASK — очередь: task 257 (docs-sync, P3, быстрый фикс).
