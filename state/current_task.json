@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 206,
-    "file": "/home/u/society/tasks/task_206.md",
-    "title": "refactor-taskmanager-long-funcs",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T07:09:15.257015"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T07:18:35.743965"
 }

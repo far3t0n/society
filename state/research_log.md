@@ -937,3 +937,56 @@ Task 205 завершён (docs-changelog-sync-v12.586-589). Version v12.590. So
 
 ### Next
 PICK_TASK — task 206 (refactor-taskmanager-long-funcs, P2): highest priority (CODING_RULES violation, 6 функций >20 строк).
+## 2026-12-09 07:19 UTC - RESEARCH: Post-v12.592 audit
+
+**Phase:** RESEARCH (queue empty after task 206, next_id=208)
+
+### Context
+Task 206 completed (refactor-taskmanager-long-funcs). Version v12.592. Queue empty.
+Recent work: task 206 refactored task_manager.py (6 long functions → subfunctions), task 207 archived unused scripts.
+
+### Findings
+
+1. **architecture.md footer STALE + changelog gap (P2, footer drift — повторный класс бага)**
+   - Header (line 5): v12.592
+   - Footer (last line): v12.590
+   - Changelog: last entry v12.590 (task 205)
+   - Missing: v12.591 (task 207, commit d2fa6b0), v12.592 (task 206, commit a2404c1)
+   - Precedents: tasks 153, 161, 167, 170, 186, 193, 205 — footer drift классический баг (7 раз за день)
+   - Action: создать task 208 (docs-footer-architecture-sync-v12592, P2)
+
+2. **Untracked script: scripts/check_long_funcs.py (P3, CODING_RULES 11)**
+   - 9 строк, создан 07:16 во время task 206 (debug-скрипт для проверки длинных функций)
+   - НЕ в git, НЕ в .gitignore
+   - Risk: новый агент может закоммитить случайно (git add -A)
+   - Action: удалить или добавить в .gitignore → task 209 (cleanup-debug-check-long-funcs, P3)
+
+3. **Deploy repo: 4 archived scripts не удалены (P3)**
+   - /tmp/far3t0n.github.io/society/scripts/: audit_coverage.py, audit_perf.py, backfill_done_status.py, update_cron_prompt.py
+   - Source repo: архивированы в tasks/archive/scripts/ (task 207, commit d2fa6b0)
+   - Deploy repo: файлы остались на диске (не синхронизированы)
+   - verify_deploy.sh: показывает diff
+   - Action: удалить из deploy repo → часть task 210 (deploy-sync-archive-scripts, P3)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк в js/ (check_long_functions.py PASS)
+   - 0 orphans, 0 TODO/FIXME/XXX в production
+   - 0 console.log в production
+   - VERSION sync: config.js=v12.592, architecture.md header=v12.592, index.html=v12.592 (23 скрипта)
+
+5. **Task 206: refactor завершён (коммит a2404c1)**
+   - Все 9 шагов [x]
+   - Функции разбиты: main(74→37), complete_task(54→15), register_existing_tasks(49→? не мерил)
+   - Tests PASS: 6306 JS + 4 Python
+   - VERSION bump: v12.591 → v12.592
+   - Deploy: cp сделан, но verify_deploy.sh exit 1 (diff в scripts/ и state/)
+   - **Проблема:** task 206 COMMIT phase сделал cp, но deploy repo commit НЕ сделан
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Созданы tasks 208-209 (footer-sync P2, cleanup-debug-script P3)
+
+### Next
+PICK_TASK — task 208 (docs-footer-architecture-sync-v12592, P2): highest priority (footer drift классический баг, docs-only, низкий риск).
+
