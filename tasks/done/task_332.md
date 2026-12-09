@@ -18,6 +18,6 @@ check_orphans.py EXCLUDED = {run-all.js, test_env.js, sim_env.js} (3 файла)
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 15:16

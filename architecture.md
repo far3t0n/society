@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.629 (единая точка: js/config.js VERSION)
+- **Версия:** v12.630 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 342 (tests)
 - **Тесты:** 6590 PASS (node js/tests/run-all.js)
@@ -217,6 +217,7 @@ gameTick():
 - **v12.627** — task 325: docs-api-reference-full — API_REFERENCE.md expanded to full coverage (commit 39051b9)
 - **v12.627** — task 327: docs-arch-test-count-sync — architecture.md test count synced 340→341 (commits a740123, 30521e3)
 - **v12.628** — task 328: docs-architecture-api-ref-sync — test count 341→342, nextTarget() added to единая точка
+- **v12.630** — task 333: API_REFERENCE.md — добавлен js/tickdelta.js facade (22→23 модуля)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -224,4 +225,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.628)*
+*Документация обновлена: 2026-12-09 (v12.630)*

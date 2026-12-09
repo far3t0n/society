@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.629',       // v12.629 (task-332): EXCLUDED unified — runall_manifest_boundary + gameflow_pipeline_orphans → canonical 3-file set
+    VERSION: 'v12.630',       // v12.630 (task-333): API_REFERENCE.md — добавлен js/tickdelta.js facade, модули 22→23
 
     // Еда + рост
     FOOD: {
