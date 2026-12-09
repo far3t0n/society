@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 100,
-    "file": "/home/u/society/tasks/task_100.md",
-    "title": "test-bug-detector-integration",
-    "priority": "P3",
+    "id": 101,
+    "file": "/home/u/society/tasks/task_101.md",
+    "title": "refactor-game-tickdelta-extract",
+    "priority": "P2",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T00:06:06.287086"
+  "last_updated": "2026-12-09T00:09:01.576790"
 }

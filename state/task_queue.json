@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 101,
-      "file": "/home/u/society/tasks/task_101.md",
-      "title": "refactor-game-tickdelta-extract",
-      "priority": "P2",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 102
 }
