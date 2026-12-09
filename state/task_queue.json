@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 129
+  "queue": [
+    {
+      "id": 129,
+      "file": "/home/u/society/tasks/task_129.md",
+      "title": "test-distributep-kill-count",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 130,
+      "file": "/home/u/society/tasks/task_130.md",
+      "title": "audit-zero-pass-files",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 131,
+      "file": "/home/u/society/tasks/task_131.md",
+      "title": "test-fmttick-boundary-complete",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 132,
+      "file": "/home/u/society/tasks/task_132.md",
+      "title": "docs-architecture-sync-v12.551",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 133
 }

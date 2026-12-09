@@ -454,25 +454,73 @@ PICK_TASK — взять задачу 126 или 127 (fmtTick subfunctions testi
 
 ## 2026-12-09 01:26 UTC - PICK_TASK: Завершена task 127 (audit-formatters-js-tests)
 
-**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+## 2026-12-09 01:30 UTC - RESEARCH: Queue empty after task 128, identified test runner gaps
+
+**Phase:** RESEARCH  
+**Duration:** ~180s  
+**Status:** ✅ Found 7 test files with silent failures (0 PASS lines counted by runner)
 
 ### Motivation
-Задача 127: аудит — нужны ли direct unit-тесты для подфункций fmtTick.
-Обнаружено, что task 126 (коммит v12.549) уже создал тесты.
+Queue empty after task 128 completion. Research phase to identify next work.
 
 ### Findings
-1. test_fmttick_subfuncs_boundary.js уже существует (29 assertions F1-F10)
-2. Тесты покрывают все три подфункции:
-   - fmtTickFractional (F8-F10)
-   - fmtTickInteger (F5-F7)
-   - fmtTickIsFractional (F1-F4)
-3. Все тесты PASS (29/29)
-4. Тест зарегистрирован в run-all.js (строка 328)
-5. Suite: 5034 PASS, 0 FAIL
+
+1. **7 test files output 0 `^PASS` lines** (verified via direct run):
+   - `bug-detector.js` — outputs "✅ ALL INVARIANTS HOLD" but no per-test PASS/FAIL
+   - `distributekill_boundary.js` — outputs "32 PASS, 0 FAIL" (lowercase, runner expects ^PASS)
+   - `dom_smoke.js` — outputs nothing (silent success/fail?)
+   - `gameflow_killgrowth_chain_boundary.js` — outputs "22 PASS, 0 FAIL" (lowercase)
+   - `hint_structure_boundary.js` — outputs "12/12 PASS" (not at line start)
+   - `stick_direct_boundary.js` — outputs "30 PASS, 0 FAIL" (lowercase)
+   - `test_distributep_kill_boundary.js` — outputs "✓/✗" + completion line, no PASS/FAIL summary
+
+2. **Root cause:** Test runner (`run-all.js`) counts lines matching `/^PASS/gm` and `/^FAIL/gm`. Files that print "N PASS, M FAIL" (not "PASS ...") contribute 0 to the suite total, despite having working assertions.
+
+3. **Impact:** 7 files × ~20-30 tests each ≈ 150-200 tests silently invisible to the suite counter. They still run (exit code 0 on success), but their assertions don't contribute to the `5034 PASS` metric.
+
+4. **Code quality audit** ✅
+   - No long functions (all <25 lines)
+   - No magic numbers (CONFIG.EFF.BASE added in task 121)
+   - No TODO/FIXME in production code
+   - Version sync: config.js v12.550 == architecture.md v12.550
+
+5. **Coverage audit** ✅
+   - All production functions (162) have test references (audit_untested_funcs.py: 0 untested)
 
 ### Actions
-- Завершена task 127 через task_manager.py complete 127
-- Task перемещена из pending/ в done/
+
+**Created 4 tasks:**
+
+1. **Task 129** (P2): test-distributep-kill-count  
+   - Add proper PASS/FAIL output to `test_distributep_kill_boundary.js` (30+ checks, currently 0 counted)
+
+2. **Task 130** (P2): audit-zero-pass-files  
+   - Audit all 7 test files with silent output; fix output format or document why they're silent  
+   - Files: bug-detector, distributekill_boundary, dom_smoke, gameflow_killgrowth_chain, hint_structure, stick_direct, test_distributep_kill
+
+3. **Task 131** (P3): test-fmttick-boundary-complete  
+   - Verify edge-case coverage for fmtTick (0, -0, NaN, Infinity) after task 126/123
+
+4. **Task 132** (P3): docs-architecture-sync-v12.551  
+   - Update architecture.md after task 128 (version + test count if changed)
 
 ### Next
-PICK_TASK — взять task 128 (check-slider-input-long-funcs, P4)
+
+PICK_TASK — take task 129 (test-distributep-kill-count, P2, quick win, clear scope)
+
+---
+
+## 2026-12-09 01:35 UTC - PICK_TASK: Created tasks, ready to work
+
+**Phase:** RESEARCH complete, tasks created  
+**Queue:** 4 tasks (129-132)  
+**Git:** Clean (v12.550 committed in task 128)
+
+### Next run: PICK_TASK
+
+Take task 129 (test-distributep-kill-count):
+- Read task file
+- Identify check() function pattern
+- Add pass/fail counter + summary line matching runner's `^PASS` regex
+- Run test, verify output
+
