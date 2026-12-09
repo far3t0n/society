@@ -636,3 +636,19 @@ PICK_TASK — task 151 (fix-block-task-test, P1) first
 **Итог:** scripts/ очищен (27 → 8 файлов), task 155 закрыт
 
 **Следующая фаза:** RESEARCH (очередь пуста)
+
+### Прогон 2026-12-09 03:23 UTC (RESEARCH → task 156 created)
+
+**Фаза:** RESEARCH (очередь была пуста после task 155)
+
+**Находки:**
+1. architecture.md line 7:声称326 test files, реально на диске 327 (js/tests/*.js)
+2. architecture.md line 68:声称324, run-all.js парсит 324 entries (но disk имеет 327)
+3. CODING_RULES.md line 71:声称317 (устарело на 10 файлов)
+4. check_orphans.py: OK (0 orphans), но disk/test-count mismatch остаётся
+
+**Actions:**
+- Создана task 156: docs-sync-test-counts (P3)
+- research_log.md обновлён
+
+**Next:** PICK_TASK — взять task 156 (docs-sync-test-counts)
