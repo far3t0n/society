@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T10:31:06.595402"
+  "current_task": {
+    "id": 251,
+    "file": "/home/u/society/tasks/task_251.md",
+    "title": "test-clamproles-integration",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T10:35:03.031371"
 }

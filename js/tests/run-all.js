@@ -341,6 +341,10 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 'test_resetCycle_helpers.js',
 // v12.608 (task 249): test_save_load_integration — E2E save→load cycle (C1-C10: normal/corrupted/partial/extra/NaN/negative/idempotent/empty)
 'test_save_load_integration.js',
+// v12.611 (task 251): test_clamproles_integration — clampRoles() integration: gameTick×100 + sliders → roles <= people (C1-C10)
+'test_clamproles_integration.js',
+// v12.610 (task 254): test_gamejs_purity — gameTick() purity boundary (GT-P1..P6: state-only mutation, API keys, log format, lastTick shape)
+'test_gamejs_purity.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 
