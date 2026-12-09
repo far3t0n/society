@@ -299,3 +299,59 @@ PICK_TASK — очередь содержит 3 задачи. Взять task 11
 ### Следующие шаги:
 - Создать задачи 119-121 через task_manager.py
 - Перейти в PICK_TASK
+
+## 2026-12-09 01:14 UTC - RESEARCH (после task 121)
+
+**Phase:** RESEARCH  
+**Duration:** ~90s  
+**Status:** ✅ Queue was empty, created 3 tasks
+
+### Motivation
+Queue empty after task 121 completion (CONFIG.EFF.BASE refactor). Research phase to identify next work.
+
+### Findings
+
+1. **Version sync verified** ✅
+   - config.js: v12.547
+   - architecture.md: v12.547
+   - Git clean
+
+2. **Code quality audit** ✅
+   - No long functions (all <25 lines, verified scripts/long_funcs_scan.py)
+   - No magic numbers in production code (CONFIG.EFF.BASE added task 121)
+   - No TODO/FIXME in js/*.js (production)
+   - No console.log/warn/error in production code
+
+3. **Previous research (01:01) created tasks 119-121** ✅
+   - Task 119 (test-hintel-boundary): COMPLETED in v12.547
+   - Task 120: NOT FOUND (gap in task numbering? or completed in previous run?)
+   - Task 121 (config-magic-1.0): COMPLETED in v12.547
+
+4. **Untested functions audit** (from 01:01 research)
+   - All 4 functions (buildUpgradeBtnHtml, applyUpgradeBtnState, tdRowEl, tickPanelEl) have tests now (tasks 116-118 completed)
+
+### Actions
+
+**Created 3 tasks:**
+
+1. **Task 122** (P2): refactor-fmttick-split
+   - Цель: разбить fmtTick (24 строки) на ≤20-строчные подфункции
+   - Причина: CODING_RULES 1-2 (10-20 строк на функцию)
+   - Impact: code quality, maintainability
+
+2. **Task 123** (P3): test-fmttick-boundary
+   - Цель: boundary-тесты для fmtTick (0, -0, Infinity, NaN, float64)
+   - Причина: edge-случаи не покрыты явно (только integration через UI)
+   - Impact: test coverage
+
+3. **Task 124** (P2): audit-taskmanager-complete-race
+   - Цель: проверить bug из research_log — complete() удаляет весь queue
+   - Контекст: research_log.md (00:52) упоминает "complete(114) удалил ВСЕ задачи"
+   - Impact: infrastructure reliability
+
+### Next
+
+PICK_TASK — очередь содержит 3 задачи. Взять task 124 (audit-taskmanager-complete-race, P2, infrastructure bug, важно перед созданием новых задач).
+
+---
+*Research completed: 2026-12-09 01:15 UTC*

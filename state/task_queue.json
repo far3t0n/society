@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 122
+  "queue": [
+    {
+      "id": 123,
+      "file": "/home/u/society/tasks/task_123.md",
+      "title": "test-fmttick-boundary",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 124,
+      "file": "/home/u/society/tasks/task_124.md",
+      "title": "audit-taskmanager-complete-race",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 125
 }
