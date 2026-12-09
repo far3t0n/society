@@ -471,3 +471,52 @@ Deploy repo: sync OK (verify_deploy.sh PASS).
 ### Next
 PICK_TASK — task 241 (docs-architecture-changelog-sync, P2). 
 Рекомендация: исправить footer + добавить changelog v12.603 (быстрый фикс, 5 минут).
+
+---
+
+## 2026-12-09 09:48 — Post-task-244 audit
+
+### Context
+- Tasks 241-244 завершены (commits 9948a6d, 596d146, d0a99d7, 5058b12)
+- VERSION: v12.606 (config.js == architecture.md header)
+- Queue: пуст (next_id: 245)
+- Phase: RESEARCH
+
+### Findings
+
+1. **architecture.md: changelog gaps v12.605/v12.606 (P2)**
+   - Changelog заканчивается на v12.604 (task 242, строка 190)
+   - Отсутствуют записи:
+     - v12.605 — task 243: test-resetCycle-helpers (14 PASS, commit d0a99d7)
+     - v12.606 — task 244: docs-coderrules-test-count-sync (commit 5058b12)
+   - Header v12.606, footer v12.604 — рассинхрон
+   - Precedent: tasks 241, 222 — тот же класс бага (docs-changelog-sync)
+   - Decision: created task 245 (docs-architecture-changelog-v605-v606, P2)
+
+2. **Deploy repo: unsynced changes (P3)**
+   - verify_deploy.sh: DIFF in state/current_task.json
+   - Deploy repo: 8 modified files + 1 untracked (test_resetCycle_helpers.js)
+   - Причина: tasks 243/244 не были задеплоены (cp не выполнен или выполнен частично)
+   - Decision: включено в task 245 (deploy-sync как последний шаг)
+
+3. **Code quality: ✅ чисто**
+   - 6320 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans (check_orphans.py PASS, 326 entries)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - audit_untested_funcs.py: 0 untested (все 166 функций покрыты)
+   - Test files: 329 (CODING_RULES.md == architecture.md == disk)
+
+4. **research_log.md: 473 строки**
+   - Порог ротации: 1000 строк (task 242)
+   - Текущий статус: OK, ротация не требуется
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Создана task 245 (docs-architecture-changelog-v605-v606 + deploy-sync, P2)
+- Audit завершён: код чист, тесты зелёные, VERSION header OK, changelog gaps обнаружены
+
+### Next
+PICK_TASK — task 245 (docs-architecture-changelog-v605-v606). 
+Шаги: добавить changelog v12.605/v12.606 → обновить footer → deploy sync → commit.

@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 244,
-    "file": "/home/u/society/tasks/task_244.md",
-    "title": "docs-coderrules-test-count-sync",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T09:47:01.995581"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T09:52:05.931900"
 }
