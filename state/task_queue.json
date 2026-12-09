@@ -39,14 +39,7 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Already resolved: run-all.js manifest has been fixed"
-    },
-    {
-      "id": 348,
-      "file": "/home/u/society/tasks/task_348.md",
-      "title": "research-fuzzing-gaps-followup",
-      "priority": "P2",
-      "status": "pending"
     }
   ],
-  "next_id": 349
+  "next_id": 351
 }

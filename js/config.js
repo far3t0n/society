@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.638',       // v12.638 (task-349): research-log-drift-detection — check_research_log_drift.py + task_manager logs task creation
+    VERSION: 'v12.639',       // v12.639 (task-350): cleanup-research-log-task-refs — 4 устаревшие записи clarified, drift check 0 orphaned
 
     // Еда + рост
     FOOD: {

@@ -16,6 +16,6 @@ Research log task 343 (fuzz-negative-extreme-inputs) создан, но не р�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: blocked (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 16:04
