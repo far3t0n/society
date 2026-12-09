@@ -616,3 +616,23 @@ PICK_TASK — task 151 (fix-block-task-test, P1) first
 **Создано задач:** 1 (task 155)
 
 **Следующая фаза:** PICK_TASK — взять task 155
+
+### Прогон 2026-12-09 03:22 UTC (task 155: cleanup-scripts-dir)
+
+**Фаза:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+
+**Задача:** 155 cleanup-scripts-dir (P3)
+
+**Что сделано:**
+1. 19 одноразовых скриптов перенесены: scripts/ → tasks/archive/scripts/
+2. Осталось 8 активных: check_long_functions.py, audit_coverage.py, audit_perf.py, audit_untested_funcs.py, check_orphans.py, test_browser_local.py, update_cron_prompt.py, vision_cycle_check.py
+3. VERSION v12.566 → v12.567, sync index.html + architecture.md
+4. Suite: 6306 PASS, 0 FAIL
+5. check_long_functions.py: OK (0 функций >20 строк)
+6. check_orphans.py: OK (0 orphans)
+7. Deploy: /tmp/far3t0n.github.io/society/ synced
+8. Git commit 46037fd + push
+
+**Итог:** scripts/ очищен (27 → 8 файлов), task 155 закрыт
+
+**Следующая фаза:** RESEARCH (очередь пуста)
