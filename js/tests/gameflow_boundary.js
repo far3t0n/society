@@ -61,8 +61,14 @@ function check(name, cond) {
     check('T6: wall 10 тиков — p constant (min=' + min + ', max=' + max + ')', min === 120 && max === 120);
 }
 // T7: science — +rate/тик (priests×PRIEST_MULT×M), runSci = gross
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили (не было deficit),
+// нужен surplus: ww=20, terr=1 → cap=170, foodLabor = 100-20-10 = 70, stickCons=min(80,100,170)=80,
+// rawLabor = 70 + 80/3 = 96.67 < 100 → produced=96.67, net=-3.33. Deficit! Нужно больше food workers.
+// ww=10, terr=1: foodLabor = 80, stickCons=min(40,100,170)=40, rawLabor = 80+40/3=93.33. Всё ещё deficit.
+// ww=5, terr=1: foodLabor = 85, stickCons=min(20,100,170)=20, rawLabor = 85+20/3=91.67. Deficit.
+// lit=10 (eff=1.1): foodLabor = 70×1.1=77, stickCons=80, rawLabor = 77×1.1 + 80/3×1.1 = 84.7 + 29.33 = 114 > 100.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 10 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 10, woodWorkers: 20, territoryLevel: 1, literacyLevel: 10 });
     API.gameTick();
     const s = API.state();
     check('T7a: science += rate (got ' + s.science + ', want 10)', Math.abs(s.science - 10) < EPS);
