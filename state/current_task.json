@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 291,
-    "file": "/home/u/society/tasks/task_291.md",
-    "title": "test-bindWorkerSlider-direct",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T13:01:01.377198"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T13:01:53.020317"
 }
