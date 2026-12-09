@@ -15,7 +15,29 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate coverage: clampRoles already tested by 10+ files (clamproles_boundary, clamproles_v2_boundary, test_clamproles_integration, test_scale_roles_down, clamproles_growth_seq, clamprolevalue_boundary, etc.)"
+    },
+    {
+      "id": 296,
+      "file": "/home/u/society/tasks/task_296.md",
+      "title": "audit-research-log-size",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 297,
+      "file": "/home/u/society/tasks/task_297.md",
+      "title": "test-slider-input-computeFoodDeficit",
+      "priority": "P2",
+      "status": "blocked",
+      "block_reason": "Duplicate coverage: computeFoodDeficit \u0443\u0436\u0435 \u043f\u043e\u043a\u0440\u044b\u0442 \u0432 js/tests/foodlabor_compute_boundary.js (CD1-CD5: cons/prod \u043a\u043e\u043c\u0431\u0438\u043d\u0430\u0446\u0438\u0438, deficit=0/positive)"
+    },
+    {
+      "id": 298,
+      "file": "/home/u/society/tasks/task_298.md",
+      "title": "test-foodcap-cache-invalidation",
+      "priority": "P2",
+      "status": "pending"
     }
   ],
-  "next_id": 295
+  "next_id": 299
 }
