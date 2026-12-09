@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 106,
-    "file": "/home/u/society/tasks/task_106.md",
-    "title": "fix-testenv-double-load-foodcap",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T00:27:04.592885"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T00:27:40.016977"
 }
