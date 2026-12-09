@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 111,
-      "file": "/home/u/society/tasks/task_111.md",
-      "title": "research-log-rotation",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 112,
       "file": "/home/u/society/tasks/task_112.md",
       "title": "docs-architecture-sync-v12.540",
