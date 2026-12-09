@@ -458,3 +458,19 @@ Task 209 завершён. Version v12.592. Source repo clean (b42c296). Deploy 
 ### Next
 PICK_TASK — task 210 (refactor-taskmanager-remaining-funcs, P2): highest priority (CODING_RULES violation, docs-only risk low).
 
+
+## 2026-12-09 07:46 — IMPLEMENT (task 212)
+
+### Что сделано:
+- Написан tests/test_check_long_functions.py (5 тестов)
+- Написан tests/test_verify_deploy.py (4 теста)
+- tests/test_sync_cache_bust.py уже существовал (4 теста) — все PASS
+
+### Находки:
+1. check_long_functions.py ищет 'VIOLATIONS:' но выводит 'FAIL:' — тест обновлён
+2. verify_deploy.sh содержит жёстко зашитые пути SOURCE_DIR и DEPLOY_DIR — тест патчит их через sed
+3. Все 17 python-тестов PASS
+
+### Следующая фаза:
+TEST — запустить node js/tests/run-all.js для проверки полного прогона
+

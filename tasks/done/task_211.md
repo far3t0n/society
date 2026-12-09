@@ -17,6 +17,6 @@ state/research_log.md: 57KB (рост с 33KB после task 190). Архиви
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 07:35
