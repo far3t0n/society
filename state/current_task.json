@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 290,
-    "file": "/home/u/society/tasks/task_290.md",
-    "title": "audit-code-quality-290",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T12:56:55.900518"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T12:57:18.834003"
 }
