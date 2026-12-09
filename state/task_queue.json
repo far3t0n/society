@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 353,
-      "file": "/home/u/society/tasks/task_353.md",
-      "title": "tick-cycle-docs",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 354,
       "file": "/home/u/society/tasks/task_354.md",
       "title": "magic-numbers-audit",

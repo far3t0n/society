@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.641 (единая точка: js/config.js VERSION)
+- **Версия:** v12.642 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 346 (tests)
 - **Тесты:** 6710 PASS (node js/tests/run-all.js)
@@ -36,7 +36,7 @@
 
 ### Utilities
 - **js/main.js** — точка входа: setInterval, tickFlash() (пульс UI в момент тика)
-- **js/tick-cycle.js** — визуализация цикла тика (часы с дугей): cycleDomCache, initTickCycle(), resetTickCycle(), getCycleEl(), invalidateTickCycleCache()
+- **js/tick-cycle.js** — визуализация цикла тика (часы с дугей): CYCLE_MS (= CONFIG.TICK_MS, единая точка), DASH_LEN (= CONFIG.TICK_CYCLE.DASH_LEN), getCycleEl(), initTickCycle(), resetTickCycle(), resetCycleAnim(paint, hand, state), resetCycleStyle(paint, hand), cycleDomCache + invalidateTickCycleCache()
 - **js/stick.js** — палки (stickProduction/stickConsumption/stickBonusLabor — derived)
 
 ## Ключевые контракты
@@ -226,6 +226,7 @@ gameTick():
 - **v12.638** — task 349: research-log-drift-detection — check_research_log_drift.py + task_manager logs task creation
 - **v12.639** — task 350: cleanup-research-log-task-refs — 4 устаревшие записи clarified (task 343), drift check 0 orphaned
 - **v12.640** — task 351: docs-arch-sync — test count 6707→6710, tick-cycle.js API + slider-cache описание, header v12.640
+- **v12.642** — task 353: tick-cycle-docs — architecture.md: полный API tick-cycle.js (CYCLE_MS, DASH_LEN, resetCycleAnim, resetCycleStyle), header v12.642
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -233,4 +234,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.640)*
+*Документация обновлена: 2026-12-09 (v12.642)*

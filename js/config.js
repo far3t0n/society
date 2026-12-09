@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.641',       // v12.641 (task-352): cleanup-queue-blocked-entries — removed 5 stale blocked entries from queue.json
+    VERSION: 'v12.642',       // v12.642 (task-353): tick-cycle-docs — architecture.md: полный API tick-cycle.js (CYCLE_MS, DASH_LEN, resetCycleAnim, resetCycleStyle)
 
     // Еда + рост
     FOOD: {

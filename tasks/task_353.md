@@ -8,9 +8,9 @@
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] прочитать tick-cycle.js
-2. [ ] выписать API
-3. [ ] добавить секцию в architecture.md
+1. [x] прочитать tick-cycle.js
+2. [x] выписать API
+3. [x] добавить секцию в architecture.md
 
 ## Критерии
 - Тесты PASS
