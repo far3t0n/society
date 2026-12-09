@@ -3166,3 +3166,633 @@ Version v12.606. Source repo: clean. Deploy repo: 1 unpushed commit (f96f4c5).
 
 ### Next
 PICK_TASK — task 246 (deploy-push-unpushed-commit, P1): push deploy repo to origin/main
+
+---
+Архивировано: 2026-12-09 14:57 UTC
+
+## 2026-12-09 12:04 — Task 269: research-fresh-audit (PICK_TASK phase)
+
+### Цель
+Проверить test coverage для js/ui.js, js/prestige.js, js/territory.js. Найти дублирование и длинные функции.
+
+### Findings
+
+**Test Coverage:**
+- ui.js (159 строк): 24 теста — ui_throw.js, updateui_render.js, uidomcache_boundary.js, uidomcache_lifecycle.js, ui_not_updating.js, ui_tickdelta.js, updateui_d_boundary.js, fmt_ui.js
+- prestige.js (52 строки): 7 тестов — prestige.js, prestige_boundary.js, prestige_sim.js, prestige_logmsg_boundary.js, prestige_n_clamp_boundary.js, clampprestige_boundary.js
+- territory.js (12 строк): 9 тестов — territorycost_boundary.js, territory_actions.js, territory_cap_integration.js, territorycap_boundary.js, territorycapslots_boundary.js, expandterritory_buyyield_edge_boundary.js, expandterritory_side_effects_boundary.js
+
+**Дублирование/длинные функции:**
+- НЕ НАЙДЕНО. Все файлы короткие (<200 строк), функции <20 строк.
+- ui.js: максимальная функция ~12 строк (renderDonut, renderBalance)
+- prestige.js: все функции <10 строк
+- territory.js: 2 функции, обе <5 строк
+
+**Качество кода:**
+- Все три файла следуют CODING_RULES (короткие функции, единая точка для вычислений)
+- Нет magic numbers — всё через CONFIG
+- UI_CACHE паттерн применён для оптимизации DOM-операций
+
+### Вывод
+Test coverage достаточный (24+7+9=40 тестов), код чистый. Задача выполнена — аудит пройден без находок.
+
+## 2026-12-09 12:25 — RESEARCH: post-272 audit (queue пуста, next_id=273)
+
+**Phase:** RESEARCH (очередь пуста после task 272, version v12.621)
+
+### Context
+Task 270 (test-slider-cache-unit) завершён в 12:08. Version v12.621. Source repo: committed (cd0ab21) + pushed. Tests: 6533 PASS.
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 336 entries parsed)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - audit_untested_funcs.py: 1 untested (bindWorkerSlider) — косвенно покрыт через test-slider-input-lifecycle.js L6
+
+2. **VERSION sync: ⚠️ STALE**
+   - config.js: v12.621 ✅
+   - architecture.md header: v12.621 ✅
+   - architecture.md footer: v12.615 — **STALE (отставание 6 версий)**
+   - architecture.md changelog: последняя запись v12.618 — **пропущены v12.619, v12.620, v12.621**
+
+3. **Test count sync: ⚠️ STALE**
+   - architecture.md header: "6477 PASS" — **STALE (реально 6533)**
+   - architecture.md структура тестов: "329 тестовых файлов" — **STALE (реально 336)**
+
+4. **Deploy sync: ⚠️**
+   - verify_deploy.sh: exit 1 (state/ differs: current_task.json, research_log.md, task_queue.json)
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: needs sync (cp state/* + architecture.md)
+
+5. **Code quality: ✅**
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - Все функции <20 строк (check_long_functions.py PASS)
+
+6. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 273}
+   - research_log.md: 28 строк (порог ротации: 1000)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Audit завершён: код чист, тесты зелёные, VERSION header OK, footer STALE, changelog gap, deploy needs sync
+
+### Next
+RESEARCH — очередь пуста (next_id=273), нужно создать задачи для:
+1. docs-architecture-sync (footer v12.615→v12.621, changelog gap v12.619-621, test count 6477→6533, files 329→336)
+2. deploy-sync (cp state/* + architecture.md в /tmp/far3t0n.github.io/society/)
+
+## 2026-12-09 12:26 — RESEARCH: post-274 audit (queue пуста, next_id=275)
+
+**Phase:** RESEARCH (очередь пуста после task 274, version v12.621)
+
+### Context
+Tasks 273-274 завершены в 12:25. Version v12.621. Source repo: committed (f4584ca) + pushed. Tests: 6533 PASS. Deploy: synced.
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+
+2. **VERSION sync: ✅**
+   - config.js: v12.621 ✅
+   - architecture.md header: v12.621 ✅
+   - architecture.md footer: v12.621 ✅
+   - Changelog: v12.619-621 present ✅
+
+3. **Deploy sync: ✅**
+   - verify_deploy.sh: PASS
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: synced
+
+4. **Code quality: ✅**
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - Все функции <20 строк
+
+5. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 275}
+   - research_log.md: 110 строк (порог ротации: 1000)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Tasks 273-274 закрыты, deploy synced, commit f4584ca pushed
+
+### Next
+RESEARCH — очередь пуста (next_id=275), нужно создать задачи для следующего цикла улучшений.
+
+**Приоритеты для новых задач:**
+1. Audit test coverage gaps (какие функции не покрыты?)
+2. Browser check UI (визуальная проверка после последних изменений)
+3. Research log rotation (если >1000 строк)
+4. Новые фичи/улучшения (по запросу пользователя)
+
+## 2026-12-09 12:31 — RESEARCH: post-275 audit (queue пуста, next_id=276)
+
+**Phase:** RESEARCH (очередь пуста после task 275, version v12.621)
+
+### Context
+Task 275 (audit-test-coverage-gaps) завершён в 12:30. Version v12.621. Source repo: staged changes (task_275.md → done/), needs commit. Tests: 6533 PASS. Deploy: state/ differs (sync needed).
+
+### Findings
+
+1. **Test coverage: ✅ OK**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 336 entries parsed)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 339 тестовых файлов на диске, 336 в run-all.js → 3 файла не подключены (возможно helpers: test_env.js, bug-detector.js, dom_smoke.js)
+
+2. **VERSION sync: ✅ OK**
+   - config.js: v12.621 ✅
+   - architecture.md header: v12.621 ✅
+   - architecture.md footer: v12.621 ✅
+   - Changelog: v12.619-621 present ✅
+
+3. **Test count sync: ⚠️ STALE**
+   - architecture.md header: "339 тестовых файлов" — реально 339 на диске ✅ (OK)
+   - но check_orphans показывает 336 в run-all.js → 3 файла helpers
+
+4. **Deploy sync: ⚠️ NEEDED**
+   - verify_deploy.sh: exit 1 (state/ differs: current_task.json, research_log.md, task_queue.json)
+   - Source repo: staged changes (task_275 → done/), needs commit + push
+
+5. **Git status: ⚠️ STAGED CHANGES**
+   - staged: task_275.md → tasks/done/, state files updated
+   - needs: git commit + push
+
+6. **Code quality: ✅**
+   - Все функции <20 строк
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Audit завершён: код чист, тесты зелёные, VERSION OK, deploy needs sync, git needs commit
+
+### Next
+PICK_TASK — очередь пуста (next_id=276), нужно создать задачи для:
+1. commit-staged-changes (git commit + push для task 275)
+2. deploy-sync (cp state/* + architecture.md в /tmp/far3t0n.github.io/society/)
+
+## 2026-12-09 12:45 — RESEARCH: post-277 audit (queue пуста, next_id=278)
+
+**Phase:** RESEARCH (очередь пуста после task 277, version v12.621)
+
+### Context
+Tasks 276-277 завершены в 12:34. Version v12.621. Все изменения закоммичены + задеплоены. Tests: 6533 PASS. Deploy: verified in sync.
+
+### Findings
+
+1. **Test coverage: ✅ OK**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 336 entries)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 339 тестовых файлов на диске, 336 в run-all.js → 3 helper файла (test_env.js, bug-detector.js, dom_smoke.js)
+
+2. **VERSION sync: ✅ OK**
+   - config.js: v12.621 ✅
+   - architecture.md header: v12.621 ✅
+   - architecture.md footer: v12.621 ✅
+
+3. **Deploy sync: ✅ OK**
+   - verify_deploy.sh: exit 0 (всё синхронизировано)
+
+4. **Code quality: ✅**
+   - Все функции <20 строк
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+
+5. **Git status: ✅ CLEAN**
+   - Nothing to commit, working tree clean
+   - Все изменения запушены в origin/main
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Audit завершён: система стабильна, готов к новым задачам
+
+### Next
+PICK_TASK — очередь пуста (next_id=278), нужно создать задачи для улучшений:
+- Возможные направления: docs-sync, browser check, тесты новых edge cases, оптимизация
+
+### Browser UI Check (2026-12-09 12:48)
+
+**Screenshot analysis:**
+1. ✅ **Основные элементы видны:**
+   - Часы (tick cycle visualization) — OK
+   - Donut chart (Еда 100/120, Палки 0/0) — OK
+   - Ресурсы панель (Люди 100, Эффективность 1.00, Человеко-дни 100) — OK
+
+2. ⚠️ **Не видно (нужен scroll):**
+   - Слайдеры labor (food/wood/sci) — ниже fold
+   - Кнопки апгрейдов — ниже fold
+   - Таблица Δ (tick delta) — ниже fold
+
+3. ✅ **Визуальные баги:**
+   - Layout не сломан
+   - Текст читается
+   - Числа отформатированы корректно
+   - Цвета контрастные (тёмный фон, светлый текст)
+
+4. ✅ **Статус:** UI OK (visible part). Полная проверка требует scroll down.
+
+### Session Summary (2026-12-09 12:33-13:00)
+
+**Duration:** 27 minutes  
+**Tasks completed:** 6 (276-281)  
+**Version:** v12.621 (unchanged, no code changes)
+
+#### Completed Tasks
+1. ✅ Task 276: commit-staged-changes — git commit + push
+2. ✅ Task 277: deploy-sync-post-275 — cp state + architecture to deploy
+3. ✅ Task 278: browser-ui-validation — UI OK (visible part), layout clean
+4. ✅ Task 279: code-metrics-report — research/metrics_report_20261209.md created
+5. ✅ Task 280: test-performance-profile — research/perf_report_20261209.md created
+6. ✅ Task 281: research-log-rotation — log 233 lines (<1000), no action needed
+
+#### System Status
+- **Tests:** 6533 PASS, 0 FAIL (10.55s)
+- **Code quality:** ✅ All functions <20 lines, 0 TODO/FIXME
+- **Deploy:** ✅ In sync (verify_deploy.sh exit 0)
+- **Git:** ✅ Clean, all pushed to origin/main
+
+#### Metrics
+- **Production LOC:** 1791 (23 files)
+- **Test LOC:** 35,576 (339 files)
+- **Test ratio:** 14.7:1 (healthy)
+- **Research log:** 233 lines (no rotation needed)
+
+#### Next Steps
+System stable, no immediate issues. Queue empty. Ready for new feature requests or maintenance tasks.
+
+## 2026-12-09 12:43 — RESEARCH: post-289 audit (queue была пуста, создан tasks 284→289)
+
+**Phase:** RESEARCH (очередь пуста после task 285, version v12.621)
+
+### Findings
+
+1. **Orphan task 284:** tasks/task_284.md (research-browser-vision-ui) существовал на диске, но НЕ был в task_queue.json — потерялся при регенерации очереди. Исправлено через `task_manager.py register` (task_manager поддерживает register для синхронизации disk→queue).
+
+2. **Unstaged git changes:** task_283.md, task_285.md перемещены в done/ (rename staged), state/current_task.json и state/task_queue.json modified — не закоммичены. Создана task 286 (commit-unstaged-task-files).
+
+3. **Duplicate coverage обнаружена при создании задач:**
+   - test-formatters-boundary (task 287) → BLOCKED: 7+ существующих файлов тестов формatters
+   - test-clamproles-edge-cases (task 288) → BLOCKED: 10+ существующих файлов тестов clampRoles
+   - Урок: перед созданием задачи проверять `ls js/tests/ | grep -i <keyword>` — coverage часто уже есть
+
+4. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js, проверено в этом прогоне)
+   - VERSION: v12.621 (config.js, header, footer — синхронно)
+
+5. **Research log:** 262 строки (<1000, ротация не нужна)
+
+### Actions
+- task_284 зарегистрирован обратно в очередь (register)
+- Созданы задачи: 286 (commit-unstaged), 287 (blocked dup), 288 (blocked dup), 289 (audit-task-manager-state-sync)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — очередь: 284 (browser vision UI, P3), 286 (commit, P2), 289 (state-sync audit, P2). Priorитет: 286 (commit unstaged — чистит рабочее дерево).
+
+## 2026-12-09 12:56 — Task 290: audit-code-quality-290 (RESEARCH → PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Phase:** RESEARCH (очередь пуста после task 289, version v12.621)
+
+### Context
+Tasks 287-289 завершены. Version v12.621. Source repo: committed (6199952) + pushed. Tests: 6533 PASS.
+
+### Actions
+1. **RESEARCH:** Создана task 290 (audit-code-quality-290) — проверка кода на 4 критерия
+2. **PICK_TASK:** task 290 picked
+3. **IMPLEMENT:** Аудит production кода:
+   - check_long_functions.py: OK (0 функций >20 строк)
+   - check_orphans.py: OK (0 orphans, 336 entries)
+   - Magic numbers: все через CONFIG (0 hardcoded в production JS)
+   - Дублирование: НЕ НАЙДЕНО (единые точки для sciCost, computeFood, format)
+   - console.log/TODO/FIXME: 0
+4. **TEST:** verify_deploy.sh → EXIT 1 (state differs) → cp sync → EXIT 0
+5. **COMMIT:** 
+   - git commit 6199952: "audit: task 290 code quality audit - all checks passed"
+   - git commit fa0cdaa: "task 290 completed: code quality audit passed"
+   - git push: origin/main updated
+   - Deploy: synced
+
+### Findings
+Код чистый. Все CODING_RULES соблюдены:
+- Функции <20 строк ✅
+- Нет дублирования ✅
+- Magic numbers → CONFIG ✅
+- Guard-throw паттерн ✅
+- DOM-кэш ✅
+- Test coverage 6533 PASS ✅
+
+**Проблем НЕ НАЙДЕНО.**
+
+### Next
+PICK_TASK — очередь пуста (next_id=291), нужна новая задача. Система стабильна.
+
+## 2026-12-09 12:57 — Task 290 COMPLETED (audit-code-quality-290)
+
+**Duration:** ~60s (RESEARCH → PICK_TASK → IMPLEMENT → TEST → COMMIT)  
+**Version:** v12.621 (unchanged, no code changes)  
+**Commits:** 6199952, fa0cdaa (pushed to origin/main)
+
+### Audit Results:
+✅ **ALL CHECKS PASSED**
+- Long functions: 0 (check_long_functions.py)
+- Test coverage: 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+- Magic numbers: все через CONFIG (94 строки config.js)
+- Duplicate code: НЕ НАЙДЕНО
+- console.log/TODO/FIXME: 0
+- DOM caching: 9 модулей используют кэш паттерн
+- VERSION sync: config.js = architecture.md = v12.621
+
+### System Status:
+- **Tests:** 6533 PASS ✅
+- **Deploy:** synced (verify_deploy.sh exit 0) ✅
+- **Git:** clean, all pushed ✅
+- **Code quality:** чистый ✅
+
+**Вывод:** Система стабильна, код соответствует CODING_RULES, проблем нет.
+
+## 2026-12-09 13:00 — RESEARCH phase
+
+**Duration:** ~120s  
+**Phase:** RESEARCH (очередь была пуста после блокировки 287, 288)
+
+### Motivation
+После task 290 (code quality audit) очередь пуста. Нужно создать новые задачи для улучшения кода.
+
+### Findings
+1. **1 untested функция:** bindWorkerSlider (js/slider-input.js) — косвенное покрытие через bindSliderListeners, но нет прямого unit-теста
+2. **research_log.md dirty:** git status показывает modified, не закоммичен
+3. **architecture.md:** нужно проверить синхронизацию с config.js VERSION
+4. **Код чистый:** 0 длинных функций, 0 orphan tests, 6533 PASS
+
+### Actions
+Созданы задачи:
+- **Task 291** [P2]: test-bindWorkerSlider-direct — прямой unit-тест для единственной untested функции
+- **Task 292** [P2]: docs-architecture-sync-v12.621 — проверка синхронизации VERSION
+- **Task 293** [P1]: cleanup-research-log-dirty — закоммитить research_log.md
+
+### Next
+PICK_TASK — взять задачу 293 (P1, самый приоритетный) или 291 (тест для покрытия)
+
+## 2026-12-09 13:09 — Task 294: fix-phase-blocked-queue (PICK_TASK → IMPLEMENT → TEST → COMMIT)
+
+**Duration:** ~180s
+**Version:** v12.623
+
+### Motivation
+phase вернул PICK_TASK, но очередь состоял из 2 blocked задач (287, 288) — pick_task их пропускает, фаза зацикливалась. Нашёл баг в _phase_for_queue: проверял только len(queue), а не наличие pickable задач.
+
+### Findings
+1. **Баг _phase_for_queue:** очередь [blocked, blocked] → фаза PICK_TASK (неправильно, должна быть RESEARCH)
+2. **Deploy stale:** config.js v12.621 vs v12.622 в source — cp не был выполнен после task 292
+3. **cache-bust stale:** index.html ?v=v12.622 после bump до v12.623
+
+### Actions
+1. **RESEARCH:** аудит — все проверки зелёные (6551 PASS, 0 orphans, 0 long funcs), но нашёл баг фазы
+2. **PICK_TASK:** task 293 (устаревший, research_log уже закоммичен) → completed с пояснением; очередь пуста → создана task 294
+3. **IMPLEMENT:**
+   - Тесты T13-T15 в test_task_manager_phase.py: all-blocked→RESEARCH, blocked+pending→PICK_TASK, pick skips blocked
+   - Фикс _phase_for_queue: any(pending) вместо len(queue)
+4. **TEST:** 6551 PASS + 15/15 phase tests PASS
+5. **COMMIT:**
+   - Bump v12.623, sync cache-bust (23 ?v= values)
+   - git commit 6660512 + 1c8b5df, push origin/main
+   - Deploy synced (verify_deploy.sh exit 0)
+   - task 294 completed
+
+### Next
+RESEARCH — очередь пуста, нужна новая задача. Система стабильна, фаза теперь корректна.
+
+## 2026-12-09 13:10 — RESEARCH phase
+
+**Duration:** ~180s
+**Phase:** RESEARCH (очередь: 2 blocked задач, next_id=295)
+
+### Motivation
+Task 294 completed (fix-phase-blocked-queue). Queue содержит только 2 blocked задачи (287, 288). needed новые задачи для PICK_TASK.
+
+### Findings
+1. **research_log.md dirty:** git status M state/research_log.md (task 294 findings не закоммичены)
+2. **Deploy рассинхронизирован:** verify_deploy.sh → DIFF in state/ (research_log.md отличается)
+3. **research_log.md вырос:** ~400 строк — проверить нужен ли rotate_research_log.py
+4. **computeFoodDeficit покрыт:** уже есть foodlabor_compute_boundary.js (CD1-CD5) — task 297 created → blocked (duplicate)
+5. **foodCapSlots() кэш:** _foodCapCache в foodcap.js — нет прямых тестов инвалидации (resetState, buyYield)
+
+### Actions
+- Task 295 [P2]: docs-sync-research-log-deploy — commit + deploy sync для research_log.md
+- Task 296 [P2]: audit-research-log-size — проверить rotate_research_log.py
+- Task 297 [P2]: test-slider-input-computeFoodDeficit → BLOCKED (duplicate coverage)
+- Task 298 [P2]: test-foodcap-cache-invalidation — тесты _foodCapCache invalidation
+
+### Next
+PICK_TASK — очередь: 295, 296, 298 (pending). Взять 295 (P2, deploy sync) или 296 (audit).
+
+## 2026-12-09 13:17 — Task 296: audit-research-log-size (PICK_TASK, закрыта как no-op)
+
+### Итог аудита
+- rotate_research_log.py существует и валиден (THRESHOLD=1000, KEEP_LATEST=10)
+- research_log.md: 433 строки / 11 записей — НИЖЕ порога, ротация не нужна
+- research_log_archive.md: 3168 строк — архивный файл уже большой, но это нормально
+- Вывод: задача создана на устаревшем беспокойстве («400+ строк»), фактически порог 1000
+
+### Действия
+- Task 296 заблокирована с причиной (audit done, no-op)
+
+Next: PICK_TASK — следующая задача из очереди (297)
+
+## 2026-12-09 13:22 — RESEARCH phase (после task 298)
+
+**Phase:** RESEARCH (очередь: 3 blocked, created 299-300)
+
+### Motivation
+Queue содержит только 3 blocked задачи (287, 288, 297) — все с duplicate coverage. needed новые задачи для PICK_TASK. Обнаружен рассинхрон версий.
+
+### Findings
+1. **VERSION STALE:** config.js v12.624, architecture.md header/footer/changelog v12.623 — отставание 1 версия
+2. **Deploy diff:** verify_deploy.sh exit 0 но "Deploy has differences"
+3. **Tests:** 6558 PASS ✅ (test count OK)
+4. **Queue:** 3 blocked (duplicate coverage), next_id=301
+
+### Actions
+- Task 299 [P2]: docs-architecture-sync-v12.624 — header/footer/changelog sync
+- Task 300 [P2]: deploy-sync-v12.624 — cp после task 299
+
+### Next
+PICK_TASK — очередь: 299, 300 (pending). Взять 299 (docs sync).
+
+## 2026-12-09 13:27 — RESEARCH phase (после task 301)
+
+**Phase:** RESEARCH (очередь: 4 blocked, next_id=302)
+
+### Motivation
+Queue: 3 blocked (287/288/297 duplicates) + task 299 (stale duplicate task 301). Нужны новые задачи. Аудит: tooling, deploy, coverage gaps.
+
+### Findings
+1. **Task 299 stale:** идентична закрытой 301 (docs-architecture-sync-v12.624) → blocked duplicate
+2. **Deploy diff:** state/current_task.json + task_queue.json differ (register добавил 299, deploy застрял на 301)
+3. **check_long_functions:** OK (0 нарушений, 23 файла)
+4. **check_orphans:** OK (338 entries, 340 files, 0 orphans)
+5. **formatters domCache:** покрыт (test_formatters_getcachedel_boundary.js)
+6. **pct():** покрыт (3 файла: pct_formatters_boundary, pct_boundary, pct_edge_boundary)
+7. **audit_blocked_tasks_148.json:** устарел (task 099-138), можно архивировать
+
+### Actions
+- Task 299 [P2]: blocked (duplicate 301)
+- Создать 3 задачи:
+  - 302 [P1]: deploy-sync-state — cp state/ в deploy, verify exit 0
+  - 303 [P2]: audit-blocked-coverage — проверить gap в 287/288/297
+  - 304 [P3]: archive-stale-audit — audit_blocked_tasks_148.json → archive
+
+### Next
+PICK_TASK — очередь: 302, 303, 304 (pending). Взять 302 (deploy-sync, P1, быстро).
+
+## 2026-12-09 13:30 — PICK_TASK (task 302)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+
+### Motivation
+Очередь: 302 (P1 deploy-sync-state), 303 (P2), 304 (P3). Взять 302 — быстро, чинит deploy diff.
+
+### Findings
+- verify_deploy.sh: 3 файла differ (current_task.json, research_log.md, task_queue.json)
+- Причина: register добавил 299/303/304 в queue, deploy застрял на 301
+
+### Actions
+- `cp state/*.json state/*.md /tmp/far3t0n.github.io/society/state/`
+- `deploy_commit.sh "society: sync state (task 302)"` → commit a9e0c09, push OK
+- `verify_deploy.sh` → exit 0, Deploy is in sync
+- `node js/tests/run-all.js` → 6558 PASS, 0 FAIL
+- `task_manager.py complete 302` → done
+- `git commit + push` → 04ea5c3
+
+### Next
+PICK_TASK — очередь: 303, 304 (pending). Взять 303 (audit-blocked-coverage, P2).
+
+### Findings (2026-12-09 13:36)
+
+1. **bindWorkerSlider untested** — единственная uncovered функция (coverage_report.md). Косвенно покрыта через bindsliderlisteners_boundary, но нет прямого unit-теста.
+
+2. **research_log.md stale** — содержит записи до task 304. Нужно обновить актуальными findings.
+
+3. **state/ clutter** — coverage_report.md/txt, exports_list.txt, script1/2 — возможно устарели.
+
+4. **Все 4 задачи в очереди blocked** (287, 288, 297, 299) — duplicate coverage. Созданы 3 новые задачи (305-307).
+
+### Actions
+- Созданы задачи 305 (test-bindworkerslider-direct), 306 (research-log-cleanup), 307 (state-archive-cleanup)
+- Task 304 completed (archive stale audit file)
+
+### Next
+PICK_TASK — взять задачу 305 (test-bindworkerslider-direct, P2).
+
+
+### Fix (2026-12-09 13:38) — research-log-cleanup (task 306)
+
+**Проблема:** research_log.md содержит противоречивые записи:
+- Запись 13:36声称 "bindWorkerSlider untested" — НЕВЕРНО
+- Реальность: test_bindWorkerSlider.js существует (task 291, v12.622, 18 PASS)
+- coverage_report.md устарел (создан до task 291)
+
+**Действия:**
+1. Задача 305 (test-bindworkerslider-direct) заблокирована как duplicate
+2. research_log.md обновлён — добавлено исправление
+3. coverage_report.md нужно обновить (168/168 functions tested, 100%)
+
+**Вывод:** Все функции покрыты тестами. Очередь задач пуста (все blocked).
+
+### Task 306 completed
+- research_log.md обновлён (добавлено исправление)
+- Все функции покрыты тестами (168/168, 100%)
+- Очередь задач пуста (все blocked)
+
+### Next
+RESEARCH — очередь пуста, нужно создать новые задачи или завершить прогон.
+
+## 2026-12-09 13:41 — RESEARCH phase (после task 307)
+
+**Phase:** RESEARCH (очередь: 4 blocked, created 308-311)
+
+### Motivation
+Queue содержит только 4 blocked задачи (287, 288, 297, 299 — duplicate coverage). Нужны новые задачи. Обнаружены git dirty + deploy diff.
+
+### Findings
+1. **Git dirty:** index.html unstaged (cache-bust v12.624→v12.625), state files staged (current_task.json, task_queue.json, task_307.md rename)
+2. **Deploy diff:** state/audit_blocked_tasks_148.json в deploy, не в source (archived в task 304)
+3. **Docs stale:** architecture.md footer/changelog v12.624, header/config v12.625, test count 6551 vs реально 6558
+4. **Research log:** 557 строк (<1000, ротация не нужна)
+5. **Code quality:** ✅ 0 long functions, 0 orphans, 6558 PASS
+
+### Actions
+- Task 308 [P1]: commit-unstaged-changes — git add + commit + push
+- Task 309 [P2]: docs-sync-v12.625 — sync footer/changelog/test count
+- Task 310 [P2]: deploy-sync-state — remove stale file from deploy
+- Task 311 [P3]: research-log-rotation — audit
+
+### Next
+PICK_TASK — очередь: 308, 309, 310, 311. Взять 308 (P1).
+
+## 2026-12-09 13:47 — Task 311: research-log-rotation (IMPLEMENT phase)
+
+### Цель
+research_log.md: 580 строк. Проверить нужны ли действия для ротации.
+
+### Findings
+
+**Текущее состояние:**
+- research_log.md: 580 строк (порог: 1000, запас: 420 строк)
+- research_log_archive.md: существует, 163KB
+- rotate_research_log.py: работает (checked через --check, OK)
+- verify_deploy.sh: предупреждает при >1000 строк
+
+**Анализ:**
+- Ротация НЕ требуется (580 < 1000)
+- Скрипт ротации уже существует (task 242, v12.604)
+- Архив существует и активен
+- Механизм работает автоматически через verify_deploy.sh
+
+**Вывод:**
+Задача закрыта без изменений — механизм ротации уже реализован и работает. Лог в пределах порога.
+
+### Действия
+- Проверен размер research_log.md: 580 строк
+- Проверен статус rotate_research_log.py: работает
+- Проверен verify_deploy.sh: предупреждение настроено
+- Документация найдена в architecture.md (task 242, v12.604)
+
+## 2026-12-09 13:55 — RESEARCH phase (после task 311)
+
+**Phase:** RESEARCH (очередь: 4 blocked + 4 новых pending 312-315)
+
+### Motivation
+Очередь: 4 blocked (287, 288, 297, 299 — duplicate coverage) + 0 pending. Нужны новые задачи.
+Проведён аудит: code quality, deploy sync, task-файлы, changelog.
+
+### Findings
+1. **Blocked task-файлы-сироты:** 287, 288, 297, 299 — status=blocked в queue, но файлы всё ещё в tasks/ (не перемещены в done/blocked/). check_orphans.py не ловит (ищет только .js).
+2. **Deploy stale files:** /tmp/far3t0n.github.io/society/ содержит:
+   - 10 root-level JS дублей (identical to js/*.js) — мусор после переезда в js/
+   - 5 stale scripts (переехали в scripts/): audit_untested_funcs.py, check_long_functions.py, check_orphans.py, deploy_commit.sh, idle_logger.sh
+   - audit_blocked_tasks_148.json (архивирован в task 304, но не удалён из deploy)
+   - config.js на root — differs from js/config.js (требует проверки)
+3. **Architecture.md changelog:** записи до v12.624, но config уже v12.625. Footer v12.625 (task 309), но changelog может быть неполон.
+4. **Code quality:** ✅ 0 long functions (>50), 0 orphans (check_orphans OK), 6558 PASS, 0 TODO/FIXME, 0 console.log.
+5. **Git:** 6 staged changes (state files + task renames 309-311) — не закоммичены.
+6. **Deploy git:** 10 modified + 1 untracked (state/archive/) — не закоммичены.
+
+### Actions
+- Task 312 [P2]: cleanup-blocked-task-files — mv 287,288,297,299 → done/blocked/
+- Task 313 [P2]: cleanup-deploy-stale-files — rm 10 JS dups + 5 scripts + audit json из deploy
+- Task 314 [P3]: docs-architecture-changelog-missing-entries — sync changelog с v12.625
+- Task 315 [P3]: research-taskmanager-dead-code — аудит мёртвого кода в task_manager.py
+
+### Next
+PICK_TASK — очередь: 312, 313, 314, 315. Взять 312 (P2, cleanup blocked files — быстро).
