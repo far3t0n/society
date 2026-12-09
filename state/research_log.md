@@ -260,3 +260,32 @@ PICK_TASK — очередь пуста (next_id=278), нужно создать
 
 #### Next Steps
 System stable, no immediate issues. Queue empty. Ready for new feature requests or maintenance tasks.
+
+## 2026-12-09 12:43 — RESEARCH: post-289 audit (queue была пуста, создан tasks 284→289)
+
+**Phase:** RESEARCH (очередь пуста после task 285, version v12.621)
+
+### Findings
+
+1. **Orphan task 284:** tasks/task_284.md (research-browser-vision-ui) существовал на диске, но НЕ был в task_queue.json — потерялся при регенерации очереди. Исправлено через `task_manager.py register` (task_manager поддерживает register для синхронизации disk→queue).
+
+2. **Unstaged git changes:** task_283.md, task_285.md перемещены в done/ (rename staged), state/current_task.json и state/task_queue.json modified — не закоммичены. Создана task 286 (commit-unstaged-task-files).
+
+3. **Duplicate coverage обнаружена при создании задач:**
+   - test-formatters-boundary (task 287) → BLOCKED: 7+ существующих файлов тестов формatters
+   - test-clamproles-edge-cases (task 288) → BLOCKED: 10+ существующих файлов тестов clampRoles
+   - Урок: перед созданием задачи проверять `ls js/tests/ | grep -i <keyword>` — coverage часто уже есть
+
+4. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js, проверено в этом прогоне)
+   - VERSION: v12.621 (config.js, header, footer — синхронно)
+
+5. **Research log:** 262 строки (<1000, ротация не нужна)
+
+### Actions
+- task_284 зарегистрирован обратно в очередь (register)
+- Созданы задачи: 286 (commit-unstaged), 287 (blocked dup), 288 (blocked dup), 289 (audit-task-manager-state-sync)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — очередь: 284 (browser vision UI, P3), 286 (commit, P2), 289 (state-sync audit, P2). Priorитет: 286 (commit unstaged — чистит рабочее дерево).

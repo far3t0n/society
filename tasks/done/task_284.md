@@ -16,6 +16,6 @@ Browser check с vision_analyze: полная проверка UI (включа�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 12:39

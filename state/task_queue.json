@@ -1,26 +1,35 @@
 {
   "queue": [
     {
-      "id": 283,
-      "file": "/home/u/society/tasks/task_283.md",
-      "title": "test-gamejs-save-load-integration",
+      "id": 286,
+      "file": "/home/u/society/tasks/task_286.md",
+      "title": "commit-unstaged-task-files",
       "priority": "P2",
       "status": "pending"
     },
     {
-      "id": 284,
-      "file": "/home/u/society/tasks/task_284.md",
-      "title": "research-browser-vision-ui",
-      "priority": "P3",
-      "status": "pending"
+      "id": 287,
+      "file": "/home/u/society/tasks/task_287.md",
+      "title": "test-formatters-boundary",
+      "priority": "P2",
+      "status": "blocked",
+      "block_reason": "Duplicate coverage: formatters already tested by 7+ files (formatters_config_boundary, formatters_edge_boundary, formatters_negative_boundary, formatters_purity_boundary, formatters_signed_boundary, fmtmult_boundary, pct_formatters_boundary)"
     },
     {
-      "id": 285,
-      "file": "/home/u/society/tasks/task_285.md",
-      "title": "audit-orphans-check",
+      "id": 288,
+      "file": "/home/u/society/tasks/task_288.md",
+      "title": "test-clamproles-edge-cases",
+      "priority": "P2",
+      "status": "blocked",
+      "block_reason": "Duplicate coverage: clampRoles already tested by 10+ files (clamproles_boundary, clamproles_v2_boundary, test_clamproles_integration, test_scale_roles_down, clamproles_growth_seq, clamprolevalue_boundary, etc.)"
+    },
+    {
+      "id": 289,
+      "file": "/home/u/society/tasks/task_289.md",
+      "title": "audit-task-manager-state-sync",
       "priority": "P2",
       "status": "pending"
     }
   ],
-  "next_id": 286
+  "next_id": 290
 }
