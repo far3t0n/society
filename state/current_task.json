@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 207,
-    "file": "/home/u/society/tasks/task_207.md",
-    "title": "cleanup-unused-scripts",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T07:07:01.378661"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T07:07:22.052587"
 }
