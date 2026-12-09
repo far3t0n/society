@@ -26,3 +26,52 @@
 ### Вывод
 Test coverage достаточный (24+7+9=40 тестов), код чистый. Задача выполнена — аудит пройден без находок.
 
+
+## 2026-12-09 12:25 — RESEARCH: post-272 audit (queue пуста, next_id=273)
+
+**Phase:** RESEARCH (очередь пуста после task 272, version v12.621)
+
+### Context
+Task 270 (test-slider-cache-unit) завершён в 12:08. Version v12.621. Source repo: committed (cd0ab21) + pushed. Tests: 6533 PASS.
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 336 entries parsed)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - audit_untested_funcs.py: 1 untested (bindWorkerSlider) — косвенно покрыт через test-slider-input-lifecycle.js L6
+
+2. **VERSION sync: ⚠️ STALE**
+   - config.js: v12.621 ✅
+   - architecture.md header: v12.621 ✅
+   - architecture.md footer: v12.615 — **STALE (отставание 6 версий)**
+   - architecture.md changelog: последняя запись v12.618 — **пропущены v12.619, v12.620, v12.621**
+
+3. **Test count sync: ⚠️ STALE**
+   - architecture.md header: "6477 PASS" — **STALE (реально 6533)**
+   - architecture.md структура тестов: "329 тестовых файлов" — **STALE (реально 336)**
+
+4. **Deploy sync: ⚠️**
+   - verify_deploy.sh: exit 1 (state/ differs: current_task.json, research_log.md, task_queue.json)
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: needs sync (cp state/* + architecture.md)
+
+5. **Code quality: ✅**
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - Все функции <20 строк (check_long_functions.py PASS)
+
+6. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 273}
+   - research_log.md: 28 строк (порог ротации: 1000)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Audit завершён: код чист, тесты зелёные, VERSION header OK, footer STALE, changelog gap, deploy needs sync
+
+### Next
+RESEARCH — очередь пуста (next_id=273), нужно создать задачи для:
+1. docs-architecture-sync (footer v12.615→v12.621, changelog gap v12.619-621, test count 6477→6533, files 329→336)
+2. deploy-sync (cp state/* + architecture.md в /tmp/far3t0n.github.io/society/)
