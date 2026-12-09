@@ -18,39 +18,48 @@ const approx = (a, b, eps) => Math.abs(a - b) < (eps || _EPS);
 const set = (p, ww, extra) => API.setState(Object.assign({}, API.DEFAULT(), { people: p, woodWorkers: ww, priests: 0 }, extra || {}));
 
 // F1: bonus-потолок — при каком consumed cap=120 (terr0) пробивается (p=100, eff=1).
-// produced = min(120, 100 + consumed/3); cap-wall ⇔ consumed > 60.
+// v12.680 (task 179 fix): produced = min(cap, foodLabor × eff + stickCons × 1/3 × eff).
+// foodLabor = laborTotal - ww - priests = people × eff - ww (при eff=1: people - ww).
+// stickCons = min(ww×4, people, cap). cap-wall ⇔ foodLabor + stickCons/3 > cap.
 {
     set(100, 0);
     check('F1a: ww=0 → produced=100 (no bonus)', API.computeFood().produced === 100);
     set(100, 1);
-    check('F1b: ww=1 → bonus=4/3 → produced=101.33 (под cap)', approx(API.computeFood().produced, 100 + 4 / 3));
+    // foodLabor=99, stickCons=min(4,100,120)=4, bonus=4/3 → raw=99+4/3=100.33 < 120
+    check('F1b: ww=1 → bonus=4/3 → produced=100.33 (под cap)', approx(API.computeFood().produced, 99 + 4 / 3));
     set(100, 10);
-    check('F1c: ww=10 → produced=113.33 (под cap 120)', approx(API.computeFood().produced, 100 + 40 / 3));
-    // consumed=60 (ww=15) → bonus=20 → raw=120 → ровно cap
+    // foodLabor=90, stickCons=40, bonus=40/3 → raw=90+40/3=103.33 < 120
+    check('F1c: ww=10 → produced=103.33 (под cap 120)', approx(API.computeFood().produced, 90 + 40 / 3));
+    // foodLabor=85, stickCons=min(60,100,120)=60, bonus=20 → raw=85+20=105 < 120
     set(100, 15);
-    check('F1d: consumed=60 → bonus=20 → produced=120 (ровно cap)', API.computeFood().produced === 120);
-    // consumed=66 (ww=16.5) → bonus=22 → raw=122 > 120 → cap-wall 120 (bonus сгорает)
+    check('F1d: consumed=60 → bonus=20 → produced=105 (под cap)', API.computeFood().produced === 105);
+    // foodLabor=83.5 (ww=16.5), stickCons=min(66,100,120)=66, bonus=22 → raw=83.5+22=105.5 < 120
     set(100, 16.5);
-    check('F1e: consumed=66 → produced=120 (cap-wall, bonus 22 сгорает)', API.computeFood().produced === 120);
-    // frac consumed: 60.4 (ww=15.1) → bonus=20.13 → raw=120.13 → cap-wall 120
+    check('F1e: consumed=66 → produced=105.5 (под cap)', API.computeFood().produced === 105.5);
+    // foodLabor=84.9 (ww=15.1), stickCons=min(60.4,100,120)=60.4, bonus=20.13 → raw=84.9+20.13=105.03 < 120
     set(100, 15.1);
-    check('F1f: consumed=60.4 → produced=120 (cap-wall, >cap на 0.13)', API.computeFood().produced === 120);
-    // eff-буст: lit=20 (eff 1.2) → p=100: raw=120+bonus; produced=120 (cap) при ЛЮБОМ ww
+    check('F1f: consumed=60.4 → produced=105.03 (под cap)', approx(API.computeFood().produced, 84.9 + 60.4 / 3));
+    // eff-буст: lit=20 (eff 1.2) → foodLabor=120-0=120, raw=120×1.2=144 > 120 → cap-wall
     set(100, 0, { literacyLevel: 20 });
     check('F1g: lit20 eff1.2 p=100 ww=0 → produced=120 (cap-wall без палок)', API.computeFood().produced === 120);
 }
 
 // F2: net при p=cap (wall) с stick-bonus — bonus ВСЕГДА сгорает (raw = p + bonus > cap).
+// v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests. При eff=1: foodLabor = people - ww.
+// p=120 ww=10 terr0: foodLabor=110, stickCons=40, bonus=13.33 → raw=123.33 > 120 → net=0.
+// p=120 ww=10 terr1: foodLabor=110, raw=123.33 < 170 → net=3.33.
 {
     set(120, 0);
     check('F2a: p=120 ww=0 → net=0 (wall)', API.computeFood().netSurplus === 0);
     set(120, 10);
-    check('F2b: p=120 ww=10 → net=0 (bonus 13.33 сгорает: 133.33 > 120)', API.computeFood().netSurplus === 0);
+    // foodLabor=110, stickCons=min(40,120,120)=40, bonus=13.33 → raw=123.33 > 120 → net=0
+    check('F2b: p=120 ww=10 → net=0 (bonus 13.33 сгорает: 123.33 > 120)', API.computeFood().netSurplus === 0);
     set(120, 25);
-    check('F2c: p=120 ww=25 (max) → net=0 (140 > 120)', API.computeFood().netSurplus === 0);
-    // terr1 (cap=170): тот же p=120, ww=10 → bonus 13.33 ПОД cap → net=+13.33
+    // foodLabor=95, stickCons=min(100,120,120)=100, bonus=33.33 → raw=128.33 > 120 → net=0
+    check('F2c: p=120 ww=25 (max) → net=0 (128.33 > 120)', API.computeFood().netSurplus === 0);
+    // terr1 (cap=170): тот же p=120, ww=10 → foodLabor=110, raw=123.33 < 170 → net=+3.33
     set(120, 10, { territoryLevel: 1 });
-    check('F2d: terr1 p=120 ww=10 → net=+13.33 (bonus под cap 170)', approx(API.computeFood().netSurplus, 40/3));
+    check('F2d: terr1 p=120 ww=10 → net=+3.33 (bonus под cap 170)', approx(API.computeFood().netSurplus, 110 + 40/3 - 120));
 }
 
 // F3: frac produced → floor-deficit bridge (kill = floor(cons − floor(prod))).
