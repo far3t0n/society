@@ -16,7 +16,9 @@ check('T1: один interval @1000ms', API.intervals.length === 1 && API.interva
 
 // T2: тик живой — tick растёт, UI-клетка td-v-tick синхронна со state
 // v12.493 (task 004): priests=1 → rate=1, science растёт монотонно
-API.setState({ ...API.DEFAULT(), priests: 1 });
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили (не было deficit),
+// нужен surplus: ww=10, terr=1 → foodLabor=89, stickCons=40, raw=89+40/3=102.33 > 100.
+API.setState({ ...API.DEFAULT(), priests: 1, woodWorkers: 10, territoryLevel: 1 });
 API.tick();
 check('T2: state.tick = 1 после тика', S().tick === 1);
 check('T2: td-v-tick = #1 (UI синхронен со state)', API.__els['td-v-tick'].textContent === '#1');
