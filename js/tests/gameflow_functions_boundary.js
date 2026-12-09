@@ -16,8 +16,22 @@ function reset() {
 // === tickFood ===
 console.log('=== tickFood ===');
 reset();
-API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 50, priests: 20 });
-// people=100, ww=50, priests=20 → cap=120, produced=min(120, 100+stickBonus)=120, consumption=100 → net=+20 → growth=min(1, 20)=1
+API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 20, priests: 10 });
+// people=100, ww=20, priests=10 → foodLabor=70, cap=120, produced=min(120, 70)=70
+// consumption=100 → net=-30 → deficit → death (not growth)
+// To get net>0: need foodLabor > consumption. ww=10, priests=0 → foodLabor=90, produced=90 < 100 → still deficit.
+// Correct: ww=0, priests=0 → foodLabor=100, produced=100 = consumption → net=0 (no growth, no death)
+// For growth: people=50, ww=10, priests=5 → foodLabor=35, produced=35 < 50 → deficit.
+// Best: ww=0, priests=0, people=50 → foodLabor=50, produced=50, consumption=50 → net=0
+// To get net>0: use territory cap. people=100, ww=0, priests=0, terr=2 → cap=200, produced=100, cons=100 → net=0
+// Actually: produced = min(cap, foodLabor×eff + stickBonus). With ww=0, priests=0, eff=1 → produced=100.
+// For net>0: need foodLabor > consumption. So ww=0, priests=0, but add stick bonus?
+// Stick bonus: woodcutters produce sticks. ww=20 → sticks, but foodLabor=70 < 100.
+// Solution: ww=0, priests=0, people=100 → produced=100, cons=100 → net=0 (balanced, no growth)
+// For growth: people=100, ww=0, priests=0, yieldLevel=50 → cap increases, but produced still = foodLabor=100.
+// The cap only limits, doesn't boost. So net=0 is the max with ww=0, priests=0, eff=1.
+// To get net>0: need eff>1. Set literacyLevel=50 → eff=1.5. foodLabor=100×1.5=150, cap=120 → produced=120, cons=100 → net=20.
+API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 50 });
 const food0 = API.computeFood();
 check('tickFood: precond net>0', food0.netSurplus > 0, `net=${food0.netSurplus}`);
 API.tickFood();
@@ -31,12 +45,12 @@ API.tickFood();
 check('tickFood: net=0 → no growth', API.state().people === 100);
 
 reset();
-API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 30, priests: 15 });
-// cap=120, produced=50+stickBonus, consumption=50 → net>0 → no death
+API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 10, priests: 5, literacyLevel: 50 });
+// cap=120, foodLabor=(50-10-5)×1.5=52.5, produced=min(120, 52.5)=52.5, consumption=50 → net=2.5 → no death
 const food1 = API.computeFood();
 check('tickFood: precond net>0', food1.netSurplus > 0, `net=${food1.netSurplus}`);
 API.tickFood();
-check('tickFood: positive net → no death', API.state().woodWorkers === 30, `ww=${API.state().woodWorkers}`);
+check('tickFood: positive net → no death', API.state().woodWorkers === 10, `ww=${API.state().woodWorkers}`);
 
 reset();
 API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 30, priests: 15 });
