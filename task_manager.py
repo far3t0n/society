@@ -255,61 +255,79 @@ class TaskManager:
         self.save_current(state)
         return True
     
+    def _archive_blocked_task_file(self, task):
+        """Task 206: переместить task файл в done/blocked/ для трассировки."""
+        task_file = Path(task["file"])
+        blocked_dir = self.tasks_dir / "done" / "blocked"
+        blocked_dir.mkdir(parents=True, exist_ok=True)
+        if task_file.exists():
+            task_file.rename(blocked_dir / task_file.name)
+
+    def _mark_blocked_in_queue(self, task_id, reason):
+        """Task 206: пометить задачу blocked в очереди (не удалять — для истории)."""
+        queue_data = self.load_queue()
+        for t in queue_data["queue"]:
+            if t["id"] == task_id:
+                t["status"] = "blocked"
+                t["block_reason"] = reason
+        self.save_queue(queue_data)
+
+    def _is_blocked_current(self, task_id):
+        """Task 206: проверить что current_task == task_id"""
+        state = self.load_current()
+        return state["current_task"] and state["current_task"]["id"] == task_id
+
+    def _block_current_task(self, task_id, reason):
+        """Task 206: пометить blocked и сбросить current"""
+        state = self.load_current()
+        task = state["current_task"]
+        task["status"] = "blocked"
+        task["block_reason"] = reason
+        self._archive_blocked_task_file(task)
+        self._mark_blocked_in_queue(task_id, reason)
+        # Сбросить current → фаза пойдёт дальше (PICK_TASK или RESEARCH)
+        state["current_task"] = None
+        state["phase"] = "PICK_TASK"
+        self.save_current(state)
+
     def block_task(self, task_id, reason):
         """Заблокировать задачу. Возвращает True если успех, False иначе.
         v12.539 (fix-taskmanager-block-deadlock): block должен очищать current_task,
         иначе get_next_phase() вечно возвращает ROLLBACK (deadlock). Блокировка =
         отказ от задачи: файл остаётся на месте (со статусом blocked), current сбрасывается."""
-        state = self.load_current()
-        if state["current_task"] and state["current_task"]["id"] == task_id:
-            task = state["current_task"]
-            task["status"] = "blocked"
-            task["block_reason"] = reason
-            # Сохранить blocked-задачу в tasks/done/blocked/ (для трассировки)
-            task_file = Path(task["file"])
-            blocked_dir = self.tasks_dir / "done" / "blocked"
-            blocked_dir.mkdir(parents=True, exist_ok=True)
-            if task_file.exists():
-                task_file.rename(blocked_dir / task_file.name)
-            # Обновить очередь (пометить blocked, не удалять — для истории)
-            queue_data = self.load_queue()
-            for t in queue_data["queue"]:
-                if t["id"] == task_id:
-                    t["status"] = "blocked"
-                    t["block_reason"] = reason
-            self.save_queue(queue_data)
-            # Сбросить current → фаза пойдёт дальше (PICK_TASK или RESEARCH)
-            state["current_task"] = None
-            state["phase"] = "PICK_TASK"
-            self.save_current(state)
+        if self._is_blocked_current(task_id):
+            self._block_current_task(task_id, reason)
             return True
         return False
+    
+    def _phase_for_status(self, status):
+        """Task 206: фаза для статуса задачи."""
+        if status == "pending":
+            return "IMPLEMENT"
+        elif status == "testing":
+            return "TEST"
+        elif status == "in_progress":
+            return "IMPLEMENT"
+        elif status == "blocked":
+            return "ROLLBACK"
+        else:
+            return "COMMIT"
+    
+    def _phase_for_queue(self, queue_data):
+        """Task 206: фаза когда нет current task — по очереди."""
+        if queue_data["queue"]:
+            return "PICK_TASK"
+        else:
+            return "RESEARCH"
     
     def get_next_phase(self):
         """Определить следующую фазу"""
         state = self.load_current()
         
         if state["current_task"]:
-            task = state["current_task"]
-            status = task.get("status", "pending")
-            
-            if status == "pending":
-                return "IMPLEMENT"
-            elif status == "testing":
-                return "TEST"
-            elif status == "in_progress":
-                return "IMPLEMENT"
-            elif status == "blocked":
-                return "ROLLBACK"
-            else:
-                return "COMMIT"
+            return self._phase_for_status(state["current_task"].get("status", "pending"))
         else:
-            # Проверяем очередь
-            queue_data = self.load_queue()
-            if queue_data["queue"]:
-                return "PICK_TASK"
-            else:
-                return "RESEARCH"
+            return self._phase_for_queue(self.load_queue())
     
     def log_research(self, findings):
         """Записать результаты исследования"""

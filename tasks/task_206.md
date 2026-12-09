@@ -13,10 +13,10 @@ task_manager.py: 6 функций >20 строк (CODING_RULES 2): main(74), com
 3. [x] Разбить complete_task() на подфункции
 4. [x] Разбить register_existing_tasks() на подфункции
 5. [x] Разбить add_task() на подфункции
-6. [ ] Разбить block_task() на подфункции
-7. [ ] Разбить get_next_phase() на подфункции
-8. [ ] Запустить тесты: python3 tests/test_task_manager.py + complete/phase (все PASS)
-9. [ ] Bump VERSION, git commit + push, deploy
+6. [x] Разбить block_task() на подфункции
+7. [x] Разбить get_next_phase() на подфункции
+8. [x] Запустить тесты: python3 tests/test_task_manager.py + complete/phase (все PASS)
+9. [x] Bump VERSION, git commit + push, deploy
 
 ## Критерии
 - Тесты PASS
@@ -25,3 +25,5 @@ task_manager.py: 6 функций >20 строк (CODING_RULES 2): main(74), com
 ## Статус: in_progress
 ## Приоритет: P2
 ## Создано: 2026-12-09 07:01
+## Реализовано: шаг 6 (block_task разбит) — commit в pending
+## Реализовано: шаг 7 (get_next_phase разбит: _phase_for_status, _phase_for_queue) — 07:15
