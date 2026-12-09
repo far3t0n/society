@@ -74,9 +74,9 @@ const UPGRADES = [
       costText: (foodCap) => fmtFloor(territoryCost(state.territoryLevel)) + ' наука → ' + fmtFloor(foodCap) + ' → ' + (Number(fmtFloor(foodCap)) + CONFIG.TERR.STEP) + ' мест' },
     { btn: 'btn-yield', costId: 'yield-cost',
       maxed: () => state.yieldLevel >= CONFIG.YLD.MAX_LEVEL,
-      maxedText: () => 'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * 100) + '% ёмкости)',
+      maxedText: () => 'максимальный уровень (+' + Math.round(CONFIG.YLD.MAX_LEVEL * CONFIG.YLD.STEP * CONFIG.UI.PERCENT) + '% ёмкости)',
       costVal: () => yieldCost(state.yieldLevel),
-      costText: (foodCap) => fmtFloor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * 100) + '% ёмкости (' + fmtFloor(foodCap) + ' → ' + fmtFloor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' },
+      costText: (foodCap) => fmtFloor(yieldCost(state.yieldLevel)) + ' наука → +' + Math.round(CONFIG.YLD.STEP * CONFIG.UI.PERCENT) + '% ёмкости (' + fmtFloor(foodCap) + ' → ' + fmtFloor(foodCap * (1 + CONFIG.YLD.STEP)) + ')' },
 ];
 
 // v11.96: общий рендер upgrade-кнопок из таблицы UPGRADES (prestige отдельно — иная логика)

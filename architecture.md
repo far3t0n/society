@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.642 (единая точка: js/config.js VERSION)
+- **Версия:** v12.643 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 346 (tests)
 - **Тесты:** 6710 PASS (node js/tests/run-all.js)
@@ -227,6 +227,7 @@ gameTick():
 - **v12.639** — task 350: cleanup-research-log-task-refs — 4 устаревшие записи clarified (task 343), drift check 0 orphaned
 - **v12.640** — task 351: docs-arch-sync — test count 6707→6710, tick-cycle.js API + slider-cache описание, header v12.640
 - **v12.642** — task 353: tick-cycle-docs — architecture.md: полный API tick-cycle.js (CYCLE_MS, DASH_LEN, resetCycleAnim, resetCycleStyle), header v12.642
+- **v12.643** — task 354: magic-numbers-audit — 100 → CONFIG.UI.PERCENT в buttons.js (yield upgrade text), header v12.643
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -234,4 +235,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.642)*
+*Документация обновлена: 2026-12-09 (v12.643)*

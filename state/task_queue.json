@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 354,
-      "file": "/home/u/society/tasks/task_354.md",
-      "title": "magic-numbers-audit",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 355
 }
