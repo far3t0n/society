@@ -1,12 +1,26 @@
 {
   "queue": [
     {
-      "id": 269,
-      "file": "/home/u/society/tasks/task_269.md",
-      "title": "research-fresh-audit",
+      "id": 270,
+      "file": "/home/u/society/tasks/task_270.md",
+      "title": "test-slider-cache-unit",
       "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 271,
+      "file": "/home/u/society/tasks/task_271.md",
+      "title": "test-tick-cycle-cache",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 272,
+      "file": "/home/u/society/tasks/task_272.md",
+      "title": "test-slider-render-direct",
+      "priority": "P2",
       "status": "pending"
     }
   ],
-  "next_id": 270
+  "next_id": 273
 }
