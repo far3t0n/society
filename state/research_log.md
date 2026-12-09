@@ -1042,3 +1042,50 @@ Recent work: deploy verification (task 168), state commit fix (task 169), cache-
 
 ### Next
 PICK_TASK — task 170 (docs-architecture-footer-sync, P2) или task 171 (deploy-commit-missing, P2)
+## 2026-12-09 04:34 UTC - RESEARCH: Post-v12.576 fresh audit
+
+**Phase:** RESEARCH (queue empty, next_id=173)
+
+### Context
+All previous tasks completed (172 done). Queue empty. Fresh audit after recent fixes (168-172).
+
+### Findings
+
+1. **Deploy repo state confusion (P1, ACTIVE BUG)**
+   - /tmp/far3t0n.github.io/society/ has 497 dirty files (461 untracked, 33 modified, 3 deleted)
+   - verify_deploy.sh reports bug-report.json differs
+   - Root cause: COMMIT phase copies files but doesn't commit in deploy repo
+   - Task 171 (deploy-commit-missing-v12576) created but NOT executed — file moved to done/ but status still "pending"
+   - Same for task 172 (stray py cleanup)
+
+2. **Task lifecycle bug (P2)**
+   - Tasks 171-172 in tasks/done/ but marked "pending" inside
+   - task_manager.py complete requires current_task set, but phase shows NO_TASKS
+   - State machine inconsistent: files moved to done/ without completing via task_manager
+
+3. **Code quality: ✅ clean**
+   - 0 functions >20 lines (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log in production
+   - 6306 tests PASS, 0 FAIL (node suite)
+   - 164 production functions, 0 untested
+   - 23 production JS files, all <165 lines
+   - No duplicate function names
+
+4. **VERSION sync: ✅ in source**
+   - config.js: v12.576
+   - architecture.md footer: v12.576 (OK)
+   - index.html cache-bust: v12.576 (OK)
+   - Changelog: missing entries for tasks 171-172 (not critical, they weren't executed)
+
+5. **Test coverage: ✅ excellent**
+   - 327 test files, 324 in suite (3 helpers: run-all.js, sim_env.js, test_env.js)
+   - audit_untested_funcs.py: 164 prod funcs, 0 untested
+   - check_orphans.py: 0 orphans, 0 broken paths
+
+### Actions
+- Research log updated
+- Task 173 created: deploy-repo-commit-workflow-fix (P1)
+
+### Next
+PICK_TASK — task 173 (deploy-repo-commit-workflow-fix, P1)
