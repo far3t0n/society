@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 210,
-      "file": "/home/u/society/tasks/task_210.md",
-      "title": "refactor-taskmanager-remaining-funcs",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 211,
       "file": "/home/u/society/tasks/task_211.md",
       "title": "research-log-rotation-2",
