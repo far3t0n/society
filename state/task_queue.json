@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 235,
-      "file": "/home/u/society/tasks/task_235.md",
-      "title": "docs-changelog-task-232",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 236
 }

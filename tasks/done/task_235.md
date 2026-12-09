@@ -16,6 +16,6 @@ architecture.md changelog не содержит записи для task 232 (au
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 09:10

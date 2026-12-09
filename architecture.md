@@ -184,6 +184,7 @@ gameTick():
 - **v12.600** — task 222: docs-changelog-v12596-gap — changelog entries v12.596/v12.597/v12.598
 - **v12.601** — task 231: audit-ui-js-delegation — updateUI() = оркестратор (UI_SECTIONS), все render* вынесены
 - **v12.602** — task 234: docs-architecture-slider-modules — sliders.js → 3 модуля (slider-input/render/cache)
+- **v12.602** — task 232: audit-slider-split-completeness — split verified clean, no code changes needed (commit 4d78613)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
