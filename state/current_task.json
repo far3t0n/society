@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T10:36:12.913017"
+  "current_task": {
+    "id": 255,
+    "file": "/home/u/society/tasks/task_255.md",
+    "title": "test-scalerole-down",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T10:41:01.288551"
 }

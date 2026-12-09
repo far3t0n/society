@@ -343,6 +343,8 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 'test_save_load_integration.js',
 // v12.611 (task 251): test_clamproles_integration — clampRoles() integration: gameTick×100 + sliders → roles <= people (C1-C10)
 'test_clamproles_integration.js',
+// v12.612 (task 255): test_scale_roles_down — scaleRolesDown: proportional scaling, edge cases, clampRoles integration
+'test_scale_roles_down.js',
 // v12.610 (task 254): test_gamejs_purity — gameTick() purity boundary (GT-P1..P6: state-only mutation, API keys, log format, lastTick shape)
 'test_gamejs_purity.js',
 ];
