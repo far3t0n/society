@@ -13,11 +13,13 @@ package-lock.json
 scripts/cron_wrapper.sh
 scripts/gpu_check.sh
 
-# Root-level temporary reports (keep only CODING_RULES, TODO, architecture)
+# Root-level temporary reports (keep only CODING_RULES, TODO, architecture, DEVELOPER_GUIDE)
 /*.md
 !/CODING_RULES.md
 !/TODO.md
 !/architecture.md
+!/DEVELOPER_GUIDE.md
+!/API_REFERENCE.md
 
 # Root-level Python scripts (except task_manager.py and compact_context.py)
 /*.py

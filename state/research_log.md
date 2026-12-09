@@ -598,3 +598,71 @@ RESEARCH phase завершена.
 ### Next
 TEST фаза — запустить все тесты для финальной верификации.
 Или сразу COMMIT если тесты уже зелёные (6707 PASS проверен).
+
+## 2026-12-09 15:50 — Task 340: research-fuzzing-state-gaps (PICK_TASK → RESEARCH)
+
+**Duration:** ~90s  
+**Phase:** PICK_TASK → RESEARCH (task 340)
+
+### Motivation
+Взял задачу 340 (research-fuzzing-state-gaps). Цель: исследовать существующий fuzzing (bug-detector.js, 500 seeds), identify gaps, создать тест-план.
+
+### Findings
+
+#### 1. **Bug-detector.js fuzzing (500 seeds, 20 ticks/seed)**
+- **randomState()** range:
+  - `people`: 1..cap (валидный, но НЕ negative, НЕ 0)
+  - `priests`: 0..min(100, people)
+  - `woodWorkers`: 0..min(100, people-priests)
+  - `science`: 0..100000 (float)
+  - `tick`: 0
+  - `prestige`: 0..10
+- **Gaps:**
+  - ❌ **NO negative people** (-10, -100)
+  - ❌ **NO negative science** (-50, -1e6)
+  - ❌ **NO people=0** (extinction edge case)
+  - ❌ **NO science=Infinity** (overflow boundary)
+  - ❌ **NO people=1e308** (max float overflow)
+  - ❌ **NO tick=1e9** (large tick)
+  - ❌ **NO fractional levels** (literacyLevel=2.7, territoryLevel=0.3)
+  - ❌ **NO string/bool inputs** (people="100", science=true)
+
+#### 2. **Existing negative/extreme tests (task 335, 337, 338)**
+- ✅ **actions_negative_people.js** (task 335): people=-10, -100, -1000
+- ✅ **extreme_values_fuzz.js** (task 337): people=1, science=1e308, tick=1e9
+- ✅ **sanitize_all_fields_negative.js** (task 338): sanitizeState negative inputs
+- ✅ **fractional_inputs.js**: fractional levels (0.5, 2.7, 99.99)
+- ✅ **test_infinity_inputs.js**: Infinity, NaN, -Infinity
+
+**Conclusion:** Gaps covered in separate test files, but NOT in bug-detector fuzzing loop.
+
+#### 3. **Task 320 audit findings**
+- Audit нашёл: bug-detector.js НЕ тестирует negative inputs
+- Но task 335/337/338 закрыли эти gaps в отдельных тестах
+- **Новый gap:** интеграция — bug-detector не вызывает extreme states в fuzz loop
+
+#### 4. **Test plan gaps**
+**Не покрыто в fuzzing loop:**
+- Negative people (people=-50)
+- Negative science (science=-1000)
+- Fractional levels (literacyLevel=2.7)
+- String/bool inputs (people="100")
+- people=0 (extinction, edge case)
+- tick=1e9 × 10 ticks (stability)
+
+**Решение:** создать **new test task** для fuzzing negative inputs.
+
+### Actions
+
+1. **Создана тест-задача 343: fuzz-negative-extreme-inputs [P2]**
+   - Цель: расширить bug-detector.js fuzzing loop
+   - randomState() range: people ∈ [-100, cap], science ∈ [-1000, 1e5]
+   - Fractional levels: literacyLevel ∈ [0, 100] (float)
+   - String/bool: people="100" (type coercion check)
+   - people=0 edge case
+   - Invariants: I1-I21 должны держать (people >= 0 после killDeficit)
+
+2. **research_log.md обновлён** (этот файл)
+
+### Next
+Задача 340 завершена (research done). Перейти в **PICK_TASK** → взять задачу 343 (fuzz-negative-extreme-inputs).

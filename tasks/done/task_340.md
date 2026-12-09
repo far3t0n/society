@@ -17,6 +17,6 @@ Task 320 audit found gaps: no fuzzing/random inputs, no negative inputs for acti
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 15:46
