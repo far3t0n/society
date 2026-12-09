@@ -17,6 +17,6 @@ Blocked task 221 остаётся в tasks/ вместо done/blocked/ (прец
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 08:33
