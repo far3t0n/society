@@ -200,7 +200,9 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   check('killDeficit: возвращает fresh food (объект computeFood после kill)',
         fresh.consumption === 130 && fresh.produced === 120 && fresh.netSurplus === -10 && 'cap' in fresh && 'eff' in fresh); }
 // killDeficit: deficit=0 → возвращает входной food (без пересчёта)
-{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5 });
+// v12.680 (task 179 fix): foodLabor() отнимает ww и priests — p=100 ww=10 pr=5 → foodLabor=85,
+// rawLabor=85+13.33=98.33 < 100 → deficit>0. Чтобы deficit=0, нужен ww=0, pr=0 (foodLabor=p).
+{ API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0 });
   const f = API.computeFood();
   const r = API.killDeficit(f);
   check('killDeficit: deficit=0 → возвращает тот же объект food', r === f); }
@@ -233,13 +235,15 @@ const food = (produced, consumption) => ({ produced, consumption, netSurplus: pr
   const s5 = API.state();
   check('K5: priests+ww ≤ people после tickFood (I5)', s5.priests + s5.woodWorkers <= s5.people); }
 // v12.10 (test-tickfood-killorder): K6 — KILL в tickFood (deficit>0) + clampRoles после,
-// pin: kill-порядок ww→pr (B2/B3), priests+ww ≤ people. p=140, ww=50: deficit=20 → kill 20 из ww.
+// pin: kill-порядок ww→pr (B2/B3), priests+ww ≤ people.
+// v12.680 (task 179 fix): foodLabor() отнимает ww и priests.
+// p=140, ww=50, pr=50: foodLabor=40, stickCons=120, rawLabor=40+40=80, cons=140, deficit=60.
+// available=40, kill=40: ww 50→10, pr=50, p=140.
 { API.setState({ ...API.DEFAULT(), people: 140, woodWorkers: 50, priests: 50 });
-  // cap=120: prod=120, cons=140, deficit=20 → kill 20: ww=30, pr=50, p=140
   API.tickFood();
   API.clampRoles();
   const s6 = API.state();
-  check('K6: kill-порядок ww→pr — ww=30, pr=50, p=140', s6.woodWorkers === 30 && s6.priests === 50 && s6.people === 140);
+  check('K6: kill-порядок ww→pr — ww=10, pr=50, p=140 (deficit=60, kill=40)', s6.woodWorkers === 10 && s6.priests === 50 && s6.people === 140);
   check('K6b: priests+ww ≤ people после kill+clampRoles', s6.priests + s6.woodWorkers <= s6.people); }
 
 // v12.5 (test-growtick-boundary G6-G10): growthPerTick — формула, v0.76 floor
