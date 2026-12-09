@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T10:07:34.444020"
+  "current_task": {
+    "id": 249,
+    "file": "/home/u/society/tasks/task_249.md",
+    "title": "test-save-load-integration",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T10:11:19.737120"
 }

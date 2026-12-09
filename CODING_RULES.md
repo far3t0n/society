@@ -68,7 +68,7 @@ function test_renderFood() {
 }
 ```
 
-5. **Тесты в `js/tests/`.** Запуск: `node js/tests/run-all.js` (полная suite, 329 файлов). `smoke.js` — только smoke-блок (быстрая проверка).
+5. **Тесты в `js/tests/`.** Запуск: `node js/tests/run-all.js` (полная suite, 330 файлов). `smoke.js` — только smoke-блок (быстрая проверка).
 6. **Тесты перед коммитом.** `node js/tests/run-all.js` → ALL PASS → commit. Не commit → потом тесты.
 
 ## Импорт и модули

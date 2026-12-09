@@ -1,20 +1,6 @@
 {
   "queue": [
     {
-      "id": 248,
-      "file": "/home/u/society/tasks/task_248.md",
-      "title": "benchmark-gametick-performance",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 249,
-      "file": "/home/u/society/tasks/task_249.md",
-      "title": "test-save-load-integration",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 250,
       "file": "/home/u/society/tasks/task_250.md",
       "title": "refactor-clamproles-clarity",
