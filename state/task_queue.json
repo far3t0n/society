@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 247,
-      "file": "/home/u/society/tasks/task_247.md",
-      "title": "test-computefood-boundary-edges",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 248,
       "file": "/home/u/society/tasks/task_248.md",
       "title": "benchmark-gametick-performance",

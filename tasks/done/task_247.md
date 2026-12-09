@@ -24,6 +24,6 @@ computeFood() имеет basic tests (computefood_edge_cases.js, 22 PASS), но 
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 10:02

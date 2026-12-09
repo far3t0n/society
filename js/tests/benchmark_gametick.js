@@ -48,3 +48,28 @@ console.log('=== Summary ===');
 console.log(`Base (1k ticks): ${avgMs.toFixed(3)}ms/tick`);
 console.log(`Stress (10k ticks): ${stressAvg.toFixed(3)}ms/tick`);
 console.log(`Recommendation: ${stressAvg > 5 ? 'Optimize needed' : 'Performance OK'}`);
+// Task 248: proper test assertions for run-all.js detection
+console.log('\n=== Regression Check ===\n');
+
+const BASELINE_TARGET = 1.0;  // ms per tick
+const REGRESSION_LIMIT = 2.0; // fail if >2ms
+
+// Check base benchmark against baseline target
+if (avgMs < BASELINE_TARGET) {
+  console.log(`PASS  baseline: ${avgMs.toFixed(3)}ms/tick < ${BASELINE_TARGET}ms target`);
+} else {
+  console.log(`FAIL  baseline: ${avgMs.toFixed(3)}ms/tick >= ${BASELINE_TARGET}ms target`);
+}
+
+// Check stress benchmark against regression limit
+if (stressAvg < REGRESSION_LIMIT) {
+  console.log(`PASS  stress: ${stressAvg.toFixed(3)}ms/tick < ${REGRESSION_LIMIT}ms regression limit`);
+} else {
+  console.log(`FAIL  stress: ${stressAvg.toFixed(3)}ms/tick >= ${REGRESSION_LIMIT}ms regression limit`);
+}
+
+// Exit with error if any regression check failed
+const hasFailures = avgMs >= BASELINE_TARGET || stressAvg >= REGRESSION_LIMIT;
+if (hasFailures) {
+  process.exit(1);
+}
