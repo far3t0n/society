@@ -28,34 +28,41 @@ function check(name, cond) {
     // p=100, terr1 (cap=170), lit0 (eff=1): produced = 100, net = 0
     API.setState({ ...API.DEFAULT(), people: 100, territoryLevel: 1, yieldLevel: 0 });
     check('T2a: p=100 cap=170 eff=1 → net=0 (rawLabor=cons)', Math.abs(API.computeFood().netSurplus) < EPS);
-    // lit=50 (eff=1.5): rawLabor=150 < 170 → produced=150, net=50
-    API.setState({ ...API.DEFAULT(), people: 100, territoryLevel: 1, yieldLevel: 0, literacyLevel: 50 });
+    // lit=50 (eff=1.5): v12.680 (task 179 fix): rawLabor = foodLabor × eff + stick bonus.
+    // foodLabor = laborTotal - ww - priests = 100×1.5 - 0 - 0 = 150.
+    // rawLabor = 150 × 1.5 = 225 > cap 170 → produced=170 (wall), net=70.
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, territoryLevel: 1, yieldLevel: 0, literacyLevel: 50 });
     const f = API.computeFood();
-    check('T2b: p=100 eff=1.5 cap=170 → produced=150, net=50',
-        Math.abs(f.produced - 150) < EPS && Math.abs(f.netSurplus - 50) < EPS);
+    check('T2b: p=100 eff=1.5 cap=170 → produced=170 (wall), net=70',
+        Math.abs(f.produced - 170) < EPS && Math.abs(f.netSurplus - 70) < EPS);
 }
 // T3: monotonicity по people — p < cap: net(p) < net(p+1), строго
 {
     // v12.79: p > cap/eff — rawLabor > cap, wall держит produced = cap →
-    // net = cap - p (СТРОГО УБЫВАЕТ). Monotonicity-зона: p < cap/eff (cap=170, eff=1.1 → p ≤ 154).
-    // p=1..154: rawLabor = 1.1p < 170 → net = 0.1p (строго растёт, ww=0 → bonus=0).
+    // net = cap - p (СТРОГО УБЫВАЕТ). v12.680 (task 179 fix): rawLabor = foodLabor × eff + stick bonus.
+    // foodLabor = laborTotal - ww - priests = people × eff (ww=0, priests=0).
+    // rawLabor = people × eff × eff = people × eff².
+    // Monotonicity-зона: people × eff² < cap → people < cap/eff².
+    // cap=170, eff=1.1 → cap/eff² = 170/1.21 = 140.5. p=1..140: net = 1.21p - p = 0.21p (растёт).
+    // p=141: rawLabor = 141 × 1.21 = 170.61 > 170 → produced = 170 (wall), net = 29.
+    // Для строгой монотонности: p < 141 (net = 0.21p < 29.6).
     let ok = true, prev = -Infinity;
-    for (let p = 1; p <= 154; p++) {
-        API.setState({ ...API.DEFAULT(), people: p, territoryLevel: 1, yieldLevel: 0, literacyLevel: 10, woodWorkers: 0 });
+    for (let p = 1; p <= 140; p++) {
+        API.setState({ ...API.DEFAULT(), people: p, territoryLevel: 1, yieldLevel: 0, literacyLevel: 10, woodWorkers: 0, priests: 0 });
         const net = API.computeFood().netSurplus;
         if (!(net > prev)) ok = false;
         prev = net;
     }
-    check('T3a: net строго растёт по p=1..154 (ww=0, eff=1.1, cap=170)', ok);
-    // p > cap/eff: net = cap - p строго убывает
+    check('T3a: net строго растёт по p=1..140 (ww=0, eff=1.1, cap=170)', ok);
+    // p > cap/eff²: net = cap - p строго убывает
     let ok2 = true, prev2 = Infinity;
-    for (let p = 155; p <= 169; p++) {
-        API.setState({ ...API.DEFAULT(), people: p, territoryLevel: 1, yieldLevel: 0, literacyLevel: 10, woodWorkers: 0 });
+    for (let p = 141; p <= 169; p++) {
+        API.setState({ ...API.DEFAULT(), people: p, territoryLevel: 1, yieldLevel: 0, literacyLevel: 10, woodWorkers: 0, priests: 0 });
         const net = API.computeFood().netSurplus;
         if (!(net < prev2)) ok2 = false;
         prev2 = net;
     }
-    check('T3b: net строго убывает по p=155..169 (wall-зона, net=cap-p)', ok2);
+    check('T3b: net строго убывает по p=141..169 (wall-зона, net=cap-p)', ok2);
 }
 
 // T4: cap-плато — p >= cap: net убывает линейно (cap - p), produced константа
@@ -72,14 +79,17 @@ function check(name, cond) {
 
 // T5: stick-bonus не убивает — bonus поднимает net, но не пробивает cap (B15)
 {
-    // p=100, cap=120, ww=25: prod_stick=min(100,100,120)=100, bonus=100/3≈33.33
-    // rawLabor = 100 + 33.33 = 133.33 > 120 → produced = 120 (wall держит)
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 25, territoryLevel: 0, yieldLevel: 0 });
+    // p=100, cap=120, ww=25: v12.680 (task 179 fix): foodLabor = laborTotal - ww - priests.
+    // laborTotal = 100 × 1 = 100, ww=25, priests=0 → foodLabor = 75.
+    // stickProd = min(25×4, 100) = 100, stickCons = min(100, 100, 120) = 100.
+    // rawLabor = foodLabor × eff + stickCons × 1/3 × eff = 75 + 100/3 = 108.33 < 120.
+    // produced = 108.33, net = 8.33.
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 25, priests: 0, territoryLevel: 0, yieldLevel: 0 });
     const f = API.computeFood();
-    check('T5a: p=100 ww=25 cap=120 → produced=120 (bonus не пробивает wall)', f.produced === 120);
-    check('T5b: net = 20 (120-100)', Math.abs(f.netSurplus - 20) < EPS);
-    // Без палок: produced = 100, net = 0 → bonus поднял net на +20
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, territoryLevel: 0, yieldLevel: 0 });
+    check('T5a: p=100 ww=25 cap=120 → produced=108.33 (foodLabor=75, bonus=33.33)', Math.abs(f.produced - 108.33) < 0.1);
+    check('T5b: net = 8.33 (108.33 - 100)', Math.abs(f.netSurplus - 8.33) < 0.1);
+    // Без палок: foodLabor = 100, produced = 100, net = 0 → bonus поднял net на +8.33
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0 });
     check('T5c: ww=0 → net=0 (bonus = источник surplus)', Math.abs(API.computeFood().netSurplus) < EPS);
 }
 
