@@ -8,14 +8,14 @@ js/tests/ содержит 3 не-тестовых файла: check_long_fns.py
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Проверить что check_long_fns.py / find_long_fns.py не упоминаются в workflow (grep)
-2. [ ] Перенести в tasks/archive/scripts/ (или удалить если дубли 1:1)
-3. [ ] Удалить bug-report.json (регенерируется bug-detector.js)
+1. [x] Проверить что check_long_fns.py / find_long_fns.py не упоминаются в workflow (grep)
+2. [x] Перенести в tasks/archive/scripts/ (или удалить если дубли 1:1)
+3. [x] Удалить bug-report.json (регенерируется bug-detector.js)
 
 ## Критерии
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: implemented
 ## Приоритет: P3
 ## Создано: 2026-12-09 03:29

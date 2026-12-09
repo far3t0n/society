@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 158,
-    "file": "/home/u/society/tasks/task_158.md",
-    "title": "fix-check-orphans-excluded",
-    "priority": "P2",
-    "status": "pending"
+    "id": 159,
+    "file": "/home/u/society/tasks/task_159.md",
+    "title": "cleanup-tests-dir-stray-files",
+    "priority": "P3",
+    "status": "testing"
   },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T03:33:01.213627"
+  "phase": "TEST",
+  "last_updated": "2026-12-09T03:35:26.826032"
 }

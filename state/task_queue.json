@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 159,
-      "file": "/home/u/society/tasks/task_159.md",
-      "title": "cleanup-tests-dir-stray-files",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 160,
       "file": "/home/u/society/tasks/task_160.md",
       "title": "docs-architecture-footer-v12568",
