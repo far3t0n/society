@@ -788,3 +788,57 @@ Task 161 completed (docs-changelog-reorder-sync). Version v12.571. Queue empty, 
 
 ### Next
 PICK_TASK — task 162 (docs-changelog-missing-versions, P2)
+
+## 2026-12-09 03:56 UTC - RESEARCH: Changelog accuracy audit (post-task-162)
+
+**Phase:** RESEARCH (queue empty after task 162, next_id=163)
+
+### Context
+Task 162 (docs-changelog-missing-versions) completed: added v12.518-552 to architecture.md changelog. Now 46 version entries (v12.515-v12.571). Git log shows 545 unique v12.x versions, but most are < v12.515 (pre-changelog era). Focus: accuracy of the 46 entries that DO exist.
+
+### Findings
+
+1. **Phantom entry v12.551 in changelog (P2)**
+   - architecture.md line: `v12.551 — test_distributep_kill_boundary PASS/FAIL counter (task 129)`
+   - BUT: commit ac3be08 message says "v12.551" yet actually bumped config.js 549→550 (not 551!)
+   - config.js history confirms: v12.551 NEVER existed as a VERSION value
+   - The arch entry was added by task 162 based on the wrong commit message
+   - Fix: remove v12.551 entry OR correct it to reference the actual version (550)
+   - Note: v12.550 entry already exists ("проверка slider-input.js, task 128") — so v12.551 is purely phantom
+
+2. **4 real versions missing from changelog (P2)**
+   - v12.529: existed in config.js (commit 841102a, task 088: getCachedSliderRoot boundary tests). Was REMOVED from arch by commit b237468 claiming "no such version" — but it DID exist. Wrong removal.
+   - v12.542: existed in config.js (commit b916b90, task 111: research-log-rotation). Never added to arch.
+   - v12.560: existed in config.js (commit faa7b1d, task 147: fix-python-tests). Never added to arch.
+   - v12.565: existed in config.js (commit 4efbfea, task 152: check_long_functions). Never added to arch.
+
+3. **bump-deploy.sh is stale and dangerous (P3)**
+   - Does NOT update architecture.md version footer
+   - Does NOT run tests before commit
+   - sed pattern `v[0-9.]+` is greedy — could corrupt if config.js format changes
+   - No verification that sed actually changed anything
+   - NOT referenced in CODING_RULES or cron workflow — dead script
+   - Risk: if someone runs it, it bumps version without arch sync or tests
+
+4. **Version gap 521→528 is legitimate (not a bug)**
+   - Versions 522-527 never existed in config.js history (verified via git log -S)
+   - These were skipped during development, not lost
+   - No action needed
+
+5. **Code quality: ✅ still clean**
+   - 0 long functions, 0 TODO/FIXME, 0 console.log in production
+   - 6306 PASS, 0 FAIL
+   - VERSION sync: config.js=v12.571, index.html ?v==v12.571, arch footer=v12.571
+   - 327 test files, 324 in run-all (3 helpers) — OK
+
+6. **Task 154 (research-visual-core) still BLOCKED**
+   - Requires user approval (game design, CODING_RULES 17)
+   - No progress possible without user decision
+
+### Actions
+- Created task 163: docs-changelog-phantom-and-missing (P2) — remove phantom v12.551, add missing 529/542/560/565
+- Created task 164: cleanup-bump-deploy-script (P3) — remove or fix stale bump-deploy.sh
+- research_log.md updated
+
+### Next
+PICK_TASK — task 163 (docs-changelog-phantom-and-missing, P2)
