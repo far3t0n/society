@@ -701,3 +701,28 @@ PICK_TASK — очередь: 313 (deploy cleanup P2), 314 (docs P3), 315 (task_
 - Следующая фаза: TEST → COMMIT
 
 **Next:** TEST — запустить все тесты task_manager (test_task_manager.py + test_task_manager_complete.py + test_task_manager_phase.py)
+
+## 2026-12-09 14:08 — RESEARCH phase (после task 315)
+
+**Phase:** RESEARCH (очередь была: 4 blocked + 0 pending)
+
+### Motivation
+Очередь: 4 blocked (287, 288, 297, 299 — duplicate coverage) + 0 pending. 
+Task 315 завершён (dead-code audit), но есть незакоммиченные изменения (rename + state update).
+Нужно: закоммитить хвосты task 315, создать новые задачи для улучшения кода.
+
+### Findings
+1. **Task 315 completion не закоммичен:** git status показывает staged changes (current_task.json + task_315.md rename), но не committed.
+2. **Task 315 corrupted steps:** tasks/done/task_315.md имеет 170 steps, каждая — 1 символ (root cause: enumerate() over raw string в _format_steps()).
+3. **Deploy archive stale:** /tmp/far3t0n.github.io/society/state/archive/ содержит task_287,288,297,299.md (должны быть удалены после task 312).
+4. **Architecture.md changelog:** v12.625 entries для task 314, 315 отсутствуют (task 314 commit есть, но changelog не обновлён).
+5. **Code quality:** ✅ 0 long functions (>20), 0 orphans, 6558 PASS, 0 TODO/FIXME, 0 console.log.
+
+### Actions
+1. **Commit task 315 completion:** git commit 23bd873 (rename task_315.md + state update).
+2. **Create task 316 [P2]:** fix-task315-corrupted-steps — audit _format_steps() CLI arg handling, fix steps parsing, clean task_315.md, add test.
+3. **Deploy sync:** cp state/*.json + task_316.md → deploy, rm stale archive files, verify_deploy OK.
+4. **Git push:** origin/main → 23bd873, deploy → 5ae5073.
+
+### Next
+PICK_TASK — очередь: 316 (fix corrupted steps P2). Взять 316 (fix _format_steps bug — быстро, P2).
