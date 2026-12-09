@@ -14,6 +14,6 @@ Git unstaged: task_283.md, task_285.md renamed to done/, state files modified. N
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 12:46

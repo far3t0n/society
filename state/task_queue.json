@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 286,
-      "file": "/home/u/society/tasks/task_286.md",
-      "title": "commit-unstaged-task-files",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 287,
       "file": "/home/u/society/tasks/task_287.md",
       "title": "test-formatters-boundary",
