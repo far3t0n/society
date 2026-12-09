@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 176,
-      "file": "/home/u/society/tasks/task_176.md",
-      "title": "deploy-repo-push-to-origin",
-      "priority": "P1",
-      "status": "pending"
-    },
-    {
       "id": 177,
       "file": "/home/u/society/tasks/task_177.md",
       "title": "verify-deploy-check-git-sync",
