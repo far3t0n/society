@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T01:42:50.320843"
+  "current_task": {
+    "id": 135,
+    "file": "/home/u/society/tasks/task_135.md",
+    "title": "audit-magic-numbers",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T01:49:05.634914"
 }

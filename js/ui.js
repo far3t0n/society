@@ -84,7 +84,7 @@ function blScale(food, max) {
     const c = pct(food.consumption, max);
     return '<div class="bl-scale">' +
         '<div class="bl-deficit" style="width:' + c + '%"></div>' +
-        '<div class="bl-surplus" style="left:' + c + '%;width:' + (100 - c) + '%"></div>' +
+        '<div class="bl-surplus" style="left:' + c + '%;width:' + (CONFIG.UI.PERCENT - c) + '%"></div>' +
         '<div class="bl-center" style="left:' + c + '%"></div>' +
         '<div class="bl-marker" style="left:' + pct(food.produced, max) + '%"></div>' +
         '</div>';
@@ -136,12 +136,12 @@ function donutFoodPct(foodCap) {
 // v12.475: stickCons — pre-computed из food.stickConsumption (или live stickConsumption())
 function donutWoodPct(foodPercent, stickCons) {
     if (stickCons === undefined) stickCons = stickConsumption();
-    return Math.min(100 - foodPercent, (stickCons / Math.max(1, state.people)) * 100);
+    return Math.min(CONFIG.UI.PERCENT - foodPercent, (stickCons / Math.max(1, state.people)) * CONFIG.UI.PERCENT); // v12.554 (task 135): 100 → CONFIG.UI.PERCENT
 }
 
 // donutGradient — conic-gradient: еда/дерево/фон (математика 1:1 из renderDonut)
 function donutGradient(foodPercent, woodPercent) {
-    return `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% 100%)`;
+    return `conic-gradient(#4aff8a 0% ${foodPercent}%, #2a4a2a ${foodPercent}% ${foodPercent + woodPercent}%, #1a1a2e ${foodPercent + woodPercent}% ${CONFIG.UI.PERCENT}%)`; // v12.554 (task 135): 100% → CONFIG.UI.PERCENT
 }
 
 // v12.475: stickCons — pre-computed из food.stickConsumption (или live stickConsumption())

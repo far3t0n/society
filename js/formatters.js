@@ -16,7 +16,8 @@ function fmtNet(n) { return n.toFixed(CONFIG.UI.DECIMALS_NET); }
 function fmtFloor(n) { return String(Math.floor(n)); }
 
 // v11.2 (refactor-balance-inline-pct): clamp-pct — одна формула (CODING_RULES 3): 6 мест (blScale ×2, tick-delta ×4)
-const pct = (v, max) => Math.max(0, Math.min(100, (v / max) * 100));
+// v12.554 (task 135): 100 → CONFIG.UI.PERCENT (магическое число → config, CODING_RULES 10)
+const pct = (v, max) => Math.max(0, Math.min(CONFIG.UI.PERCENT, (v / max) * CONFIG.UI.PERCENT));
 
 // v12.400 (optimize-formatters-dom-cache): DOM-кэш для frequently-used ID
 // getElementById вызывается многократно (каждый тик, каждый клик слайдера), но ID статичны.

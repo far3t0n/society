@@ -74,7 +74,7 @@ function renderCoreScience() {
 function renderCoreEquipment(stickCons) {
     if (stickCons === undefined) stickCons = stickConsumption();
     const eq = stickCons / Math.max(1, state.people);
-    const eqPct = Math.round(pct(eq * 100, 100)); // v11.48: pct — единая точка (refactor-pct-dup)
+    const eqPct = Math.round(pct(eq * CONFIG.UI.PERCENT, CONFIG.UI.PERCENT)); // v11.48: pct — единая точка (refactor-pct-dup); v12.554 (task 135): 100 → CONFIG.UI.PERCENT
     const stEl = coreEl('stickTicks', 'renderCoreEquipment'); // v12.441: кэш
     stEl.textContent = eqPct + '%';
     const eqFill = coreEl('eqFill', 'renderCoreEquipment'); // v12.441: кэш

@@ -1,27 +1,6 @@
 {
   "queue": [
     {
-      "id": 133,
-      "file": "/home/u/society/tasks/task_133.md",
-      "title": "docs-architecture-sync-v12.553",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 134,
-      "file": "/home/u/society/tasks/task_134.md",
-      "title": "audit-coding-rules-length",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 135,
-      "file": "/home/u/society/tasks/task_135.md",
-      "title": "audit-magic-numbers",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 136,
       "file": "/home/u/society/tasks/task_136.md",
       "title": "audit-dead-code",
