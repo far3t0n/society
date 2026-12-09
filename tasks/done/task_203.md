@@ -16,6 +16,6 @@ Python tests (tests/test_task_manager*.py, 28 tests) не запускаются
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 06:41

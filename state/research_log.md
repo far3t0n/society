@@ -828,3 +828,34 @@ PICK_TASK — task 201 (fix-deploy-state-sync, P2): highest priority (deploy dri
 
 ### Next
 PICK_TASK — task 202 (remove-vestigial-deploy-git, P2): highest priority (deploy safety, nested repo is a landmine)
+
+## 2026-12-09 06:45 UTC - TASK 202: remove-vestigial-deploy-git
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT
+**Task:** 202 (remove-vestigial-deploy-git)
+**Duration:** ~120s
+
+### Motivation
+Research (post-201 audit) нашёл nested .git в /tmp/far3t0n.github.io/society/. 
+Это 38MB, 14 commits behind origin/main, 114 dirty files. Parent repo (/tmp/far3t0n.github.io) уже трекает society/ файлы, nested repo создаёт confusion и дублирование.
+
+### Actions
+1. **Удалил nested .git:**
+   - `mv /tmp/far3t0n.github.io/society/.git /tmp/society_git_trash_202`
+   - Освободил 38MB, убрал ambiguity
+
+2. **Синхронизировал state/**:
+   - cp current_task.json, research_log.md, task_queue.json из source в deploy
+   - verify_deploy.sh теперь PASS
+
+3. **Верификация:**
+   - `bash scripts/verify_deploy.sh` → exit 0, "Deploy is in sync with source"
+   - Parent repo status: clean (только state/ files modified)
+
+### Findings
+- Nested .git был vestigial после task 195 (unify-deploy-gitignore-sync), который сделал .gitignore зеркалом
+- 14 commits behind = nested repo никогда не пуллился после task 193
+- 114 dirty files = nested repo не синхронизировался с parent repo
+
+### Next
+PICK_TASK: взять задачу 203 (integrate-python-tests) или 204 (add-pyc-to-gitignore)

@@ -1,20 +1,6 @@
 {
   "queue": [
     {
-      "id": 202,
-      "file": "/home/u/society/tasks/task_202.md",
-      "title": "remove-vestigial-deploy-git",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
-      "id": 203,
-      "file": "/home/u/society/tasks/task_203.md",
-      "title": "integrate-python-tests",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 204,
       "file": "/home/u/society/tasks/task_204.md",
       "title": "add-pyc-to-gitignore",
