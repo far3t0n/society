@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 185,
-      "file": "/home/u/society/tasks/task_185.md",
-      "title": "cleanup-untracked-scripts",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 186
 }

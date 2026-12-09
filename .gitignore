@@ -17,3 +17,8 @@ scripts/gpu_check.sh
 !/CODING_RULES.md
 !/TODO.md
 !/architecture.md
+
+# Root-level Python scripts (except task_manager.py and compact_context.py)
+/*.py
+!/task_manager.py
+!/compact_context.py

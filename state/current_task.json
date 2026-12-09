@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 184,
-    "file": "/home/u/society/tasks/task_184.md",
-    "title": "docs-scienceRate-formula-sync",
-    "priority": "P2",
+    "id": 185,
+    "file": "/home/u/society/tasks/task_185.md",
+    "title": "cleanup-untracked-scripts",
+    "priority": "P3",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T05:24:09.252582"
+  "last_updated": "2026-12-09T05:27:03.879193"
 }
