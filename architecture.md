@@ -163,6 +163,8 @@ gameTick():
 - **v12.588** — scripts/run_all_tests.sh (task 203): unified JS+Python runner, bump version
 - **v12.589** — add *.pyc to .gitignore (task 204): bytecode артефакты исключены из репозитория
 - **v12.590** — task 205: changelog sync v12.586-589 + footer v12.589, header/footer == config.js VERSION
+- **v12.591** — task 207: cleanup-unused-scripts (commit d2fa6b0)
+- **v12.592** — task 206: refactor-taskmanager-long-funcs (commit a2404c1)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -170,4 +172,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.590)
+*Документация обновлена: 2026-12-09 (v12.592)
