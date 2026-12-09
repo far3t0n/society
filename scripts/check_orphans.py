@@ -15,7 +15,7 @@ import re, glob, os, sys
 
 os.chdir('/home/u/society')
 
-EXCLUDED = {'run-all.js', 'test_env.js', 'dom_smoke.js', 'bug-detector.js', 'sim_env.js'}
+EXCLUDED = {'run-all.js', 'test_env.js', 'sim_env.js'}
 
 
 def parse_files_array(src: str) -> list:

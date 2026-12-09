@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 158,
-      "file": "/home/u/society/tasks/task_158.md",
-      "title": "fix-check-orphans-excluded",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 159,
       "file": "/home/u/society/tasks/task_159.md",
       "title": "cleanup-tests-dir-stray-files",
