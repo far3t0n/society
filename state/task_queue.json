@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 260,
-      "file": "/home/u/society/tasks/task_260.md",
-      "title": "docs-index-html-565-sync",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 261
 }
