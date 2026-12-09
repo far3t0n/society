@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 3
+  "queue": [
+    {
+      "id": 125,
+      "file": "/home/u/society/tasks/task_125.md",
+      "title": "test-complete-task-isolation",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 126
 }
