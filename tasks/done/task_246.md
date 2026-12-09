@@ -16,6 +16,6 @@ Deploy repo has 1 unpushed commit f96f4c5. GitHub Pages serves stale version. Pu
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P1
 ## Создано: 2026-12-09 09:55
