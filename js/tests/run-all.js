@@ -361,6 +361,8 @@ const files = ['bug-detector.js','foodcap_cache_invalidation.js', 'smoke.js','hi
 'test-tickcycle-direct-boundary.js',
 // v12.622 (task 291): test_bindWorkerSlider — прямые unit-тесты bindWorkerSlider D1-D13
 'test_bindWorkerSlider.js',
+// v12.631 (task 335): actions_negative_people — clampRoles/killDeficit при people=-10, -100
+'actions_negative_people.js',
 ];
 let pass = 0, fail = 0, failedFiles = [];
 

@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.630',       // v12.630 (task-333): API_REFERENCE.md — добавлен js/tickdelta.js facade, модули 22→23
+    VERSION: 'v12.631',       // v12.631 (task-335): actions_negative_people.js — clampRoles/killDeficit при people<0 (30 тестов)
 
     // Еда + рост
     FOOD: {

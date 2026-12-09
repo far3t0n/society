@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T15:27:12.458992"
+  "current_task": {
+    "id": 335,
+    "file": "/home/u/society/tasks/task_335.md",
+    "title": "test-actions-negative-people",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T15:29:02.728281"
 }

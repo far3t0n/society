@@ -41,13 +41,6 @@
       "block_reason": "No drift: 339 files[] + 5 EXCLUDED = 344? No \u2014 342 disk = 339 in files + 3 EXCLUDED (run-all.js, test_env.js, sim_env.js). dom_smoke.js \u0438 bug-detector.js \u0432 EXCLUDED \u043d\u043e \u0442\u0430\u043a\u0436\u0435 \u0432 files[]? \u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c: dom_smoke.js is in files[] (v12.336), bug-detector.js in files[] (v12.536). So EXCLUDED=5 but 2 of them are ALSO in files[] \u2192 double-count. Real: 339 + 3 (run-all, test_env, sim_env) = 342. check_orphans says disk:341 \u2014 off by 1 (bug-report.json counted?). No action needed \u2014 0 orphans confirmed."
     },
     {
-      "id": 335,
-      "file": "/home/u/society/tasks/task_335.md",
-      "title": "test-actions-negative-people",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 336,
       "file": "/home/u/society/tasks/task_336.md",
       "title": "test-buy-functions-fractional-inputs",
