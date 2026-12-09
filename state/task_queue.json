@@ -1,12 +1,33 @@
 {
   "queue": [
     {
-      "id": 240,
-      "file": "/home/u/society/tasks/task_240.md",
-      "title": "fix-deploy-sync",
+      "id": 241,
+      "file": "/home/u/society/tasks/task_241.md",
+      "title": "docs-architecture-changelog-sync",
       "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 242,
+      "file": "/home/u/society/tasks/task_242.md",
+      "title": "research-log-rotation",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 243,
+      "file": "/home/u/society/tasks/task_243.md",
+      "title": "test-resetCycle-helpers",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 244,
+      "file": "/home/u/society/tasks/task_244.md",
+      "title": "docs-coderrules-test-count-sync",
+      "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 241
+  "next_id": 245
 }

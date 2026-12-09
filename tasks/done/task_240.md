@@ -15,6 +15,6 @@ Deploy repo /tmp/far3t0n.github.io: untracked test_task_manager_add_task.js + mo
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 09:28

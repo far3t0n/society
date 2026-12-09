@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 239,
-    "file": "/home/u/society/tasks/task_239.md",
-    "title": "refactor-resetTickCycle-length",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T09:31:11.344776"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T09:34:20.427715"
 }

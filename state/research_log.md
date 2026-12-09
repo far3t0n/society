@@ -1112,3 +1112,61 @@ Version v12.602. Source repo: committed (HEAD=cf8e019). Deploy: 2 untracked + mo
 ### Next
 PICK_TASK — task 240 (fix-deploy-sync, P2) или task 239 (refactor-resetTickCycle-length, P3).
 Рекомендация: task 240 (P2, блокирует live site sync, быстрый фикс).
+
+## 2026-12-09 09:35 UTC — RESEARCH: post-240 audit (queue пуст, next_id=241)
+
+**Phase:** RESEARCH (queue пуста после task 240 complete, next_id=241)
+
+### Context
+Tasks 239-240 завершены (resetTickCycle refactor + deploy-sync). Version v12.603. 
+Source repo: git status показывает M state/* + R tasks/ (task 239/240 → done/). 
+Deploy repo: sync OK (verify_deploy.sh PASS).
+
+### Findings
+
+1. **architecture.md: 3 бага (P2)**
+   - Строка 195 footer: "Документация обновлена (v12.602)" при header v12.603 — рассинхрон
+   - Строка 196: дубль changelog-записи v12.602 (task 234), идентична строке 186
+   - Отсутствуют записи v12.603 (task 239 resetTickCycle refactor) и task 240 (deploy-sync) в changelog
+   - Precedent: tasks 193/222 — тот же класс бага (docs-sync)
+   - Decision: created task 241 (docs-architecture-changelog-sync, P2)
+
+2. **research_log.md: 1114 строк (превышение порога 1000)**
+   - Archive: 1854 строки. Ротация не сделана >1 прогона.
+   - Precedent: task 190 — ротация 76KB→33KB (2026-12-09 07:46)
+   - Нужна автоматизация: скрипт или проверка в verify_deploy.sh
+   - Decision: created task 242 (research-log-rotation, P3)
+
+3. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, проверено в этом прогоне)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 325 entries parsed)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - audit_untested_funcs.py: 2 untested (resetCycleAnim, resetCycleStyle из task 239)
+   - Decision: created task 243 (test-resetCycle-helpers, P3)
+
+4. **VERSION sync: ✅**
+   - config.js: v12.603
+   - architecture.md header: v12.603 (строка 5)
+   - architecture.md footer: v12.602 (строка 195) — **stale** (см. finding 1)
+   - index.html cache-bust: ?v=v12.603 (23 скрипта, sync_cache_bust.py --check PASS)
+
+5. **CODING_RULES vs architecture: test count mismatch (P3)**
+   - CODING_RULES.md:71: "327 файлов"
+   - architecture.md:74: "324 тестовых файлов"
+   - Реально: 328 (ls js/tests/*.js | wc -l)
+   - Decision: created task 244 (docs-coderrules-test-count-sync, P3)
+
+6. **Deploy repo: синхронизирован**
+   - verify_deploy.sh: git sync OK, no unpushed, not behind origin/main
+   - Diff: state/current_task.json (M) — не критично, будет синхронизирован в следующем COMMIT
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Созданы tasks 241-244 (docs-sync, log-rotation, test-coverage, test-count-sync)
+- Audit завершён: код чист, тесты зелёные, VERSION header/footer рассинхронизированы (finding 1)
+
+### Next
+PICK_TASK — task 241 (docs-architecture-changelog-sync, P2). 
+Рекомендация: исправить footer + добавить changelog v12.603 (быстрый фикс, 5 минут).
