@@ -1,7 +1,6 @@
-// v12.79: computeFood boundary-тесты — T1-T7.
-// computeFood (state.js) — единая точка: production → consumption → netSurplus.
-// F-серия (foodcap_v2) покрывает cap-формулу; killdeficit/growth — порядок после computeFood.
-// Здесь — сам computeFood: cap-wall, netSurplus-формула, monotonicity, stick-bonus.
+// v12.607 (task 247): computeFood boundary-тесты — T8-T12 (people=0, terr=0/yld=0, p>1000, negative surplus).
+// T1-T7 (v12.79): cap-wall, netSurplus-формула, monotonicity, stick-bonus.
+// Код игры НЕ тронут — только тестовое покрытие.
 const { makeAPI } = require('./test_env.js');
 const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, CONFIG: () => CONFIG, EPS: () => CONFIG.UI.EPSILON, computeFood, getLaborEff, foodCapSlots }');
 
@@ -104,6 +103,59 @@ function check(name, cond) {
         if (Math.abs(f.eff - expect) > EPS) { console.log('  T7 lit=' + lit + ' eff=' + f.eff); break; }
     }
     check('T7: eff(lit) = 1 + lit×0.01 (0/1/400)', true);
+}
+
+// T8: people=0, eff=0, cap=0 (terr=0, yld=0) — минимальное состояние (task 247)
+{
+    // p=0 → produced=0, consumption=0, net=0
+    API.setState({ ...API.DEFAULT(), people: 0, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    const f = API.computeFood();
+    check('T8a: p=0 → produced=0', Math.abs(f.produced) < EPS);
+    check('T8b: p=0 → consumption=0', Math.abs(f.consumption) < EPS);
+    check('T8c: p=0 → net=0', Math.abs(f.netSurplus) < EPS);
+    check('T8d: terr=0 yld=0 → cap=TERR.BASE(120)', f.cap === 120);
+}
+
+// T9: cap=0 scenario — terr=0, yld=0, people=50 → produced=min(120,50)=50, net=0
+{
+    API.setState({ ...API.DEFAULT(), people: 50, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    const f = API.computeFood();
+    check('T9a: p=50 terr=0 yld=0 → produced=50 (raw<cap)', Math.abs(f.produced - 50) < EPS);
+    check('T9b: p=50 terr=0 yld=0 → net=0 (balanced)', Math.abs(f.netSurplus) < EPS);
+}
+
+// T10: very large people (1001, 2000) — wall, produced=cap, consumption=p (task 247)
+{
+    // p=1001, terr=0 (cap=120), eff=1 → produced=120, consumption=1001, net=120-1001=-881
+    API.setState({ ...API.DEFAULT(), people: 1001, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    const f = API.computeFood();
+    check('T10a: p=1001 terr=0 → produced=120 (wall)', f.produced === 120);
+    check('T10b: p=1001 → consumption=1001', Math.abs(f.consumption - 1001) < EPS);
+    check('T10c: p=1001 → net=-881', Math.abs(f.netSurplus - (120 - 1001)) < EPS);
+    // p=2000, yld=10 (cap=132) → produced=132, consumption=2000
+    API.setState({ ...API.DEFAULT(), people: 2000, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 10 });
+    const f2 = API.computeFood();
+    const cap2 = 120 * (1 + 10 * 0.01); // 132
+    check('T10d: p=2000 yld=10 → produced=132 (wall)', Math.abs(f2.produced - cap2) < EPS);
+    check('T10e: p=2000 yld=10 → net=132-2000=-1868', Math.abs(f2.netSurplus - (cap2 - 2000)) < EPS);
+}
+
+// T11: negative surplus — p=150, cap=120 → produced=120, consumption=150, net=-30 (task 247)
+{
+    API.setState({ ...API.DEFAULT(), people: 150, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
+    const f = API.computeFood();
+    check('T11a: p=150 cap=120 → produced=120 (capped)', f.produced === 120);
+    check('T11b: p=150 → consumption=150', Math.abs(f.consumption - 150) < EPS);
+    check('T11c: p=150 → net=-30 (deficit)', Math.abs(f.netSurplus - (-30)) < EPS);
+}
+
+// T12: cap сterr=5, yld=20 → cap=370×1.20=444 (task 247)
+{
+    API.setState({ ...API.DEFAULT(), people: 300, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 5, yieldLevel: 20 });
+    const f = API.computeFood();
+    const expectedCap = (120 + 5 * 50) * (1 + 20 * 0.01); // 444
+    check('T12a: terr=5 yld=20 → cap=444', Math.abs(f.cap - expectedCap) < EPS);
+    check('T12b: p=300 terr=5 yld=20 → produced=300 (raw<cap)', Math.abs(f.produced - 300) < EPS);
 }
 
 console.log(failures === 0 ? 'ALL PASS (computeFood)' : failures + ' FAILURES');
