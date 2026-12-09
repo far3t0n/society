@@ -8,13 +8,6 @@
       "status": "blocked"
     },
     {
-      "id": 222,
-      "file": "/home/u/society/tasks/task_222.md",
-      "title": "docs-changelog-v12596-gap",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 223,
       "file": "/home/u/society/tasks/task_223.md",
       "title": "fix-taskmanager-block-queue-items",

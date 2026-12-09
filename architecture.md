@@ -168,7 +168,9 @@ gameTick():
 - **v12.593** — task 213: verify_deploy.sh __pycache__ exclude
 - **v12.594** — task 213: verify_deploy.sh __pycache__ exclude
 - **v12.595** — task 214: compact_context refactor
-- **v12.597** — task 215: task_manager refactor add_task/register_existing_tasks
+- **v12.596** — task 215: task_manager refactor add_task/register_existing_tasks
+- **v12.597** — task 219: refactor-taskmanager-print-usage (_print_usage → _print_commands + _print_usage)
+- **v12.598** — task 220: fix deploy-sync v12.597
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
