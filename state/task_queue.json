@@ -1,14 +1,10 @@
 {
   "queue": [
     {
-      "id": 1,
-      "status": "pending"
-    },
-    {
-      "id": 148,
-      "file": "/home/u/society/tasks/task_148.md",
-      "title": "audit-blocked-tasks",
-      "priority": "P2",
+      "id": 137,
+      "file": "/home/u/society/tasks/task_137.md",
+      "title": "refactor-main-init",
+      "priority": "P3",
       "status": "pending"
     }
   ],

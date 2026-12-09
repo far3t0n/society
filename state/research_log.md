@@ -296,3 +296,64 @@ PICK_TASK — task 145 (cache-bust sync) first, then task 146 (docs sync)
 
 ### Next
 PICK_TASK — task 147 (fix-python-tests) first, затем 148 (audit-blocked)
+
+## 2026-12-09 02:41 UTC - TASK 148: audit-blocked-tasks COMPLETED
+
+**Task:** 148 (audit-blocked-tasks, P2)
+**Duration:** ~120s
+**Status:** COMPLETED
+
+### Motivation
+7 задач в tasks/done/blocked/ без понятных причин блокировки. Нужно определить: актуальны ли, можно ли разблокировать или архивировать.
+
+### Audit Results
+
+1. **task_099** (fix-foodcap-var-to-const)
+   - Status: ARCHIVED
+   - Reason: var в foodcap.js intentional (v12.480 comment: test_env.js double-load → SyntaxError с let)
+   - Action: moved to tasks/archive/
+
+2. **task_120** (refactor-fmttick-split)
+   - Status: COMPLETED (already done)
+   - Reason: fmtTick уже разбит на fmtTickFractional/fmtTickInteger (v12.548)
+   - Action: moved to tasks/done/
+
+3. **task_123** (test-fmttick-boundary)
+   - Status: COMPLETED (tests exist)
+   - Reason: boundary tests уже есть: fmttick_boundary.js, test_fmttick_subfuncs_boundary.js
+   - Action: moved to tasks/done/
+
+4. **task_125** (test-complete-task-isolation)
+   - Status: COMPLETED (tests exist)
+   - Reason: tests/test_task_manager_complete.py уже покрывает complete_task() isolation
+   - Action: moved to tasks/done/
+
+5. **task_137** (refactor-main-init)
+   - Status: VALID (unblocked)
+   - Reason: flashTickPanel (27 lines total, 17 code) и tickFlash (22 lines total, 8 code) — всё ещё >20 строк если считать comments
+   - Action: unblocked → queue (P3 priority)
+
+6. **task_138** (refactor-ui-updateui)
+   - Status: COMPLETED (already refactored)
+   - Reason: updateUI теперь 8 lines (было 22, уже разбит)
+   - Action: moved to tasks/done/
+
+7. **task_139** (refactor-tickdelta-render)
+   - Status: COMPLETED (already refactored)
+   - Reason: renderTickDelta теперь 10 lines (было 22, уже разбит)
+   - Action: moved to tasks/done/
+
+### Actions
+- task_099 → tasks/archive/ (invalid)
+- task_120, 123, 125, 138, 139 → tasks/done/ (completed)
+- task_137 → tasks/ + queue (unblocked, P3)
+- task_148 → tasks/done/ (audit completed)
+- research_log.md updated
+- state/current_task.json → phase=COMMIT
+
+### Next
+COMMIT — task 148 done, но нужно:
+1. Git commit изменений (moved files, queue update)
+2. Deploy? (нет, это только task management)
+3. Перейти в PICK_TASK (task 137 в очереди)
+

@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T02:38:42.429297"
+  "current_task": {
+    "id": 148,
+    "file": "/home/u/society/tasks/task_148.md",
+    "title": "audit-blocked-tasks",
+    "priority": "P2",
+    "status": "completed"
+  },
+  "phase": "COMMIT",
+  "last_updated": "2026-12-09T02:41:18.981571"
 }
