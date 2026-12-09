@@ -78,6 +78,20 @@ class TaskManager:
 ## Создано: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 """
 
+    def _make_task_entry(self, task_id, file_path, title, priority):
+        """Создать dict для task очереди"""
+        return {
+            "id": task_id,
+            "file": str(file_path),
+            "title": title,
+            "priority": priority,
+            "status": "pending"
+        }
+
+    def _append_task_to_queue(self, queue_data, task_id, file_path, title, priority):
+        """Добавить task entry в очередь"""
+        queue_data["queue"].append(self._make_task_entry(task_id, file_path, title, priority))
+
     def add_task(self, title, description, priority="P2", steps=None):
         """Добавить задачу в очередь"""
         queue_data = self.load_queue()
@@ -91,13 +105,7 @@ class TaskManager:
         with open(task_file, 'w') as f:
             f.write(content)
 
-        queue_data["queue"].append({
-            "id": task_id,
-            "file": str(task_file),
-            "title": title,
-            "priority": priority,
-            "status": "pending"
-        })
+        self._append_task_to_queue(queue_data, task_id, task_file, title, priority)
         queue_data["next_id"] += 1
 
         self.save_queue(queue_data)
@@ -135,13 +143,7 @@ class TaskManager:
                 continue
 
             title, priority = self._parse_task_file(task_file)
-            queue_data["queue"].append({
-                "id": task_id,
-                "file": str(task_file),
-                "title": title,
-                "priority": priority,
-                "status": "pending"
-            })
+            self._append_task_to_queue(queue_data, task_id, task_file, title, priority)
 
         self._update_next_id(queue_data)
         self.save_queue(queue_data)
