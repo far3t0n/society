@@ -6,8 +6,10 @@
 SOURCE_DIR="/home/u/society"
 DEPLOY_DIR="/tmp/far3t0n.github.io/society"
 
-# Директории для проверки (исключая .git, logs, tasks)
-CHECK_DIRS="js index.html architecture.md CODING_RULES.md"
+# Директории для проверки. tasks/scripts/research/state — tracked в deploy git (task 195
+# сделал .gitignore зеркалом), значит копии ОБЯЗАНЫ совпадать; verify раньше их не видел
+# и пропускал drift (мёртвые task-файлы, stale state). logs/ и node_modules/ не проверяем.
+CHECK_DIRS="js tasks scripts state research index.html architecture.md CODING_RULES.md"
 
 echo "=== Deploy Verification ==="
 echo "Source: $SOURCE_DIR"

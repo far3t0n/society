@@ -133,3 +133,4 @@ if (population > FOOD_CAP) { /* ... */ }
 
 ## Скрипты
 24. **scripts/sync_cache_bust.py** — синхронизация ?v= в index.html с CONFIG.VERSION. Использовать после каждого bump VERSION. Pre-commit hook вызывает --check автоматически.
+25. **Deploy-копии tasks/, scripts/, research/, state/ обязательны.** Deploy git (/tmp/far3t0n.github.io) трекает эти директории (task 195: .gitignore — зеркало source). После cp в deploy — гонять `bash scripts/verify_deploy.sh`: он сверяет js, tasks/, scripts/, state/, research/ + git sync (unpushed/behind). Не синхронизировать = deploy репо отстаёт молча.

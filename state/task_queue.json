@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 196,
-      "file": "/home/u/society/tasks/task_196.md",
-      "title": "remove-duplicate-archive-tar-gz",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 197,
-      "file": "/home/u/society/tasks/task_197.md",
-      "title": "verify-deploy-catch-tasks-scripts-drift",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 198
 }

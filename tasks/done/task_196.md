@@ -17,6 +17,6 @@ tasks/done_archive_2026-12-08.tar.gz (97 .md файлов, 40K) и tasks/done_ol
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 06:12
