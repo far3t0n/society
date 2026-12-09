@@ -1,11 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 154,
-      "file": "tasks/task_154.md",
-      "title": "research-visual-core",
-      "status": "pending"
-    }
-  ],
-  "next_id": 155
+  "queue": [],
+  "next_id": 156
 }

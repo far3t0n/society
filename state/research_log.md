@@ -590,3 +590,29 @@ PICK_TASK — task 151 (fix-block-task-test, P1) first
 **Итог:** 1 задача закрыта за 1 прогон, удалён дубликат кода (3 файла → 0)
 
 **Следующая фаза:** RESEARCH (очередь пуста)
+
+### Прогон 2026-12-09 03:20 UTC (RESEARCH, после task 152/153)
+
+**Фаза:** RESEARCH (очередь пуста, next_id=155)
+
+**Находки:**
+1. scripts/ — 29 .py файлов, 5+ одноразовых create_tasks_*.py скриптов (дубли паттерна)
+2. Task 154 (research-visual-core) — BLOCKED (геймдизайн, требует user approval)
+3. Task 152 закрыт: check_long_functions.py → единая точка, 3 дубля удалены
+4. Task 153 закрыт: architecture.md footer + changelog sync
+
+**Создано задач:** 0 (очередь пуста, task 154 blocked)
+
+**Следующая фаза:** RESEARCH (продолжить) или создать новую задачу для cleanup scripts/
+
+### Прогон 2026-12-09 03:21 UTC (RESEARCH → task 155 created)
+
+**Фаза:** RESEARCH → создали task 155
+
+**Находки:**
+1. scripts/ — 27 .py файлов, 10+ одноразовых create_tasks_*.py (дубли)
+2. Task 155 создана: cleanup-scripts-dir (P3) — перенести одноразовые скрипты в archive/
+
+**Создано задач:** 1 (task 155)
+
+**Следующая фаза:** PICK_TASK — взять task 155
