@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 242,
-      "file": "/home/u/society/tasks/task_242.md",
-      "title": "research-log-rotation",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 243,
       "file": "/home/u/society/tasks/task_243.md",
       "title": "test-resetCycle-helpers",

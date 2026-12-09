@@ -80,6 +80,16 @@ else
     echo "✓ Deploy repo not behind origin/main"
 fi
 
+# Check 3: research_log.md size (task 242) — warning при >1000 строк
+LOG_FILE="$SOURCE_DIR/state/research_log.md"
+if [ -f "$LOG_FILE" ]; then
+    LOG_LINES=$(wc -l < "$LOG_FILE")
+    if [ "$LOG_LINES" -gt 1000 ]; then
+        echo ""
+        echo "⚠ research_log.md: $LOG_LINES lines (>1000) — run: python3 scripts/rotate_research_log.py"
+    fi
+fi
+
 echo ""
 if [ $EXIT_CODE -eq 0 ]; then
     echo "✓ Deploy is in sync with source"
