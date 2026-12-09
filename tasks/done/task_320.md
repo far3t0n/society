@@ -19,4 +19,5 @@
 
 ## Статус: in_progress (audit complete, findings in research_log.md)
 ## Приоритет: P3
+## Статус: done (2026-12-09)
 ## Создано: 2026-12-09 14:23

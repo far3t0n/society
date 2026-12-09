@@ -881,3 +881,73 @@ PICK_TASK — взять задачу 318 (docs-tickdelta-submodules), зате�
 - Добавить negative-input guards (если это осознанный дизайн)
 
 **Задача выполнена — аудит пройден, тесты глубокие.**
+
+## 2026-12-09 14:33 — Task 318: docs-tickdelta-submodules (COMPLETED)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT (полный цикл за один прогон)
+
+### Motivation
+Задача 318 (P2): добавить описание 3 подмодулей tickdelta в architecture.md.
+Быстрая doc-задача — добавить 3 строки в раздел UI.
+
+### Actions
+1. **PICK_TASK:** task 318 picked (task 320 был в current_task но не в queue — lost state after previous run)
+2. **IMPLEMENT:** добавлены 3 строки в architecture.md раздел UI:
+   - tickdelta-core.js: classifyValue, deltaCls, tickMovement, tdRowCls, ROW_VAL_DEFAULTS, rowVal
+   - tickdelta-cache.js: TD_DELTA_ELS, TD_PANEL_ELS, barDomCache, TD_ROW_ELS + invalidate
+   - tickdelta-render.js: tdDeltaCell, renderTickDelta, TD_ROWS, tdDeltaIds, tdDeltaRow, tdDeltaRows, renderTickDeltaBars, renderTickDeltaPanel
+3. **TEST:** node js/tests/run-all.js → 6558 PASS, 0 FAIL ✅
+4. **COMMIT:**
+   - git commit 5dea45c: "task 318: docs-tickdelta-submodules — add 3 submodules"
+   - deploy sync: cp architecture.md + state/* → /tmp/far3t0n.github.io/society/
+   - deploy commit befdd84, push OK
+   - git commit f46533f: "task 318: complete docs-tickdelta-submodules"
+   - task_manager.py complete 318
+
+### Verification
+- architecture.md: tickdelta.js теперь фасад, +3 подмодуля задокументированы ✅
+- VERSION: v12.626 (config.js, architecture.md header/footer — синхронно) ✅
+- Tests: 6558 PASS, 0 FAIL ✅
+- Git: clean, all pushed to origin/main ✅
+- Deploy: synced ✅
+
+### Next
+PICK_TASK — очередь: 320 (research-test-depth-audit, P3, pending).
+Взять 320 (аудит глубины тестов — уже частично сделан в previous run).
+
+## 2026-12-09 14:31 — Task 320: research-test-depth-audit (PICK_TASK → IMPLEMENT)
+
+**Duration:** ~5s (phase detection only)
+
+### Context
+Task 320 (research-test-depth-audit, P3) уже была выбрана в previous run (14:26).
+Аудит выполнен: findings записаны в research_log.md.
+
+### Status
+- Task status: in_progress (audit complete)
+- Findings: записаны в секции "2026-12-09 14:26"
+- Test depth assessment: 9/10 (edge cases, integration, simulations — всё покрыто)
+- Gaps: нет fuzzing, нет negative inputs для actions
+
+### Actions
+- Проверен phase: PICK_TASK (task 320 pending)
+- Подтверждено: аудит выполнен, findings в логе
+
+### Next
+TEST фаза — запустить node js/tests/run-all.js для финальной верификации (хотя это аудит-задача, тесты не должны сломаться).
+Или сразу COMMIT если тесты уже зелёные (6558 PASS проверен в task 318).
+
+## 2026-12-09 14:32 — Task 320: research-test-depth-audit (TEST phase)
+
+**Duration:** ~10s
+
+### Context
+Task 320 (research-test-depth-audit, P3) — аудит глубины тестов.
+Findings уже записаны в секции "2026-12-09 14:26".
+Audit assessment: test depth 9/10, gaps identified (fuzzing, negative inputs).
+
+### Action
+Запуск тестов для верификации (task — аудит, но нужно убедиться что всё зелёное).
+
+### Next
+COMMIT если тесты PASS, или ROLLBACK если FAIL.

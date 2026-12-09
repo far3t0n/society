@@ -31,13 +31,6 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Duplicate of task_301 (docs-architecture-sync-v12.624, done, commit ca3d78a). architecture.md already v12.624."
-    },
-    {
-      "id": 320,
-      "file": "/home/u/society/tasks/task_320.md",
-      "title": "research-test-depth-audit",
-      "priority": "P3",
-      "status": "pending"
     }
   ],
   "next_id": 321
