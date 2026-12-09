@@ -760,3 +760,32 @@ PICK_TASK — task 195 (unify-deploy-gitignore-sync, P2): highest priority (infr
 
 ### Next
 PICK_TASK — task 198 (cleanup-oneoff-research-findings, P3): highest priority (smallest cleanup, unblocks git hygiene)
+
+## 2026-12-09 06:33 UTC
+### Findings (RESEARCH post-200 audit, 2026-12-09 06:33 UTC)
+
+**Context:** Queue empty after task 200. Version v12.587. Source clean, tests 6306 PASS / 0 FAIL.
+
+1. **Deploy state drift (P2) — task 201 создан**
+   - verify_deploy.sh exit 1: state/current_task.json differs (deploy shows task 200 PICK_TASK, source NO_TASKS)
+   - Причина: COMMIT task 200 сделал cp в deploy, но deploy git commit для state/ пропущен
+   - Deploy repo: unpushed=0, behind=0, но working tree dirty (M state/current_task.json + task_queue.json)
+   - Fix: commit deploy state files → verify exit 0
+
+2. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL
+   - 0 dead functions, 0 untested
+   - 0 функций >20 строк, 0 TODO/FIXME/console.log в prod
+   - VERSION sync: config.js=v12.587, architecture.md=v12.587, index.html=v12.587 (23 скрипта)
+
+3. **Git: source clean, deploy dirty**
+   - Source git status: clean
+   - Deploy git status: M society/state/current_task.json, M society/state/task_queue.json
+   - Source HEAD (e93dee3) != deploy HEAD (c6bf87f) — разные repos, это нормально
+
+### Actions
+- Создана task 201 (fix-deploy-state-sync, P2)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 201 (fix-deploy-state-sync, P2): highest priority (deploy drift, verify_deploy.sh exit 1)
