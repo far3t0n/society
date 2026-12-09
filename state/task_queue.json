@@ -1,4 +1,33 @@
 {
-  "queue": [],
-  "next_id": 157
+  "queue": [
+    {
+      "id": 157,
+      "file": "/home/u/society/tasks/task_157.md",
+      "title": "fix-cache-bust-sync-v12569",
+      "priority": "P1",
+      "status": "pending"
+    },
+    {
+      "id": 158,
+      "file": "/home/u/society/tasks/task_158.md",
+      "title": "fix-check-orphans-excluded",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 159,
+      "file": "/home/u/society/tasks/task_159.md",
+      "title": "cleanup-tests-dir-stray-files",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 160,
+      "file": "/home/u/society/tasks/task_160.md",
+      "title": "docs-architecture-footer-v12568",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 161
 }
