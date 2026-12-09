@@ -28,6 +28,18 @@ check('T4: fmtTick(-1.5) → "-1.50"', API.fmtTick(-1.5) === '-1.50');
 // T5: -0.4 — отрицательное малое дробное → 2dp
 check('T5: fmtTick(-0.4) → "-0.40"', API.fmtTick(-0.4) === '-0.40');
 
+// T6: 0 — ноль → "0" (целое, не "0.00")
+check('T6: fmtTick(0) → "0"', API.fmtTick(0) === '0');
+
+// T7: -0 — минус-ноль → "0" (Math.floor(-0)=0)
+check('T7: fmtTick(-0) → "0"', API.fmtTick(-0) === '0');
+
+// T8: NaN — не-число → "NaN"
+check('T8: fmtTick(NaN) → "NaN"', API.fmtTick(NaN) === 'NaN');
+
+// T9: Infinity — бесконечность → "Infinity"
+check('T9: fmtTick(Infinity) → "Infinity"', API.fmtTick(Infinity) === 'Infinity');
+
 if (failures) { console.log(failures + ' FAIL'); process.exit(1); }
 console.log('ALL PASS');
 
@@ -50,3 +62,21 @@ check('S4: fmtFloor(2.999) → "2"', API2.fmtFloor(2.999) === '2');
 // S5: fmtFloor отрицательные — -5.0 → "-5" (целое), -5.1 → "-6"
 check('S5: fmtFloor(-5) → "-5"', API2.fmtFloor(-5) === '-5');
 check('S5: fmtFloor(-5.1) → "-6" (floor уходит вниз)', API2.fmtFloor(-5.1) === '-6');
+
+// S6: fmtNet(0) — ноль → "0.0"
+check('S6: fmtNet(0) → "0.0"', API2.fmtNet(0) === '0.0');
+
+// S7: fmtNet(NaN) — не-число → "NaN"
+check('S7: fmtNet(NaN) → "NaN"', API2.fmtNet(NaN) === 'NaN');
+
+// S8: fmtNet(Infinity) — бесконечность → "Infinity"
+check('S8: fmtNet(Infinity) → "Infinity"', API2.fmtNet(Infinity) === 'Infinity');
+
+// S9: fmtFloor(0) — ноль → "0"
+check('S9: fmtFloor(0) → "0"', API2.fmtFloor(0) === '0');
+
+// S10: fmtFloor(NaN) — не-число → "NaN"
+check('S10: fmtFloor(NaN) → "NaN"', API2.fmtFloor(NaN) === 'NaN');
+
+// S11: fmtFloor(Infinity) — бесконечность → "Infinity"
+check('S11: fmtFloor(Infinity) → "Infinity"', API2.fmtFloor(Infinity) === 'Infinity');
