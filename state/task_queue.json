@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 174,
-      "file": "/home/u/society/tasks/task_174.md",
-      "title": "deploy-repo-gitignore-bug-report",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 179,
       "file": "/home/u/society/tasks/task_179.md",
       "title": "fix-computefoodproduction-uses-foodworkers",
