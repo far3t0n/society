@@ -1,12 +1,12 @@
 {
   "queue": [
     {
-      "id": 268,
-      "file": "/home/u/society/tasks/task_268.md",
-      "title": "verify-test-count-consistency",
+      "id": 269,
+      "file": "/home/u/society/tasks/task_269.md",
+      "title": "research-fresh-audit",
       "priority": "P3",
       "status": "pending"
     }
   ],
-  "next_id": 269
+  "next_id": 270
 }
