@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 189
+  "queue": [
+    {
+      "id": 189,
+      "file": "/home/u/society/tasks/task_189.md",
+      "title": "fix-python-tests-unittest-discover",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 190,
+      "file": "/home/u/society/tasks/task_190.md",
+      "title": "cleanup-research-log-rotation",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 191,
+      "file": "/home/u/society/tasks/task_191.md",
+      "title": "remove-ignored-oneoff-scripts",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 192
 }

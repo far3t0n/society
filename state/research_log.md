@@ -1424,3 +1424,64 @@ Live site: v12.580 (OK, проверено curl). Deploy repo: clean, HEAD=4ac93
 
 ### Next
 PICK_TASK — task 186 (docs-footer-architecture-sync-v12580): docs-only, низкий риск, закрывает footer drift + changelog gaps.
+
+## 2026-12-09 05:51 UTC - RESEARCH: post-188 audit (queue empty → created tasks 189-191)
+
+**Phase:** RESEARCH (queue пуста после task 188, next_id=189)
+
+### Context
+Tasks 186-188 завершены (docs-footer-sync, bug-report-untrack, verify-deploy-git-sync). Version v12.582. Все sync: source = deploy = live (v12.582). Code clean: 6306 PASS, 0 long funcs, 0 orphans, 0 untested.
+
+### Findings
+
+1. **Python tests: unittest discover FAIL (P2, ACTIVE BUG)**
+   - `python3 -m unittest discover tests` → 2 ImportError:
+     - test_task_manager_phase.py: sys.exit(0) на уровне модуля (line 87)
+     - test_task_manager_complete.py: sys.exit(0) на уровне модуля (line ~90)
+   - При прямом запуске (`python3 tests/test_task_manager_phase.py`) → PASS (12 pass)
+   - Причина: скрипты вызывают sys.exit() при import, unittest интерпретирует как ImportError
+   - Прецедент: tests/test_task_manager.py (unittest.TestCase) работает с discover
+   - Risk: CI/workflow может пропускать python tests
+   - Создана task 189: fix-python-tests-unittest-discover
+
+2. **research_log.md вырос до 72KB (P3, hygiene)**
+   - research_log.md: 1426 строк, 72798 bytes
+   - research_log_archive.md: 16KB, последний rotation task 111 (commit b916b90, v12.518)
+   - Записи за 1 день (2026-12-09): ~40 entries
+   - Risk: log становится труднее читать, агент тратит токены на чтение старых записей
+   - Создана task 190: cleanup-research-log-rotation
+
+3. **One-off scripts не удалены (P3, cleanup incomplete)**
+   - create_urgent_fix_task.py (корень, 2.3KB) — ignored, но на диске
+   - scripts/create_task_dead_foodworkers.py (1KB) — ignored, но на диске
+   - Task 185 "закрыл" это только .gitignore-записями — файлы не удалены
+   - Risk: новый агент может запутаться (файлы есть, но ignored)
+   - Создана task 191: remove-ignored-oneoff-scripts
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 orphans, 0 broken paths (check_orphans.py: 324 entries, 324 disk files)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log в production
+   - 164 production functions, 0 untested
+   - VERSION sync: config.js = architecture.md = index.html (v12.582)
+   - Deploy sync: ✓ (verify_deploy.sh exit 0)
+
+5. **Python tests: partial**
+   - test_task_manager.py (unittest.TestCase): 4 tests PASS, discover OK
+   - test_task_manager_phase.py (script-style): 12 pass, но discover FAIL (sys.exit)
+   - test_task_manager_complete.py (script-style): 12 pass, но discover FAIL (sys.exit)
+
+6. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - 5 концепций визуального ядра + 5 концепций тик-цикла, mockups exist
+   - Статус: заблокирована до решения user
+
+### Actions
+- Созданы tasks 189-191 (unittest-discover fix P2, research-log-rotation P3, oneoff-scripts cleanup P3)
+- research_log.md обновлён (этот блок)
+- scripts/create_tasks_20261209_0551.py — generator script (untracked, не нужен в repo)
+
+### Next
+PICK_TASK — task 189 (fix-python-tests-unittest-discover, P2): highest priority (active bug, affects CI).
