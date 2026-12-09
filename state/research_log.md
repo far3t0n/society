@@ -749,3 +749,45 @@ Task 316 завершён (fix-task315-corrupted-steps), но completion не з
 
 ### Next
 PICK_TASK — очередь: 317 (test-task316-steps-join P3). Взять 317 (проверить steps parsing fix — быстро, P3).
+
+
+## 2026-12-09 14:20 — RESEARCH: post-317 audit (queue пуста, next_id=318)
+
+**Phase:** RESEARCH (очередь пуста после task 317, version v12.626)
+
+### Context
+Task 317 (test-task316-steps-join) завершён в 14:18. Version v12.626. Source repo: committed (ed1f017) + pushed. Tests: 6558 PASS.
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6558 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS, 338 entries parsed)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - audit_untested_funcs.py: 0 untested (168 production funcs)
+
+2. **Architecture.md: tickdelta подмодули не задокументированы**
+   - tickdelta.js описан как фасад (строка 21)
+   - Но 3 подмодуля (tickdelta-core.js, tickdelta-cache.js, tickdelta-render.js) не упомянуты в разделе UI
+   - v12.537 (task 101): tickdelta.js → 3 подмодуля — это было в changelog, но не в описании модулей
+
+3. **Architecture.md: footer рассинхронизирован**
+   - Header: v12.626 ✅
+   - Footer: v12.625 ❌ (строка в конце: "*Документация обновлена: 2026-12-09 (v12.625)*")
+   - Changelog: последние записи v12.625, нет v12.626 (task 316, 317)
+
+4. **Код чистый:**
+   - Нет TODO/FIXME/HACK в production JS
+   - Нет console.log
+   - Нет dead code (все функции вызываются)
+   - Нет magic numbers (все через CONFIG)
+   - Deploy synced (verify_deploy.sh PASS)
+
+### Actions
+- Созданы задачи 318-320:
+  - 318: docs-tickdelta-submodules (P2) — добавить 3 подмодуля в architecture.md
+  - 319: docs-architecture-sync-v12.626 (P2) — footer + changelog sync
+  - 320: research-test-depth-audit (P3) — аудит глубины тестов
+
+### Next
+PICK_TASK — взять задачу 318 (docs-tickdelta-submodules), затем 319 (docs-sync).
