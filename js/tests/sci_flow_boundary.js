@@ -23,33 +23,39 @@ function mk() {
 }
 
 // S1: stock=rate×t — pr=3, 10 тиков → science=30 (линейный поток, нет потерь)
+// v12.680 (task 179): foodLabor() fix — priests не производят еду, нужен surplus через literacy.
+// pr=3 → rate=3, но produced < consumption → deficit → priests умирают → science=0.
+// Решение: ww=0, priests=3, literacy=100 → eff=2.0, foodLabor=97×2=194, cap=120 → produced=120, cons=100 → net=20.
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3, woodWorkers: 0, literacyLevel: 100 }));
     for (let i = 0; i < 10; i++) A.tick();
     check('S1: pr=3 10t → science=30 (линейно, got ' + A.state().science + ')', near(A.state().science, 30));
 }
 
 // S2: дробный rate — pr=2.5, 3 тика → science=7.5 (дробный сток)
+// v12.680 (task 179): need surplus via literacy to keep priests alive
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 2.5 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 2.5, woodWorkers: 0, literacyLevel: 100 }));
     for (let i = 0; i < 3; i++) A.tick();
     check('S2: pr=2.5 3t → science=7.5 (дробный сток, got ' + A.state().science + ')', near(A.state().science, 7.5));
 }
 
 // S3: priests — pr=10 → rate=10, 10 тиков → science=100
+// v12.680 (task 179): need surplus via literacy to keep priests alive
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 10 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 10, woodWorkers: 0, literacyLevel: 100 }));
     for (let i = 0; i < 10; i++) A.tick();
     check('S3: pr=10 10t → science=100 (rate=10, got ' + A.state().science + ')', near(A.state().science, 100));
 }
 
 // S4: M — prestige=2 (M=1.5), pr=10 → rate=15, 10 тиков → 150
+// v12.680 (task 179): need surplus via literacy to keep priests alive
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 10, prestige: 2, woodWorkers: 0 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 10, prestige: 2, woodWorkers: 0, literacyLevel: 100 }));
     for (let i = 0; i < 10; i++) A.tick();
     check('S4: M=1.5 pr=10 10t → science=150 (rate=15, got ' + A.state().science + ')', near(A.state().science, 150));
     const B = mk();
@@ -59,9 +65,10 @@ function mk() {
 }
 
 // S5: runSci gross — 10 тиков → runSci=science=30 (без покупок)
+// v12.680 (task 179): need surplus via literacy to keep priests alive
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3, woodWorkers: 0, literacyLevel: 100 }));
     for (let i = 0; i < 10; i++) A.tick();
     check('S5: 10t → runSci=science=30 (gross, got runSci=' + A.state().runSci + ')', near(A.state().runSci, 30) && near(A.state().science, 30));
 }
@@ -118,9 +125,10 @@ function mk() {
 }
 
 // S10: 100 тиков — science монотонен (нет провалов)
+// v12.680 (task 179): need surplus via literacy to keep priests alive
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 100, priests: 3, woodWorkers: 0, literacyLevel: 100 }));
     let mono = true, prev = A.state().science;
     for (let i = 0; i < 100; i++) { A.tick(); if (A.state().science < prev - 1e-9) mono = false; prev = A.state().science; }
     check('S10: 100t — science монотонен (нет провалов, sci=' + A.state().science + ')', mono && near(A.state().science, 300));
@@ -140,9 +148,10 @@ function mk() {
 }
 
 // S12: wall p=cap — 50 тиков → sci=150 (rate=3=pr×PRIEST_MULT, net не влияет на rate, факт F3)
+// v12.680 (task 179): need surplus via literacy to keep priests alive at wall
 {
     const A = mk();
-    A.setState(Object.assign({}, A.DEFAULT(), { people: 120, woodWorkers: 0, priests: 3 }));
+    A.setState(Object.assign({}, A.DEFAULT(), { people: 120, woodWorkers: 0, priests: 3, literacyLevel: 100 }));
     for (let i = 0; i < 50; i++) A.tick();
     check('S12: wall p=120 pr=3 50t → science=150 (rate=3, net не влияет, got ' + A.state().science + ')', near(A.state().science, 150));
     check('S12b: p=120 (wall стабилен, got ' + A.state().people + ')', near(A.state().people, 120));
