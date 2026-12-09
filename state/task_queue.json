@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 233
+  "queue": [
+    {
+      "id": 233,
+      "file": "/home/u/society/tasks/task_233.md",
+      "title": "deploy-commit-missing-v12601",
+      "priority": "P1",
+      "status": "pending"
+    },
+    {
+      "id": 234,
+      "file": "/home/u/society/tasks/task_234.md",
+      "title": "docs-architecture-slider-modules",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 235,
+      "file": "/home/u/society/tasks/task_235.md",
+      "title": "docs-changelog-task-232",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 236
 }

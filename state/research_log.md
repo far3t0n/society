@@ -895,3 +895,65 @@ state.js (163 lines, 20 functions) остаётся без изменений. S
 
 ### Next
 PICK_TASK — очередь: task 231 (audit-ui-js-delegation), task 232 (audit-slider-split-completeness)
+
+## 2026-12-09 09:09 UTC - RESEARCH: post-232 audit (queue empty, next_id=233)
+
+**Phase:** RESEARCH (queue пуста после task 232, version v12.601)
+
+### Context
+Tasks 230-232 завершены (state.js audit, ui-js delegation audit, slider-split audit).
+Version v12.601. Source repo: clean (HEAD=4d78613, pushed). 
+Deploy repo: DIRTY (5 modified files: index.html, config.js, current_task.json, research_log.md, task_queue.json — cp сделан, commit НЕ сделан).
+
+### Findings
+
+1. **Deploy repo uncommitted (P1, ACTIVE BUG)**
+   - /tmp/far3t0n.github.io: git status показывает M society/index.html, M society/js/config.js, M society/state/*
+   - Source repo: clean (v12.601 committed + pushed, HEAD=4d78613)
+   - Deploy HEAD=0ba3010 (stale, task 229), working tree содержит v12.601 файлы
+   - Cause: task 231 COMMIT phase сделал cp в deploy, но НЕ запустил deploy_commit.sh
+   - GitHub Pages servит старую версию (deploy repo origin/main=0ba3010)
+   - Fix: created task 233 (deploy-commit-missing-v12601, P1)
+
+2. **architecture.md line 23 STALE — ссылается на несуществующий sliders.js (P2, docs drift)**
+   - Line 23: "js/sliders.js — слайдеры распределения labor: sliderSpecs(), laborTotal(), setSlider()"
+   - Reality: sliders.js УДАЛЁН (task 065/081), заменён на 3 модуля:
+     - js/slider-input.js (138 lines): laborTotal(), setSlider(), pinFood(), clampSliderValue()
+     - js/slider-render.js (133 lines): sliderSpecs(), renderSliders(), syncSlider()
+     - js/slider-cache.js: SLIDER_ROOT_CACHE, SLIDER_ELS
+   - Task 232 аудит обнаружил эту проблему (finding #4), но не исправил (audit-only task)
+   - Fix: created task 234 (docs-architecture-slider-modules, P2)
+
+3. **architecture.md changelog gap: task 232 не задокументирован (P3)**
+   - Changelog содержит записи до v12.601 (task 231, line 191)
+   - Отсутствует: task 232 (audit-slider-split-completeness) — завершён, но не записан в историю
+   - Task 232 commit 4d78613: "audit-slider-split-completeness — split verified clean, no code changes needed"
+   - Версия не bumped (audit-only), но changelog entry требуется для трассируемости
+   - Fix: created task 235 (docs-changelog-task-232, P3)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 324 test entries parsed, 326 disk files)
+   - 0 TODO/FIXME в production коде
+   - 0 console.log в production коде
+   - Test files: 327 (js/tests/*.js), production: 23 (js/*.js)
+
+5. **State files consistency: ✅ OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 233}
+   - deploy current_task.json: содержит v12.601 state (modified, не committed)
+   - deploy task_queue.json: содержит v12.601 queue (modified, не committed)
+   - Все state файлы синхронны в working tree, но deploy repo не закоммичен
+
+6. **research_log.md: 897 строк (OK, требует ротации при >1000)**
+   - Archive: 1854 строк (research_log_archive.md)
+   - Log manageable, ротация не требуется
+
+### Tasks created
+- **Task 233 (P1):** deploy-commit-missing-v12601 — commit + push в /tmp/far3t0n.github.io (sync v12.601)
+- **Task 234 (P2):** docs-architecture-slider-modules — обновить architecture.md line 23 (sliders.js → 3 модуля)
+- **Task 235 (P3):** docs-changelog-task-232 — добавить changelog entry для task 232
+
+### Next
+PICK_TASK — взять task 233 (deploy sync, P1, блокирует live site)
