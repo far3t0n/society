@@ -2,9 +2,9 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.627 (единая точка: js/config.js VERSION)
+- **Версия:** v12.628 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
-- **JS-файлы:** 23 (production), 341 (tests)
+- **JS-файлы:** 23 (production), 342 (tests)
 - **Тесты:** 6590 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
@@ -75,7 +75,7 @@ gameTick():
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/bug-detector.js** — fuzzing + invariants (500 seeds × 20 ticks, < 0.1s, в suite с v12.536)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 341 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 342 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
@@ -90,6 +90,7 @@ gameTick():
 - CONFIG.UI.EPSILON — floating-point epsilon
 - sciCost() — единая формула стоимости апгрейдов
 - computeFood() — единая точка surplus-математики
+- nextTarget() — единая точка прогресс-бара
 
 ### 2. Guard-throw (CODING_RULES 12)
 - function coreEls(): if (!people) throw new Error('coreEls: нет #people') — кэш DOM с явной ошибкой
@@ -212,7 +213,8 @@ gameTick():
 - **v12.625** — task 312: cleanup-blocked-task-files — mv 287,288,297,299 → done/blocked/ + tasks 312-315 created (commit 90e2145)
 - **v12.625** — task 313: cleanup-deploy-stale-files — removed 16 stale deploy files, deploy synced (commit eb67d60)
 - **v12.626** — task 316: fix-task316-corrupted-steps + task 317: test-task316-steps-join (commits 6b43e7d, 3c4862a, ed1f017)
-- **v12.627** — task 324: docs-api-reference — API_REFERENCE.md generated (4 modules, 11 exports), test count 6590
+- **v12.627** — task 324: docs-api-reference — API_REFERENCE.md generated (21 modules, 168 exports), test count 6590
+- **v12.628** — task 328: docs-architecture-api-ref-sync — test count 341→342, nextTarget() added to единая точка
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -220,4 +222,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.627)*
+*Документация обновлена: 2026-12-09 (v12.628)*
