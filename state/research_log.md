@@ -893,3 +893,59 @@ Task 164 completed (cleanup bump-deploy.sh). Version v12.572. Queue empty, block
 
 ### Next
 PICK_TASK — task 165 (fix-cache-bust-sync-v12573, P1) first
+
+## 2026-12-09 04:18 UTC - RESEARCH: Post-v12.575 audit
+
+**Phase:** RESEARCH (queue empty after task 167, next_id=168)
+
+### Context
+Task 167 completed (docs-architecture-footer-sync). Version v12.575. Queue empty. 
+Recent work: cache-bust guard (task 166), changelog fixes (tasks 162-163), cleanup (task 164).
+
+### Findings
+
+1. **Code quality: ✅ чистый код**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX в production
+   - 0 console.log в production
+   - 6306 тестов PASS, 0 FAIL
+   - 164 production functions, все покрыты тестами
+   - 26 test files в js/tests/
+
+2. **VERSION sync: ✅ согласовано**
+   - config.js: v12.575
+   - architecture.md footer: v12.575
+   - index.html cache-bust: v12.575 (все 23 скрипта)
+   - cache-bust guard: активен (task 166, sync_cache_bust.py + pre-commit hook)
+
+3. **Cache-bust guard: ✅ работает**
+   - Task 166 создал automated sync (sync_cache_bust.py)
+   - Pre-commit hook проверяет синхронизацию
+   - Test cache_bust_sync_boundary.js PASS
+   - Класс бага закрыт (5 случаев за день → 0 после guard)
+
+4. **Task 154 (research-visual-core) — BLOCKED**
+   - Геймдизайн, требует user approval (CODING_RULES 17)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры
+   - Статус: заблокирована до решения user
+
+5. **Documentation: ✅ полная**
+   - architecture.md: актуален, v12.575
+   - CODING_RULES.md: 16 правил, включая rule 16 (cache-bust guard)
+   - research_log.md: 43KB истории
+   - Все изменения задокументированы в changelog
+
+6. **Potentially missing: automated deploy verification**
+   - Deploy копирование в /tmp/far3t0n.github.io/society/ не верифицируется
+   - Можно создать скрипт для проверки консистентности deploy
+   - Приоритет: P3 (nice-to-have, не критично)
+
+### Actions
+- research_log.md обновлён
+- Задач не создано (код чистый, очередь пуста, blockers ясны)
+
+### Next
+Ожидание новых задач от user или разблокировка task 154. 
+Система в стабильном состоянии: все тесты PASS, документация актуальна, cache-bust guard работает.

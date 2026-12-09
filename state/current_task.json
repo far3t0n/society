@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 167,
-    "file": "/home/u/society/tasks/task_167.md",
-    "title": "docs-architecture-footer-sync-v12573",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T04:17:04.735209"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T04:17:40.604132"
 }
