@@ -293,10 +293,19 @@ class TaskManager:
         """Заблокировать задачу. Возвращает True если успех, False иначе.
         v12.539 (fix-taskmanager-block-deadlock): block должен очищать current_task,
         иначе get_next_phase() вечно возвращает ROLLBACK (deadlock). Блокировка =
-        отказ от задачи: файл остаётся на месте (со статусом blocked), current сбрасывается."""
+        отказ от задачи: файл остаётся на месте (со статусом blocked), current сбрасывается.
+        v12.600 (fix-taskmanager-block-queue-items): block работает и для queue items."""
         if self._is_blocked_current(task_id):
             self._block_current_task(task_id, reason)
             return True
+        # Task 223: block queue item (не current)
+        queue_data = self.load_queue()
+        for t in queue_data["queue"]:
+            if t["id"] == task_id:
+                t["status"] = "blocked"
+                t["block_reason"] = reason
+                self.save_queue(queue_data)
+                return True
         return False
     
     def _phase_for_status(self, status):
