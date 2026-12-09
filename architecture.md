@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.634 (единая точка: js/config.js VERSION)
+- **Версия:** v12.635 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 346 (tests)
 - **Тесты:** 6707 PASS (node js/tests/run-all.js)
@@ -222,6 +222,7 @@ gameTick():
 - **v12.632** — task 336: fractional_inputs.js — buy-functions с fractional inputs (30 тестов), suite 6620→6650
 - **v12.633** — task 337: extreme_values_fuzz.js — extreme boundaries people=1/science=1e308/tick=1e9 (33 теста), suite 6650→6683
 - **v12.634** — task 338: sanitize_all_fields_negative.js — comprehensive sanitizeState все 10 полей (24 теста), suite 6683→6707
+- **v12.635** — task 339: test-manager-dispatch-refactor — split _dispatch into sub-functions (CODING_RULES 2)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -229,4 +230,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.634)*
+*Документация обновлена: 2026-12-09 (v12.635)*

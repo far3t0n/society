@@ -431,32 +431,52 @@ _ARG_COMMANDS = {
 }
 
 
-def _dispatch(tm, cmd, argv):
-    """Диспетчер команд: таблица простых команд + аргументные."""
+def _handle_simple_cmd(tm, cmd):
+    """Handle simple commands (no arguments) from _COMMANDS table."""
     if cmd in _COMMANDS:
-        _COMMANDS[cmd](tm, argv)
+        _COMMANDS[cmd](tm, [])
+        return True
+    return False
+
+
+def _format_steps(argv):
+    """Parse steps from argv[5:] (semicolon-separated, joined with spaces).
+    
+    Task 316: steps как один аргумент, разделённый точкой с запятой
+    CLI: add_task <title> <desc> <priority> "step1;step2;step3"
+    """
+    if len(argv) <= 5:
+        return None
+    steps_str = " ".join(argv[5:])
+    return [s.strip() for s in steps_str.split(";") if s.strip()]
+
+
+def _handle_arg_cmd(tm, cmd, argv):
+    """Handle argument commands from _ARG_COMMANDS table."""
+    if cmd not in _ARG_COMMANDS:
+        return False
+    
+    fn, min_len, usage = _ARG_COMMANDS[cmd]
+    if len(argv) < min_len:
+        print(f"Usage: task_manager.py {usage}")
+        return True
+    
+    if cmd == "complete":
+        fn(tm, int(argv[2]))
+    elif cmd == "add_task":
+        title, desc = argv[2], argv[3]
+        priority = argv[4] if len(argv) > 4 else "P2"
+        fn(tm, title, desc, priority, _format_steps(argv))
+    else:
+        fn(tm, int(argv[2]), " ".join(argv[3:]))
+    return True
+
+
+def _dispatch(tm, cmd, argv):
+    """Диспетчер команд: simple → arg → unknown."""
+    if _handle_simple_cmd(tm, cmd):
         return
-    if cmd in _ARG_COMMANDS:
-        fn, min_len, usage = _ARG_COMMANDS[cmd]
-        if len(argv) < min_len:
-            print(f"Usage: task_manager.py {usage}")
-            return
-        if cmd == "complete":
-            fn(tm, int(argv[2]))
-        elif cmd == "add_task":
-            title = argv[2]
-            desc = argv[3]
-            priority = argv[4] if len(argv) > 4 else "P2"
-            # Task 316: steps как один аргумент, разделённый точкой с запятой
-            # CLI: add_task <title> <desc> <priority> "step1;step2;step3"
-            if len(argv) > 5:
-                steps_str = " ".join(argv[5:])
-                steps = [s.strip() for s in steps_str.split(";") if s.strip()]
-            else:
-                steps = None
-            fn(tm, title, desc, priority, steps)
-        else:
-            fn(tm, int(argv[2]), " ".join(argv[3:]))
+    if _handle_arg_cmd(tm, cmd, argv):
         return
     print(f"Unknown command: {cmd}")
 

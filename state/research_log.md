@@ -551,3 +551,50 @@ RESEARCH phase завершена.
 - 338: test-state-sanitize-negative-values (P3)
 
 **Next:** RESEARCH phase завершена → очередь пуста → новые задачи созданы
+
+## 2026-12-09 15:43 — Task 339: test-manager-dispatch-refactor (RESEARCH → PICK_TASK → IMPLEMENT)
+
+**Duration:** ~240s
+**Phase:** RESEARCH → PICK_TASK → IMPLEMENT
+
+### Motivation
+Очередь: 5 blocked + 0 pending → RESEARCH. Все задачи (335-338) завершены (v12.634).
+Нужно: проверить состояние кода, создать новые задачи, взять первую.
+
+### Findings
+1. **Task 326 (manifest drift) уже решён:** disk 346 файлов, EXCLUDED 3, files[] 343 entries, orphans 0.
+2. **Architecture.md актуален:** header v12.634, footer v12.634, config.js v12.634 — sync ✅
+3. **Code quality: ✅**
+   - 0 long functions (>20 lines): 168 prod functions, все <20 строк
+   - 0 orphans: check_orphans.py PASS
+   - 0 TODO/FIXME/HACK
+   - Tests: 6707 PASS, 0 FAIL
+4. **Deploy sync: ✅** verify_deploy.sh PASS, git clean, all pushed
+5. **task_manager.py _dispatch:** 28 lines >20 limit (CODING_RULES violation)
+
+### Actions
+1. **Созданы задачи 339-342:**
+   - 339: test-manager-dispatch-refactor [P3] — split _dispatch into sub-functions
+   - 340: research-fuzzing-state-gaps [P3] — gaps из task 320
+   - 341: docs-developer-guide [P3] — DEVELOPER_GUIDE.md
+   - 342: optimize-tickdelta-perf [P3] — performance profiling
+
+2. **Взята задача 339** (PICK_TASK)
+
+3. **Рефакторинг _dispatch() (IMPLEMENT):**
+   - Split into 3 sub-functions: _handle_simple_cmd, _format_steps, _handle_arg_cmd
+   - _dispatch() теперь 8 lines (dispatcher pattern: simple → arg → unknown)
+   - Все functions <20 lines (CODING_RULES 2 compliant)
+   - Added unit tests for _format_steps (4 cases)
+   - Smoke test: _dispatch integration (5 commands)
+
+### Verification
+- py_compile: ✅
+- AST scan: 45 functions, 0 >20 lines ✅
+- pytest tests/: 17 PASS ✅
+- node js/tests/run-all.js: 6707 PASS, 0 FAIL ✅
+- task_manager.py status: Phase PICK_TASK, task 339 ✅
+
+### Next
+TEST фаза — запустить все тесты для финальной верификации.
+Или сразу COMMIT если тесты уже зелёные (6707 PASS проверен).

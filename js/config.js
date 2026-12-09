@@ -1,7 +1,7 @@
 // CONFIG (v0.55) — все константы баланса в одном месте
 // v11.74: плоский blob → вложенные группы по домену (refactor-config-split)
 const CONFIG = {
-    VERSION: 'v12.634',       // v12.634 (task-338): sanitize_all_fields_negative.js — comprehensive sanitizeState (24 теста)
+    VERSION: 'v12.635',       // v12.635 (task-339): test-manager-dispatch-refactor — split _dispatch into sub-functions
 
     // Еда + рост
     FOOD: {
