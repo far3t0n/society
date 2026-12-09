@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 239,
-      "file": "/home/u/society/tasks/task_239.md",
-      "title": "refactor-resetTickCycle-length",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 240,
       "file": "/home/u/society/tasks/task_240.md",
       "title": "fix-deploy-sync",

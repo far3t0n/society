@@ -48,22 +48,27 @@ function initTickCycle() {
 
 // v12.202: resetTickCycle — синхронизация с тиком (перезапуск animation).
 // Bug-fix v12.274: animation-play-state:running → reset → reflow → running.
+// v12.603 (task 239): разбивка resetTickCycle на resetCycleAnim + resetCycleStyle
+function resetCycleAnim(paint, hand, state) {
+    paint.style.animationPlayState = state;
+    hand.style.animationPlayState = state;
+}
+
+function resetCycleStyle(paint, hand) {
+    paint.style.strokeDashoffset = DASH_LEN;
+    hand.style.transform = 'rotate(0deg)';
+}
+
 function resetTickCycle() {
     const paint = getCycleEl('tick-cycle-paint');
     const hand = getCycleEl('tick-cycle-hand');
     if (!paint) throw new Error('resetTickCycle: нет #tick-cycle-paint');
     if (!hand) throw new Error('resetTickCycle: нет #tick-cycle-hand');
-    // Stop animation.
-    paint.style.animationPlayState = 'paused';
-    hand.style.animationPlayState = 'paused';
-    // Сброс в стартовое состояние.
-    paint.style.strokeDashoffset = DASH_LEN;
-    hand.style.transform = 'rotate(0deg)';
-    // Reflow (void offsetWidth) — фиксируем сброс перед рестартом.
-    void paint.offsetWidth;
-    // Restart animation.
-    paint.style.animationPlayState = 'running';
-    hand.style.animationPlayState = 'running';
+    
+    resetCycleAnim(paint, hand, 'paused');
+    resetCycleStyle(paint, hand);
+    void paint.offsetWidth;  // Reflow — фиксируем сброс
+    resetCycleAnim(paint, hand, 'running');
 }
 
 // v12.202: export API для тестов (singleton scope, не модуль)
