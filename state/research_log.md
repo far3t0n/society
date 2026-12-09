@@ -459,3 +459,55 @@ Task 327 завершён (docs-arch-test-count-sync), но completion не за
 ### Next
 PICK_TASK — очередь: 328, 329, 330, 331 (pending). Взять 331 (P2, docs-changelog-v12627-sync — быстро).
 RESEARCH phase завершена.
+
+## 2026-12-09 15:15 — RESEARCH: post-331 audit (queue: 5 blocked + 3 pending, next_id=335)
+
+**Phase:** RESEARCH (очередь: 5 blocked + 3 pending)
+
+**Duration:** ~120s
+
+### Motivation
+Очередь: 5 blocked (287, 288, 297, 299, 326) + 0 pending → RESEARCH.
+Tasks 328-331 завершены (docs-architecture-api-ref-sync, test-api-reference-completeness, research-coderrules-coverage-audit, docs-changelog-v12627-sync).
+Нужно: проверить состояние кода, найти новые проблемы, создать задачи.
+
+### Findings
+
+1. **EXCLUDED-контракт рассинхронизирован:**
+   - check_orphans.py: EXCLUDED = {run-all.js, test_env.js, sim_env.js} (3 файла)
+   - runall_manifest_boundary.js: EXCLUDED = {run-all.js, test_env.js, dom_smoke.js, bug-detector.js, sim_env.js} (5 файлов!)
+   - runall_manifest_completeness_boundary.js: EXCLUDED = {run-all.js, test_env.js, sim_env.js} (3 файла)
+   - Реальность: bug-detector.js и dom_smoke.js В suite (files[]), но runall_manifest_boundary.js считает их EXCLUDED
+   - Не баг (тесты проходят), но путаница в контрактах
+
+2. **API_REFERENCE.md incomplete:**
+   - Header: "22 модуля, 169 функций"
+   - Реальность: 23 production JS файлов, 22 в API_REFERENCE.md
+   - Отсутствует: js/tickdelta.js (facade, comment-only, no exports)
+   - exports_full.txt: 21 модуль (tickdelta.js не экспортирует функции)
+
+3. **Test coverage: ✅**
+   - 6590 PASS, 0 FAIL (node js/tests/run-all.js)
+   - bug-detector.js: 500 seeds × 20 ticks, ALL INVARIANTS HOLD
+   - 0 orphans (check_orphans.py PASS)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+
+4. **Code quality: ✅**
+   - 0 TODO/FIXME/HACK в production JS
+   - 0 console.log в production
+   - Cache bust: все ?v=v12.628 синхронно
+   - VERSION: v12.628 (config.js, architecture.md header/footer — синхронно)
+
+5. **Deploy sync: ✅**
+   - verify_deploy.sh: PASS
+   - Git: clean, all pushed to origin/main
+
+### Actions
+- Созданы задачи:
+  - 332: fix-check-orphans-excluded-sync [P2] — унифицировать EXCLUDED-контракт в 3 файлах
+  - 333: docs-api-reference-tickdelta-facade [P3] — добавить js/tickdelta.js в API_REFERENCE.md
+  - 334: research-fuzzing-coverage-gaps [P3] — проверить gaps из task 320 (fuzzing, negative inputs)
+
+### Next
+PICK_TASK — очередь: 332 (P2), 333 (P3), 334 (P3). Взять 332 (fix-check-orphans-excluded-sync — быстро, P2).
+RESEARCH phase завершена.
