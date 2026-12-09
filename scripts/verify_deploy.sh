@@ -46,11 +46,16 @@ for item in $CHECK_DIRS; do
     fi
 done
 
-# Проверка git sync: unpushed commits vs origin/main
+# Проверка git sync: unpushed + behind vs origin/main
 # ВАЖНО: git repo в родителе DEPLOY_DIR (/tmp/far3t0n.github.io), не в society/
 GIT_REPO_DIR="$(dirname "$DEPLOY_DIR")"
 echo ""
 echo "=== Git Sync Check ==="
+
+# Fetch latest from origin (quiet)
+git -C "$GIT_REPO_DIR" fetch origin --quiet 2>/dev/null
+
+# Check 1: unpushed commits (HEAD ahead of origin/main)
 UNPUSHED=$(git -C "$GIT_REPO_DIR" log origin/main..HEAD --oneline 2>/dev/null | grep -c .)
 if [ "$UNPUSHED" -gt 0 ]; then
     echo "✗ Deploy repo has $UNPUSHED unpushed commit(s) vs origin/main:"
@@ -58,7 +63,18 @@ if [ "$UNPUSHED" -gt 0 ]; then
     echo "  → Pages servит СТАРУЮ версию. Запушь: git -C $GIT_REPO_DIR push origin main"
     EXIT_CODE=1
 else
-    echo "✓ Deploy repo in sync with origin/main"
+    echo "✓ No unpushed commits"
+fi
+
+# Check 2: behind commits (HEAD behind origin/main) — task 176, 182 прецеденты
+BEHIND=$(git -C "$GIT_REPO_DIR" rev-list --count HEAD..origin/main 2>/dev/null)
+if [ "$BEHIND" -gt 0 ]; then
+    echo "✗ Deploy repo is $BEHIND commit(s) BEHIND origin/main:"
+    git -C "$GIT_REPO_DIR" log HEAD..origin/main --oneline | head -5
+    echo "  → Deploy lag. Pull: git -C $GIT_REPO_DIR pull origin main"
+    EXIT_CODE=1
+else
+    echo "✓ Deploy repo not behind origin/main"
 fi
 
 echo ""

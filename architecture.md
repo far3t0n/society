@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.581 (единая точка: js/config.js VERSION)
+- **Версия:** v12.582 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 327 (tests)
 - **Тесты:** 6306 PASS (node js/tests/run-all.js)
@@ -154,6 +154,7 @@ gameTick():
 - **v12.578** — backfill-done-status (task 178): complete_task() проставляет done-статус в файле задачи перед rename в done/
 - **v12.579** — remove-dead-foodworkers-key (task 180): foodWorkers удалён из DEFAULT_STATE (11→10 ключей)
 - **v12.580** — docs-sync-tick-contract (task 183) + docs-scienceRate-formula-sync (task 184)
+- **v12.582** — tooling-verify-deploy-git-sync-check (task 188): fetch + behind check в verify_deploy.sh
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -161,4 +162,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.580)*
+*Документация обновлена: 2026-12-09 (v12.582)
