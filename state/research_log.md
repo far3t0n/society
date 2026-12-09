@@ -859,3 +859,29 @@ Research (post-201 audit) нашёл nested .git в /tmp/far3t0n.github.io/socie
 
 ### Next
 PICK_TASK: взять задачу 203 (integrate-python-tests) или 204 (add-pyc-to-gitignore)
+
+## 2026-12-09 06:51 UTC - RESEARCH: Post-v12.589 audit
+
+**Phase:** RESEARCH (queue empty after task 204, next_id=205→206)
+
+### Context
+Task 204 completed (add-pyc-to-gitignore). Version v12.589. Queue was empty, then task 205 created.
+
+### Findings
+
+1. **architecture.md changelog lag** — header v12.589, but changelog only goes to v12.585. Missing: v12.586, v12.587, v12.588, v12.589. Footer says v12.586.
+2. **Code quality: ✅ чистый код**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX в production
+   - 0 console.log
+   - 0 orphans (check_orphans.py PASS)
+3. **Tests: ✅ 6306 PASS, 0 FAIL**
+4. **Deploy: ✅ synced** (verify_deploy.sh PASS)
+5. **tests/__pycache__/ not tracked** — *.pyc now in .gitignore (task 204), no action needed
+6. **DOM caching: ✅** — все getElementById/querySelector обёрнуты в кэши
+
+### Actions
+- Создана task 205 (docs-changelog-sync-v12.586-589, P2)
+
+### Next
+PICK_TASK: взять задачу 205 (docs-changelog-sync-v12.586-589)
