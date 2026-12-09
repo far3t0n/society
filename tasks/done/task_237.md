@@ -18,6 +18,6 @@ Deploy repo /tmp/far3t0n.github.io/society/ содержит дубликаты:
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 09:19

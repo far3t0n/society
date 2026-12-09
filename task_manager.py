@@ -403,10 +403,17 @@ def _cmd_register(tm):
     print(f"Registered {n} task files from disk into queue")
 
 
+def _cmd_add_task(tm, title, description, priority, steps):
+    """Команда add_task <title> <description> [priority] [steps...]: создать задачу"""
+    task_id = tm.add_task(title, description, priority=priority, steps=steps)
+    print(f"Created task {task_id}: {title} [{priority}]")
+
+
 def _print_commands():
     """Вывести список команд"""
     print("  phase          - показать текущую фазу")
     print("  pick           - взять задачу из очереди")
+    print("  add_task <title> <desc> [priority] [steps...] - создать задачу")
     print("  complete <id>  - завершить задачу")
     print("  block <id> <reason> - заблокировать задачу")
     print("  status         - показать статус")
@@ -429,6 +436,7 @@ _COMMANDS = {
 }
 
 _ARG_COMMANDS = {
+    "add_task": (_cmd_add_task, 4, "add_task <title> <description> [priority] [steps...]"),
     "complete": (_cmd_complete, 3, "complete <task_id>"),
     "block":    (_cmd_block, 4, "block <task_id> <reason>"),
 }
@@ -446,6 +454,12 @@ def _dispatch(tm, cmd, argv):
             return
         if cmd == "complete":
             fn(tm, int(argv[2]))
+        elif cmd == "add_task":
+            title = argv[2]
+            desc = argv[3]
+            priority = argv[4] if len(argv) > 4 else "P2"
+            steps = argv[5:] if len(argv) > 5 else None
+            fn(tm, title, desc, priority, steps)
         else:
             fn(tm, int(argv[2]), " ".join(argv[3:]))
         return

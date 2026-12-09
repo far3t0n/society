@@ -9,9 +9,9 @@
 - Пример использования: `python3 task_manager.py add_task "title" "desc" P2 "step1" "step2"`
 
 ## Шаги
-1. [ ] Добавить _cmd_add_task(tm, argv): title=argv[2], desc=argv[3], priority=argv[4] or P2, steps=argv[5:]
-2. [ ] Зарегистрировать в _ARG_COMMANDS (min_len=4)
-3. [ ] Обновить _print_commands() (help)
+1. [x] Добавить _cmd_add_task(tm, argv): title=argv[2], desc=argv[3], priority=argv[4] or P2, steps=argv[5:]
+2. [x] Зарегистрировать в _ARG_COMMANDS (min_len=4)
+3. [x] Обновить _print_commands() (help)
 4. [ ] Тест: создать задачу, проверить queue, удалить задачу из queue+disk
 5. [ ] Commit
 

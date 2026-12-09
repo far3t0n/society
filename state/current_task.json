@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T09:16:28.422925"
+  "current_task": {
+    "id": 238,
+    "file": "/home/u/society/tasks/task_238.md",
+    "title": "task-manager-add-task-cli",
+    "priority": "P3",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T09:23:04.056964"
 }
