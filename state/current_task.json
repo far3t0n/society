@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 159,
-    "file": "/home/u/society/tasks/task_159.md",
-    "title": "cleanup-tests-dir-stray-files",
-    "priority": "P3",
-    "status": "testing"
-  },
-  "phase": "TEST",
-  "last_updated": "2026-12-09T03:35:26.826032"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T03:37:32.836014"
 }

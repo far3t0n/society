@@ -118,10 +118,14 @@ gameTick():
 - **v12.567** — cleanup-scripts-dir (task 155): 19 одноразовых скриптов → tasks/archive/scripts/, осталось 8 активных
 - **v12.566** — scripts/check_long_functions: единая точка проверки длинных функций (task 152): удалены дубли long_funcs_precise.py, audit_long_funcs.py, long_funcs_scan.py; авто-discovery js/*.js; exit 1 при нарушениях
 
+## Footer Sync
+
+- **v12.571** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
+
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
 - **Разрешено:** refactor, tests, optimization, documentation
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.569)*
+*Документация обновлена: 2026-12-09 (v12.571)*

@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 160,
-      "file": "/home/u/society/tasks/task_160.md",
-      "title": "docs-architecture-footer-v12568",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 161
 }

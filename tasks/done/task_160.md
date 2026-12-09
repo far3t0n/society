@@ -8,8 +8,9 @@ architecture.md footer: "v12.567" (устарел), changelog не содерж�
 - Баг/фича: TBD
 
 ## Шаги
-1. [ ] Обновить footer architecture.md: v12.567 → v12.568 (или текущая версия после task 157)
-2. [ ] Добавить changelog entry для v12.568
+1. [x] Обновить footer architecture.md: v12.569 → v12.571
+2. [x] Добавить changelog entry для v12.571 (task 160)
+3. [x] Синхронизировать ?v= в index.html: v12.570 → v12.571 (все 23 скрипта)
 
 ## Критерии
 - Тесты PASS
