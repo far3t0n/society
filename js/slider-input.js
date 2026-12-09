@@ -4,9 +4,7 @@
 // foodVal, foodLabor, computeFoodDeficit, laborTotal, sliderFields, isPinned, setFoodSlider,
 // setRoleSlider, bindSliderListeners, initSliders, destroySliders, unpinAndSetFood.
 
-function foodLabor() {
-    return Math.max(0, laborTotal() - state.woodWorkers - state.priests);
-}
+// v12.680 (task 179 fix): foodLabor moved to state.js — needed by computeFoodProduction.
 
 function computeFoodDeficit(food) {
     return Math.max(0, food.consumption - Math.floor(food.produced));

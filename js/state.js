@@ -141,10 +141,16 @@ function computeFood() {
 }
 
 // v12.503 (task 032): produced = min(cap, rawLabor). v4.0 (B33): stick bonus.
+// v12.680 (task 179 fix): use foodLabor() instead of state.people — only food workers produce food.
 function computeFoodProduction(eff, cap) {
     const stickCons = stickConsumption();
-    const rawLabor = state.people * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
+    const rawLabor = foodLabor() * eff + stickCons * CONFIG.STICK.BONUS_FRACTION * eff;
     return Math.min(cap, rawLabor);
+}
+
+// v12.680 (task 179 fix): foodLabor moved from slider-input.js — needed by computeFoodProduction.
+function foodLabor() {
+    return Math.max(0, laborTotal() - state.woodWorkers - state.priests);
 }
 
 // v12.503 (task 032): consumption = people × CONSUMPTION_PER.
