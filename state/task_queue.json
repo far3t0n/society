@@ -39,7 +39,28 @@
       "priority": "P2",
       "status": "blocked",
       "block_reason": "Already resolved: run-all.js manifest has been fixed"
+    },
+    {
+      "id": 352,
+      "file": "/home/u/society/tasks/task_352.md",
+      "title": "cleanup-queue-blocked-entries",
+      "priority": "P1",
+      "status": "pending"
+    },
+    {
+      "id": 353,
+      "file": "/home/u/society/tasks/task_353.md",
+      "title": "tick-cycle-docs",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 354,
+      "file": "/home/u/society/tasks/task_354.md",
+      "title": "magic-numbers-audit",
+      "priority": "P3",
+      "status": "pending"
     }
   ],
-  "next_id": 351
+  "next_id": 355
 }

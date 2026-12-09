@@ -858,3 +858,37 @@ TEST фаза — запустить `node js/tests/run-all.js` для вери�
 
 ---
 
+
+
+## 2026-12-09 16:24 — Research: v12.639 post-audit
+
+### Motivation
+Очередь пуста (0 pending, 5 blocked). Нужны новые задачи для улучшения кодовой базы.
+
+### Findings
+
+1. **architecture.md test count stale** — заявляет 6707 PASS, реально 6710 (drift +3)
+2. **Queue.json clutter** — 5 blocked entries (287, 288, 297, 299, 326) все уже в done/blocked/, засоряют queue
+3. **tick-cycle.js** — есть 12+ test файлов, но architecture.md не упоминает его в списке production файлов
+4. **Magic numbers 12, 8, 6** — появляются в 5-12 production файлах, риск рассинхрона при изменении
+5. **slider-cache.js, tickdelta-cache.js** — имеют test coverage, но architecture.md не описывает их API явно
+
+### Actions
+- Созданы задачи 351-354
+- research_log.md обновлён
+
+### Next
+PICK_TASK — очередь: 351 (docs-arch-sync-v12.640), 352 (cleanup-queue-blocked), 353 (tick-cycle docs), 354 (magic-numbers-audit).
+Взять 351 (P2, docs sync — быстрая задача).
+
+## 2026-12-09 16:24 — Task 351: docs-arch-sync-v12.640 (CREATED)
+
+
+## 2026-12-09 16:24 — Task 352: cleanup-queue-blocked-entries (CREATED)
+
+
+## 2026-12-09 16:24 — Task 353: tick-cycle-docs (CREATED)
+
+
+## 2026-12-09 16:24 — Task 354: magic-numbers-audit (CREATED)
+
