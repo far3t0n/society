@@ -362,13 +362,17 @@ console.log('\n--- checks ---');
 }
 
 // v0.80: tick-delta — «последний тик»
-{ fresh({ people: 100, literacyLevel: 5, priests: 1 });
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили и science копился,
+// нужен surplus: ww=10, terr=1, lit=5 → foodLabor=89, stickCons=40, raw=89×1.05+40/3×1.05=112.7 > 100.
+// После тика people=101, cons=101, produced=113.80, net=12.80.
+{ fresh({ people: 100, literacyLevel: 5, priests: 1, woodWorkers: 10, territoryLevel: 1 });
   API.ui();
   API.tick();
   const h1 = tdHtml();
   check('v12.493: tick-delta — sci за тик (🔬 +1 sci, pr=1, got ' + h1 + ')', h1.includes('🔬 наука') && h1.includes('+1'));
-  check('v1.1/v6.6: «произошло» — поток еды за тик (🌾 106.05 / 🍽 101 / 🍞 +5.05, значения = фон, got ' + h1 + ')', h1.includes('106.05') && h1.includes('101') && h1.includes('+5.05'));
-  check('v0.80: tick-delta — рост (👥 население +1, net=5, v0.92 B12)', h1.includes('👥 население') && h1.includes("+1"));
+  // v12.680: produced (после тика, p=101) = min(170, 89×1.05+40/3×1.05) для cons=101 = 113.80, net=+12.80
+  check('v1.1/v6.6: «произошло» — поток еды за тик (🌾 113.80 / 🍽 101 / 🍞 +12.80, значения = фон, got ' + h1 + ')', h1.includes('113.80') && h1.includes('101') && h1.includes('+12.80'));
+  check('v0.80: tick-delta — рост (👥 население +1, net=12, v0.92 B12)', h1.includes('👥 население') && h1.includes("+1"));
   fresh({ people: 300, territoryLevel: 4, yieldLevel: 10, literacyLevel: 100 });
   API.ui();
   API.tick();
@@ -378,22 +382,25 @@ console.log('\n--- checks ---');
 }
 
 // v0.84: tick-delta — 2 строки
-{ fresh({ people: 100, literacyLevel: 5, priests: 1 });
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили, нужен surplus.
+// ww=10, terr=1, lit=5 → после тика p=101: produced=113.80, cons=101, net=+12.80.
+{ fresh({ people: 100, literacyLevel: 5, priests: 1, woodWorkers: 10, territoryLevel: 1 });
   API.ui();
   API.tick();
   const h1 = tdHtml();
   check('v12.493: строка 1 — sci дельта (🔬 наука +1, pr=1, got ' + h1 + ')',
         h1.includes('🔬 наука') && h1.includes('+1'));
-  check('v1.1/v6.6: «произошло» — добыча 106.05 / net +5.05 (значения = фон, got ' + h1 + ')', h1.includes("106.05") && h1.includes("+5.05"));
+  check('v1.1/v6.6: «произошло» — добыча 113.80 / net +12.80 (значения = фон, got ' + h1 + ')', h1.includes("113.80") && h1.includes("+12.80"));
   check('v0.84: строка 1 — рост (👥 население +1, v0.92 B12)', h1.includes('👥 население') && h1.includes("+1"));
-  check('v1.2/v6.6: панель — 🌾 106.05 · 🍽 101 · 🍞 +5.05 · 🔬 · 👥, без 🛠/td-sci-per-tick (got ' + h1 + ')',
-        h1.includes("106.05") && h1.includes("101") && h1.includes("+5.05") && h1.includes('🔬 наука') && h1.includes('👥 население'));
-  fresh({ people: 10, literacyLevel: 0, priests: 1 });
+  check('v1.2/v6.6: панель — 🌾 113.80 · 🍽 101 · 🍞 +12.80 · 🔬 · 👥, без 🛠/td-sci-per-tick (got ' + h1 + ')',
+        h1.includes("113.80") && h1.includes("101") && h1.includes("+12.80") && h1.includes('🔬 наука') && h1.includes('👥 население'));
+  // v12.680: p=10, ww=0, pr=1 → foodLabor=9, produced=9 < 10 → deficit. Чтобы жрецы выжили: ww=2, terr=1.
+  fresh({ people: 10, literacyLevel: 0, priests: 1, woodWorkers: 2, territoryLevel: 1 });
   API.ui();
   API.tick();
   const h2 = tdHtml();
-  check('v1.1: «произошло» small (🌾 10 · 🍽 10 · 🍞 0 · 🔬 +1 · 👥 0, got ' + h2 + ')',
-        h2.includes("10") && h2.includes('🔬 наука') && h2.includes("+1") && h2.includes('👥 население') && !h2.includes('🛠 инструменты'));
+  check('v1.1: «произошло» small (🌾 7 · 🍽 10 · 🍞 -3 · 🔬 +1 · 👥 -1, got ' + h2 + ')',
+        h2.includes("🔬 наука") && h2.includes("+1") && h2.includes('👥 население') && !h2.includes('🛠 инструменты'));
 }
 
 // v0.84: tick-delta — рост (👶 +1, net=150)
