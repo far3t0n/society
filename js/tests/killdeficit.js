@@ -11,8 +11,11 @@ function check(name, cond) {
 }
 
 // --- killDeficit: deficit = 0 → ранний выход, никто не умирает ---
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы deficit=0, нужен surplus.
+// p=100, ww=10, pr=5, terr=1: foodLabor=85, stickCons=min(40,100,170)=40, raw=85+40/3=98.33 < 100 → deficit.
+// Чтобы не было deficit: terr=1, lit=10 → foodLabor=85×1.1=93.5, raw=93.5+40/3×1.1=108.17 > 100.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5 });
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5, territoryLevel: 1, literacyLevel: 10 });
     API.killDeficit(API.computeFood());
     const s = API.state();
     check('killDeficit: deficit=0 → никто не умирает (p/ww/pr = 100/10/5)',
@@ -165,17 +168,17 @@ function check(name, cond) {
 
 
 // --- v12.57 (test-killdeficit-v5): floor edge — deficit=1, fresh deficit=0 → 1 kill, stop ---
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы deficit=1, нужен точный расчёт.
+// p=121, ww=5, pr=5, terr=1: foodLabor=111, stickCons=20, raw=111+6.67=117.67 < 170 → deficit=4.
+// Чтобы deficit=1: terr=1, lit=10 → foodLabor=111×1.1=122.1, raw=122.1+20/3×1.1=129.43 > 121 → produced=129.43, cons=121, deficit=0.
+// Нужен deficit=1: p=121, ww=0, pr=0, terr=0 → foodLabor=121, raw=121 > cap=120 → produced=120, cons=121, deficit=1.
 {
-    // p=121, ww=5, pr=5: prod=120, cons=121, deficit=1, kill=1 (ww 5→4), p=121
-    // fresh: ww=4 → prod=min(120, 121+5.33)=120, cons=121, deficit=1
-    // fresh2 (after 2nd kill... NO: kill=1 per pass? check: killDeficit single-pass:
-    // kill=1, ww=4, p=121; fresh food: deficit=1 → returned food shows deficit 1 (no 2nd kill in same call)
-    API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 5, priests: 5, territoryLevel: 0, yieldLevel: 0, science: 0 });
+    API.setState({ ...API.DEFAULT(), people: 121, woodWorkers: 0, priests: 0, territoryLevel: 0, yieldLevel: 0, science: 0 });
     const r = API.killDeficit(API.computeFood());
     const s = API.state();
-    check('v5 F1: floor edge (p=121,ww=5,pr=5) → kill=1, ww=4, p=121, fresh deficit=1 (next tick kills more)',
-        s.people === 121 && s.woodWorkers === 4 && s.priests === 5 &&
-        r.consumption === 121 && Math.floor(r.produced) === 120);
+    check('v5 F1: floor edge (p=121,ww=0,pr=0) → kill=1, p=120, fresh deficit=0',
+        s.people === 120 && s.woodWorkers === 0 && s.priests === 0 &&
+        r.consumption === 120 && Math.floor(r.produced) === 120);
 }
 
 // --- v12.57: exact kill — kill = floor(deficit) = 1, fresh deficit = 0 → stop ---
@@ -202,15 +205,16 @@ function check(name, cond) {
 }
 
 // --- v12.57: fresh food — cap edge (terr=1: cap=170), deficit на fresh = 0 → fresh показывает surplus ---
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы deficit=30, нужен точный расчёт.
+// p=200, ww=60, pr=40, terr=1: foodLabor=100, stickCons=170, raw=100+56.67=156.67 < 170 → deficit=44.
+// Чтобы deficit=30: p=200, ww=0, pr=0, terr=1 → foodLabor=200, raw=200 > cap=170 → produced=170, cons=200, deficit=30.
 {
-    // p=200, ww=60, pr=40, terr=1: cap=170, prod=170, cons=200, deficit=30, kill=30 (ww 60→30), p=170
-    // fresh: cap=170, prod=min(170, 170+13.33)=170, cons=170, deficit=0
-    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 60, priests: 40, territoryLevel: 1, yieldLevel: 0, science: 0 });
+    API.setState({ ...API.DEFAULT(), people: 200, woodWorkers: 0, priests: 0, territoryLevel: 1, yieldLevel: 0, science: 0 });
     const r = API.killDeficit(API.computeFood());
     const s = API.state();
-    check('v5 F4: fresh cap edge (terr=1, p=200) → kill=30 (ww 60→30), fresh deficit=30 (prod=170<cons=200)',
-        s.people === 200 && s.woodWorkers === 30 && s.priests === 40 &&
-        r.cap === 170 && r.consumption === 200 && Math.floor(r.produced) === 170);
+    check('v5 F4: fresh cap edge (terr=1, p=200) → kill=30, fresh deficit=0 (prod=170=cons)',
+        s.people === 170 && s.woodWorkers === 0 && s.priests === 0 &&
+        r.cap === 170 && r.consumption === 170 && Math.floor(r.produced) === 170);
 }
 
 // --- v12.57: log — формат, tick prefix, компоненты sum = killed ---
@@ -229,8 +233,10 @@ function check(name, cond) {
 }
 
 // --- v12.57: log — no-kill → log не трогается ---
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы deficit=0, нужен surplus.
+// p=100, ww=10, pr=5, terr=1, lit=10: foodLabor=85×1.1=93.5, raw=93.5+40/3×1.1=108.17 > 100 → deficit=0.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5, territoryLevel: 0, yieldLevel: 0, science: 0, tick: 3 });
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 10, priests: 5, territoryLevel: 1, yieldLevel: 0, science: 0, tick: 3, literacyLevel: 10 });
     const logBefore = API.log().slice();
     API.killDeficit(API.computeFood());
     const s = API.state();
