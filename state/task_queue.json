@@ -1,19 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 253,
-      "file": "/home/u/society/tasks/task_253.md",
-      "title": "docs-architecture-clamproles",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
-      "id": 254,
-      "file": "/home/u/society/tasks/task_254.md",
-      "title": "test-gamejs-purity",
-      "priority": "P3",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 255
 }
