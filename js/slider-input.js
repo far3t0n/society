@@ -116,16 +116,19 @@ function bindSliderListeners() {
         if (isPinned()) unpinFood(); else pinFood(); // v12.211: единая точка (было дубль ww===0&&pr===0)
     });
     for (const w of WORKERS) {
-        const { inp, up, dn } = els[w];
-        inp.addEventListener('input', e => setSlider(w, e.target.value));
-        // v3.5 (B21): +1/−1 = ТОЛЬКО до max ползунка
-        up.addEventListener('click', () => {
-            setSlider(w, Math.min(parseInt(inp.max, 10), (inp.valueAsNumber || 0) + 1));
-        });
-        dn.addEventListener('click', () => {
-            setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
-        });
+        bindWorkerSlider(els[w], w);
     }
+}
+
+function bindWorkerSlider({ inp, up, dn }, w) {
+    inp.addEventListener('input', e => setSlider(w, e.target.value));
+    // v3.5 (B21): +1/−1 = ТОЛЬКО до max ползунка
+    up.addEventListener('click', () => {
+        setSlider(w, Math.min(parseInt(inp.max, 10), (inp.valueAsNumber || 0) + 1));
+    });
+    dn.addEventListener('click', () => {
+        setSlider(w, Math.max(0, (inp.valueAsNumber || 0) - 1));
+    });
 }
 
 function initSliders(el) {

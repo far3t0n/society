@@ -1,4 +1,19 @@
 {
-  "queue": [],
-  "next_id": 264
+  "queue": [
+    {
+      "id": 265,
+      "file": "/home/u/society/tasks/task_265.md",
+      "title": "test-slider-input-lifecycle",
+      "priority": "P2",
+      "status": "pending"
+    },
+    {
+      "id": 266,
+      "file": "/home/u/society/tasks/task_266.md",
+      "title": "test-tickdelta-core-coverage",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 267
 }
