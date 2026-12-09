@@ -949,3 +949,41 @@ Recent work: cache-bust guard (task 166), changelog fixes (tasks 162-163), clean
 ### Next
 Ожидание новых задач от user или разблокировка task 154. 
 Система в стабильном состоянии: все тесты PASS, документация актуальна, cache-bust guard работает.
+
+## 2026-12-09 04:21 UTC - RESEARCH: deploy/state commit gap
+
+**Phase:** RESEARCH (queue empty after task 167)
+
+### Context
+Queue пуст (0 задач). Previous run completed task 167 but left dirty state в обоих репо.
+
+### Findings
+
+1. **Deploy repo uncommitted после task 167**
+   - /tmp/far3t0n.github.io/society/: 5 dirty files (index.html, config.js, bug-report.json, 2 deleted .py)
+   - architecture.md footer: v12.573 (stale, должен быть v12.575)
+   - Deploy копирует файлы, но НЕ коммитит deploy repo
+   - Task 167 COMMIT phase: cp done, git commit/push в deploy repo NOT done
+
+2. **Main repo dirty после каждого run**
+   - state/current_task.json, research_log.md, tasks/task_167.md→done/ — все uncommitted
+   - COMMIT phase коммитит только code files, не state/ или tasks/ moves
+   - Результат: каждый cron run оставляет repo dirty, git status бесполезен как signal
+
+3. **No deploy verification**
+   - Нет скрипта для проверки консистентности source ↔ deploy
+   - cp deploy = fire-and-forget
+
+4. **Code health: ✅ clean**
+   - 6306 tests PASS, 0 orphans, 0 long functions
+   - cache-bust sync OK (23 files == v12.575)
+   - VERSION consistent: config.js, architecture.md, index.html
+
+### Actions
+- Создана task 168 (P3): docs-deploy-commit-sync — verify_deploy.sh + deploy repo commit workflow
+- Создана task 169 (P2): task-manager-state-commit-gap — COMMIT phase должен git add state/ tasks/
+- Закоммичен research state + tasks в main repo (345302b), pushed
+- Fixed deploy repo: architecture.md sync committed (7ffabeb), pushed
+
+### Next
+PICK_TASK — task 169 (P2) выше приоритета чем 168 (P3).
