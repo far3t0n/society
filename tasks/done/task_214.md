@@ -18,6 +18,6 @@ compact_context.py: 3 функции >20 строк (extract_task=44, extract_co
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 07:50
