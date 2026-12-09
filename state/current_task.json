@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T00:49:51.781818"
+  "current_task": {
+    "id": 115,
+    "file": "/home/u/society/tasks/task_115.md",
+    "title": "cleanup-orphan-tasks-112-113",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T01:00:01.933259"
 }
