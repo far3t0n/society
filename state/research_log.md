@@ -789,3 +789,42 @@ PICK_TASK — task 198 (cleanup-oneoff-research-findings, P3): highest priority 
 
 ### Next
 PICK_TASK — task 201 (fix-deploy-state-sync, P2): highest priority (deploy drift, verify_deploy.sh exit 1)
+
+## 2026-12-09 06:39 UTC
+### Findings (RESEARCH post-201 audit, 2026-12-09 06:39 UTC)
+
+**Context:** Queue empty after task 201 (committed 902c169). Version v12.587. Source clean, deploy synced (verify exit 0). 6306 JS PASS, 28 Python PASS.
+
+1. **Vestigial nested git repo in deploy (P2) — task 202 создан**
+   - /tmp/far3t0n.github.io/society/.git — отдельный repo (38MB), remote=far3t0n/society.git
+   - HEAD febd101 (v12.586), origin/main 902c169 (v12.587) → 14 commits behind
+   - 114 dirty files (8 modified, 101 deleted, 5 untracked)
+   - Parent repo (far3t0n.github.io) уже трекает society/ файлы (577 files), Pages serves from parent
+   - RISK: `git checkout .` в nested repo откатит deploy к v12.586
+   - verify_deploy.sh НЕ проверяет nested repo (только parent)
+   - Fix: rm -rf /tmp/far3t0n.github.io/society/.git
+
+2. **Python tests не интегрированы (P3) — task 203 создан**
+   - tests/test_task_manager.py (4 tests), test_task_manager_complete.py (12), test_task_manager_phase.py (12)
+   - Все PASS при ручном запуске, но не гоняются автоматически
+   - Нет CI, нет Makefile, package.json scripts пустой
+   - Fix: scripts/run_all_tests.sh (JS + Python)
+
+3. **\*.pyc не в .gitignore (P3) — task 204 создан**
+   - Только __pycache__/ игнорируется. Stray .pyc вне __pycache__ могут быть закоммичены.
+   - Fix: добавить *.pyc в .gitignore
+
+4. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (проверено awk-скриптом)
+   - 0 TODO/FIXME/console.log в prod
+   - VERSION sync: config.js=v12.587, architecture.md=v12.587, index.html v12.587 (23 скрипта)
+   - cache-bust sync: OK (23/23)
+   - verify_deploy.sh: exit 0
+
+### Actions
+- Созданы tasks 202-204 (remove-vestigial-deploy-git P2, integrate-python-tests P3, add-pyc-to-gitignore P3)
+- research_log.md обновлён
+- Source git: commit 902c169 (task 201 completion) pushed
+
+### Next
+PICK_TASK — task 202 (remove-vestigial-deploy-git, P2): highest priority (deploy safety, nested repo is a landmine)
