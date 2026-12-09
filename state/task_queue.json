@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 234,
-      "file": "/home/u/society/tasks/task_234.md",
-      "title": "docs-architecture-slider-modules",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 235,
       "file": "/home/u/society/tasks/task_235.md",
       "title": "docs-changelog-task-232",

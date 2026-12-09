@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.601 (единая точка: js/config.js VERSION)
+- **Версия:** v12.602 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 324 (tests)
 - **Тесты:** 6306 PASS (node js/tests/run-all.js)
@@ -20,7 +20,9 @@
 - **js/core.js** — renderCore(): люди, ресурсы, наука, оборудование, метаданные (coreEls() кэш DOM)
 - **js/tickdelta.js** — renderTickDelta(): таблица Δ за тик (TD_ROWS: tick, produced, consumption, net, sci, people)
 - **js/ui.js** — updateUI() оркестратор (UI_SECTIONS), renderDonut(), renderBalance(), renderLog()
-- **js/sliders.js** — слайдеры распределения labor: sliderSpecs(), laborTotal(), setSlider()
+- **js/slider-input.js** — laborTotal(), setSlider(), pinFood(), clampSliderValue()
+- **js/slider-render.js** — sliderSpecs(), renderSliders(), syncSlider()
+- **js/slider-cache.js** — SLIDER_ROOT_CACHE, SLIDER_ELS
 - **js/buttons.js** — renderUpgradeButtons(): кнопки апгрейдов (UPGRADES таблица)
 
 ### Actions (действия)
@@ -180,6 +182,8 @@ gameTick():
 - **v12.598** — task 220: fix deploy-sync v12.597
 - **v12.599** — task 221: block_task() fix for queue items (commit a96b861)
 - **v12.600** — task 222: docs-changelog-v12596-gap — changelog entries v12.596/v12.597/v12.598
+- **v12.601** — task 231: audit-ui-js-delegation — updateUI() = оркестратор (UI_SECTIONS), все render* вынесены
+- **v12.602** — task 234: docs-architecture-slider-modules — sliders.js → 3 модуля (slider-input/render/cache)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -187,5 +191,5 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.601)*
-- **v12.601** — task 231: audit-ui-js-delegation — updateUI() = оркестратор (UI_SECTIONS), все render* вынесены
+*Документация обновлена: 2026-12-09 (v12.602)*
+- **v12.602** — task 234: docs-architecture-slider-modules — sliders.js → 3 модуля (slider-input/render/cache)

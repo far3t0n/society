@@ -16,6 +16,6 @@ architecture.md line 23 ссылается на js/sliders.js (УДАЛЁН, tas
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 09:10
