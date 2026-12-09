@@ -247,3 +247,135 @@ PICK_TASK — take task 102 (docs sync, low risk, improves documentation accurac
 ### Состояние
 - Очередь: 1 задача (106).
 - Git dirty: task_081 complete не закоммичен (пред. прогон) + правки task_manager.py.
+
+## 2026-12-09 00:30 UTC - RESEARCH: Queue empty after task-106 completion
+
+**Phase:** RESEARCH (queue empty after task-106 commit)
+
+### Context
+Task 106 (fix-testenv-double-load-foodcap) completed in commit ec3ba44 (v12.539). Queue emptied. Research phase to identify next work.
+
+### Findings
+
+1. **4 untested production functions** (scripts/audit_untested_funcs.py)
+   - `applyUpgradeBtnState` (js/buttons.js:44)
+   - `buildUpgradeBtnHtml` (js/buttons.js:38)
+   - `tdRowEl` (js/tickdelta-cache.js:41)
+   - `tickPanelEl` (js/tickdelta-cache.js:16)
+   - Impact: No direct unit tests; indirectly tested via integration tests (renderUpgradeButtons, renderTickDeltaPanel)
+   - Priority: **P2** (coverage gap, but functions are tested indirectly)
+
+2. **Task 107-109 created** (scripts/create_tasks.py)
+   - Task 107 (P3): docs-fix-orphans-investigation
+   - Task 108 (P2): test-gameflow-duplicate-coverage
+   - Task 109 (P1): refactor-tickcycle-dasharray-config (magic number 565)
+
+3. **Git clean** ✅
+   - task_106.md moved to done/ and committed (ec3ba44)
+   - state/current_task.json committed
+   - No uncommitted changes
+
+4. **No long functions** (verified via scripts/long_funcs_scan.py — empty output)
+   - All functions <25 lines
+   - CODING_RULES (10-20 lines) respected
+
+5. **VERSION sync** ✅
+   - config.js: v12.539 ✅
+   - architecture.md: v12.539 ✅
+   - Sync OK
+
+### Actions
+
+- Committed task_106 completion (git chore)
+- Created tasks 107-109 via scripts/create_tasks.py
+- Research log updated
+
+### Next
+
+PICK_TASK — take task 109 (refactor-tickcycle-dasharray-config, P1, eliminates magic number 565, improves code quality)
+
+
+## 2026-12-09 00:32 UTC - Task 107: docs-fix-orphans-investigation (PICK_TASK/IMPLEMENT)
+
+### Результат исследования: осиротевших файлов НЕТ (проблема устарела)
+
+**Проверка (3 источника: disk, task_queue.json, git):**
+- tasks/ root: 3 файла — task_107 (current), task_108, task_109. Оба в очереди ✅
+- tasks/done/: 77 файлов, IDs 001-106 без дыр (кроме 099=blocked ✅)
+- tasks/done_old_20261208/: 97 архивных файлов (IDs 002-033 и др.) — НЕ осиротели, перенесены в task_034 (commit e02f476)
+
+**Findings:**
+1. "13 осиротевших task-файла" из старого research-отчёта — артефакт прошлого cleanup. Все ID 002-033 теперь в done_old_20261208/ (проверено: task_002..task_033.md существуют там).
+2. task_032 (computefood split) — ВЫПОЛНЕН: js/state.js:120-146 содержит sub-функции с пометкой "v12.503 (task 032)" ✅
+3. task_033 (docs-sync v12.501) — superseded: VERSION синхронизирован на v12.539 ✅
+4. task_099 (foodcap var→let) — blocked в done/blocked/ (deadlock fix, bcfa322); root-cause закрыт task_106 ✅
+5. Git: task_106.md deleted из root (moved to done/, commit ec3ba44) — корректно, не orphan.
+
+**Actions:**
+- Отчёт записан (этот лог)
+- Шаги 1-3 задачи 107 выполнены (файл задачи остаётся до COMMIT)
+
+**Вывод:** очередь чиста, осиротевших файлов нет. Задача 107 — чисто исследовательская, готова к завершению.
+
+Next: TEST (запустить тесты, убедиться что состояние проекта консистентно) → COMMIT (закрыть 107, взять 109)
+
+=== PHASE: IMPLEMENT ===
+Duration: ~120s
+Task: 108 (test-gameflow-duplicate-coverage)
+
+Motivation: Задача — проверить дублирование покрытия в 7 gameflow*_boundary тестах. Прочитал все файлы, нашёл значительное перекрытие assertions. Нужно найти дубли и предложить consolidation.
+
+Findings:
+1. **growthPerTick** дублируется в 4 файлах:
+   - gameflow_boundary.js (T4a-T4d): net=120, net=0.4, net=0, net=-5
+   - gameflow_functions_boundary.js: net=50, net=0.5, net=-10, people=1000 net=5, people=1000 net=20
+   - gameflow_pipeline_boundary.js: P2 (net=0.7), P4 (net=0), P5 (net=-10)
+   - gameflow_wall_growth_boundary.js: G5a (net=0.999), G7a-G7c (net=0.999, 1.0, 0.99)
+   - gameflow_killgrowth_chain_boundary.js: G6 (net=15)
+
+2. **applyGrowth** дублируется в 5 файлах:
+   - gameflow_functions_boundary.js: net=100, net=50, net=0, net=-10, cap-wall, net=0.5
+   - gameflow_pipeline_boundary.js: P1-P5 (net=100, net=0.7, net=150, net=0, net=-10)
+   - gameflow_wall_growth_boundary.js: G1-G8 (cap-wall variations)
+   - gameflow_killgrowth_chain_boundary.js: G2, G9, G10
+   - gameflow_pipeline_orphans_boundary.js: не дублирует
+
+3. **killDeficit** дублируется в 4 файлах:
+   - gameflow_functions_boundary.js: deficit=30, deficit=0, available=0
+   - gameflow_pipeline_boundary.js: K1-K4 (available=0, deficit=0, kill<ww, kill=ww)
+   - gameflow_killgrowth_chain_boundary.js: G1, G3, G4, G8, G10
+   - gameflow_boundary.js: T2, T8 (через gameTick)
+
+4. **clampRoles** дублируется в 3 файлах:
+   - gameflow_functions_boundary.js: overflow scale, no-clamp, people=0
+   - gameflow_orchestration_boundary.js: C1-C5 (no-op, scale, round scale, fresh state, zero)
+   - gameflow_killgrowth_chain_boundary.js: G7
+
+5. **tickScience** дублируется в 3 файлах:
+   - gameflow_functions_boundary.js: rate=1, rate=10, literacy effect
+   - gameflow_orchestration_boundary.js: S1-S5 (rate accumulation, prestige)
+   - gameflow_pipeline_boundary.js: S1 (tickScience ×2)
+
+6. **gameTick** orchestration в 4 файлах:
+   - gameflow_boundary.js: T1-T8 (full tick scenarios)
+   - gameflow_orchestration_boundary.js: G1-G5 (tick counter, side effects, wall, deficit)
+   - gameflow_pipeline_boundary.js: O1 (tick+1, science, clamp)
+   - gameflow_killgrowth_chain_boundary.js: G5, G10 (multi-tick, full chain)
+
+Consolidation Plan:
+- **Уникальное покрытие**: gameflow_boundary.js (T1-T8) — оркестрация тика как единого pipeline
+- **Дубли**: unit-тесты growthPerTick, applyGrowth, killDeficit, clampRoles, tickScience в functions_boundary.js — по сути, это unit-тесты отдельных функций, а не gameflow
+- **Рекомендация**: 
+  1. Оставить gameflow_boundary.js для integration-тестов gameTick
+  2. gameflow_functions_boundary.js — rename → gameflow_units_boundary.js (unit-тесты функций)
+  3. gameflow_pipeline_boundary.js — убрать дубли P1-P5 (applyGrowth) и K1-K4 (killDeficit), оставить только edge-случаи pipeline
+  4. gameflow_orchestration_boundary.js — оставить S1-S5 (tickScience) и C1-C5 (clampRoles), убрать G1-G5 (дубли gameTick)
+  5. gameflow_wall_growth_boundary.js — оставить G1-G8 (cap-wall edge cases)
+  6. gameflow_killgrowth_chain_boundary.js — оставить G1-G10 (chain-specific)
+
+Actions:
+- Прочитал 7 gameflow*_boundary.js файлов
+- Провёл анализ дублирования assertions
+- Составил consolidation plan
+
+Next: TEST — запустить node js/tests/run-all.js чтобы убедиться, что текущее состояние тестов PASS перед рефакторингом
