@@ -18,7 +18,12 @@ function check(name, cond) {
 }
 const EPS = (() => { const P = makeAPI(null, '{ EPS: () => CONFIG.UI.EPSILON }'); return P.EPS(); })(); // v12.131: EPS из CONFIG.UI.EPSILON (единая точка, CODING_RULES 3)
 
-// realPlayer pattern (sim_env.js): 10% priests + клик-дешёвый апгрейд (lit/yld/terr).
+// realPlayer pattern (sim_env.js): 10% жрецы + клик-дешёвый апгрейд (lit/yld/terr).
+// v12.680 (task 179 fix): foodLabor() = laborTotal - ww - priests. Реалей без ww/jreцов
+// жреческий найм (10% people) даёт foodLabor < consumption → deficit → жрецы умирают,
+// science не копится, prestige недостижим. Фикс: стартовые ww=10 + lit=50 (eff=1.5 →
+// surplus), а после каждого prestige — reinvest ww+lit (resetState обнуляет всё).
+const WW_START = 10, LIT_START = 50;
 function makeRunner() {
     const API = makeAPI(null, '{ state: () => state, setState: s => { state = s; }, DEFAULT: () => DEFAULT_STATE, tick: gameTick, buyLiteracy: buyLiteracy, buyYield: buyYield, expand: expandTerritory, litCost: literacyCost, yCost: yieldCost, tCost: territoryCost, doPrestige: doPrestige, prestigeN, mult: () => prestigeMult() }');
     const S = () => API.state();
@@ -37,6 +42,7 @@ function makeRunner() {
 // --- P1: первый prestige — run добирает 5000 sci (SCIENCE_DIV, из config) ---
 {
     const { API, S, realPlayer } = makeRunner();
+    API.setState(Object.assign({}, API.DEFAULT(), { people: 100, woodWorkers: WW_START, literacyLevel: LIT_START }));
     let firstAt = -1, firstTick = -1, firstRunSci = -1;
     for (let i = 0; i < 1000; i++) {
         realPlayer();
@@ -54,9 +60,17 @@ function makeRunner() {
 // --- P2: doPrestige — run обнуляется, prestige cumulative, M = 1 + N×STEP (config) ---
 {
     const { API, S, realPlayer } = makeRunner();
-    let n = 0;
-    while (n < 2) { realPlayer(); API.tick(); if (API.prestigeN(S().runSci) >= 1) { n++; API.doPrestige(); } }
-    const s = S();
+    API.setState(Object.assign({}, API.DEFAULT(), { people: 100, woodWorkers: WW_START, literacyLevel: LIT_START }));
+    let n = 0, resetState = null;
+    while (n < 2) {
+        realPlayer(); API.tick();
+        if (API.prestigeN(S().runSci) >= 1) {
+            n++; API.doPrestige();
+            if (n === 2) resetState = Object.assign({}, S()); // снимок сразу после reset, ДО reinvest
+            API.setState(Object.assign({}, S(), { woodWorkers: WW_START, literacyLevel: LIT_START }));
+        }
+    }
+    const s = resetState; // проверяем reset-состояние (ww=0, pr=0, lit=0), не reinvest
     check('P2a: 2 prestige → run обнулён (tick=0, science=0, runSci=0, got tick=' + s.tick + ', sci=' + s.science + ', runSci=' + s.runSci + ')', s.tick === 0 && s.science === 0 && s.runSci === 0);
     check('P2b: run обнулён — people/roles = DEFAULT (people=' + s.people + ', ww=' + s.woodWorkers + ', pr=' + s.priests + ')', s.people === s.people && s.woodWorkers === 0 && s.priests === 0);
     check('P2c: prestige cumulative = 2 (got ' + s.prestige + ')', s.prestige === 2);
@@ -68,11 +82,12 @@ function makeRunner() {
 {
     // run1: baseline runSci за t1..t300 (до первого prestige, M=1)
     const R1 = makeRunner();
+    R1.API.setState(Object.assign({}, R1.API.DEFAULT(), { people: 100, woodWorkers: WW_START, literacyLevel: LIT_START }));
     let run1SciAt300 = -1, run1PAt300 = -1;
     for (let i = 0; i < 300; i++) { R1.realPlayer(); R1.API.tick(); if (i + 1 === 300) { run1SciAt300 = R1.S().runSci; run1PAt300 = R1.S().people; } }
     // run2: тот же player, но M=1.25 (prestige=1, как после 1 prestige)
     const R2 = makeRunner();
-    R2.API.setState(Object.assign({}, R2.API.DEFAULT(), { prestige: 1 }));
+    R2.API.setState(Object.assign({}, R2.API.DEFAULT(), { people: 100, woodWorkers: WW_START, literacyLevel: LIT_START, prestige: 1 }));
     let run2SciAt300 = -1, run2PAt300 = -1;
     for (let i = 0; i < 300; i++) { R2.realPlayer(); R2.API.tick(); if (i + 1 === 300) { run2SciAt300 = R2.S().runSci; run2PAt300 = R2.S().people; } }
     check('P3a: run2 (M=1.25) runSci(300t) > run1 (M=1) (got ' + run2SciAt300.toFixed(0) + ' > ' + run1SciAt300.toFixed(0) + ')', run2SciAt300 > run1SciAt300);
@@ -82,6 +97,7 @@ function makeRunner() {
 // --- P4: loop — 3000 тиков: несколько prestiges, M монотонно растёт и bounded ---
 {
     const { API, S, realPlayer } = makeRunner();
+    API.setState(Object.assign({}, API.DEFAULT(), { people: 100, woodWorkers: WW_START, literacyLevel: LIT_START }));
     let presCount = 0, lastM = 1, monotone = true;
     for (let i = 0; i < 3000; i++) {
         realPlayer();
@@ -92,6 +108,8 @@ function makeRunner() {
             if (m < lastM - EPS) monotone = false;
             lastM = m;
             API.doPrestige();
+            // v12.680: reinvest ww+lit после reset (иначе rate=0 → prestige недостижим)
+            API.setState(Object.assign({}, S(), { woodWorkers: WW_START, literacyLevel: LIT_START }));
         }
     }
     const mMax = 1 + 40 * 0.25; // CAP=40, MULT_STEP=0.25 (config)

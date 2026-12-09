@@ -51,8 +51,13 @@ function mk(p, pr, pres) {
   check('F6a: monotonicity priests (6>5 → ' + prUp + '> ' + base + ')', prUp > base);
   check('F6b: monotonicity pres (3>2, priests>0 → ' + presUp + '> ' + base + ')', presUp > base); }
 
-// --- F7: gameTick consistency: science += rate за тик (p=100, pr=3 → sci=3 после 1 тика) ---
+// --- F7: gameTick consistency: science += rate за тик (p=100, pr=3, lit=50 → sci=3 после 1 тика) ---
+// v12.680 (task 179 fix): foodLabor() = laborTotal - ww - priests. При pr=3, eff=1.0
+// foodLabor=97 < consumption=100 → deficit → жрецы умирают до tickScience → science=0.
+// Фикс: literacyLevel=50 → eff=1.5 → foodLabor=97×1.5=145.5 > cap=120 → produced=120,
+// consumption=100 → net=+20 → жрецы выживают, science копится.
 { const A = mk(100, 3, 0);
+  A.setState({ ...A.getState(), literacyLevel: 50 });
   const before = A.scienceRate();
   A.gameTick();
   const s = A.getState();

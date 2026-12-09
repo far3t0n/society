@@ -14,9 +14,13 @@ function check(name, cond) {
 const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 
 // R1: gameTick ×1 (runSci=0 старт) → saved.runSci === rate (накоплен, не 0)
+// v12.680 (task 179 fix): foodLabor() = laborTotal - ww - priests. При pr=*** eff=1.0
+// foodLabor=99 < consumption=100 → deficit → жрецы умирают до tickScience → runSci=0.
+// Фикс: literacyLevel=50 → eff=1.5 → produced=min(cap=120, 99×1.5)=120 > cons=100 →
+// жрецы выживают, science копится.
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, runSci: 0, literacyLevel: 50 });
     const rate = API.scienceRate(); // v12.493: 1×PRIEST_MULT×M(1) = 1.0
     API.gameTick();
     check('R1a: precond rate=1.0', Math.abs(rate - 1.0) < EPS, String(rate));
@@ -26,7 +30,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R2: gameTick ×3 → saved.runSci === 3 × rate (накопление, не reset каждый тик)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, runSci: 0, literacyLevel: 50 });
     for (let i = 0; i < 3; i++) API.gameTick();
     check('R2: saved.runSci === 3.0 после 3 тиков', Math.abs(saved().runSci - 3.0) < EPS, String(saved().runSci));
     check('R2b: saved.runSci === state.runSci', Math.abs(saved().runSci - API.state().runSci) < EPS);
@@ -35,7 +39,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R3: runSci ≥ science (gross: runSci NEVER decreases в run; при старте с 0 → равны)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, science: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 0, science: 0, runSci: 0, literacyLevel: 50 });
     API.gameTick();
     const sv = saved();
     check('R3a: saved.runSci >= saved.science (gross >= net)', sv.runSci >= sv.science);
@@ -45,7 +49,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R4: prestige=5 (M = 1 + 5×0.25 = 2.25) → priests-множитель ×M; saved.runSci === rate
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 10, prestige: 5, tick: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 10, prestige: 5, tick: 0, runSci: 0, literacyLevel: 50 });
     // v12.493 (task 004): rate = priests×PRIEST_MULT×M = 10×1×2.25 = 22.5 (BASE/PER_CAP удалены)
     const rate = API.scienceRate();
     API.gameTick();
@@ -56,7 +60,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R5: wall (p=cap=120, net=0) → runSci всё равно растёт (tickScience независим от еды)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 120, priests: 2, tick: 0, runSci: 0 });
+    API.setState({ ...API.DEFAULT(), people: 120, priests: 2, tick: 0, runSci: 0, literacyLevel: 50 });
     API.gameTick();
     const sv = saved();
     check('R5a: wall — people стабилен (120)', sv.people === 120, String(sv.people));
@@ -67,7 +71,7 @@ const saved = () => JSON.parse(localStorage.getItem(API.SAVE_KEY()));
 // R6: save после тика — round-trip точный (state.runSci === saved.runSci при runSci=50000 до тика)
 {
     localStorage._d = {};
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 100, runSci: 50000, science: 30000 });
+    API.setState({ ...API.DEFAULT(), people: 100, priests: 1, tick: 100, runSci: 50000, science: 30000, literacyLevel: 50 });
     API.gameTick();
     const sv = saved();
     check('R6a: saved.runSci === 50001 (50000 + rate=1)', Math.abs(sv.runSci - 50001) < EPS, String(sv.runSci));
