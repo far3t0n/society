@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 163,
-      "file": "/home/u/society/tasks/task_163.md",
-      "title": "docs-changelog-phantom-and-missing",
-      "priority": "P2",
-      "status": "pending"
-    },
-    {
       "id": 164,
       "file": "/home/u/society/tasks/task_164.md",
       "title": "cleanup-bump-deploy-script",

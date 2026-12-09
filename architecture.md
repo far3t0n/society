@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.571 (единая точка: js/config.js VERSION)
+- **Версия:** v12.572 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 327 (tests)
 - **Тесты:** 6306 PASS (node js/tests/run-all.js)
@@ -103,6 +103,7 @@ gameTick():
 - **v12.520** — remove task_manager_old.py (dead code, CODING_RULES 11)
 - **v12.521** — TD_DELTA_ELS DOM-кэш для tdDeltaCell (task 079): getElementById ×6/тик → ×1 на id
 - **v12.528** — TD_ROW_ELS кэш для renderTickDeltaPanel (task 085)
+- **v12.529** — getCachedSliderRoot boundary tests (task 088)
 - **v12.530** — tickPanelEl() DOM-кэш для #tick-panel (task 089)
 - **v12.531** — tdRowListCache() кэш NodeList (task 090)
 - **v12.532** — remove dead tddeltaCellCacheTest() (task 092)
@@ -115,6 +116,7 @@ gameTick():
 - **v12.539** — fix test_block_task под v12.539 поведение (task 151): done/blocked/ + current=None
 - **v12.540** — gameflow test duplication analysis (task 108) + research log update
 - **v12.541** — cleanup orphan task_107.md → done/
+- **v12.542** — research-log-rotation (task 111)
 - **v12.543** — config_validation_boundary.js (task 114): 119 tests (T1-T5), 4954 PASS total
 - **v12.544** — test-buildupgradebtnhtml-boundary (task 116): unit-тесты buildUpgradeBtnHtml
 - **v12.545** — unit-тесты applyUpgradeBtnState (task 117): A1-A7 (maxed/non-maxed/disabled/cost-edge/throw)
@@ -123,7 +125,6 @@ gameTick():
 - **v12.548** — refactor-fmttick-split (task 122): fmtTick разбит на подфункции (IsFractional/Fractional/Integer), 5005 PASS
 - **v12.549** — direct unit-тесты подфункций fmtTick (task 126): 29 assertions, F1-F10
 - **v12.550** — проверка slider-input.js (task 128): все функции ≤18 строк
-- **v12.551** — test_distributep_kill_boundary PASS/FAIL counter (task 129) + audit complete (task 134): no functions >20 lines
 - **v12.552** — audit-zero-pass-files (task 130): 6 файлов исправлены, 5141 PASS
 - **v12.553** — docs-architecture-sync (task 133): синхронизация статистики файлов и тестов
 - **v12.554** — audit-magic-numbers (task 135): CONFIG.UI.PERCENT=100, заменены магические 100 в pct/core/ui
@@ -132,15 +133,18 @@ gameTick():
 - **v12.557** — boundary-тесты (task 143): новые edge-case тесты (+2 файла, +1 PASS)
 - **v12.558** — audit-css-inline-styles (task 144): вынести inline-style hint в CSS .hint класс
 - **v12.559** — fix-cache-bust-sync (task 145): синхронизация ?v= в index.html с CONFIG.VERSION
+- **v12.560** — fix-python-tests-task-manager (task 147)
 - **v12.561** — refactor-main-init (task 137): flashTickPanel decomposed → flashTickPanelRows + flashTickPanelDeltas (CODING_RULES 2: ≤20 строк/функцию)
 - **v12.563** — test-flashTickPanelHelpers (task 149): прямые unit-тесты flashTickPanelRows/flashTickPanelDeltas (R1-R3/D1-D4: pulse/cache/throw/idempotent, 7 tests)
 - **v12.564** — fix-runall-inline-comment (task 150): inline comment в run-all.js ломал 59 тестовых файлов
+- **v12.565** — fix-block-task-test (task 151)
 - **v12.566** — scripts/check_long_functions: единая точка проверки длинных функций (task 152): удалены дубли long_funcs_precise.py, audit_long_funcs.py, long_funcs_scan.py; авто-discovery js/*.js; exit 1 при нарушениях
 - **v12.567** — cleanup-scripts-dir (task 155): 19 одноразовых скриптов → tasks/archive/scripts/, осталось 8 активных
 - **v12.568** — bump cache-bust sync (task 156)
 - **v12.569** — fix-cache-bust-sync (task 157): ?v= в index.html рассинхронизирован с CONFIG.VERSION (третий случай класса: 145, 150, 156)
 - **v12.570** — task-158: fix check_orphans EXCLUDED — bug-detector.js и dom_smoke.js реально в run-all.js, не helpers
 - **v12.571** — fix-cache-bust-sync (task 160): ?v= в index.html рассинхронизирован с CONFIG.VERSION (четвёртый случай класса: 145, 150, 156, 160); обновлён footer v12.569 → v12.571
+- **v12.572** — docs-changelog-phantom-and-missing (task 163): removed phantom v12.551, added v12.529/v12.542/v12.560/v12.565
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)

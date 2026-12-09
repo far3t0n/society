@@ -1,5 +1,11 @@
 {
-  "current_task": null,
-  "phase": "NO_TASKS",
-  "last_updated": "2026-12-09T03:54:50.683698"
+  "current_task": {
+    "id": 163,
+    "file": "/home/u/society/tasks/task_163.md",
+    "title": "docs-changelog-phantom-and-missing",
+    "priority": "P2",
+    "status": "pending"
+  },
+  "phase": "PICK_TASK",
+  "last_updated": "2026-12-09T04:03:04.736350"
 }
