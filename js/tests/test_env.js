@@ -52,7 +52,10 @@ function makeEnv(extraFiles) {
     const baseJs = FILES.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
     let extraJs = '';
     if (extraFiles) {
+        // v12.494: deduplicate — skip files already in FILES base (double-load causes SyntaxError on let/const)
+        const loadedSet = new Set(FILES);
         for (const ef of extraFiles) {
+            if (loadedSet.has(ef)) continue;
             if (ef.length < 255 && !ef.includes('\n')) {
                 extraJs += fs.readFileSync(path.isAbsolute(ef) ? ef : path.join(dir, ef), 'utf8');
             } else {
