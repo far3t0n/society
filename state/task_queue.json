@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 81,
-      "file": "/home/u/society/tasks/task_081.md",
-      "title": "sliders-js-empty-reexport",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 82,
       "file": "/home/u/society/tasks/task_082.md",
       "title": "tickdelta-panel-getElementById",
