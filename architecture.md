@@ -2,10 +2,10 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.631 (единая точка: js/config.js VERSION)
+- **Версия:** v12.632 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
-- **JS-файлы:** 23 (production), 343 (tests)
-- **Тесты:** 6620 PASS (node js/tests/run-all.js)
+- **JS-файлы:** 23 (production), 344 (tests)
+- **Тесты:** 6650 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
 ## Модульная структура
@@ -75,7 +75,7 @@ gameTick():
 - **js/tests/test_env.js** — тестовое окружение (mock DOM, API)
 - **js/tests/bug-detector.js** — fuzzing + invariants (500 seeds × 20 ticks, < 0.1s, в suite с v12.536)
 - **js/tests/dom_smoke.js** — JSDOM smoke-тест (настоящий DOM из index.html)
-- **js/tests/*.js** — 343 тестовых файлов (unit, boundary, integration)
+- **js/tests/*.js** — 344 тестовых файлов (unit, boundary, integration)
 
 ### Типы тестов
 - **Unit** — чистые функции (computeFood, sciCost, fmtTick)
@@ -219,6 +219,7 @@ gameTick():
 - **v12.628** — task 328: docs-architecture-api-ref-sync — test count 341→342, nextTarget() added to единая точка
 - **v12.630** — task 333: API_REFERENCE.md — добавлен js/tickdelta.js facade (22→23 модуля)
 - **v12.631** — task 335: actions_negative_people.js — clampRoles/killDeficit при people<0 (30 тестов), suite 6590→6620
+- **v12.632** — task 336: fractional_inputs.js — buy-functions с fractional inputs (30 тестов), suite 6620→6650
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -226,4 +227,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.631)*
+*Документация обновлена: 2026-12-09 (v12.632)*
