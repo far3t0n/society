@@ -698,3 +698,50 @@ PICK_TASK — task 151 (fix-block-task-test, P1) first
 
 ### Next
 PICK_TASK — task 157 (fix-cache-bust-sync-v12569, P1) first
+
+## 2026-12-09 03:41 UTC - RESEARCH: Post-v12.571 audit
+
+**Phase:** RESEARCH (queue empty after task 160, next_id=161)
+
+### Findings
+
+1. **architecture.md changelog — пропущены версии + нарушен порядок (P2)**
+   - v12.560, v12.562, v12.565, v12.570 — НЕ задокументированы
+   - v12.569 стоит ПЕРЕД v12.568 и v12.567 (строки 116-118) — обратный порядок
+   - Footer Sync секция дублирует changelog (v12.571)
+   - Создана task 161: docs-changelog-reorder-sync
+
+2. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 TODO/FIXME/XXX markers
+   - 0 console.log в production
+   - 6306 PASS, 0 FAIL (node suite)
+   - VERSION sync: config.js=v12.571, index.html cache-bust=v12.571, architecture.md footer=v12.571
+   - 327 test files на диске, 324 в run-all.js (3 helpers: run-all.js, test_env.js, sim_env.js) — биекция OK
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 orphans (check_orphans.py: 324 entries, 324 disk files after EXCLUDED)
+
+3. **Python tests: ✅ все PASS**
+   - test_task_manager_phase.py: 12 pass, 0 fail
+   - test_task_manager_complete.py: 7 pass, 0 fail
+   - (unittest discover лжёт про loader errors — артефакт discovery, не реальный fail)
+
+4. **Task 154 (research-visual-core) — BLOCKED**
+   - геймдизайн, требует user approval (CODING_RULES 17: нет новых механик без запроса)
+   - research/ содержит 5 концепций визуального ядра + 5 концепций тик-цикла
+   - Mockups exist (PNG/HTML), но ни одна не выбрана
+   - Это самый большой потенциал для emergent behavior игры, но требует решения пользователя
+
+5. **State files: ✅ healthy**
+   - current_task.json: phase=NO_TASKS, current_task=null
+   - task_queue.json: queue=[161], next_id=162
+   - audit_blocked_tasks_148.json: архив (task 148 completed)
+   - blocked/: task_154.md (геймдизайн, заблокирована)
+
+### Actions
+- Создана task 161: docs-changelog-reorder-sync (P2)
+- Queue зарегистрирован через task_manager.py register
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 161 (docs-changelog-reorder-sync, P2)

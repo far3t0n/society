@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 161
+  "queue": [
+    {
+      "id": 161,
+      "file": "tasks/task_161.md",
+      "title": "docs-changelog-reorder-sync",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 162
 }
