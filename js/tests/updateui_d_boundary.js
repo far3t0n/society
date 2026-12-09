@@ -54,8 +54,11 @@ const isZero = (txt) => txt === '' || txt === '—';
 }
 
 // T4: tick (priests=5, p=100 → scienceRate=BASE+1+5×mult×1) → d.sci > 0.
+// v12.680 (task 179 fix): priests отнимают foodLabor. Чтобы жрецы выжили (не было deficit),
+// нужен surplus: ww=20, terr=1 → cap=170, foodLabor = 100-20-5 = 75, stickCons=min(80,100,170)=80,
+// rawLabor = 75 + 80/3 = 101.67 > 100 → produced=101.67, net=1.67 > 0 → жрецы выживают, science +5.
 {
-    API.setState({ ...API.DEFAULT(), people: 100, priests: 5 });
+    API.setState({ ...API.DEFAULT(), people: 100, woodWorkers: 20, priests: 5, territoryLevel: 1 });
     API.ui(); // snapshot = state
     const rate = API.sciRate();
     API.tick();
