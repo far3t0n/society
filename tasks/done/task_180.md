@@ -19,6 +19,6 @@ DEFAULT_STATE.foodWorkers (js/state.js:10) — мёртвый ключ: v12.491 
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 05:10

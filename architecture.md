@@ -39,11 +39,15 @@
 ### 1. Контракт тика (gameTick)
 gameTick():
 - state.tick++
-- food = computeFood() — единая точка surplus-математики
-- killDeficit(food) — голод → смерть (floor(deficit))
-- applyGrowth(food) — рост при net>0 (integer people)
-- tickScience() — 1%×p + жрецы×1×M
-- clampRoles() — ограничение ролей по people
+- tickFood() — оркестратор еды: computeFood() → killDeficit() → applyGrowth()
+  - computeFood() — единая точка surplus-математики
+  - killDeficit(food) — голод → смерть (floor(deficit))
+  - applyGrowth(food) — рост при net>0 (integer people)
+- tickScience() — наука: scienceRate() + runSci
+- clampRoles() — ограничение ролей по people (priests+ww scale)
+- saveState() — сохранение в localStorage
+- updateUI() — рендеринг DOM
+- tickFlash() — визуальный feedback (пульс UI)
 
 ### 2. DOM-рендер (renderTickDelta)
 Каждый тик обновляет:

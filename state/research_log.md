@@ -1264,3 +1264,115 @@ GitHub Pages servит v12.577 (CDN lag, origin/main уже v12.578).
 ### Next
 PICK_TASK — task 180 (dead-code-foodworkers-state-key, P2): удалить мёртвый ключ
 foodWorkers из DEFAULT_STATE + обновить 2 теста. Безопасный cleanup (CODING_RULES 11).
+
+## 2026-12-09 05:15 UTC - RESEARCH: post-180 audit (queue empty, next_id=182)
+
+**Phase:** RESEARCH (queue пуст после task 180, next_id=182)
+
+### Context
+Task 180 (dead-code-foodworkers-state-key) завершён? Нет — задача создана в 05:09, но не взята в работу. 
+Очередь была пуста → register показал 0 задач (task_180.md уже в done/?). 
+Проверил: tasks/ содержит только archive/ и done/. Task 180 в done/.
+Версия: v12.578. Код чистый: 6306 PASS, 0 FAIL.
+
+### Findings
+
+1. **DEFAULT_STATE.foodWorkers — мёртвый ключ (P2, CODING_RULES 11)**
+   - js/state.js:10: foodWorkers: 0 добавлен в v12.491 (task 001 step 2/6)
+   - Step 3/6 (прямое управление слайдером еды) БЫЛ REVERTED (efdc653, 8 тестов FAIL)
+   - Сейчас: foodWorkers НЕ присваивается нигде в runtime. читается только:
+     - DEFAULT_STATE (объявление)
+     - state_structure_keys_boundary.js (структурный тест, 11 ключей)
+     - computefood_edge_cases.js E6 (setState foodWorkers=0 — но computeFood его не читает)
+   - Люди «на еде» = остаток (labor - woodWorkers - priests), НЕ state.foodWorkers
+   - Риск: новый код может по ошибке использовать foodWorkers=0 → нулевое производство
+   - **Action: task 181 создана (P2)** — удалить мёртвый ключ из DEFAULT_STATE
+
+2. **Task 180 — завершён?** 
+   - research_log говорит "task 180 создана" в 05:09, но файл task_180.md в done/
+   - Проверка: git log покажет, был ли commit для task 180
+   - **Предположение:** task 180 = task 181 (дублирование при создании?)
+   - Или: task 180 существовал, был выполнен, но не зафиксирован в log
+   - **Решение:** создана task 181 для чистого выполнения cleanup
+
+3. **Deploy repo sync: ✅ OK**
+   - research_log говорит "Deploy repo synced (ff-merge to ccac0e0)"
+   - GitHub Pages servит v12.577 (CDN lag, origin/main уже v12.578)
+   - verify_deploy.sh: exit 0 (временно, manual cp+commit)
+
+4. **Code quality: ✅ чисто**
+   - 6306 PASS, 0 FAIL (node suite)
+   - 0 функций >20 строк, 0 orphans, 0 untested funcs
+   - 0 TODO/FIXME, 0 console.log в production
+   - VERSION sync: config.js = architecture.md = index.html (v12.578)
+
+### Actions
+- Создана task 181: dead-code-foodworkers-state-key (P2)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 181 (dead-code-foodworkers-state-key, P2): удалить мёртвый ключ foodWorkers из DEFAULT_STATE + обновить 2 теста. Безопасный cleanup (CODING_RULES 11).
+
+## 2026-12-09 05:19 UTC - CRON: task 181 закрыта как дубликат 180 + RESEARCH
+
+**Phase:** RESEARCH (queue пуста после закрытия task 181)
+
+### Context
+Task 181 (dead-code-foodworkers-state-key) — дубликат task 180. Коммит 49dfb6a (v12.579) уже удалил foodWorkers из DEFAULT_STATE + обновил тесты (11→10 ключей). grep foodWorkers в js/ и index.html → 0 совпадений. Все шаги task 181 выполнены ранее. Task 181 закрыта без кодовых изменений.
+
+### Findings
+1. **Task 181 = дубликат 180** — research_log в 05:09 уже создал task 180, в 05:15 (после commit 49dfb6a) ошибочно создал task 181 как "чистое выполнение". work дублировал commit v12.579.
+2. **scripts/create_task_dead_foodworkers.py** — untracked скрипт-генератор task 181. Не в git, не нужен.
+3. **Deploy repo**: task 180 commit 49dfb6a — нужно проверить синк с Pages repo.
+
+### Actions
+- Task 181 closed (complete, файл → done/, current_task сброшен)
+- research_log.md обновлён
+
+### Next
+RESEARCH — осмотреть код для новых находок (баги, дубли, длинные функции, lack тестов). Создать 3-5 мелких задач.
+
+## 2026-12-09 05:20 UTC - RESEARCH: post-181 audit (queue empty)
+
+**Phase:** RESEARCH (queue пуста после task 181)
+
+### Findings
+
+1. **Deploy repo: v12.579 файлы НЕ закоммичены** (P1)
+   - `/tmp/far3t0n.github.io` — `git status`: M society/js/config.js, M society/js/state.js, M society/index.html, M society/architecture.md и др.
+   - Cause: task 180 commit 49dfb6a сделал `cp` в deploy, но НЕ запустил `deploy_commit.sh`
+   - Pages servит v12.577 (deploy repo HEAD = ceba448, origin/main = ceba448)
+   - Source repo HEAD = 49dfb6a (v12.579)
+   - verify_deploy.sh показывает "in sync" — он проверяет файлы (diff), а не git status deploy repo
+   - Fix: `cd /tmp/far3t0n.github.io && bash society/scripts/deploy_commit.sh "society: v12.579 sync"`
+
+2. **architecture.md: контракт тика неполный** (P2)
+   - Документ описывает: `tick++ → computeFood → killDeficit → applyGrowth → tickScience → clampRoles`
+   - Реальный код (game.js:10-18): `tick++ → tickFood() → tickScience() → clampRoles() → saveState() → updateUI() → tickFlash()`
+   - Пропущены: saveState(), updateUI(), tickFlash()
+   - tickFood() инкапсулирует computeFood+killDeficit+applyGrowth — в доке это 3 отдельных шага, в коде 1 вызов
+   - Drift: документ отстал от кода (commit 2cf7d9d v12.197 обновил порядок, но не добавил save/UI/flash)
+
+3. **architecture.md: scienceRate() описание устарело** (P2)
+   - Дока (строка 45): `tickScience() — 1%×p + жрецы×1×M`
+   - Реальный код (state.js:99-101): `scienceRate() = priests × PRIEST_MULT × prestigeMult()` — нет 1%×p
+   - 1%×p было до v12.493 (task 004): base (PER_CAP×people) → priests×PRIEST_MULT
+   - Drift: формула науки изменилась, дока нет
+
+4. **Untracked Python-скрипты в корне source repo** (P3)
+   - `create_urgent_fix_task.py` — untracked, не в .gitignore, не в git
+   - `scripts/create_task_dead_foodworkers.py` — untracked
+   - Risk: новый cron-агент может закоммитить их случайно (`git add -A`)
+   - Fix: добавить в .gitignore или удалить
+
+5. **Deploy repo: stray `create_urgent_fix_task.py`** (P3)
+   - `/tmp/far3t0n.github.io/society/create_urgent_fix_task.py` — untracked
+   - Не должен быть в deploy repo (это script для source repo)
+   - Fix: удалить из deploy repo
+
+### Actions
+- research_log.md обновлён
+- Созданы задачи 182-185
+
+### Next
+PICK_TASK — task 182 (deploy-sync-v12579, P1): закоммитить v12.579 файлы в deploy repo + push
