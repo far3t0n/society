@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 214,
-      "file": "/home/u/society/tasks/task_214.md",
-      "title": "refactor-compact-context-long-funcs",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 215,
       "file": "/home/u/society/tasks/task_215.md",
       "title": "refactor-taskmanager-add-task-register",

@@ -20,121 +20,125 @@ import sys
 from pathlib import Path
 
 
-def extract_task(task_path: Path) -> str:
-    """Извлекает суть таски: название, описание, acceptance."""
-    text = task_path.read_text(encoding="utf-8")
-    
-    # YAML header
-    lines = text.splitlines()
-    title = task_path.stem
-    description = []
-    acceptance = []
-    
-    in_yaml = False
-    yaml_done = False
-    for line in lines:
+def parse_yaml_header(lines):
+    """Разбирает YAML-блок ---...--- в начале файла. Возвращает (description, acceptance, body_start)."""
+    description, acceptance = [], []
+    in_yaml, body_start = False, 0
+    for i, line in enumerate(lines):
         if line.startswith("---"):
             if not in_yaml:
                 in_yaml = True
                 continue
-            else:
-                yaml_done = True
-                in_yaml = False
-                continue
-        if in_yaml:
-            # Extract description, acceptance from YAML
-            if line.startswith("description:"):
-                description.append(line.split(":", 1)[1].strip())
-            elif line.startswith("acceptance:"):
-                acceptance.append(line.strip())
-            elif line.startswith("  - ") and acceptance:
-                acceptance.append(line.strip())
-        elif yaml_done and line.strip() and not line.startswith("#"):
-            # First few lines of body
-            if len(description) < 5:
-                description.append(line.strip())
-    
-    # Compact output
+            in_yaml, body_start = False, i + 1
+            continue
+        if in_yaml and line.startswith("description:"):
+            description.append(line.split(":", 1)[1].strip())
+        elif in_yaml and line.startswith("acceptance:"):
+            acceptance.append(line.strip())
+        elif in_yaml and line.startswith("  - ") and acceptance:
+            acceptance.append(line.strip())
+    return description, acceptance, body_start
+
+
+def collect_body_description(lines, body_start, description):
+    """Добавляет первые непустые строки тела (не #-комментарии) в description."""
+    for line in lines[body_start:]:
+        if line.strip() and not line.startswith("#") and len(description) < 5:
+            description.append(line.strip())
+    return description
+
+
+def format_task_output(title, description, acceptance):
+    """Формирует компактный markdown: заголовок + описание + acceptance."""
     out = [f"# Таска: {title}"]
     if description:
-        out.append(f"## Описание")
+        out.append("## Описание")
         out.extend(description[:3])
     if acceptance:
-        out.append(f"## Acceptance")
+        out.append("## Acceptance")
         out.extend(acceptance[:5])
-    
     return "\n".join(out)
+
+
+def extract_task(task_path: Path) -> str:
+    """Извлекает суть таски: название, описание, acceptance."""
+    lines = task_path.read_text(encoding="utf-8").splitlines()
+    description, acceptance, body_start = parse_yaml_header(lines)
+    description = collect_body_description(lines, body_start, description)
+    return format_task_output(task_path.stem, description, acceptance)
+
+
+FUNC_DEF_RE = r'^(function|class|const.*=.*function|def)\s'
+
+
+def find_func_bounds(lines, start, max_lines):
+    """Найти конец функции, начинающейся на lines[start]. Возвращает (end, found)."""
+    for j in range(start + 1, len(lines)):
+        if re.match(FUNC_DEF_RE, lines[j]):
+            return j, True
+    end = min(start + max_lines, len(lines))
+    return end, False
+
+
+def extract_code_fragment(lines, max_lines):
+    """Извлечь первый фрагмент функции из строк файла."""
+    for i, line in enumerate(lines):
+        if not re.match(FUNC_DEF_RE, line):
+            continue
+        end, found_next = find_func_bounds(lines, i, max_lines)
+        if found_next and (end - i) > max_lines:
+            continue  # функция длиннее max_lines — пропустить
+        return lines[i:end], i + 1, end
+    return None, None, None
 
 
 def extract_code(code_path: Path, max_lines: int = 50) -> str:
     """Извлекает релевантный фрагмент кода (не весь файл)."""
-    text = code_path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-    
-    # If file is short, return whole thing
+    lines = code_path.read_text(encoding="utf-8").splitlines()
+
     if len(lines) <= max_lines:
         return f"## {code_path.name} ({len(lines)} строк)\n" + "\n".join(lines)
-    
-    # Find function/class definitions and return first few
-    out = [f"## {code_path.name} (фрагмент, {len(lines)} строк всего)"]
-    func_start = None
-    func_end = None
-    
-    for i, line in enumerate(lines):
-        if re.match(r'^(function|class|const.*=.*function|def)\s', line):
-            func_start = i
-            # Find end of function (next function or end)
-            for j in range(i + 1, len(lines)):
-                if re.match(r'^(function|class|const.*=.*function|def)\s', lines[j]):
-                    func_end = j
-                    break
-            if func_end and (func_end - func_start) <= max_lines:
-                out.append(f"// строки {func_start+1}-{func_end}")
-                out.extend(lines[func_start:func_end])
-                break
-            elif not func_end:
-                # Function goes to end of file
-                end = min(func_start + max_lines, len(lines))
-                out.append(f"// строки {func_start+1}-{end}")
-                out.extend(lines[func_start:end])
-                break
-    
-    if len(out) == 1:
-        # No function found, return first max_lines
-        out.append(f"// первые {max_lines} строк")
-        out.extend(lines[:max_lines])
-    
-    return "\n".join(out)
+
+    header = [f"## {code_path.name} (фрагмент, {len(lines)} строк всего)"]
+    fragment, frag_start, frag_end = extract_code_fragment(lines, max_lines)
+
+    if fragment is None:
+        header.append(f"// первые {max_lines} строк")
+        return "\n".join(header + lines[:max_lines])
+
+    header.append(f"// строки {frag_start}-{frag_end}")
+    return "\n".join(header + fragment)
+
+
+def build_code_section(cf: Path) -> str:
+    """Извлечь секцию для одного файла кода (или заглушку если не найден)."""
+    if cf.exists():
+        return extract_code(cf)
+    return f"## {cf.name} (файл не найден)"
+
+
+def limit_context(context: str, max_chars: int = 8000) -> str:
+    """Обрезать контекст до max_chars символов."""
+    if len(context) > max_chars:
+        return context[:max_chars] + "\n... (обрезано)"
+    return context
 
 
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
-    
+
     task_path = Path(sys.argv[1])
     code_files = [Path(f) for f in sys.argv[2:]]
-    
+
     if not task_path.exists():
         print(f"ОШИБКА: нет таски {task_path}", file=sys.stderr)
         sys.exit(1)
-    
-    # Build compact context
+
     parts = [extract_task(task_path)]
-    
-    for cf in code_files:
-        if cf.exists():
-            parts.append(extract_code(cf))
-        else:
-            parts.append(f"## {cf.name} (файл не найден)")
-    
-    context = "\n\n".join(parts)
-    
-    # Limit total size
-    max_chars = 8000  # ~200 lines
-    if len(context) > max_chars:
-        context = context[:max_chars] + "\n... (обрезано)"
-    
+    parts.extend(build_code_section(cf) for cf in code_files)
+    context = limit_context("\n\n".join(parts))
     print(context)
 
 

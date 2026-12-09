@@ -17,6 +17,6 @@ verify_deploy.sh не исключает __pycache__ при diff -rq → лож�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P2
 ## Создано: 2026-12-09 07:50
