@@ -2,7 +2,7 @@
 
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
-- **Версия:** v12.555 (единая точка: js/config.js VERSION)
+- **Версия:** v12.556 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
 - **JS-файлы:** 23 (production), 324 (tests)
 - **Тесты:** 5155 PASS (node js/tests/run-all.js)
@@ -106,6 +106,7 @@ gameTick():
 - **v12.553** — docs-architecture-sync (task 133): синхронизация статистики файлов и тестов
 - **v12.554** — audit-magic-numbers (task 135): CONFIG.UI.PERCENT=100, заменены магические 100 в pct/core/ui
 - **v12.555** — docs-architecture-sync (task 141): обновление статистики тестов (324 files, 5155 PASS)
+- **v12.556** — fix-runall-orphan-benchmark (task 142 follow-up): benchmark_gametick.js добавлен в suite (был орфан → 3 мета-теста FAIL)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)

@@ -1,11 +1,1 @@
-{
-  "current_task": {
-    "id": 142,
-    "file": "/home/u/society/tasks/task_142.md",
-    "title": "audit-performance-tick",
-    "priority": "P2",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T02:14:01.463202"
-}
+{"current_task": null, "phase": "RESEARCH"}

@@ -327,7 +327,9 @@ const files = ['bug-detector.js', 'smoke.js','hintcap_boundary.js','sim.js','sli
 // v12.549 (task 126): test-fmttick-subfuncs-direct — direct unit-тесты подфункций fmtTick (F1-F10: 29 assertions)
 'test_fmttick_subfuncs_boundary.js',
 // v12.554 (task 140): cache-bust sync — все ?v= в index.html == CONFIG.VERSION
-'cache_bust_sync_boundary.js'];
+'cache_bust_sync_boundary.js',
+// v12.556 (task 142 fix): benchmark gameTick() — perf-мониторинг (0.026ms/tick), не correctness-тест
+'benchmark_gametick.js'];
 let pass = 0, fail = 0, failedFiles = [];
 
 for (const f of files) {
