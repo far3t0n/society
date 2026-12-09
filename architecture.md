@@ -208,6 +208,7 @@ gameTick():
 - **v12.625** — task 309: docs-sync-v12.625 — header/footer v12.625, test count 6558, changelog entry v12.625 (commit 0b21f46)
 - **v12.625** — task 312: cleanup-blocked-task-files — mv 287,288,297,299 → done/blocked/ + tasks 312-315 created (commit 90e2145)
 - **v12.625** — task 313: cleanup-deploy-stale-files — removed 16 stale deploy files, deploy synced (commit eb67d60)
+- **v12.626** — task 316: fix-task316-corrupted-steps + task 317: test-task316-steps-join (commits 6b43e7d, 3c4862a, ed1f017)
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -215,4 +216,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.625)*
+*Документация обновлена: 2026-12-09 (v12.626)*
