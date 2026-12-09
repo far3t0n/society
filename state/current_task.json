@@ -1,11 +1,5 @@
 {
-  "current_task": {
-    "id": 209,
-    "file": "/home/u/society/tasks/task_209.md",
-    "title": "cleanup-debug-check-long-funcs",
-    "priority": "P3",
-    "status": "pending"
-  },
-  "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T07:25:04.540442"
+  "current_task": null,
+  "phase": "NO_TASKS",
+  "last_updated": "2026-12-09T07:25:32.145491"
 }

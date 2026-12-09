@@ -22,6 +22,6 @@ CODING_RULES 11: удалить неиспользуемые файлы.
 - git status clean (нет untracked scripts)
 - verify_deploy.sh exit 0
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 07:19
