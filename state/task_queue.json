@@ -1,4 +1,12 @@
 {
-  "queue": [],
-  "next_id": 275
+  "queue": [
+    {
+      "id": 275,
+      "file": "/home/u/society/tasks/task_275.md",
+      "title": "audit-test-coverage-gaps",
+      "priority": "P2",
+      "status": "pending"
+    }
+  ],
+  "next_id": 276
 }

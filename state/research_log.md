@@ -75,3 +75,52 @@ Task 270 (test-slider-cache-unit) завершён в 12:08. Version v12.621. So
 RESEARCH — очередь пуста (next_id=273), нужно создать задачи для:
 1. docs-architecture-sync (footer v12.615→v12.621, changelog gap v12.619-621, test count 6477→6533, files 329→336)
 2. deploy-sync (cp state/* + architecture.md в /tmp/far3t0n.github.io/society/)
+
+
+## 2026-12-09 12:26 — RESEARCH: post-274 audit (queue пуста, next_id=275)
+
+**Phase:** RESEARCH (очередь пуста после task 274, version v12.621)
+
+### Context
+Tasks 273-274 завершены в 12:25. Version v12.621. Source repo: committed (f4584ca) + pushed. Tests: 6533 PASS. Deploy: synced.
+
+### Findings
+
+1. **Test coverage: ✅**
+   - 6533 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 orphans (check_orphans.py PASS)
+   - 0 функций >20 строк (check_long_functions.py PASS)
+
+2. **VERSION sync: ✅**
+   - config.js: v12.621 ✅
+   - architecture.md header: v12.621 ✅
+   - architecture.md footer: v12.621 ✅
+   - Changelog: v12.619-621 present ✅
+
+3. **Deploy sync: ✅**
+   - verify_deploy.sh: PASS
+   - Source repo: clean, pushed to origin/main
+   - Deploy repo: synced
+
+4. **Code quality: ✅**
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - Все функции <20 строк
+
+5. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 275}
+   - research_log.md: 110 строк (порог ротации: 1000)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Tasks 273-274 закрыты, deploy synced, commit f4584ca pushed
+
+### Next
+RESEARCH — очередь пуста (next_id=275), нужно создать задачи для следующего цикла улучшений.
+
+**Приоритеты для новых задач:**
+1. Audit test coverage gaps (какие функции не покрыты?)
+2. Browser check UI (визуальная проверка после последних изменений)
+3. Research log rotation (если >1000 строк)
+4. Новые фичи/улучшения (по запросу пользователя)
