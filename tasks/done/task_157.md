@@ -17,6 +17,6 @@ index.html ?v=v12.567 устарел после bump config.js до v12.568 (tas
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P1
 ## Создано: 2026-12-09 03:29

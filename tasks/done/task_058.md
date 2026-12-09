@@ -14,6 +14,6 @@ js/tests/sim.js — 585 строк (dlina > 200). Разбить на 2-3 фай
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 21:57

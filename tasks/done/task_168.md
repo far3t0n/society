@@ -16,6 +16,6 @@ Deploy в /tmp/far3t0n.github.io/society/ не коммитится автома
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-09 04:21

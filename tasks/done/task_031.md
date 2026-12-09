@@ -14,6 +14,6 @@ check_orphans.py показывает 156 orphan-тестов — провери
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-08 20:22

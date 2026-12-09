@@ -17,6 +17,6 @@ js/tickdelta.js:35-85 — функция tddeltaCellCacheTest() (50 строк) 
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 23:40

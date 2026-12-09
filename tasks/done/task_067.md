@@ -16,6 +16,6 @@
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P4
 ## Создано: 2026-12-08 22:05

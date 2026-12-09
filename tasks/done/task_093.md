@@ -18,6 +18,6 @@ Update architecture.md footer from v12.517 to v12.532, add recent task mentions 
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 23:46

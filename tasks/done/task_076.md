@@ -18,6 +18,6 @@ Task 071 (test-slider-modules-unit) требует unit-тесты для slider
 - Task 071 закрыта как дубликат
 - research_log.md обновлён
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 23:15 UTC

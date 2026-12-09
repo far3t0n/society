@@ -16,6 +16,6 @@ COMMIT-фаза не коммитит state/ изменения (current_task.js
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-09 04:21

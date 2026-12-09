@@ -18,6 +18,6 @@ tickdelta.js: tdDeltaCell() вызывает document.getElementById(id) КАЖ�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-08 23:00

@@ -18,6 +18,6 @@ Review single-call functions в tickdelta.js (tdRowEl, tickPanelEl).决定是否
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P4
 ## Создано: 2026-12-09 00:38

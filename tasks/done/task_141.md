@@ -20,6 +20,6 @@ Sync architecture.md stats: 323→324 test files, 5151→5155 PASS. Update times
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-09 02:07

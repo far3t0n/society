@@ -14,6 +14,6 @@ computeFoodProduction() использует state.people * eff вместо foo
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: 1
 ## Создано: 2026-12-08 21:42

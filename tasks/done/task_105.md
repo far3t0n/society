@@ -14,7 +14,7 @@ Dead-code audit нашёл single-call функции. Проверить акт
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P4
 ## Создано: 2026-12-09 00:13
 

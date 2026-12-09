@@ -16,6 +16,6 @@ check_orphans.py EXCLUDED содержит bug-detector.js и dom_smoke.js, но
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-09 03:29

@@ -16,6 +16,6 @@ Unit-тесты fmtTick подфункций (fmtTickFractional/fmtTickInteger/f
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-09 01:21

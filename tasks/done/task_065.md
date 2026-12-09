@@ -22,6 +22,6 @@
 - Browser check: слайдеры работают (drag, pin/unpin, кнопки +/-)
 - architecture.md обновлён
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 22:05

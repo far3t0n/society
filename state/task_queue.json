@@ -1,13 +1,6 @@
 {
   "queue": [
     {
-      "id": 178,
-      "file": "/home/u/society/tasks/task_178.md",
-      "title": "cleanup-done-task-status-lines",
-      "priority": "P3",
-      "status": "pending"
-    },
-    {
       "id": 174,
       "file": "/home/u/society/tasks/task_174.md",
       "title": "deploy-repo-gitignore-bug-report",

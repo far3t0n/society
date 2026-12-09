@@ -17,6 +17,6 @@ Decompose tickdelta-render.js:17-38 renderTickDelta (22 lines, slightly over lim
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-09 01:55

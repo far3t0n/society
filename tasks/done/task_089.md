@@ -17,6 +17,6 @@ tickdelta.js renderTickDelta: строка 94 — document.getElementById(tick-p
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-08 23:26

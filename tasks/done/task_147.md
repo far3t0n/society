@@ -18,6 +18,6 @@ Python tests T11/T12 падают: monkeypatch STATE_DIR сломан после
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P1
 ## Создано: 2026-12-09 02:36

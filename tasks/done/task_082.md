@@ -18,7 +18,7 @@ tickdelta.js: renderTickDelta() строка 30 вызывает document.getEle
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-08 23:00
 

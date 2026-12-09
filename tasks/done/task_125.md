@@ -16,6 +16,6 @@ Unit-тесты complete_task(): изоляция очереди (complete(1) н
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-09 01:19

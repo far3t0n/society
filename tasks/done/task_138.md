@@ -17,6 +17,6 @@ Decompose ui.js:45-66 updateUI (22 lines) and duplicate detection at 46-66 (21 l
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-09 01:55

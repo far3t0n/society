@@ -18,6 +18,6 @@ js/sliders.js — пустой реэкспорт (v12.516 task 070: код пе
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 23:00

@@ -1,11 +1,11 @@
 {
   "current_task": {
-    "id": 177,
-    "file": "/home/u/society/tasks/task_177.md",
-    "title": "verify-deploy-check-git-sync",
-    "priority": "P2",
+    "id": 178,
+    "file": "/home/u/society/tasks/task_178.md",
+    "title": "cleanup-done-task-status-lines",
+    "priority": "P3",
     "status": "pending"
   },
   "phase": "PICK_TASK",
-  "last_updated": "2026-12-09T04:57:04.148781"
+  "last_updated": "2026-12-09T05:01:03.019396"
 }

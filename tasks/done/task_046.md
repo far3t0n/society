@@ -17,6 +17,6 @@ v12.507 добавил wood ≤ people/4 (WOOD_DIV=4) в clampRoleValue, но т
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P1
 ## Создано: 2026-12-08 21:06

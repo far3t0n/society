@@ -19,6 +19,6 @@ Architecture.md и CODING_RULES.md имеют устаревшие счётчи�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-09 03:23

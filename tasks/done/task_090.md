@@ -18,6 +18,6 @@ main.js flashTickPanel строка 44: el.querySelectorAll(.td-row) кажды�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 23:26

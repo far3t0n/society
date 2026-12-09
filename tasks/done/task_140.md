@@ -18,6 +18,6 @@ index.html ?v= cache-bust versions stale (v12.516/v12.536 vs CONFIG v12.554). Sy
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P1
 ## Создано: 2026-12-09 02:02

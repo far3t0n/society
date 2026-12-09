@@ -17,6 +17,6 @@ research_log.md содержит устаревшие записи (прогон
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-08 22:36

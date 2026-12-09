@@ -17,6 +17,6 @@ check_orphans.py reports 57 false-positive orphans due to regex bug: re.sub(r"//
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P3
 ## Создано: 2026-12-09 02:53

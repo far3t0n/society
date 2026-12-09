@@ -14,6 +14,6 @@ architecture.md заявляет v12.510, config.js тоже v12.510 — нуж�
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (backfilled)
 ## Приоритет: P2
 ## Создано: 2026-12-08 21:57
