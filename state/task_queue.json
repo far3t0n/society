@@ -1,12 +1,4 @@
 {
-  "queue": [
-    {
-      "id": 136,
-      "file": "/home/u/society/tasks/task_136.md",
-      "title": "audit-dead-code",
-      "priority": "P2",
-      "status": "pending"
-    }
-  ],
+  "queue": [],
   "next_id": 137
 }

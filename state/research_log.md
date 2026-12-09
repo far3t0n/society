@@ -561,3 +561,44 @@ Take task 129 (test-distributep-kill-count):
 - dom_smoke.js: убран sliders.js, добавлены tickdelta-core/cache/render (синхрон с index.html)
 
 **Результат:** все 6 файлов теперь выводят PASS строки, runner их видит.
+
+### 2026-12-09 01:55 — Task 135: audit-magic-numbers (PICK→IMPL→TEST→COMMIT)
+
+**Phase:** PICK_TASK → IMPLEMENT → TEST → COMMIT (полный цикл за прогон, изменения минимальны)
+**Duration:** ~10 min
+
+**Findings (audit магических чисел):**
+- main-число: 100 (шкала %) дублировано в 5 местах: formatters.js pct, core.js eqPct, ui.js blScale/donutWoodPct/donutGradient
+- Остальные числа чистые: parseInt radix 10 (не магические), 0/1 — guard-константы, 90 → уже CONFIG.UI.ALMOST_PCT, 565 → CONFIG.TICK_CYCLE.DASH_LEN
+- game.js/core.js/foodcap.js (шаг 2 таски) — магических чисел нет, только guard 0/1
+
+**Actions:**
+- CONFIG.UI.PERCENT: 100 добавлен
+- Заменены магические 100: formatters.js (pct), core.js (eqPct), ui.js (blScale, donutWoodPct, donutGradient)
+- Tests: 5151 PASS, 0 FAIL
+- Version bump v12.553 → v12.554 (config.js + architecture.md синхронны)
+- Git commit fe37b85 + push, deploy в /tmp/far3t0n.github.io/society/
+
+**Next:** PICK_TASK — очередь: 136 (audit-dead-code)
+
+### 2026-12-09 01:52 — Task 136: audit-dead-code (IMPLEMENT)
+
+**Phase:** PICK_TASK → IMPLEMENT
+**Duration:** ~3 min
+
+**Findings:**
+- 0 закомментированных блоков кода в src (только пояснительные комментарии)
+- 162 функции определено в production коде
+- 13 функций никогда не вызываются в prod коде:
+  - foodLabor (slider-input.js:7) — только в тестах
+  - 12 invalidate* функций (core.js, buttons.js, formatters.js, hint.js, main.js, progress.js, tick-cycle.js, tickdelta-cache.js×4, ui.js) — только в тестах
+- Все 13 — test utilities (экспортированы через module.exports для тестов, не dead code)
+- 4 HTML onclick функции (buyLiteracy, buyYield, expandTerritory, resetGame) — все используются
+
+**Actions:**
+- Проведён полный аудит dead code
+- Запись в research_log.md
+
+**Conclusion:** Мёртвого кода нет. Все "неиспользуемые" функции — тестовые утилиты по дизайну.
+
+**Next:** COMMIT (задача выполнена, изменений в коде нет — только запись в лог)
