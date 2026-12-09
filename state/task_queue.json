@@ -1,4 +1,26 @@
 {
-  "queue": [],
-  "next_id": 278
+  "queue": [
+    {
+      "id": 278,
+      "file": "/home/u/society/tasks/task_278.md",
+      "title": "browser-ui-validation",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 279,
+      "file": "/home/u/society/tasks/task_279.md",
+      "title": "code-metrics-report",
+      "priority": "P3",
+      "status": "pending"
+    },
+    {
+      "id": 280,
+      "file": "/home/u/society/tasks/task_280.md",
+      "title": "test-performance-profile",
+      "priority": "P3",
+      "status": "pending"
+    }
+  ],
+  "next_id": 281
 }
