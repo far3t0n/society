@@ -98,11 +98,33 @@ gameTick():
 - **v12.515** — refactor-state-console-warn (task 069)
 - **v12.516** — refactor-sliders-decomposition complete (task 070)
 - **v12.517** — task_manager refactor + unit tests (task 073)
+- **v12.518** — bump version + arch sync (task 074)
+- **v12.519** — cleanup orphan tasks (task 077): 001 Pick Test, 071 duplicate
+- **v12.520** — remove task_manager_old.py (dead code, CODING_RULES 11)
+- **v12.521** — TD_DELTA_ELS DOM-кэш для tdDeltaCell (task 079): getElementById ×6/тик → ×1 на id
 - **v12.528** — TD_ROW_ELS кэш для renderTickDeltaPanel (task 085)
 - **v12.530** — tickPanelEl() DOM-кэш для #tick-panel (task 089)
 - **v12.531** — tdRowListCache() кэш NodeList (task 090)
 - **v12.532** — remove dead tddeltaCellCacheTest() (task 092)
+- **v12.533** — integration-test-tickdelta-cache (task 095): 14 tests I1-I6
+- **v12.534** — docs sync: architecture.md test counts (317/4835 vs stale 315/5922)
+- **v12.535** — fix-bug-detector-filelist (task 096): files list sync с test_env.js (+slider-cache/render/input)
 - **v12.536** — bug-detector.js integration (task 100): fuzzing smoke в suite
+- **v12.537** — tickdelta.js → 3 подмодуля (task 101): core/cache/render, CODING_RULES 8
+- **v12.538** — remove empty sliders.js placeholder (task 081)
+- **v12.539** — fix test_block_task под v12.539 поведение (task 151): done/blocked/ + current=None
+- **v12.540** — gameflow test duplication analysis (task 108) + research log update
+- **v12.541** — cleanup orphan task_107.md → done/
+- **v12.543** — config_validation_boundary.js (task 114): 119 tests (T1-T5), 4954 PASS total
+- **v12.544** — test-buildupgradebtnhtml-boundary (task 116): unit-тесты buildUpgradeBtnHtml
+- **v12.545** — unit-тесты applyUpgradeBtnState (task 117): A1-A7 (maxed/non-maxed/disabled/cost-edge/throw)
+- **v12.546** — unit-тесты tdRowEl + tickPanelEl (task 118): T1-T6, P1-P5 (cache hit/miss/null/invalidation/multi-key)
+- **v12.547** — CONFIG.EFF.BASE (task 121): магическое число 1.0 → единая точка + task 119 test_hintel registered
+- **v12.548** — refactor-fmttick-split (task 122): fmtTick разбит на подфункции (IsFractional/Fractional/Integer), 5005 PASS
+- **v12.549** — direct unit-тесты подфункций fmtTick (task 126): 29 assertions, F1-F10
+- **v12.550** — проверка slider-input.js (task 128): все функции ≤18 строк
+- **v12.551** — test_distributep_kill_boundary PASS/FAIL counter (task 129) + audit complete (task 134): no functions >20 lines
+- **v12.552** — audit-zero-pass-files (task 130): 6 файлов исправлены, 5141 PASS
 - **v12.553** — docs-architecture-sync (task 133): синхронизация статистики файлов и тестов
 - **v12.554** — audit-magic-numbers (task 135): CONFIG.UI.PERCENT=100, заменены магические 100 в pct/core/ui
 - **v12.555** — docs-architecture-sync (task 141): обновление статистики тестов (324 files, 5155 PASS)
