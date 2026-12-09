@@ -652,3 +652,49 @@ PICK_TASK — task 151 (fix-block-task-test, P1) first
 - research_log.md обновлён
 
 **Next:** PICK_TASK — взять task 156 (docs-sync-test-counts)
+
+## 2026-12-09 03:27 UTC - RESEARCH: Post-v12.568 audit
+
+**Phase:** RESEARCH (queue empty after task 156, next_id=157)
+
+### Findings
+
+1. **cache-bust STALE после task 156 (P1, ACTIVE BUG)**
+   - config.js VERSION: v12.568, но index.html все 23 скрипта ?v=v12.567
+   - Suite: 6305 PASS, 2 FAIL (cache_bust_sync_boundary.js)
+   - Deploy копия (/tmp/far3t0n.github.io/society/) тоже рассинхронизирована
+   - Третий случай этого класса бага (145, 150, 156) — task 156 bumpнул config.js, не синхронизировав index.html
+   - Создана task 157: fix-cache-bust-sync-v12569
+
+2. **check_orphans.py EXCLUDED список неверен (P2)**
+   - EXCLUDED = {run-all.js, test_env.js, dom_smoke.js, bug-detector.js, sim_env.js}
+   - Но bug-detector.js И dom_smoke.js РЕАЛЬНО в run-all.js (исполняются)
+   - Скрипт маскирует расхождение disk(326) vs runall(324) неверным exclusion-множеством
+   - Реальные helper-файлы (не в suite): только test_env.js и sim_env.js
+   - Создана task 158: fix-check-orphans-excluded
+
+3. **js/tests/ содержит stray-файлы (P3)**
+   - check_long_fns.py, find_long_fns.py — старые дубли scripts/check_long_functions.py (устарели после task 152)
+   - bug-report.json — артефакт (регенерируется bug-detector.js)
+   - Создана task 159: cleanup-tests-dir-stray-files
+
+4. **architecture.md footer STALE (P3)**
+   - Footer: v12.567, но VERSION=v12.568
+   - Changelog: нет записи v12.568 (task 156)
+   - Создана task 160: docs-architecture-footer-v12568
+
+5. **Code quality: ✅ чисто**
+   - 0 функций >20 строк (check_long_functions.py PASS)
+   - 0 untested production functions (audit_untested_funcs.py: 164 funcs, 0 untested)
+   - 0 TODO/FIXME/XXX markers
+   - 327 test files на диске (architecture.md обновлён в task 156)
+
+### Actions
+- Созданы tasks 157-160
+- Queue зарегистрирован через task_manager.py register
+- Git commit 40ef337 + push
+- State sync commit 1c942a0 (task 156 → done/)
+- research_log.md обновлён
+
+### Next
+PICK_TASK — task 157 (fix-cache-bust-sync-v12569, P1) first
