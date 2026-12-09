@@ -4,7 +4,7 @@
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
 - **Версия:** v12.559 (единая точка: js/config.js VERSION)
 - **Последнее обновление:** 2026-12-09
-- **JS-файлы:** 23 (production), 324 (tests)
+- **JS-файлы:** 23 (production), 326 (tests)
 - **Тесты:** 5177 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
 
@@ -107,6 +107,9 @@ gameTick():
 - **v12.554** — audit-magic-numbers (task 135): CONFIG.UI.PERCENT=100, заменены магические 100 в pct/core/ui
 - **v12.555** — docs-architecture-sync (task 141): обновление статистики тестов (324 files, 5155 PASS)
 - **v12.556** — fix-runall-orphan-benchmark (task 142 follow-up): benchmark_gametick.js добавлен в suite (был орфан → 3 мета-теста FAIL)
+- **v12.557** — boundary-тесты (task 143): новые edge-case тесты (+2 файла, +1 PASS)
+- **v12.558** — audit-css-inline-styles (task 144): вынести inline-style hint в CSS .hint класс
+- **v12.559** — fix-cache-bust-sync (task 145): синхронизация ?v= в index.html с CONFIG.VERSION
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -114,4 +117,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.555)*
+*Документация обновлена: 2026-12-09 (v12.559)*
