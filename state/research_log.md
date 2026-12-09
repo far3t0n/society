@@ -561,3 +561,51 @@ PICK_TASK — task 245 (docs-architecture-changelog-v605-v606).
 
 ### Next
 RESEARCH — очередь пуста (next_id=246), need to audit code and create new tasks.
+
+## 2026-12-09 09:54 UTC — RESEARCH: post-246 audit (queue пуста, next_id=247)
+
+**Phase:** RESEARCH (очередь пуста после task 245, version v12.606)
+
+### Context
+Task 245 (docs-architecture-changelog-v605-v606) завершён в 09:51 (commit 80cd556). 
+Version v12.606. Source repo: clean. Deploy repo: 1 unpushed commit (f96f4c5).
+
+### Findings
+
+1. **Deploy repo: unpushed commit (P1, LIVE SITE STALE)**
+   - /tmp/far3t0n.github.io содержит 1 unpushed commit: f96f4c5 society: research_log sync
+   - GitHub Pages servит СТАРУЮ версию (deploy repo origin/main != HEAD)
+   - verify_deploy.sh: exit 1 (unpushed commits + state differences)
+   - Fix: created task 246 (deploy-push-unpushed-commit, P1)
+
+2. **Code quality: ✅ чисто**
+   - 6320 PASS, 0 FAIL (node js/tests/run-all.js)
+   - 0 функций >20 строк (check_long_functions.py PASS, 23 production файла)
+   - 0 orphans (check_orphans.py PASS, 326 entries parsed, 326 .js filenames)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - audit_untested_funcs.py: 0 untested (все 166 функций покрыты)
+
+3. **VERSION sync: ✅**
+   - config.js: v12.606
+   - architecture.md header: v12.606
+   - architecture.md footer: v12.606
+   - index.html cache-bust: ?v=v12.606 (все скрипты синхронны)
+
+4. **State files: OK**
+   - source current_task.json: {current_task: null, phase: NO_TASKS}
+   - source task_queue.json: {queue: [], next_id: 247}
+   - research_log.md: 563 строки (порог ротации: 1000)
+
+5. **Blocked tasks: 3 (P3, низкий приоритет)**
+   - task_154 (research-visual-core): геймдизайн, ждёт user approval
+   - task_221 (false positive cache-bust): уже blocked
+   - task_227 (false positive resetTickCycle): уже blocked
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Создана task 246 (deploy-push-unpushed-commit, P1): push deploy repo to origin/main
+- Audit завершён: код чист, тесты зелёные, VERSION synced, deploy needs push
+
+### Next
+PICK_TASK — task 246 (deploy-push-unpushed-commit, P1): push deploy repo to origin/main
