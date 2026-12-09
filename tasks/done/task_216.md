@@ -17,6 +17,6 @@ scripts/rotate_research_log.py: hardcoded пути, date filter (2026-12-09), on
 - Тесты PASS
 - Browser check (если UI)
 
-## Статус: pending
+## Статус: done (2026-12-09)
 ## Приоритет: P3
 ## Создано: 2026-12-09 07:50

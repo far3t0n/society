@@ -524,3 +524,64 @@ Tasks 210-212 завершены. Version v12.593. Source clean (65c0018). Deplo
 ### Next
 PICK_TASK — task 213 (fix-verify-deploy-pycache, P2): быстрый фикс, разблокирует clean verify_deploy.sh output.
 
+## 2026-12-09 08:04 UTC — RESEARCH: post-216 audit
+
+**Phase:** RESEARCH (queue пуста после task 216, next_id=217)
+
+**Context:** 
+Task 216 завершён (cleanup-rotate-research-log, commit 9b5e223). 
+Version v12.596. Source repo clean (HEAD=9b5e223, up to date with origin/main).
+Deploy synced (verify_deploy.sh exit 1, но только из-за diff в architecture.md footer и rotate_research_log.py в deploy).
+
+### Findings
+
+1. **Deploy drift: 3 файла не синхронизированы (P2, повторный класс бага)**
+   - verify_deploy.sh exit 1 (deploy has differences)
+   - Diff:
+     - scripts/rotate_research_log.py — удалён в source (task 216), но остался в deploy
+     - index.html — deploy servит v12.595, source v12.596 (cache-bust lag)
+     - architecture.md — footer v12.594, header v12.596 (footer drift, повторный класс)
+   - Cause: task 216 COMMIT phase сделал git commit, но cp в deploy НЕ сделан
+   - Fix: cp + git commit в deploy repo → verify exit 0
+   - Action: создать task 217 (fix-deploy-sync-v12596, P2)
+
+2. **architecture.md footer STALE (P2, footer drift — 8-й случай за день)**
+   - Header (line 5): v12.596
+   - Footer (last line): v12.594
+   - Changelog: последняя запись v12.592 (task 206)
+   - Missing: v12.593 (task 213), v12.594 (task 213), v12.595 (task 214), v12.596 (task 215)
+   - Precedents: tasks 153, 161, 167, 170, 186, 193, 205, 208 — footer drift классический баг (8 раз за день)
+   - Fix: обновить footer + changelog v12.593-596
+   - Action: создать task 218 (docs-footer-changelog-sync-v12596, P2)
+
+3. **task_manager.py: 2 функции >20 строк (P3, CODING_RULES 2)**
+   - _print_usage(27 строк, L397) — CLI help text
+   - pick_task(21 строка, L165) — state machine transition
+   - CODING_RULES 2: "30 — ок с комментарием почему, 50 — разбивать"
+   - Оба в лимите 30 строк, но лучше разбить для consistency
+   - Action: создать task 219 (refactor-taskmanager-print-usage, P3)
+
+4. **Code quality: ✅ чисто**
+   - 6306 JS PASS, 0 FAIL (node suite, прогнан в этом прогоне)
+   - 0 функций >20 строк в js/ (check_long_functions.py PASS: 23 файла)
+   - 0 orphans (check_orphans.py PASS: 324 entries)
+   - 0 TODO/FIXME/XXX в production JS
+   - 0 console.log в production
+   - 164 prod funcs, 0 untested (audit_untested_funcs.py: 0)
+   - VERSION sync: config.js=v12.596, architecture.md header=v12.596, index.html=v12.596 (23 скрипта)
+
+5. **Git hygiene: ✅ чисто**
+   - Source repo: clean (HEAD=9b5e223, up to date)
+   - Untracked files: 0
+   - Staged changes: 3 (state/current_task.json, state/task_queue.json, task_216.md rename)
+   - Все staged changes — артефакты task 216 completion (нужно закоммитить)
+
+6. **Research log: 526 строк (27KB, OK)**
+   - Не требует ротации (rotation был task 190, log вырос с 33KB до 27KB)
+
+### Actions
+- research_log.md обновлён (этот блок)
+- Созданы tasks 217-219 (deploy-sync P2, footer-sync P2, refactor-taskmanager P3)
+
+### Next
+COMMIT staged changes (state/ files + task_216 rename) → PICK_TASK task 217 (deploy-sync-v12596, P2)
