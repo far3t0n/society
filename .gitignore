@@ -25,3 +25,4 @@ scripts/gpu_check.sh
 /*.py
 !/task_manager.py
 !/compact_context.py
+test-results/
