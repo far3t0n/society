@@ -68,11 +68,11 @@ function check(name, cond) {
 { check('clampSliderValue(5, 0): 0', API.clampSliderValue(5, 0) === 0); }
 
 
-// --- sliderSpecs: T1 pinned (ww=0, pr=0) — foodVal = labor, food.max = foodUsed ---
+// --- sliderSpecs: T1 pinned (ww=0, pr=0) — foodVal = labor, food.max = labor (B27) ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 0, territoryLevel: 0, yieldLevel: 0 });
   const s = API.sliderSpecs();
   check('sliderSpecs pinned: food.val = 100 (labor)', s.food.val === 100);
-  check('sliderSpecs pinned: food.max = 100 (foodUsed = min(labor,cap))', s.food.max === 100);
+  check('sliderSpecs pinned: food.max = labor = 100 (v12.514: B27, cap не режет РАСПРЕДЕЛЕНИЕ)', s.food.max === 100);
   check('sliderSpecs pinned: food.pin = pin-mark', s.food.pinnedMark === '📌');
   // v12.205 (ui-sliders-broken): pinned → wood/sci max = labor (drag wood освобождает еду)
   check('sliderSpecs pinned: wood.max = labor (v12.205: drag wood освобождает еду)', s.wood.max === 100);
@@ -97,11 +97,11 @@ function check(name, cond) {
   check('sliderSpecs labor=0: wood.max = 1 (MIN_MAX)', s.wood.max === 1);
   check('sliderSpecs labor=0: sci.max = 1 (MIN_MAX)', s.sci.max === 1); }
 
-// --- sliderSpecs: T4 eff>1 (labor=101 < cap=120) pinned — foodVal = foodUsed = labor ---
+// --- sliderSpecs: T4 eff>1 (labor=101 < cap=120) pinned — foodVal = foodUsed = labor, food.max = labor (B27) ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 0, priests: 0, literacyLevel: 1, territoryLevel: 0, yieldLevel: 0 });
   const s = API.sliderSpecs();
   check('sliderSpecs eff>1 pinned: food.val = 101 (labor)', s.food.val === 101);
-  check('sliderSpecs eff>1 pinned: food.max = 101 (foodUsed)', s.food.max === 101); }
+  check('sliderSpecs eff>1 pinned: food.max = labor = 101 (v12.514: B27)', s.food.max === 101); }
 
 // --- sliderSpecs: T5 cap < labor (no-pin) — v12.514: food.max = labor (B27), val = остаток ---
 { API.setState({ ...API.state(), people: 100, woodWorkers: 40, priests: 0, literacyLevel: 100, territoryLevel: 0, yieldLevel: 0 });

@@ -92,7 +92,7 @@ function check(name, cond) { console.log((cond ? 'PASS' : 'FAIL') + '  ' + name)
   slidersNoAuto(true);
   API.ui();
   slidersNoAuto(false);
-  check('v10.6: sl-food.max = min(labor,cap) = 100', __els['sl-food'].max === 100);
+  check('v12.514: sl-food.max = labor = 100 (B27: cap не режет РАСПРЕДЕЛЕНИЕ)', __els['sl-food'].max === 100);
   check('v10.6: sl-food.value = 100 (pinned)', __els['sl-food'].value === 100); }
 // v12.507 (task 043): wood ≤ people/4 — v10.6 обновлён
 { API.setState({ ...API.DEFAULT() });
