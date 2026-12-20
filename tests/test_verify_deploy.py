@@ -29,18 +29,13 @@ class TestVerifyDeploy(TestCase):
         (self.source_dir / 'js' / 'config.js').write_text('const CONFIG = { VERSION: "v1.0" };')
         (self.source_dir / 'index.html').write_text('<html></html>')
 
-        # Copy script and patch paths
+        # Copy script and point it at isolated dirs via env
         self.script = Path(self.test_dir) / 'verify_deploy.sh'
-        content = SCRIPT.read_text()
-        content = content.replace(
-            'SOURCE_DIR="/home/u/society"',
-            f'SOURCE_DIR="{self.source_dir}"'
-        ).replace(
-            'DEPLOY_DIR="/tmp/far3t0n.github.io/society"',
-            f'DEPLOY_DIR="{self.deploy_dir}"'
-        )
-        self.script.write_text(content)
+        shutil.copy(SCRIPT, self.script)
         self.script.chmod(0o755)
+        self.env = os.environ.copy()
+        self.env['SOCIETY_SOURCE_DIR'] = str(self.source_dir)
+        self.env['SOCIETY_DEPLOY_DIR'] = str(self.deploy_dir)
 
     def tearDown(self):
         shutil.rmtree(self.test_dir)
@@ -50,7 +45,7 @@ class TestVerifyDeploy(TestCase):
         # Source has file, deploy doesn't
         result = subprocess.run(
             ['bash', str(self.script)],
-            capture_output=True, text=True
+            capture_output=True, text=True, env=self.env
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn('DIFF in file', result.stdout)
@@ -62,7 +57,7 @@ class TestVerifyDeploy(TestCase):
 
         result = subprocess.run(
             ['bash', str(self.script)],
-            capture_output=True, text=True
+            capture_output=True, text=True, env=self.env
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn('Deploy directory not found', result.stdout)
@@ -75,7 +70,7 @@ class TestVerifyDeploy(TestCase):
 
         result = subprocess.run(
             ['bash', str(self.script)],
-            capture_output=True, text=True
+            capture_output=True, text=True, env=self.env
         )
         # Note: git checks might fail in test env, but file diff should pass
         # We check that it at least got to the git sync check
@@ -90,7 +85,7 @@ class TestVerifyDeploy(TestCase):
 
         result = subprocess.run(
             ['bash', str(self.script)],
-            capture_output=True, text=True
+            capture_output=True, text=True, env=self.env
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn('DIFF in directory', result.stdout)

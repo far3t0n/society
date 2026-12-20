@@ -1,7 +1,7 @@
 # API Reference
 
 Экспортируемые функции из production JS файлов.
-Обновлено: 2026-12-09
+Обновлено: 2026-12-20
 Всего модулей с экспортами: 23
 Всего экспортируемых функций: 169
 
@@ -68,6 +68,16 @@
 ### `renderUpgradeButtons`
 - **Расположение:** js/buttons.js:83
 - **Сигнатура:** `function renderUpgradeButtons(foodCap)`
+
+
+## js/config.js
+
+**Примечание:** Модуль экспортирует объект-конфигурацию CONFIG (все константы баланса игры).
+
+### `CONFIG`
+- **Расположение:** js/config.js:3
+- **Сигнатура:** `const CONFIG = {...}`
+- **Примечание:** Объект-конфигурация. Все константы баланса. Экспортируется как глобальная переменная.
 
 
 ## js/core.js
@@ -363,80 +373,76 @@
 
 ## js/slider-input.js
 
-### `foodLabor`
-- **Расположение:** js/slider-input.js:7
-- **Сигнатура:** `function foodLabor()`
-
 ### `computeFoodDeficit`
-- **Расположение:** js/slider-input.js:11
+- **Расположение:** js/slider-input.js:9
 - **Сигнатура:** `function computeFoodDeficit(food)`
 
 ### `laborTotal`
-- **Расположение:** js/slider-input.js:15
+- **Расположение:** js/slider-input.js:13
 - **Сигнатура:** `function laborTotal()`
 
 ### `sliderFields`
-- **Расположение:** js/slider-input.js:19
+- **Расположение:** js/slider-input.js:17
 - **Сигнатура:** `function sliderFields(which)`
 
 ### `clampSliderValue`
-- **Расположение:** js/slider-input.js:24
+- **Расположение:** js/slider-input.js:22
 - **Сигнатура:** `function clampSliderValue(value, labor)`
 
 ### `clampRoleValue`
-- **Расположение:** js/slider-input.js:30
+- **Расположение:** js/slider-input.js:28
 - **Сигнатура:** `function clampRoleValue(value, labor, otherValue, role)`
 
 ### `unpinAndSetFood`
-- **Расположение:** js/slider-input.js:38
+- **Расположение:** js/slider-input.js:36
 - **Сигнатура:** `function unpinAndSetFood(value, labor)`
 
 ### `isPinned`
-- **Расположение:** js/slider-input.js:44
+- **Расположение:** js/slider-input.js:42
 - **Сигнатура:** `function isPinned()`
 
 ### `setFoodSlider`
-- **Расположение:** js/slider-input.js:48
+- **Расположение:** js/slider-input.js:46
 - **Сигнатура:** `function setFoodSlider(value, labor, pinned)`
 
 ### `setRoleSlider`
-- **Расположение:** js/slider-input.js:53
+- **Расположение:** js/slider-input.js:51
 - **Сигнатура:** `function setRoleSlider(which, value, labor, pinned)`
 
 ### `setSlider`
-- **Расположение:** js/slider-input.js:63
+- **Расположение:** js/slider-input.js:61
 - **Сигнатура:** `function setSlider(which, value)`
 
 ### `pinFood`
-- **Расположение:** js/slider-input.js:74
+- **Расположение:** js/slider-input.js:72
 - **Сигнатура:** `function pinFood()`
 
 ### `splitRestLabor`
-- **Расположение:** js/slider-input.js:81
+- **Расположение:** js/slider-input.js:79
 - **Сигнатура:** `function splitRestLabor(labor)`
 
 ### `foodVal`
-- **Расположение:** js/slider-input.js:88
+- **Расположение:** js/slider-input.js:86
 - **Сигнатура:** `function foodVal()`
 
 ### `unpinFood`
-- **Расположение:** js/slider-input.js:94
+- **Расположение:** js/slider-input.js:92
 - **Сигнатура:** `function unpinFood()`
 
 ### `destroySliders`
-- **Расположение:** js/slider-input.js:104
+- **Расположение:** js/slider-input.js:102
 - **Сигнатура:** `function destroySliders()`
 
 ### `bindSliderListeners`
-- **Расположение:** js/slider-input.js:113
+- **Расположение:** js/slider-input.js:111
 - **Сигнатура:** `function bindSliderListeners()`
 
 ### `bindWorkerSlider`
-- **Расположение:** js/slider-input.js:123
+- **Расположение:** js/slider-input.js:121
 - **Сигнатура:** `function bindWorkerSlider({ inp, up, dn }, w)`
 
 ### `initSliders`
-- **Расположение:** js/slider-input.js:134
+- **Расположение:** js/slider-input.js:132
 - **Сигнатура:** `function initSliders(el)`
 
 
@@ -459,35 +465,35 @@
 - **Сигнатура:** `function syncSlider(w, val, max, pinnedMark)`
 
 ### `sliderFoodMax`
-- **Расположение:** js/slider-render.js:52
+- **Расположение:** js/slider-render.js:54
 - **Сигнатура:** `function sliderFoodMax(labor)`
 
 ### `sliderFoodVal`
-- **Расположение:** js/slider-render.js:67
+- **Расположение:** js/slider-render.js:64
 - **Сигнатура:** `function sliderFoodVal(pinned, labor, foodMax)`
 
 ### `sliderSpecs`
-- **Расположение:** js/slider-render.js:78
+- **Расположение:** js/slider-render.js:75
 - **Сигнатура:** `function sliderSpecs()`
 
 ### `otherSliderSpec`
-- **Расположение:** js/slider-render.js:96
+- **Расположение:** js/slider-render.js:93
 - **Сигнатура:** `function otherSliderSpec(maxOther, ww, pr)`
 
 ### `syncSliderMaxVals`
-- **Расположение:** js/slider-render.js:103
+- **Расположение:** js/slider-render.js:100
 - **Сигнатура:** `function syncSliderMaxVals()`
 
 ### `syncSliderBtns`
-- **Расположение:** js/slider-render.js:110
+- **Расположение:** js/slider-render.js:107
 - **Сигнатура:** `function syncSliderBtns()`
 
 ### `ensureSliderRoot`
-- **Расположение:** js/slider-render.js:121
+- **Расположение:** js/slider-render.js:118
 - **Сигнатура:** `function ensureSliderRoot()`
 
 ### `renderSliders`
-- **Расположение:** js/slider-render.js:129
+- **Расположение:** js/slider-render.js:126
 - **Сигнатура:** `function renderSliders()`
 
 
@@ -498,55 +504,63 @@
 - **Сигнатура:** `function logMsg(msg)`
 
 ### `sanitizeState`
-- **Расположение:** js/state.js:28
+- **Расположение:** js/state.js:29
 - **Сигнатура:** `function sanitizeState(parsed)`
 
+### `setState`
+- **Расположение:** js/state.js:40
+- **Сигнатура:** `function setState(newState)`
+
 ### `loadState`
-- **Расположение:** js/state.js:37
+- **Расположение:** js/state.js:44
 - **Сигнатура:** `function loadState()`
 
 ### `saveState`
-- **Расположение:** js/state.js:49
+- **Расположение:** js/state.js:56
 - **Сигнатура:** `function saveState()`
 
 ### `confirmReset`
-- **Расположение:** js/state.js:60
+- **Расположение:** js/state.js:67
 - **Сигнатура:** `function confirmReset()`
 
 ### `resetState`
-- **Расположение:** js/state.js:68
+- **Расположение:** js/state.js:75
 - **Сигнатура:** `function resetState(preservePrestige)`
 
 ### `applyReset`
-- **Расположение:** js/state.js:82
+- **Расположение:** js/state.js:89
 - **Сигнатура:** `function applyReset()`
 
 ### `resetGame`
-- **Расположение:** js/state.js:86
+- **Расположение:** js/state.js:93
 - **Сигнатура:** `function resetGame()`
 
 ### `scienceRate`
-- **Расположение:** js/state.js:99
+- **Расположение:** js/state.js:106
 - **Сигнатура:** `function scienceRate()`
 
 ### `getLaborEff`
-- **Расположение:** js/state.js:105
+- **Расположение:** js/state.js:112
 - **Сигнатура:** `function getLaborEff()`
 
 ### `computeFood`
-- **Расположение:** js/state.js:121
+- **Расположение:** js/state.js:128
 - **Сигнатура:** `function computeFood()`
 
 ### `computeFoodProduction`
-- **Расположение:** js/state.js:137
+- **Расположение:** js/state.js:145
 - **Сигнатура:** `function computeFoodProduction(eff, cap)`
 
+### `foodLabor`
+- **Расположение:** js/state.js:152
+- **Сигнатура:** `function foodLabor()`
+
 ### `computeFoodConsumption`
-- **Расположение:** js/state.js:144
+- **Расположение:** js/state.js:157
 - **Сигнатура:** `function computeFoodConsumption()`
 
 ### `resetLastTick`
-- **Расположение:** js/state.js:160
+- **Расположение:** js/state.js:173
 - **Сигнатура:** `function resetLastTick()`
 
 
@@ -601,11 +615,6 @@
 ### `resetTickCycle`
 - **Расположение:** js/tick-cycle.js:62
 - **Сигнатура:** `function resetTickCycle()`
-
-
-## js/tickdelta.js
-
-Фасад для совместимости (task-101). Не содержит экспортируемых функций — все функции определены в подмодулях tickdelta-core.js, tickdelta-cache.js и tickdelta-render.js, которые загружаются до этого файла. Файл оставлен как точка входа для тестов и index.html.
 
 
 ## js/tickdelta-cache.js
@@ -693,6 +702,11 @@
 - **Сигнатура:** `function renderTickDeltaPanel(food, d, noTick)`
 
 
+## js/tickdelta.js
+
+Фасад для совместимости (task-101). Не содержит экспортируемых функций — все функции определены в подмодулях tickdelta-core.js, tickdelta-cache.js и tickdelta-render.js, которые загружаются до этого файла. Файл оставлен как точка входа для тестов и index.html.
+
+
 ## js/ui.js
 
 ### `deltaObject`
@@ -746,15 +760,3 @@
 ### `renderDonut`
 - **Расположение:** js/ui.js:148
 - **Сигнатура:** `function renderDonut(foodCap, stickCons)`
-
----
-
-## js/config.js
-
-**Примечание:** Модуль экспортирует объект-конфигурацию CONFIG (все константы баланса игры).
-
-### `CONFIG`
-- **Расположение:** js/config.js:3
-- **Сигнатура:** `const CONFIG = {...}`
-- **Примечание:** Объект-конфигурация. Все константы баланса. Экспортируется как глобальная переменная.
-

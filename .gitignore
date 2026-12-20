@@ -1,6 +1,7 @@
 .gitignore
 __pycache__/
 *.pyc
+.DS_Store
 *.png
 *.jpg
 *.jpeg
@@ -8,8 +9,6 @@ js/tests/bug-report.json
 node_modules/
 logs/
 p4.js
-package.json
-package-lock.json
 scripts/cron_wrapper.sh
 scripts/gpu_check.sh
 
@@ -20,6 +19,7 @@ scripts/gpu_check.sh
 !/architecture.md
 !/DEVELOPER_GUIDE.md
 !/API_REFERENCE.md
+!/README.md
 
 # Root-level Python scripts (except task_manager.py and compact_context.py)
 /*.py

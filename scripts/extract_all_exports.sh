@@ -2,6 +2,9 @@
 # Extract all public functions from js/*.js files
 # Output: module|func|line|signature
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 1
+
 for f in js/*.js; do
   module="$f"
   grep -n "^function\|^const.*=.*function" "$f" | while IFS=: read -r line rest; do

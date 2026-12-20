@@ -13,7 +13,8 @@ Exit code: 0 if OK, 1 if orphans or broken references found.
 """
 import re, glob, os, sys
 
-os.chdir('/home/u/society')
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(BASE_DIR)
 
 EXCLUDED = {'run-all.js', 'test_env.js', 'sim_env.js'}
 

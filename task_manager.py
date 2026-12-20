@@ -9,15 +9,17 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent
+
 
 class TaskManager:
     def __init__(self, state_dir=None, tasks_dir=None):
         """Initialize with optional custom paths for testing"""
         # Use provided paths or defaults from environment/production
         if state_dir is None:
-            state_dir = os.environ.get('SOCIETY_STATE_DIR', '/home/u/society/state')
+            state_dir = os.environ.get('SOCIETY_STATE_DIR', str(BASE_DIR / 'state'))
         if tasks_dir is None:
-            tasks_dir = os.environ.get('SOCIETY_TASKS_DIR', '/home/u/society/tasks')
+            tasks_dir = os.environ.get('SOCIETY_TASKS_DIR', str(BASE_DIR / 'tasks'))
             
         self.state_dir = Path(state_dir)
         self.tasks_dir = Path(tasks_dir)

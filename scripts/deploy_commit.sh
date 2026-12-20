@@ -5,7 +5,7 @@
 
 set -e
 
-DEPLOY_DIR="/tmp/far3t0n.github.io"
+DEPLOY_DIR="${SOCIETY_DEPLOY_DIR:-/tmp/far3t0n.github.io}"
 MSG="${1:-society: deploy sync}"
 
 if [ ! -d "$DEPLOY_DIR/.git" ]; then

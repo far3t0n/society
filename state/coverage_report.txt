@@ -1,6 +1,0 @@
-Total functions: 168
-Tested: 168
-UNTESTED: 0
-
-=== ALL TESTED ===
-bindWorkerSlider: /home/u/society/js/slider-input.js (test_bindWorkerSlider.js, task 291, v12.622)

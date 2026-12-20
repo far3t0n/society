@@ -10,15 +10,14 @@ Exit code: 0 если нет drift, 1 если найдены orphaned reference
 """
 import re
 import sys
-import os
 from pathlib import Path
 
-os.chdir('/home/u/society')
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def collect_task_ids(base_dir='/home/u/society'):
+def collect_task_ids(base_dir=None):
     """Собрать все task IDs с диска (tasks/, done/, blocked/)."""
-    base = Path(base_dir)
+    base = Path(base_dir) if base_dir is not None else BASE_DIR
     ids = set()
     
     # tasks/ (текущие pending)
@@ -47,7 +46,7 @@ def extract_mentioned_ids(log_content):
 
 
 def main() -> int:
-    log_file = Path('state/research_log.md')
+    log_file = BASE_DIR / 'state' / 'research_log.md'
     if not log_file.exists():
         print(f"ERROR: {log_file} not found")
         return 1

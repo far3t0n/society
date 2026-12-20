@@ -9,8 +9,7 @@ compact_context.py — собирает компактный контекст д
     python3 compact_context.py <task_file> [code_files...]
 
 Пример:
-    python3 compact_context.py /home/u/vault/society/tasks/bug-ui-food.md \
-        /home/u/society/index.html /home/u/society/js/ui.js
+    python3 compact_context.py tasks/task_001.md index.html js/ui.js
 
 Вывод: компактный контекст (≤200 строк) для LLM.
 """

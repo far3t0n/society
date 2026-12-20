@@ -1,0 +1,17 @@
+{
+  "name": "society",
+  "version": "12.643.0",
+  "private": true,
+  "description": "Society — браузерная игра (деревня, неолит, emergent behavior)",
+  "scripts": {
+    "test": "node js/tests/run-all.js",
+    "test:python": "python3 -m unittest discover tests/",
+    "test:all": "bash scripts/run_all_tests.sh"
+  },
+  "devDependencies": {
+    "jsdom": "^27.4.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  }
+}

@@ -1,6 +1,6 @@
 # Society — Developer Guide
 
-**Версия:** v12.635 | **Дата:** 2026-12-09
+**Версия:** v12.643 | **Дата:** 2026-12-20
 
 Этот guide для новых контрибьюторов: архитектура, тестирование, конвенции, workflow.
 
@@ -11,8 +11,8 @@
 ### Overview
 **Society** — браузерная игра (деревня, неолит, emergent behavior). 
 - **Stack:** Vanilla JS (ES6), HTML5, CSS3, localStorage
-- **Production:** 23 JS-файла, ~3000 LOC
-- **Tests:** 346 файлов, 6707 PASS assertions
+- **Production:** 23 JS-файла, ~1800 LOC
+- **Tests:** 347 файлов, 6710 PASS assertions
 
 ### Core modules (ядро)
 ```
@@ -71,12 +71,13 @@ function gameTick() {
 
 ### computeFood() — surplus-математика
 ```javascript
-// Единая точка расчёта surplus:
-// produced = min(cap, people)
-// consumption = people (1 еда/чел)
-// netSurplus = produced - consumption
-// killDeficit: if net < 0 → floor(deficit) people die
-// applyGrowth: if net > 0 → floor(net / FOOD_PER_GROWTH) new people
+// Единая точка расчёта surplus (js/state.js):
+// foodLabor() = max(0, people × eff − woodWorkers − priests)
+// produced = min(cap, foodLabor() × eff + stickBonus)
+// consumption = people × CONSUMPTION_PER
+// netSurplus = produced − consumption
+// killDeficit: if net < 0 → погибает floor(deficit) (дровосеки → жрецы → еда)
+// applyGrowth: if net > 0 → min(floor(net), floor(people × GROWTH_RATE)) до cap
 ```
 
 ### Save/Load
@@ -90,8 +91,17 @@ function gameTick() {
 
 ### Запуск тестов
 ```bash
-# Все тесты (346 файлов, 6707 PASS)
+# Зависимости для JS-тестов (jsdom для dom_smoke.js)
+npm install
+
+# Все тесты (347 файлов, 6710 PASS)
 node js/tests/run-all.js
+
+# Python-тесты (task_manager, deploy, drift)
+python3 -m unittest discover tests/
+
+# Всё сразу (JS + Python)
+bash scripts/run_all_tests.sh
 
 # Smoke test (быстрая проверка, ~1 сек)
 node js/tests/smoke.js
@@ -227,19 +237,19 @@ python3 task_manager.py pick
 
 # 3. Тесты
 node js/tests/run-all.js
-# → 6707 PASS, 0 FAIL
+# → 6710 PASS, 0 FAIL
 
 # 4. Bump version
-# js/config.js: VERSION = 'v12.636'
-# index.html: ?v=v12.636 (cache-bust sync)
+# js/config.js: VERSION = 'v12.644'
+# index.html: ?v=v12.644 (cache-bust sync)
 
 # 5. Commit
 git add .
-git commit -m "v12.636 — task 343: fuzz-negative-extreme-inputs"
+git commit -m "v12.644 — task 355: <название>"
 git push
 
 # 6. Deploy
-cp -r /home/u/society/* /tmp/far3t0n.github.io/society/
+cp -r js scripts state index.html architecture.md CODING_RULES.md /tmp/far3t0n.github.io/society/
 
 # 7. Complete task
 python3 task_manager.py complete 343
@@ -247,8 +257,8 @@ python3 task_manager.py complete 343
 
 ### Cache-bust sync (важно!)
 При bump version ОБЯЗАТЕЛЬНО обновить:
-1. **js/config.js:** `VERSION = 'v12.636'`
-2. **index.html:** все `<script src="js/*.js?v=v12.636">`
+1. **js/config.js:** `VERSION = 'v12.644'`
+2. **index.html:** все `<script src="js/*.js?v=v12.644">` (или `python3 scripts/sync_cache_bust.py --fix`)
 3. **architecture.md:** header/footer VERSION
 
 Проверка:
@@ -291,7 +301,7 @@ bash scripts/verify_deploy.sh
 
 - **Architecture:** `architecture.md` — модульная структура, контракты
 - **Coding rules:** `CODING_RULES.md` — 20 правил кода
-- **API reference:** `API_REFERENCE.md` — все exports (21 модуль)
+- **API reference:** `API_REFERENCE.md` — все exports (23 модуля)
 - **Research log:** `state/research_log.md` — история решений
 
 ---

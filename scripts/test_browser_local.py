@@ -1,21 +1,24 @@
-#!/home/u/.hermes/tools/python-3.14.9+20261021-linux-x64/bin/python3
+#!/usr/bin/env python3
 # Browser-тест (P1): локальный chromium через playwright, <30 сек.
 # Проверяет: tick растёт, DOM-ноды существуют, нет console.error, UI не крашится.
+import os
 import subprocess
 import sys
+import tempfile
 import time
 
 from playwright.sync_api import sync_playwright
 
 PORT = 8001
 URL = f"http://localhost:{PORT}/index.html"
-SHOT = "/tmp/browser_test.png"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHOT = os.path.join(tempfile.gettempdir(), "society_browser_test.png")
 
 
 def main():
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", str(PORT)],
-        cwd="/home/u/society",
+        cwd=ROOT,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )

@@ -4,7 +4,7 @@
 import sys, json, tempfile
 from pathlib import Path
 
-sys.path.insert(0, '/home/u/society')
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import task_manager as tm_module
 from task_manager import TaskManager
 

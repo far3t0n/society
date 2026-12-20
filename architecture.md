@@ -3,7 +3,7 @@
 ## Обзор
 Браузерная игра "Society" (деревня, неолит, emergent behavior).
 - **Версия:** v12.643 (единая точка: js/config.js VERSION)
-- **Последнее обновление:** 2026-12-09
+- **Последнее обновление:** 2026-12-20
 - **JS-файлы:** 23 (production), 347 (tests)
 - **Тесты:** 6710 PASS (node js/tests/run-all.js)
 - **CODING_RULES:** 10-20 строк на функцию, единая точка для констант
@@ -106,8 +106,9 @@ gameTick():
 - **scripts/verify_deploy.sh** — проверка синхронизации deploy vs source
 - Usage: `bash scripts/verify_deploy.sh`
 - Exit 0: синхронизировано, Exit 1: расхождения
-- Проверяет: js, tasks/, scripts/, state/, research/, index.html, architecture.md, CODING_RULES.md
+- Проверяет: js, scripts/, state/, index.html, architecture.md, CODING_RULES.md
 - Git sync: fetch + behind check (HEAD vs origin/main)
+- Пути переопределяются: `SOCIETY_SOURCE_DIR`, `SOCIETY_DEPLOY_DIR`
 
 ## История версионирования
 - **v0.x** — базовая механика (tick, food, people)
@@ -228,6 +229,7 @@ gameTick():
 - **v12.640** — task 351: docs-arch-sync — test count 6707→6710, tick-cycle.js API + slider-cache описание, header v12.640
 - **v12.642** — task 353: tick-cycle-docs — architecture.md: полный API tick-cycle.js (CYCLE_MS, DASH_LEN, resetCycleAnim, resetCycleStyle), header v12.642
 - **v12.643** — task 354: magic-numbers-audit — 100 → CONFIG.UI.PERCENT в buttons.js (yield upgrade text), header v12.643
+- **v12.643** — housekeeping (2026-12-20): repo cleanup — package.json/jsdom, переносимые пути (без /home/u), удалены устаревшие research/, state/archive, tasks/archive/scripts и one-off скрипты, актуализированы API_REFERENCE.md и документация
 
 ## Ограничения
 - **Запрещено:** новые механики, сущности, геймдизайн (баланс, формулы)
@@ -235,4 +237,4 @@ gameTick():
 - **CODING_RULES:** 10-20 строк на функцию, убирать дублирование
 
 ---
-*Документация обновлена: 2026-12-09 (v12.643)*
+*Документация обновлена: 2026-12-20 (v12.643)*
